@@ -590,7 +590,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 				                                  PointOffset,
 				                                  NumberOfAtoms,
 				                                  &lineno));
-			} else if (!strncmp(line, "ITEM: ATOMS id mol xs ys zs", 24)) {
+			} else if (!strncmp(line, "ITEM: ATOMS id mol xs ys zs", 27)) {
 				return(ReadLAMMPSFrameCoordinates(in,
 				                                  atom,
 				                                  Coordinates,
@@ -601,7 +601,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 				                                  &lineno));
 			} else {
 				std::cerr << "Error on line " << lineno
-				          << ". Expected 'id mol x y z'.\n";
+				          << ". Expected to start with either 'ITEM: ATOMS id mol x y z', or 'ITEM:ATOMS id mol xs ys zs'.\n";
 				return(false);
 			}
 		}

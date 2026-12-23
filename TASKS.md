@@ -32,13 +32,18 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M03 Command-line parsing
 
-- [ ] M03 — Extract parsing and validation. Compare help, errors, repeated
+- [x] M03 — Extract parsing and validation. Compare help, errors, repeated
   matches, formatting and mixed flags. Keep option pointers valid.
 
-### Remaining milestones
+[M03 validation](TESTING.md#m03-checks)
+
+### M04 Worker lifecycle
 
 - [ ] M04 — Extract thread startup, shutdown and verbosity. Verify worker
   counts and completion with both calculations.
+
+### Remaining milestones
+
 - [ ] M05 — Separate shared molecular and cell declarations. Preserve
   layouts and verify both coordinate-storage paths.
 - [ ] M06 — Separate topology setup, reader dispatch, completion handling

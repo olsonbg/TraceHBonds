@@ -1,12 +1,13 @@
 # TraceHBonds handoff
 
-M02 is complete on `refactor/split-calculations`. TraceHBonds remains the
-only target executable. Its 28 sources are explicit in src/CMakeLists.txt.
+M03 is complete on `refactor/split-calculations`. TraceHBonds remains the
+only executable. The new src/CommandLine.h and src/CommandLine.cpp handle
+options, validation and summary output. main owns the options through shutdown.
 
-**Next action** — [M03](TASKS.md#m03-command-line-parsing) extracts argument
-parsing and validation. Preserve option storage lifetimes, repeated matches,
-mixed flags, help and exit behavior. Add new compilation units to the CMake
-list explicitly. Keep build/baseline and build/m02 intact.
+**Next action** — [M04](TASKS.md#m04-worker-lifecycle) extracts worker startup,
+shutdown and verbosity. Preserve the single THB_VERBOSE definition and the
+timing of its assignment in ValidateCommandLine. Keep queue ownership, exit
+jobs and join order intact. Use a fresh build and retain baseline, m02 and m03.
 
 ## Decisions and open questions
 
@@ -20,6 +21,14 @@ list explicitly. Keep build/baseline and build/m02 intact.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M03 automated results** — All 20 CLI comparisons and 17 focused cases
+matched. Both full ARC runs passed. Both PIB frames passed structural checks.
+See the [M03 results](TESTING.md#m03-checks) for timing and artifacts.
+
+**M03 manual review** — Checked option lifetimes, dispatch, build settings,
+mixed-mode output and five PIB warnings for three-site groups. Numerical
+variability and the earlier threaded discrepancy remain open.
 
 **M02** — The separate Release build matched the baseline compiler and link
 settings and machine instructions. Single-worker ARC files matched exactly.
@@ -47,6 +56,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M03 extracted the compatibility CLI and added tests/compare_cli.py.
 - M02 replaced the source glob without changing the compiled source order.
 - M01 measured the tagged build. The [testing guide](TESTING.md) records
   the procedure and limitations.

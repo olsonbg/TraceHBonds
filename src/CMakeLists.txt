@@ -21,6 +21,7 @@ set(SRC_FILES
 	flags.cpp
 	freeVolume.cpp
 	help.cpp
+	CommandLine.cpp
 	main.cpp
 	neighborhist.cpp
 	neighborhistPrint.cpp

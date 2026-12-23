@@ -236,3 +236,39 @@ python3 -B build/m02/validate.py arc pib
 ```
 
 The full repeated timing matrix remains scheduled for M10.
+
+## M03 checks
+
+The Linux Release build in `build/m03` used verified M01 inputs and reference
+binary. The configuration header and compile flags matched after accounting
+for the build path. Only CommandLine.cpp.o was added to the link command.
+The existing warnings persisted.
+
+Run the [CLI regression](tests/compare_cli.py) from the repository root with
+Python 3 and the single-frame ARC and MDF fixtures available. Each invocation
+uses a fresh temporary directory under build and one worker. Both programs
+receive the same program name so help wraps identically. Only the compilation
+timestamp is normalized.
+
+```bash
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m03/src/TraceHBonds
+```
+
+- All 20 cases matched exit status, stdout, stderr, filenames and data.
+  Cases include help, parser errors, validation order, repeated matches,
+  verbosity order, mixed flags and long-form options.
+- All 17 M01 focused cases matched exit status, output names and data bytes.
+  The full ARC runs took 79.41 s with one worker and 34.33 s with four.
+  Both recorded 510,452 bonds. All 1,007 single-worker files matched M01
+  exactly. Only Current Element indices differed in 147 four-worker files.
+- The four-worker PIB run took 481.81 s. Both JSON files passed the M01
+  structural and hit-fraction checks. Frame 1 sampled 7.51281% over 1,390,000
+  throws with 230 groups. Frame 2 sampled 7.66% over 30,000 throws with
+  1,420 groups, above the measured M01 group range. Its largest group had
+  17 sites. Five three-site groups exceeded the reported maximum volume
+  by up to 3.27%. The known empty-bond message persisted. Both sampling
+  stages use independent random seeds and adaptive stopping. This single
+  trial cannot establish equivalence or a timing trend.
+
+Use the M02 comparison commands with m03 in place of m02. The repeated
+timing matrix remains scheduled for M10.

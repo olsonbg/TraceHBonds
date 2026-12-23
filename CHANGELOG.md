@@ -12,3 +12,6 @@
   variability and warnings in the [M01 report](TESTING.md#m01-results).
 - Replaced CMake source discovery with an explicit list of the same 28
   translation units in their existing link order.
+- Extracted TraceHBonds command-line parsing, validation and calculation
+  summaries into [CommandLine.cpp](src/CommandLine.cpp). Added a
+  [CLI comparison](tests/compare_cli.py) and recorded [M03 checks](TESTING.md#m03-checks).

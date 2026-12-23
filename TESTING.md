@@ -318,3 +318,51 @@ frame fraction was below the M01 one-worker range. The short four-worker
 first frame produced 1,372 groups, above the M01 range, with only 14 sites
 in the largest group. Sampling and group-volume estimation are stochastic.
 Single trials do not establish a timing trend or statistical equivalence.
+
+## M05 checks
+
+The declaration block moved verbatim. Compare the [layout reports](tests/molecular_layout.cpp)
+on the same toolchain from the repository root. Use a fresh directory.
+
+```bash
+(
+  set -e
+  work=$(mktemp -d build/layout.XXXXXX)
+  git show b8f755f:src/ListOfHBonds.h > "$work/before.h"
+  for header in before.h MolecularData.h; do
+    c++ -I"$work" -Isrc -DPTHREADS -march=native -O3 -include "$header" \
+      tests/molecular_layout.cpp -o "$work/$header.probe"
+    "$work/$header.probe" > "$work/$header.layout"
+  done
+  diff -u "$work/before.h.layout" "$work/MolecularData.h.layout"
+)
+```
+
+In build/m05 the saved before.h matched b8f755f. Sizes in bytes were PBC 56,
+thbBond 32, thbMolecule 80 and thbAtom 328. All alignments were 8. All 27
+member offsets and both explicit zero defaults matched. Compiling MolecularData.h,
+ReadCarMdf.h, ReadLAMMPS.h and freeVolume.h individually with -DPTHREADS,
+-fsyntax-only and -MMD showed no dependency on ListOfHBonds.h, WorkerThreads.h
+or TraceHBonds.h. The freeVolume.cpp build dependencies also exclude chain
+analysis and workers.
+
+The Linux Release build matched M04-final flags, configuration, link order
+and disassembly. Only the build ID and help timestamp differed. Existing
+warnings persisted. All baseline hashes were verified. Repeat the M04
+comparison commands with m05 replacing both m04-final and m04.
+
+- All 24 CLI and worker checks passed. All 17 focused cases matched status,
+  file sets and bytes. SaveMemory was 1 for temp and 0 for retained and big.
+  Thread counts including main were 2 and 5 for both full workloads.
+- ARC took 79.83 s and 35.35 s with one and four workers. Both found
+  510,452 bonds. All 1,007 single-worker files matched M01 exactly. The
+  four-worker differences were frame order in the paired list, lengths and
+  angles and Current Element indices in 219 chain files. Normalized data matched.
+- PIB passed all four frame checks without volume warnings. The empty-bond
+  diagnostic persisted. One worker took 604.46 s with 1,000,000 and 950,000
+  samples yielding 7.5436% and 7.67411%. The first fraction and second
+  summed group volume (36,110) exceeded the respective M01 one-worker ranges.
+  The larger total sample count gave about 310 s per million within the
+  M01 range. Four workers took 150.06 s with 390,000 and 480,000 samples
+  yielding 7.47103% and 7.64187%. These stochastic trials do not establish
+  statistical equivalence or a performance trend.

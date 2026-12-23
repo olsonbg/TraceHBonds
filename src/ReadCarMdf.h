@@ -13,11 +13,7 @@
 #include <vector>
 #include <math.h>
 #include "OpenFile.h"
-#include "queue.h"
-#include "WorkerThreads.h"
-#include "cpu.h"
-#include "ListOfHBonds.h"
-#include "TraceHBonds.h"
+#include "MolecularData.h"
 
 /**
  * Read Discover CAR or ARC file.

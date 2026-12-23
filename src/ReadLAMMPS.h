@@ -26,11 +26,7 @@
 #include <boost/iostreams/copy.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
 #include <boost/iostreams/filter/bzip2.hpp>
-#include "queue.h"
-#include "WorkerThreads.h"
-#include "cpu.h"
-#include "ListOfHBonds.h"
-#include "TraceHBonds.h"
+#include "MolecularData.h"
 #ifdef USE_LZMA
 #include "lzma.h"
 #endif

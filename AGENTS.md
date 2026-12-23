@@ -14,7 +14,7 @@ untracked user work. Check outstanding approvals before acting.
 - Follow dispatch through `src/main.cpp`, `doArcFile()`, both trajectory
   readers and `MyThread::run()`. LAMMPS dispatches both calculations.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
-- Keep the shared atom, molecule, bond and PBC types in `src/ListOfHBonds.h`
+- Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. Both calculations use retained coordinates.
   Only some hydrogen-bond modes use temporary frame vectors.
 - Preserve one definition of each queue and THB_VERBOSE per process. Keep

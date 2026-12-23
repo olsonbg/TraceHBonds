@@ -1,5 +1,8 @@
 #include "MagicNumber.h"
 #include "ReadCarMdf.h"
+#include "WorkerThreads.h"
+#include "cpu.h"
+#include "MessageDefines.h"
 #include <time.h>
 
 unsigned int toUInt(std::string s)

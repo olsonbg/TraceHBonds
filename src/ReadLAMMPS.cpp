@@ -5,6 +5,8 @@
 #include "OpenFile.h"
 #include "WorkerThreads.h"
 #include "ReadLAMMPS.h"
+#include "cpu.h"
+#include "flags.h"
 
 #define GETLINE_BUF    1023
 

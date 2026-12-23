@@ -8,11 +8,7 @@
 #ifndef _freevolume_h
 #define _freevolume_h
 
-#include "ListOfHBonds.h"
-#include "VectorTypes.h"
-#include "cpu.h"
-#include "queue.h"
-#include "WorkerThreads.h"
+#include "MolecularData.h"
 
 /**
  * Place holder for now

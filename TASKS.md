@@ -46,13 +46,18 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M05 Shared molecular and cell declarations
 
-- [ ] M05 — Separate shared molecular and cell declarations. Preserve
+- [x] M05 — Separate shared molecular and cell declarations. Preserve
   layouts and verify both coordinate-storage paths.
 
-### Remaining milestones
+[M05 validation](TESTING.md#m05-checks)
+
+### M06 Calculation orchestration
 
 - [ ] M06 — Separate topology setup, reader dispatch, completion handling
   and hydrogen-bond postprocessing. Check both readers and all six modes.
+
+### Remaining milestones
+
 - [ ] M07 — Move implementation outside main into one CMake STATIC target.
   Verify TraceHBonds links the archive and passes the baseline matrix.
 - [ ] M08 — Add a free-volume CLI. Compare with TraceHBonds --freevolume.

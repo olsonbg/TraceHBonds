@@ -1,14 +1,15 @@
 # TraceHBonds handoff
 
-M04 is complete on `refactor/split-calculations`. TraceHBonds remains the
-only executable. In main, WorkerPool spans doArcFile and shuts down before
-the options are destroyed. src/WorkerThreads.cpp owns the queues and
-src/flags.cpp defines THB_VERBOSE. Validation still sets verbosity.
+M05 is complete on `refactor/split-calculations`. TraceHBonds remains the
+only executable. [MolecularData.h](src/MolecularData.h) owns PBC, thbBond,
+thbMolecule and thbAtom. HydrogenBond and ListOfHBonds remain in
+[src/ListOfHBonds.h](src/ListOfHBonds.h).
 
-**Next action** — [M05](TASKS.md#m05-shared-molecular-and-cell-declarations)
-separates shared molecular and cell declarations from chain analysis in
-src/ListOfHBonds.h. Preserve layouts and verify retained and temporary
-coordinates. Use a new build directory and retain all prior results.
+**Next action** — [M06](TASKS.md#m06-calculation-orchestration) separates
+topology setup, reader dispatch, completion handling and hydrogen-bond
+postprocessing in doArcFile. Preserve the reader and frame barriers, borrowed
+object lifetimes and duplicate removal before rebuilding iterators. Verify
+both readers and all six hydrogen-bond modes in a fresh build.
 
 ## Decisions and open questions
 
@@ -22,6 +23,14 @@ coordinates. Use a new build directory and retain all prior results.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M05 automated results** — Layouts and default initialization matched.
+Standalone header checks, CLI and worker comparisons, both coordinate paths
+and full ARC and PIB runs passed. See [M05 checks](TESTING.md#m05-checks).
+
+**M05 manual review** — Verified the declaration move, include dependencies,
+worker counts and output differences. Frame ordering varied in threaded ARC.
+PIB sampling varied with no volume warnings. Repeated timings remain for M10.
 
 **M04 automated results** — Both calculations completed with one and four
 workers. Linux thread counts matched the banners plus main. All CLI, worker,
@@ -67,6 +76,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M05 separated shared declarations and added tests/molecular_layout.cpp.
 - M04 extracted worker ownership and moved the verbosity definition out of main.
 - M03 extracted the compatibility CLI and added tests/compare_cli.py.
 - M02 replaced the source glob without changing the compiled source order.

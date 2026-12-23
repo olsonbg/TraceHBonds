@@ -3,12 +3,8 @@
 #include <random>
 #include <algorithm>
 #include "freeVolume.h"
+#include "OutputFormat.h"
 #include "MessageDefines.h"
-
-// #ifdef PTHREADS
-// extern Queue<struct worker_data_s> inQueue;
-// extern Queue<struct worker_data_s> outQueue;
-// #endif
 
 // Save free volume site coordinates to a JSON file.
 void saveFreeVolume(Point Cell,

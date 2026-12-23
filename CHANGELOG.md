@@ -18,3 +18,6 @@
 - Moved thread startup and shutdown into WorkerPool and the verbosity
   definition into src/flags.cpp. Added [worker checks](TESTING.md#m04-checks)
   for early returns and completed work.
+- Separated [molecular and cell declarations](src/MolecularData.h) from
+  chain analysis. Reader and free-volume headers now use them directly.
+  Added [layout and header checks](TESTING.md#m05-checks).

@@ -86,6 +86,35 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 - [ ] M10 — Repeat the full matrix and timings, investigate deviations and
   update user documentation with verified invocations and limitations.
 
+## Free-volume follow-up after M10
+
+These are separate changes outside the executable split. Preserve streaming
+frame processing, worker counts and production sampling. Investigate the PIB
+crashes separately and retain failing cases in regression reports.
+
+- [ ] FV01 — Add `FreeVolume --probe-radius R` (proposed spelling). Document
+  radius in angstroms and preserve 0.75 Å when omitted. Reject missing,
+  malformed, nonfinite and nonpositive values before starting workers.
+  Pass the radius per job through occupancy, grouping, integration and JSON
+  `probe.size`. Keep TraceHBondsLegacy compatible and reject this option in
+  TraceHBonds. Test omitted versus explicit default and at least two other
+  radii with known geometry at one and four workers.
+- [ ] FV02 — Profile sampling, grouping and integration separately. Record
+  sample and distance-check counts, largest group, wall and CPU time and
+  peak memory. Prioritize the most expensive stage first.
+- [ ] FV03 — Replay identical points in a test harness. Cover periodic faces,
+  edges and corners, exact cutoffs, variable probe radii and tiny grids.
+  Require matching decisions, locations, group IDs, membership and volumes.
+- [ ] FV04 — Index atoms per frame in a periodic grid sized from the largest
+  atom radius plus the selected probe radius. Wrap neighbor indices, avoid
+  duplicate cells and retain the existing minimum-image overlap test.
+- [ ] FV05 — Index free sites with the two-probe-radius cutoff. Visit each
+  unordered pair once and preserve traversal order where observable.
+- [ ] FV06 — If profiling warrants it, index sites in the integration box
+  using its existing distance convention. Repeat replay and end-to-end
+  benchmarks at one and four workers for each optimization. Keep changes
+  only with matching results and measured gains.
+
 ## Decisions and deferred work
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible

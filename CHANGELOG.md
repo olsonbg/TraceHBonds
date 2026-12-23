@@ -21,3 +21,6 @@
 - Separated [molecular and cell declarations](src/MolecularData.h) from
   chain analysis. Reader and free-volume headers now use them directly.
   Added [layout and header checks](TESTING.md#m05-checks).
+- Separated topology preparation, trajectory dispatch, frame collection
+  and hydrogen-bond postprocessing in doArcFile. Extended [CLI regression
+  coverage](TESTING.md#m06-checks) to all six modes and three early returns.

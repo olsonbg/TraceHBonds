@@ -1,15 +1,15 @@
 # TraceHBonds handoff
 
-M05 is complete on `refactor/split-calculations`. TraceHBonds remains the
-only executable. [MolecularData.h](src/MolecularData.h) owns PBC, thbBond,
-thbMolecule and thbAtom. HydrogenBond and ListOfHBonds remain in
-[src/ListOfHBonds.h](src/ListOfHBonds.h).
+M06 is complete on `refactor/split-calculations`. TraceHBonds remains the
+only executable. In [TraceHBonds.cpp](src/TraceHBonds.cpp), doArcFile owns
+the topology vectors and coordinates prepareTopology, dispatchReader,
+collectFrames and postprocessHydrogenBonds. The helpers are private to that
+translation unit. The CLI still ignores the coordinator return value.
 
-**Next action** — [M06](TASKS.md#m06-calculation-orchestration) separates
-topology setup, reader dispatch, completion handling and hydrogen-bond
-postprocessing in doArcFile. Preserve the reader and frame barriers, borrowed
-object lifetimes and duplicate removal before rebuilding iterators. Verify
-both readers and all six hydrogen-bond modes in a fresh build.
+**Next action** — [M07](TASKS.md#m07-common-static-library) moves the
+implementation outside main into one CMake STATIC target. Preserve the
+compiler settings and dependency linkage. Check the archive, final executable
+symbols and both calculations against the baseline using a fresh build.
 
 ## Decisions and open questions
 
@@ -23,6 +23,14 @@ both readers and all six hydrogen-bond modes in a fresh build.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M06 automated results** — All 33 CLI comparisons and 17 focused cases
+passed. ARC and PIB completed with one and four workers. See the
+[M06 results](TESTING.md#m06-checks) for output differences and timing.
+
+**M06 manual review** — Reviewed reader and frame completion, storage
+lifetimes, duplicate removal, iterator rebuilding and early returns.
+PIB variability and the earlier threaded ARC discrepancy remain open.
 
 **M05 automated results** — Layouts and default initialization matched.
 Standalone header checks, CLI and worker comparisons, both coordinate paths
@@ -76,6 +84,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M06 separated calculation stages and added mode and early-return tests.
 - M05 separated shared declarations and added tests/molecular_layout.cpp.
 - M04 extracted worker ownership and moved the verbosity definition out of main.
 - M03 extracted the compatibility CLI and added tests/compare_cli.py.

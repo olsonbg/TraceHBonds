@@ -30,68 +30,49 @@ bool deleteAtom( struct thbAtom *atom ) {
 	return true;
 }
 
-int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
-              char *ofPrefix, char *ofSuffix,
-              struct HydrogenBondMatching *match,
-              double rCutoff, double angleCutoff,
-              int NumBins, unsigned int flags)
+namespace {
+
+// Reader and frame jobs borrow these vectors from doArcFile.
+struct Topology
 {
-	HBVec hb;
 	std::vector<struct thbAtom     *> atom;
 	std::vector<struct thbMolecule *> molecules;
 	std::vector<struct thbBond     *> bonds;
-	unsigned int NumFramesInTrajectory = 0;
-
-	// If NEIGHBOR_HIST, SIZE_HIST and FREEVOLUME are not specified, we can try
-	// to save some memory by storing the atom coordinates only as long as we
-	// need them.
-	bool SaveMemory = true;
-	if ( flags&(Flags::NEIGHBOR_HIST|Flags::SIZE_HIST|Flags::FREEVOLUME) )
-		SaveMemory = false;
-
-	VERBOSE_MSG("SaveMemory: " << SaveMemory);
-
-	atom.reserve(50000);
-	DEBUG_MSG("Capacity/size of atom : " << atom.capacity() << "/" << atom.size());
-	// Get Atoms and their connections.
-	if ( fileTrj == NULL ) {
-		if ( !ConnectionsMDF( ifilename, &atom, &molecules, &bonds ) ) {
-			return 1; }
-	} else {
-		if ( !ReadLAMMPSConnections( ifilename, fileMols, &atom, &molecules, &bonds ) ) {
-			VERBOSE_MSG("Failed reading connections from LAMMPS file.");
-			return 1; }
-	}
-
-	// Find the Hydrogens and Acceptors.
 	std::vector<struct thbAtom *> hydrogens;
 	std::vector<struct thbAtom *> acceptors;
-	hydrogens.reserve(atom.size()/2);
-	acceptors.reserve(atom.size()/2);
+};
+
+bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
+                     char *fileMols, HydrogenBondMatching *match, unsigned int flags)
+{
+	topology.atom.reserve(50000);
+	DEBUG_MSG("Capacity/size of atom : " << topology.atom.capacity() << "/" << topology.atom.size());
+	// Get Atoms and their connections.
+	if ( fileTrj == NULL ) {
+		if ( !ConnectionsMDF( ifilename, &topology.atom, &topology.molecules, &topology.bonds ) ) {
+			return false; }
+	} else {
+		if ( !ReadLAMMPSConnections( ifilename, fileMols, &topology.atom, &topology.molecules, &topology.bonds ) ) {
+			VERBOSE_MSG("Failed reading connections from LAMMPS file.");
+			return false; }
+	}
+
+	topology.hydrogens.reserve(topology.atom.size()/2);
+	topology.acceptors.reserve(topology.atom.size()/2);
 
 	VERBOSE_MSG("");
 
 	// Do not need to get hydrogen bond elements if only calculating free
 	// volume.
 	if ( (flags&(Flags::FREEVOLUME)) == 0)
-		getHydrogenBondElements( &atom, &hydrogens, &acceptors, match );
+		getHydrogenBondElements( &topology.atom, &topology.hydrogens, &topology.acceptors, match );
+	return true;
+}
 
-	if ( (flags & (Flags::LIFETIME|Flags::SIZE_HIST|Flags::NEIGHBOR_HIST|Flags::LENGTHS|Flags::ANGLES|Flags::LIST|Flags::FREEVOLUME)) == 0 )
-	{
-		VERBOSE_MSG("All calculation done. Ending.");
-		DeleteVectorPointers( atom ); atom.clear();
-		return(0);
-	}
-
-	VERBOSE_MSG("Max Distance (A): " << rCutoff);
-	VERBOSE_MSG("Min Angle  (deg): " << angleCutoff);
-	VERBOSE_MSG("");
-
-	struct PBC *Cell;
-	Cell = new struct PBC;
-
-	// Get Atom positions and cell dimensions for each frame.
 #ifdef PTHREADS
+void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTrj,
+                    double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags)
+{
 	struct worker_data_s wd;
 
 	if ( fileTrj == NULL ) {
@@ -105,9 +86,9 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 
 	wd.jobnum      = 1;
 	wd.num_threads = NumberOfCPUs();
-	wd.atom        = &atom;
-	wd.hydrogens   = &hydrogens;
-	wd.acceptors   = &acceptors;
+	wd.atom        = &topology.atom;
+	wd.hydrogens   = &topology.hydrogens;
+	wd.acceptors   = &topology.acceptors;
 	wd.Cell        = Cell;
 	wd.rCutoff     = rCutoff;
 	wd.angleCutoff = angleCutoff;
@@ -115,8 +96,12 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 	wd.flags       = flags;
 
 	inQueue.push(wd);
+}
 
-	// Get the result back from the worker threads.
+// The reader reports the frame count. Frame results can arrive before that report.
+void collectFrames(HBVec &hb)
+{
+	unsigned int NumFramesInTrajectory = 0;
 	unsigned int FramesProcessed=0;
 	time_t timer = time(NULL);
 	while ( 1 )
@@ -173,31 +158,18 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 			if ( FramesProcessed == NumFramesInTrajectory )
 				break;
 		}
-		
 		if ( wdOut.jobtype == THREAD_JOB_FAILURE )
 			 break;
 	}
 	VERBOSE_MSG("");
-#else
-	PositionsCAR( ifilename, &atom, Cell, SaveMemory );
-#endif //PTHREADS
+}
+#endif
 
-	NumFramesInTrajectory = Cell->frames;
-
-	if ( hb.size() == 0 )
-	{
-		BRIEF_MSG("No hydrogen bonds found.");
-
-		//Cleanup
-		delete Cell;
-		DeleteVectorPointers( bonds ); bonds.clear();
-		DeleteVectorPointers( molecules ); molecules.clear();
-		DeleteVectorPointers( atom ); atom.clear();
-		DeleteVectorPointers( hb ); hb.clear();
-
-		return(1);
-	}
-
+void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
+                              std::vector<thbMolecule *> &molecules,
+                              char *ofPrefix, char *ofSuffix, int NumBins, unsigned int flags)
+{
+	const unsigned int NumFramesInTrajectory = Cell->frames;
 	DEBUG_MSG("\tCapacity/size of hb: " << hb.capacity() << "/" << hb.size());
 	if ( hb.size() != hb.capacity() )
 		HBVec(hb).swap(hb);
@@ -345,15 +317,68 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 		//Cleanup
 		DeleteVectorPointers( HBStrings ); HBStrings.clear();
 	}
+}
+
+} // namespace
+
+int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
+              char *ofPrefix, char *ofSuffix,
+              struct HydrogenBondMatching *match,
+              double rCutoff, double angleCutoff,
+              int NumBins, unsigned int flags)
+{
+	HBVec hb;
+	Topology topology;
+
+	// If NEIGHBOR_HIST, SIZE_HIST and FREEVOLUME are not specified, we can try
+	// to save some memory by storing the atom coordinates only as long as we
+	// need them.
+	bool SaveMemory = true;
+	if ( flags&(Flags::NEIGHBOR_HIST|Flags::SIZE_HIST|Flags::FREEVOLUME) )
+		SaveMemory = false;
+
+	VERBOSE_MSG("SaveMemory: " << SaveMemory);
+
+	if ( !prepareTopology(topology, ifilename, fileTrj, fileMols, match, flags) )
+		return 1;
+
+	if ( (flags & (Flags::LIFETIME|Flags::SIZE_HIST|Flags::NEIGHBOR_HIST|Flags::LENGTHS|Flags::ANGLES|Flags::LIST|Flags::FREEVOLUME)) == 0 )
+	{
+		VERBOSE_MSG("All calculation done. Ending.");
+		DeleteVectorPointers( topology.atom ); topology.atom.clear();
+		return(0);
+	}
+
+	VERBOSE_MSG("Max Distance (A): " << rCutoff);
+	VERBOSE_MSG("Min Angle  (deg): " << angleCutoff);
+	VERBOSE_MSG("");
+
+	struct PBC *Cell;
+	Cell = new struct PBC;
+
+	// Get Atom positions and cell dimensions for each frame.
+#ifdef PTHREADS
+	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags);
+	collectFrames(hb);
+#else
+	PositionsCAR( ifilename, &topology.atom, Cell, SaveMemory );
+#endif //PTHREADS
+
+	// Free-volume jobs write their own output and leave hb empty.
+	const bool empty = hb.empty();
+	if ( empty )
+		BRIEF_MSG("No hydrogen bonds found.");
+	else
+		postprocessHydrogenBonds(hb, Cell, topology.molecules, ofPrefix, ofSuffix, NumBins, flags);
 
 	//Cleanup
 	delete Cell;
-	DeleteVectorPointers( bonds ); bonds.clear();
-	DeleteVectorPointers( molecules ); molecules.clear();
-	DeleteVectorPointers( atom ); atom.clear();
+	DeleteVectorPointers( topology.bonds ); topology.bonds.clear();
+	DeleteVectorPointers( topology.molecules ); topology.molecules.clear();
+	DeleteVectorPointers( topology.atom ); topology.atom.clear();
 	DeleteVectorPointers( hb ); hb.clear();
 
-	return(0);
+	return empty ? 1 : 0;
 }
 
 /*
@@ -395,5 +420,3 @@ TrajectoryIndexIterator( HBVecIter *TrjIdx_iter, HBVec *hb)
 	}
 	TrjIdx_iter->at(curIdx).end = hb->end();
 }
-
-

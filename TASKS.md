@@ -53,13 +53,18 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M06 Calculation orchestration
 
-- [ ] M06 — Separate topology setup, reader dispatch, completion handling
+- [x] M06 — Separate topology setup, reader dispatch, completion handling
   and hydrogen-bond postprocessing. Check both readers and all six modes.
 
-### Remaining milestones
+[M06 validation](TESTING.md#m06-checks)
+
+### M07 Common static library
 
 - [ ] M07 — Move implementation outside main into one CMake STATIC target.
   Verify TraceHBonds links the archive and passes the baseline matrix.
+
+### Remaining milestones
+
 - [ ] M08 — Add a free-volume CLI. Compare with TraceHBonds --freevolume.
 - [ ] M09 — Add a hydrogen-bond CLI. Compare individual modes, --all and
   output modifiers. Verify all three executables link the same library.

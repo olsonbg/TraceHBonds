@@ -71,4 +71,35 @@ if __name__ == "__main__":
             banner = f"Starting {workers} threads.".encode()
             if after["stdout"].splitlines().count(banner) != 1 or before != after:
                 sys.exit(f"Worker startup or output differs with {workers} workers for {args}")
-    print(f"Matched {len(invalid) + len(valid)} CLI cases and {2 * len(worker_cases)} worker cases")
+    # Check each output branch independently, including the coordinate policy.
+    modes = {
+        "lifetime": {"hb-lifetimes.dat"},
+        "lengths": {"hb-lengths.dat"},
+        "angles": {"hb-angles.dat"},
+        "list": {"hb-list.dat"},
+        "sizehist": {"hb1.dat"},
+        "neighborhist": {"hb-NN-AllFrames.dat", "hb-NN-Combined.dat", "hb-NN-only.dat"},
+    }
+    for mode, files in modes.items():
+        args = ["--verbose", *source, *hb, "-p", "hb", "-s", ".dat",
+                "-r", "2.5", "-a", "90", "--" + mode]
+        before = run(reference, args, 0)
+        after = run(candidate, args, 0)
+        policy = b"SaveMemory: 0" if mode in ("sizehist", "neighborhist") else b"SaveMemory: 1"
+        if before != after or set(after["files"]) != files or policy not in after["stdout"].splitlines():
+            sys.exit(f"Calculation output or coordinate storage differs for {mode}")
+
+    # main currently ignores the coordinator's return value on these paths.
+    early_returns = [
+        ["--verbose", *source, *hb, "-r", "0", "--list", "-p", "empty"],
+        ["--verbose", "-i", "missing.arc", *hb, "--list"],
+        ["--verbose", "-i", "missing.data", "-m", "missing.mols",
+         "-t", "missing.dump", "--freevolume"],
+    ]
+    for args in early_returns:
+        before = run(reference, args, 0)
+        after = run(candidate, args, 0)
+        if before != after or after["files"]:
+            sys.exit(f"Early return differs for {args}")
+    print(f"Matched {len(invalid) + len(valid)} CLI, {2 * len(worker_cases)} worker, "
+          f"{len(modes)} mode and {len(early_returns)} early return cases")

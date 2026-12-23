@@ -366,3 +366,36 @@ comparison commands with m05 replacing both m04-final and m04.
   M01 range. Four workers took 150.06 s with 390,000 and 480,000 samples
   yielding 7.47103% and 7.64187%. These stochastic trials do not establish
   statistical equivalence or a performance trend.
+
+## M06 checks
+
+The separate Linux Release build in build/m06 matched M05 configuration,
+compiler flags and link order. Existing warnings persisted. The M01 input
+and binary checksums passed. Repeat the M04 commands with m06 replacing
+both m04-final and m04. Inspect the validator output for FAILED lines.
+
+- All 33 CLI comparisons passed. The nine additions compare each of the six
+  individual modes on single-frame ARC, an empty bond result, a missing MDF
+  and a missing LAMMPS molecule file. The last three cases preserve the
+  current zero process exit, diagnostics and absence of output files.
+- All 17 focused cases matched M01 status, filenames and data bytes.
+  Temporary and retained ARC each found 496 bonds. The two-frame LAMMPS
+  BigTest found 4,539. Both full workloads showed two and five OS threads
+  including main for one and four workers respectively.
+- Full ARC --all took 79.72 s and 34.43 s with one and four workers.
+  Each found 510,452 bonds. The 1,007 single-worker files matched exactly.
+  Four-worker differences were confined to Current Element indices in
+  182 chain files. The M01 missing bond did not recur.
+- Both PIB runs completed two frames with retained coordinates. All four
+  JSON files passed structural and hit-fraction checks. No volume warnings
+  appeared. Both runs still printed the empty-bond message.
+
+| Workers | Wall seconds | Frame 1 samples | Fraction (%) | Frame 2 samples | Fraction (%) |
+|---|---:|---:|---:|---:|---:|
+| 1 | 292.24 | 480,000 | 7.51062 | 580,000 | 7.61086 |
+| 4 | 392.87 | 270,000 | 7.46148 | 1,170,000 | 7.62803 |
+
+The one-worker second-frame fraction was below the M01 one-worker minimum
+of 7.62892%. Sampling varies across runs. The M04 one-worker second frame
+also fell below that range. These single trials establish neither statistical
+equivalence nor a performance trend. Repeated trials remain scheduled for M10.

@@ -2,5 +2,5 @@
 
 int main(int argc, char *argv[])
 {
-	return RunCommandLine(argc, argv, CommandLineMode::Combined);
+	return RunCommandLine(argc, argv, CommandLineMode::HydrogenBonds);
 }

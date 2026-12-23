@@ -40,7 +40,8 @@ void HelpOption(const char *v1, const char *v2, const char *text);
  * Show help
  *
  * \param[in] callname  Name of this program as called from the command line.
+ * \param[in] hydrogenOnly  Show dedicated hydrogen-bond usage and example.
  */
-void Help(char *callname);
+void Help(char *callname, bool hydrogenOnly);
 
 #endif

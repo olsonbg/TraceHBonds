@@ -75,6 +75,13 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		if (c == -1)
 			break;
 
+		if (mode == CommandLineMode::HydrogenBonds && c == 0 &&
+		    long_options[option_index].val == (int)Flags::FREEVOLUME)
+		{
+			std::cerr << "TraceHBonds does not support --freevolume. Use FreeVolume instead.\n";
+			return EXIT_FAILURE;
+		}
+
 		if (mode == CommandLineMode::FreeVolume &&
 		    !FreeVolumeOption(c, option_index < 0 ? nullptr : &long_options[option_index]))
 		{
@@ -133,7 +140,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				if (mode == CommandLineMode::FreeVolume)
 					FreeVolumeHelp();
 				else
-					Help(argv[0]);
+					Help(argv[0], mode == CommandLineMode::HydrogenBonds);
 				return(1);
 		}
 	}
@@ -156,18 +163,26 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 	return EXIT_SUCCESS;
 }
 
-int ValidateCommandLine(char *programName, const CommandLineOptions &options)
+int ValidateCommandLine(char *programName, const CommandLineOptions &options, CommandLineMode mode)
 {
+	const bool hydrogenOnly = mode == CommandLineMode::HydrogenBonds;
+	if (hydrogenOnly && !(options.flags & Flags::ALL))
+	{
+		std::cerr << "Select at least one hydrogen-bond mode: --lifetime, --lengths, "
+		             "--angles, --list, --sizehist, --neighborhist or --all.\n";
+		return EXIT_FAILURE;
+	}
+
 	// Free volume skips hydrogen and acceptor matching even with mixed flags.
 	if ( (options.flags & Flags::FREEVOLUME) == 0 )
 	{
 		if ( options.match.Hydrogens.size() == 0 ) {
-			Help(programName);
+			Help(programName, hydrogenOnly);
 			BRIEF_MSG("\nError: Must specify at least one type of Hydrogen.");
 			return EXIT_FAILURE;
 		}
 		if ( options.match.Acceptors.size() == 0 ) {
-			Help(programName);
+			Help(programName, hydrogenOnly);
 			BRIEF_MSG("\nError: Must specify at least one type of Acceptor.");
 			return EXIT_FAILURE;
 		}
@@ -177,28 +192,28 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options)
 
 	if ( (options.fileData == NULL) )
 	{
-		Help(programName);
+		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: Must specify an input file.");
 		return EXIT_FAILURE;
 	}
 
 	if ( (options.fileTrj != NULL) && (options.fileMols == NULL) )
 	{
-		Help(programName);
+		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: When specifying a trajectory file, must also specify a molecule file.");
 		return EXIT_FAILURE;
 	}
 
 	if ( (options.fileMols != NULL) && (options.fileTrj == NULL) )
 	{
-		Help(programName);
+		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: When specifying a molecule file, must also specify an trajectory file.");
 		return EXIT_FAILURE;
 	}
 
 	if ( (options.flags & Flags::SIZE_HIST) && (options.ofPrefix == NULL) )
 	{
-		Help(programName);
+		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: Must specify a prefix for the output file.");
 		return EXIT_FAILURE;
 	}
@@ -225,7 +240,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	int status = ParseCommandLine(argc, argv, options, mode);
 	if (status != EXIT_SUCCESS)
 		return status;
-	status = ValidateCommandLine(argv[0], options);
+	status = ValidateCommandLine(argv[0], options, mode);
 	if (status != EXIT_SUCCESS)
 		return status;
 	PrintCalculationSummary(options);

@@ -73,13 +73,15 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M09 Hydrogen-bond CLI
 
-- [ ] M09 — Rename the combined target to TraceHBondsLegacy and add the
+- [x] M09 — Rename the combined target to TraceHBondsLegacy and add the
   dedicated TraceHBonds in the same change. Keep legacy options and behavior.
   Give TraceHBonds focused help, keep mode selection explicit and reject
   --freevolume with guidance to use FreeVolume. Compare individual modes,
   --all and output modifiers. Verify all three executables link TraceCore.
 
-### Remaining milestones
+[M09 validation](TESTING.md#m09-checks)
+
+### M10 Final validation and migration
 
 - [ ] M10 — Repeat the full matrix and timings, investigate deviations and
   update user documentation with verified invocations and limitations.

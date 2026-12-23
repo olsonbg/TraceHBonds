@@ -91,7 +91,8 @@ selection produced 4,539 bonds in the reference run.
 
 ## Timing
 
-For each executable repeat the same PIB and multi-frame ARC workloads with
+Repeat PIB with FreeVolume and multi-frame ARC with TraceHBonds. Run both
+with TraceHBondsLegacy and the original reference. Use
 SLURM_CPUS_PER_TASK set to 1 and then 4 where resources permit. Verify the
 reported count. Use one warm-up and at least five measured runs per case,
 adding trials for stochastic variation. Alternate reference and candidate.
@@ -446,8 +447,8 @@ establish a timing trend or statistical equivalence. M10 covers repeated trials.
 ## M08 checks
 
 The Linux pthread Release build in build/m08 used the verified baseline
-binary and ten inputs. Run the current archive check with Unix Makefiles,
-GNU ar and LTO-aware nm. Use the M07 revision of that check for M07 alone.
+binary and ten inputs. Use Unix Makefiles, GNU ar and LTO-aware nm.
+For historical builds use the archive check from the corresponding revision.
 
 ```bash
 python3 -B tests/check_archive.py build/m08
@@ -500,3 +501,70 @@ The combined one-worker trial exceeded the M01 maximum of 546.15 s with
 The dedicated one-worker run overlapped brief CLI tests. These single
 runs cannot establish performance or statistical equivalence. Retain the
 warning and timing observations for M10 repeated trials.
+
+## M09 checks
+
+Verified the M01 executable and ten input checksums. Built all three
+executables in build/m09 with CMake Unix Makefiles and the same Linux
+Release flags as M08. Existing compiler warnings persisted.
+
+```bash
+python3 -B tests/check_archive.py build/m09
+python3 -B tests/check_freevolume_cli.py build/m09/src/FreeVolume
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m09/src/TraceHBondsLegacy build/m09/src/TraceHBonds
+```
+
+- All targets linked their own entry object and the same 28-member archive.
+  Link commands matched after normalizing entry and target names. Each
+  process had one main and one definition of each queue and THB_VERBOSE.
+- All 33 legacy comparisons passed with identical argv[0] and normalized
+  compile timestamps. Actual legacy help used the new program name.
+  Both dedicated help forms, five rejection cases and 11 hydrogen-bond
+  output comparisons passed, including all six modes, --all, JSON, POV-Ray,
+  cell placement, bins and repeated acceptors. All 35 FreeVolume CLI cases passed.
+- Both hydrogen-bond programs passed the 17 focused cases. Only the dedicated
+  CLI rejected the no-mode and two ARC free-volume cases. BigTest retained
+  4,539 bonds. Its two dedicated chain files differed only in Current Element
+  indices. Other focused data files matched the baseline exactly.
+- Full runs showed two and five OS threads including main. Each ARC --all
+  run found 510,452 bonds. Both one-worker file sets matched all 1,007
+  reference files byte for byte. At four workers TraceHBonds differed in
+  frame order in three paired lists and Current Element indices in 179
+  chain files. Legacy differed only in 174 chain files' indices.
+
+| Program | ARC wall s (1 / 4 workers) | PIB wall s (1 / 4 workers) |
+|---|---:|---:|
+| TraceHBonds | 79.62 / 34.07 | — |
+| TraceHBondsLegacy | 76.71 / 32.96 | 349.66 / 65.53 |
+| FreeVolume | — | 206.29 / 204.19 |
+
+All eight PIB files passed cell, probe, coordinate, group, finite volume and
+hit-fraction checks. Each run printed the existing empty-bond diagnostic.
+
+| Program | Workers | Samples (frames 1 / 2) | Fractions (%) | Groups | Summed volumes (rounded) |
+|---|---:|---|---|---|---|
+| TraceHBondsLegacy | 1 | 100,000 / 1,130,000 | 7.57000 / 7.65354 | 1,595 / 281 | 10,487 / 37,267 |
+| TraceHBondsLegacy | 4 | 230,000 / 290,000 | 7.50087 / 7.61034 | 994 / 787 | 18,774 / 21,816 |
+| FreeVolume | 1 | 240,000 / 620,000 | 7.60167 / 7.66581 | 943 / 406 | 19,486 / 31,134 |
+| FreeVolume | 4 | 430,000 / 720,000 | 7.55209 / 7.64931 | 514 / 389 | 26,125 / 32,616 |
+
+The largest deviation from pooled M01 hit fractions was 0.093 percentage
+points. Both one-worker first frames stopped earlier than any measured
+one-worker M01 trial and had more groups. Both legacy runs and one-worker
+FreeVolume each logged one Maximum Possible warning, up to 0.71% excess.
+Four-worker legacy and one-worker FreeVolume ran below M01 wall-time
+ranges. Their sample counts of 520,000 and 860,000 were below the
+corresponding M01 medians of 1,380,000 and 1,060,000.
+Single runs with differing sample counts cannot determine a speed change.
+
+To recheck the local run artifacts, inspect the validator output for FAILED
+and compare each single-worker ARC directory to the baseline.
+
+```bash
+python3 -B build/m09/validate.py arc
+python3 -B build/m09-legacy/validate.py arc pib
+python3 -B build/m09-fv/validate.py pib
+for dir in build/m09 build/m09-legacy; do
+  diff -qr -x command -x metrics.json -x stdout.log -x stderr.log -x threads.txt build/baseline/arc1-0 "$dir/arc1-0"
+done
+```

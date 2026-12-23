@@ -12,7 +12,7 @@ List implementation sources in TRACE_CORE_SOURCES in
 [src/CMakeLists.txt](src/CMakeLists.txt). Keep each main function in its
 executable target and link that target privately to TraceCore. Declare
 external libraries on TraceCore so CMake passes them to consumers.
-Reconfigure after source changes and run the [archive check](TESTING.md#m08-checks).
+Reconfigure after source changes and run the [archive check](TESTING.md#m09-checks).
 
 Check Boost.Iostreams, Threads and optional BZip2, LibLZMA and ZLIB discovery
 in the configure output and effective compiler flags. Linux pthread builds
@@ -27,7 +27,7 @@ and record skipped checks in [project status](PROJECT_STATUS.md).
 
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.
-  Check stderr, stdout and the expected file set. Both entry points call
+  Check stderr, stdout and the expected file set. All three entry points call
   RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp), which preserves
   the original behavior of ignoring the coordinator return value.
 - For unexpected worker counts inspect SLURM_CPUS_PER_TASK, then

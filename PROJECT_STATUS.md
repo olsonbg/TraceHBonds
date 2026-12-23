@@ -1,14 +1,14 @@
 # TraceHBonds handoff
 
-M08 is complete on `refactor/split-calculations`. The combined TraceHBonds
-and dedicated FreeVolume link TraceCore. Their entry points in src/main.cpp
-and src/freeVolumeMain.cpp select a mode for RunCommandLine in
+M09 is complete on `refactor/split-calculations`. TraceHBonds (main.cpp),
+TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
+link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — In [M09](TASKS.md#m09-hydrogen-bond-cli), rename the
-combined target to TraceHBondsLegacy and introduce the dedicated TraceHBonds
-in the same change. Compare legacy behavior with the tagged reference.
-Keep all three entry points linked to TraceCore.
+**Next action** — [M10](TASKS.md#m10-final-validation-and-migration) covers
+the full regression matrix, repeated timings and verified migration guide.
+Check storage before starting trials. About 6.5 GB remained after M09.
+Preserve earlier results and use separate output directories.
 
 ## Decisions and open questions
 
@@ -19,12 +19,23 @@ Keep all three entry points linked to TraceCore.
   input and verbosity options and reject conflicting flags with guidance.
   FreeVolume requires -i, -m and -t because only LAMMPS dispatches free
   volume. It accepts --freevolume and uses fixed output filenames. The
-  dedicated TraceHBonds will reject --freevolume and keep modes explicit.
+  dedicated TraceHBonds rejects --freevolume and requires an explicit mode.
   M10 covers migration documentation and repeated timing for all three.
 - Keep baseline outputs local. Establish variability before setting numerical
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M09 automated results** — Verified all three targets, 33 legacy, 18
+hydrogen-bond and 35 free-volume CLI cases, both sets of 17 focused cases
+and all full workloads at one and four workers. See [M09 checks](TESTING.md#m09-checks)
+for results in build/m09, build/m09-legacy and build/m09-fv.
+
+**M09 manual review** — Checked compile and link settings, actual help,
+worker counts, ARC differences and PIB warnings. Three group-volume
+warnings reached at most 0.71% excess. Some sample fractions and timings
+fell outside measured M01 ranges. Keep monitoring in M10. The earlier
+threaded ARC discrepancy did not recur.
 
 **M08 automated results** — Both linkage checks, 35 dedicated option cases,
 33 compatibility comparisons, 17 focused cases and the full ARC and PIB
@@ -104,6 +115,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M09 renamed the combined CLI to TraceHBondsLegacy and added the dedicated TraceHBonds.
 - M08 added FreeVolume and tests/check_freevolume_cli.py alongside TraceHBonds.
 - M07 introduced TraceCore and added tests/check_archive.py.
 - M06 separated calculation stages and added mode and early-return tests.

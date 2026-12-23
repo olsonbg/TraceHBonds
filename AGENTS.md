@@ -11,8 +11,10 @@ untracked user work. Check outstanding approvals before acting.
 - Keep TraceHBonds usable at each step. Preserve CMake, the current compiler
   dialect and flags, algorithms, precision, random sampling and worker behavior.
   Keep fixes separate from extraction.
-- Follow dispatch through `src/main.cpp`, `doArcFile()`, both trajectory
-  readers and `MyThread::run()`. LAMMPS dispatches both calculations.
+- Keep TraceHBonds (src/main.cpp), TraceHBondsLegacy (src/legacyMain.cpp)
+  and FreeVolume (src/freeVolumeMain.cpp) linked to TraceCore. Follow
+  dispatch through RunCommandLine(), doArcFile(), both trajectory readers
+  and MyThread::run(). LAMMPS dispatches both calculations.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. Both calculations use retained coordinates.

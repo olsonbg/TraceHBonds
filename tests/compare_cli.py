@@ -23,9 +23,9 @@ def run(binary, args, expected, workers=1):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("Usage: compare_cli.py REFERENCE CANDIDATE")
-    reference, candidate = map(Path.resolve, map(Path, sys.argv[1:]))
+    if len(sys.argv) not in (3, 4):
+        sys.exit("Usage: compare_cli.py REFERENCE COMBINED [HYDROGEN_BONDS]")
+    reference, candidate = map(Path.resolve, map(Path, sys.argv[1:3]))
     root = Path(__file__).resolve().parents[1]
     build = root / "build"
     arc = root / "datafiles/KnownGoodResults/data/D4out-NPT331-singleframe.arc.xz"
@@ -103,3 +103,39 @@ if __name__ == "__main__":
             sys.exit(f"Early return differs for {args}")
     print(f"Matched {len(invalid) + len(valid)} CLI, {2 * len(worker_cases)} worker, "
           f"{len(modes)} mode and {len(early_returns)} early return cases")
+
+    if len(sys.argv) == 4:
+        dedicated = Path(sys.argv[3]).resolve()
+        for arg in ("-h", "--help"):
+            result = run(dedicated, [arg], 1)
+            help_text = result["stderr"]
+            if (result["files"] or b"--freevolume" in help_text
+                    or any(word not in help_text for word in
+                           (b"--molecules", b"EXAMPLE:", b"--all", b"<mode>"))):
+                sys.exit("Unexpected hydrogen-bond help")
+
+        for args, message in [
+            ([], b"Select at least one"),
+            (["--json", "--incell"], b"Select at least one"),
+            (["--freevolume"], b"Use FreeVolume"),
+            (["--all", "--freevolume"], b"Use FreeVolume"),
+            (["--freevolume", "--list"], b"Use FreeVolume"),
+        ]:
+            result = run(dedicated, ["--verbose", *source, *hb, *args], 1)
+            if (result["files"] or b"Starting " in result["stdout"]
+                    or message not in result["stderr"]):
+                sys.exit(f"Unexpected dedicated CLI response for {args}")
+
+        base = ["--verbose", *source, *hb, "-p", "hb", "-s", ".dat",
+                "-r", "2.5", "-a", "90"]
+        selections = [["--" + name] for name in modes] + [
+            ["--all"], ["--sizehist", "--json"], ["--sizehist", "--povray"],
+            ["--sizehist", "--json", "--jsonall", "--incell", "--bins", "20"],
+            ["--lengths", "--angles", "--list", "-A", "o2h", "--brief"],
+        ]
+        for selection in selections:
+            args = [*base, *selection]
+            expected = run(reference, args, 0)
+            if not expected["files"] or run(dedicated, args, 0) != expected:
+                sys.exit(f"Dedicated hydrogen-bond output differs for {selection}")
+        print(f"Verified dedicated help, five rejected cases and {len(selections)} output comparisons")

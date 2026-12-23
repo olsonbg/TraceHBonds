@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Renamed the combined executable to TraceHBondsLegacy. TraceHBonds now
+  requires an explicit hydrogen-bond calculation and directs --freevolume
+  users to FreeVolume. See [script migration](README.md#free-volume).
+
 - Preserved existing changes to CMake, worker-count detection, free-volume
   grouping and volume estimation, and Blender visualization in the local
   checkpoint `pre-split-baseline` (`2fb1d1a`).

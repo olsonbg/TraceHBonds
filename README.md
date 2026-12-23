@@ -8,8 +8,9 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 
 ![Hydrogen bond strings, colored by chain length](/images/HydrogenBondStringsB.png?raw=true "Hydrogen Bond strings")
 
-For LAMMPS trajectories, TraceHBonds can also estimate
-[free volume](#free-volume) using a probe and Monte Carlo sampling.
+Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
+[free volume](#free-volume) estimates from LAMMPS trajectories.
+`TraceHBondsLegacy` retains the original combined command line.
 
 Developers can start with the [project handoff](PROJECT_STATUS.md),
 [roadmap](TASKS.md), [testing guide](TESTING.md) and
@@ -47,6 +48,7 @@ cmake -DCMAKE_BUILD_TYPE=release ..
 make
 src/TraceHBonds --help
 src/FreeVolume --help
+src/TraceHBondsLegacy --help
 ```
 
 To generate the documentation as html, which will be available at
@@ -64,8 +66,12 @@ cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> .
 
 # Usage
 
-The following examples assume TraceHBonds is on PATH. For hydrogen-bond
-analysis with a Discover ARC file and matching MDF file, use
+The examples assume the executables are on PATH. With `TraceHBonds`, select
+one or more of `--lifetime`, `--lengths`, `--angles`, `--list`, `--sizehist`
+and `--neighborhist`, or use `--all` for all six. Output modifiers alone
+do not select a calculation.
+
+For a Discover ARC file and matching MDF file, use
 
 ```bash
 TraceHBonds --input molecule.arc -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
@@ -90,8 +96,12 @@ FreeVolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory
 `FreeVolume` requires all three inputs. It accepts their long forms
 `--input`, `--molecules` and `--trajectory`, plus `--verbose`, `--brief`
 and an optional `--freevolume`. It rejects hydrogen-bond options, including
-output prefixes and suffixes. Existing `TraceHBonds --freevolume` commands
-still work with the combined executable.
+output prefixes and suffixes.
+
+**Migrating scripts** — Replace `TraceHBonds --freevolume` with `FreeVolume`
+and keep the three input options. To preserve the original parser, including
+mixed options, change only the executable name to `TraceHBondsLegacy` and
+keep `--freevolume`. The dedicated `TraceHBonds` rejects that option.
 
 The current implementation assumes the five PIB atom types and radii in
 [src/freeVolume.cpp](src/freeVolume.cpp) and a probe radius of 0.75.
@@ -138,7 +148,6 @@ command line.
 |[sizehist](#sizehist)          <a name="sizehist-t"></a>    |            |               | no        | Save hydrogen bond strings and histograms. |
 |[neighborhist](#neighborhist)  <a name="neighborhist-t"></a>|            |               | no        | Save neighbor length lists. |
 |all                                                         |            |               | no        | Run all six hydrogen-bond calculations. |
-|[freevolume](#free-volume) | | | no | Estimate free volume from a LAMMPS trajectory. |
 |help                                                        |   h        |               | no        | This help screen |
 
 # Input

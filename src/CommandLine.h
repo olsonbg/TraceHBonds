@@ -3,7 +3,7 @@
 
 #include "TraceHBonds.h"
 
-enum class CommandLineMode { Combined, FreeVolume };
+enum class CommandLineMode { Combined, FreeVolume, HydrogenBonds };
 
 int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
 
@@ -24,7 +24,7 @@ struct CommandLineOptions
 
 // Parse once at startup with fresh options. getopt_long uses process-wide state.
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode);
-int ValidateCommandLine(char *programName, const CommandLineOptions &options);
+int ValidateCommandLine(char *programName, const CommandLineOptions &options, CommandLineMode mode);
 void PrintCalculationSummary(const CommandLineOptions &options);
 
 #endif

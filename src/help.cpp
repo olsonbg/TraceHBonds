@@ -71,7 +71,7 @@ void HelpOption(const char *v1, const char *v2, const char *text)
 	std::cerr << "\n";
 }
 
-void Help(char *name)
+void Help(char *name, bool hydrogenOnly)
 {
 	std::cerr << "\n" << name << " Version ";
 	std::cerr << TraceHBonds_VERSION_MAJOR << ".";
@@ -83,18 +83,28 @@ void Help(char *name)
 	const char *usage = "-i <file> [-t <file> -m <file>] -p <prefix> -s <suffix> -r <distance cutoff> -a <angle cutoff> -H <hydrogen forcefield> -A <acceptor forcefield> [-b <number>] [--verbose] [--brief] [--povray] [--lifetime] [--lengths] [--angles] [--list] [--sizehist] [--neighborhist] [--json] [--jsonall] [--incell] [--all]";
 	std::string USAGE = name;
 	USAGE += " ";
-	USAGE += usage;
+	USAGE += hydrogenOnly
+	         ? "-i <file> [-t <trajectory> -m <molecules>] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]"
+	         : usage;
 	HelpOption(USAGE.c_str(),
 	           NULL,
 	           NULL);
+	if (hydrogenOnly)
+	{
+		HelpIndented("Select one or more of --lifetime, --lengths, --angles, --list, --sizehist and --neighborhist, or use --all for all six.", 8, 76);
+		std::cerr << "\nEXAMPLE:\n";
+		HelpIndented("TraceHBonds -i molecule.arc -p HBonds -s .dat -r 2.5 -a 90 -H h1o -A o2h --list", 8, 76);
+		std::cerr << "\n";
+	}
 	std::cerr << "OPTIONS:" << "\n";
 	HelpOption("--input <file>",
 	           "-i <file>",
-	           "The archive file generated from Discover (without .arc), or the LAMMPS data file with the extension. ");
+	           hydrogenOnly ? "The Discover ARC file or LAMMPS data file, including the extension."
+	                        : "The archive file generated from Discover (without .arc), or the LAMMPS data file with the extension. ");
 	HelpOption("--trajectory <file>",
 	           "-t <file>",
 	           "The trajectory file generated from LAMMPS. ");
-	HelpOption("--molecule <file>",
+	HelpOption(hydrogenOnly ? "--molecules <file>" : "--molecule <file>",
 	           "-m <file>",
 	           "The molecule file used for defining molecules in LAMMPS data file. ");
 	HelpOption("--outprefix <prefix>",

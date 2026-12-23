@@ -1,0 +1,42 @@
+"""Exercise FreeVolume option handling without starting workers or reading data."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def check(binary, args, expected):
+    with tempfile.TemporaryDirectory(dir=binary.parent.parent) as work:
+        result = subprocess.run([binary, *args], cwd=work, capture_output=True,
+                                text=True, timeout=10)
+        output = result.stdout + result.stderr
+        if (result.returncode != 1 or any(Path(work).iterdir()) or "Starting " in output
+                or any(word not in output for word in expected)):
+            sys.exit(f"Unexpected result for {args} (exit {result.returncode})\n{output}")
+        return output
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: check_freevolume_cli.py PATH_TO_FREEVOLUME")
+    binary = Path(sys.argv[1]).resolve()
+    flags = "povray lifetime lengths angles sizehist neighborhist json incell jsonall all list"
+    values = dict(outprefix="p", outsuffix="s", bins="b", rcutoff="r",
+                  anglecutoff="a", hydrogen="H", acceptor="A")
+    usage = ["Usage: FreeVolume", "--input", "--molecules", "--trajectory",
+             "--verbose", "--brief", "--freevolume", "Example:"]
+    for help_arg in ("--help", "-h"):
+        output = check(binary, [help_arg], usage)
+        if any("--" + name in output for name in [*flags.split(), *values]):
+            sys.exit("FreeVolume help includes hydrogen-bond options")
+    inputs = ["-i", "data", "-m", "mols", "-t", "dump"]
+    for args in ([], inputs[:2], inputs[2:], inputs[:4], inputs[:2] + inputs[4:],
+                 [*inputs, "extra"], ["--unknown"], ["--input"]):
+        check(binary, args, usage)
+    conflicts = [["--" + name] for name in flags.split()]
+    for name, short in values.items():
+        conflicts.extend([["--" + name, "1"], ["-" + short, "1"]])
+    for args in conflicts:
+        check(binary, ["--verbose", *inputs, "--freevolume", *args],
+              [args[0], "does not support", "TraceHBonds"])
+    print(f"Verified FreeVolume help, input errors and {len(conflicts)} conflicting options")

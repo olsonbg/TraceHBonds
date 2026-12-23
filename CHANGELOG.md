@@ -27,3 +27,6 @@
 - Moved the 28 implementation translation units into the TraceCore static
   library. TraceHBonds links that archive from main.cpp. Added a
   [linkage regression check](tests/check_archive.py).
+- Added the dedicated FreeVolume executable alongside the combined TraceHBonds.
+  Both use TraceCore and the same worker lifecycle. Added [FreeVolume usage](README.md#free-volume)
+  and [option checks](tests/check_freevolume_cli.py).

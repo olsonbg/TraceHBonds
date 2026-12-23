@@ -2,8 +2,31 @@
 #include <getopt.h>
 #include "CommandLine.h"
 #include "help.h"
+#include "WorkerThreads.h"
 
-int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options)
+static void FreeVolumeHelp()
+{
+	std::cout << "Usage: FreeVolume -i DATA -m MOLECULES -t TRAJECTORY [options]\n"
+	             "  -i, --input FILE        LAMMPS data file\n"
+	             "  -m, --molecules FILE    Molecule definitions\n"
+	             "  -t, --trajectory FILE   LAMMPS trajectory\n"
+	             "      --freevolume        Optional (already enabled)\n"
+	             "      --verbose           Show progress\n"
+	             "      --brief             Disable verbose output\n"
+	             "  -h, --help              Show this help\n"
+	             "Writes fv-FreeVolume1.json, fv-FreeVolume2.json, ... in the current directory.\n"
+	             "Example: FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz\n";
+}
+
+static bool FreeVolumeOption(int c, const option *entry)
+{
+	if (c == 0)
+		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
+		       entry->val == (int)Flags::FREEVOLUME;
+	return c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
+}
+
+int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
 {
 	int flag[(unsigned int)Flags::COUNT] = {};
 	struct option long_options[] =
@@ -43,7 +66,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options)
 	while(1)
 	{
 		/* getopt_long stores the option index here. */
-		int option_index = 0;
+		int option_index = -1;
 
 		c = getopt_long (argc, argv, "i:t:m:p:s:f:l:b:r:a:H:A:h",
 		                 long_options, &option_index);
@@ -51,6 +74,18 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options)
 		/* Detect the end of the options. */
 		if (c == -1)
 			break;
+
+		if (mode == CommandLineMode::FreeVolume &&
+		    !FreeVolumeOption(c, option_index < 0 ? nullptr : &long_options[option_index]))
+		{
+			std::cerr << "FreeVolume does not support ";
+			if (option_index >= 0)
+				std::cerr << "--" << long_options[option_index].name;
+			else
+				std::cerr << "-" << (char)c;
+			std::cerr << ". For hydrogen-bond options use TraceHBonds.\n";
+			return EXIT_FAILURE;
+		}
 
 		switch (c)
 		{
@@ -95,9 +130,24 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options)
 			case 'h':
 			case '?':
 			default:
-				Help(argv[0]);
+				if (mode == CommandLineMode::FreeVolume)
+					FreeVolumeHelp();
+				else
+					Help(argv[0]);
 				return(1);
 		}
+	}
+
+	if (mode == CommandLineMode::FreeVolume)
+	{
+		if (!options.fileData || !options.fileTrj || !options.fileMols || optind != argc)
+		{
+			std::cerr << "FreeVolume requires LAMMPS input (-i), molecules (-m) "
+			             "and trajectory (-t) with no positional arguments.\n";
+			FreeVolumeHelp();
+			return EXIT_FAILURE;
+		}
+		options.flags = (unsigned int)Flags::FREEVOLUME;
 	}
 
 	for ( unsigned int i=0; i < (unsigned int)Flags::COUNT; i++ ) {
@@ -167,4 +217,28 @@ void PrintCalculationSummary(const CommandLineOptions &options)
 	if ( flags & Flags::LIST)          VERBOSE_MSG("\tHydrogen bond list");
 	if ( flags & Flags::FREEVOLUME)    VERBOSE_MSG("\tFree Volume Measurement");
 	VERBOSE_MSG("\t--------------------\n");
+}
+
+int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
+{
+	CommandLineOptions options;
+	int status = ParseCommandLine(argc, argv, options, mode);
+	if (status != EXIT_SUCCESS)
+		return status;
+	status = ValidateCommandLine(argv[0], options);
+	if (status != EXIT_SUCCESS)
+		return status;
+	PrintCalculationSummary(options);
+
+#ifdef PTHREADS
+	WorkerPool workers(options.flags);
+#endif
+
+	doArcFile(options.fileData, options.fileTrj, options.fileMols,
+	          options.ofPrefix, options.ofSuffix,
+	          &options.match,
+	          options.rCutoff, options.angleCutoff,
+	          options.NumBins, options.flags);
+
+	return(0);
 }

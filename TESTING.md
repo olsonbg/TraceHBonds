@@ -442,3 +442,61 @@ The one-worker first-frame estimate slightly exceeded the M01 one-worker
 maximum of 7.52326%. The four-worker second frame had 268 groups versus
 the M01 measured minimum of 270. These stochastic observations do not
 establish a timing trend or statistical equivalence. M10 covers repeated trials.
+
+## M08 checks
+
+The Linux pthread Release build in build/m08 used the verified baseline
+binary and ten inputs. Run the current archive check with Unix Makefiles,
+GNU ar and LTO-aware nm. Use the M07 revision of that check for M07 alone.
+
+```bash
+python3 -B tests/check_archive.py build/m08
+python3 -B tests/check_freevolume_cli.py build/m08/src/FreeVolume
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m08/src/TraceHBonds
+diff -qr -x command -x metrics.json -x stdout.log -x stderr.log -x threads.txt build/baseline/arc1-0 build/m08/arc1-0
+python3 -B build/m08/validate.py arc pib
+python3 -B build/m08-fv/validate.py pib
+```
+
+The last three commands use local run artifacts. Repeat the PIB command
+above in separate directories with each binary and SLURM_CPUS_PER_TASK
+set to 1 and 4. Keep --verbose for hit counts. For FreeVolume omit
+--freevolume at one worker. At four workers use the long input options
+and --brief --verbose --freevolume. Inspect the validator for FAILED lines.
+
+- Each binary linked its own entry object and the same 28-member TraceCore
+  archive. Symbol checks passed. Compile flags matched M07 after build path
+  normalization. Existing build warnings persisted. Full runs used two and
+  five OS threads including main.
+- FreeVolume passed both help forms, eight input/error cases and 25 option
+  conflicts. Like the combined program, it returns 1 for help.
+  All 33 compatibility comparisons and 17 focused cases passed. Focused
+  data files matched exactly, including the 4,539-bond BigTest case.
+- ARC --all took 78.11 s and 34.52 s at one and four workers respectively.
+  Both produced 510,452 bonds. All 1,007 one-worker files matched M01
+  exactly. The four-worker run differed only in frame order across the
+  three paired lists and Current Element indices in 184 chain files.
+- All eight PIB files passed cell, probe, group, coordinate, finite volume
+  and hit-fraction checks. All four runs printed the empty-bond diagnostic.
+
+| CLI | Workers | Wall s | Samples (frames 1 / 2) | Fractions (%) | Groups | Summed volumes (rounded) |
+|---|---:|---:|---|---|---|---|
+| FreeVolume | 1 | 486.30 | 280,000 / 1,100,000 | 7.51036 / 7.61436 | 828 / 299 | 21,326 / 36,922 |
+| TraceHBonds | 1 | 636.67 | 1,350,000 / 650,000 | 7.49304 / 7.67385 | 224 / 415 | 39,228 / 31,325 |
+| FreeVolume | 4 | 202.88 | 40,000 / 730,000 | 7.54000 / 7.65918 | 1,596 / 346 | 4,813 / 32,722 |
+| TraceHBonds | 4 | 250.56 | 910,000 / 490,000 | 7.55286 / 7.71918 | 282 / 499 | 34,832 / 26,971 |
+
+The M01 measured trials pooled across worker counts gave 7.50936% and
+7.63368% by total hits divided by total samples. M08 fractions differed
+from those estimates by at most 0.086 percentage points. Some individual
+values fell outside worker-specific M01 ranges. The short 40,000-sample
+frame had 1,596 groups, the largest with only 23 sites. Its three Maximum
+Possible warnings involved 3, 7 and 5 sites. The largest excess was 4.81%
+(9.26037 versus 8.83573), above the M01 observation. The unchanged
+groupBox estimator samples these volumes separately from hit counting.
+
+The combined one-worker trial exceeded the M01 maximum of 546.15 s with
+2,000,000 samples versus at most 1,650,000 in those measured trials.
+The dedicated one-worker run overlapped brief CLI tests. These single
+runs cannot establish performance or statistical equivalence. Retain the
+warning and timing observations for M10 repeated trials.

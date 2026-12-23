@@ -67,20 +67,29 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M08 Free-volume CLI
 
-- [ ] M08 — Add a free-volume CLI. Compare with TraceHBonds --freevolume.
+- [x] M08 — Add FreeVolume and compare with TraceHBonds --freevolume.
+
+[M08 validation](TESTING.md#m08-checks)
+
+### M09 Hydrogen-bond CLI
+
+- [ ] M09 — Rename the combined target to TraceHBondsLegacy and add the
+  dedicated TraceHBonds in the same change. Keep legacy options and behavior.
+  Give TraceHBonds focused help, keep mode selection explicit and reject
+  --freevolume with guidance to use FreeVolume. Compare individual modes,
+  --all and output modifiers. Verify all three executables link TraceCore.
 
 ### Remaining milestones
 
-- [ ] M09 — Add a hydrogen-bond CLI. Compare individual modes, --all and
-  output modifiers. Verify all three executables link the same library.
 - [ ] M10 — Repeat the full matrix and timings, investigate deviations and
   update user documentation with verified invocations and limitations.
 
-## Proposed and deferred
+## Decisions and deferred work
 
-M07 uses TraceCore for the library. FreeVolume and HydrogenBonds remain
-proposed names. Decide how the dedicated CLIs handle conflicting options
-before M08.
+Both dedicated CLIs share input and verbosity options. Reject incompatible
+options with a nonzero exit and direct users to the appropriate executable.
+Keep free-volume filenames fixed through M10. Document migration and verify
+all three executables in M10.
 
 Track separately the retained-coordinate concurrency risk, temporary LAMMPS
 ID indexing, lifetime frame-zero assumptions, unused free-volume HB allocations,

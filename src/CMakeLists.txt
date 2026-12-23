@@ -31,6 +31,8 @@ set(TRACE_CORE_SOURCES
 ADD_LIBRARY(TraceCore STATIC ${TRACE_CORE_SOURCES})
 ADD_EXECUTABLE(TraceHBonds main.cpp)
 TARGET_LINK_LIBRARIES(TraceHBonds PRIVATE TraceCore)
+ADD_EXECUTABLE(FreeVolume freeVolumeMain.cpp)
+TARGET_LINK_LIBRARIES(FreeVolume PRIVATE TraceCore)
 
 # Propagate the library dependencies to each executable.
 FIND_PACKAGE( Boost REQUIRED COMPONENTS iostreams REQUIRED )

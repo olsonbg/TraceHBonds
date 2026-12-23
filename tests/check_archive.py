@@ -15,11 +15,12 @@ if __name__ == "__main__":
         sys.exit("Usage: check_archive.py BUILD_DIRECTORY")
     src = Path(sys.argv[1]) / "src"
     archive = src / "libTraceCore.a"
-    executable = src / "TraceHBonds"
-    link = src / "CMakeFiles/TraceHBonds.dir/link.txt"
-    inputs = [Path(arg).name for arg in shlex.split(link.read_text())]
-    if inputs.count(archive.name) != 1 or [x for x in inputs if x.endswith(".o")] != ["main.cpp.o"]:
-        sys.exit(f"Expected only main.cpp.o and one TraceCore archive in {link}")
+    targets = {"TraceHBonds": "main.cpp.o", "FreeVolume": "freeVolumeMain.cpp.o"}
+    for target, entry in targets.items():
+        link = src / "CMakeFiles" / (target + ".dir") / "link.txt"
+        inputs = [Path(arg).name for arg in shlex.split(link.read_text())]
+        if inputs.count(archive.name) != 1 or [x for x in inputs if x.endswith(".o")] != [entry]:
+            sys.exit(f"Expected only {entry} and one TraceCore archive in {link}")
 
     members = subprocess.check_output(["ar", "t", archive], text=True).splitlines()
     if len(set(members)) != len(members):
@@ -28,9 +29,10 @@ if __name__ == "__main__":
         if obj + ".cpp.o" not in members:
             sys.exit(f"Missing {obj} implementation in TraceCore")
 
-    for path, mains in ((archive, 0), (executable, 1)):
+    for path in [archive, *(src / name for name in targets)]:
+        mains = 0 if path == archive else 1
         symbols = definitions(path)
         for name, count in (("main", mains), ("THB_VERBOSE", 1), ("inQueue", 1), ("outQueue", 1)):
             if symbols.count(name) != count:
                 sys.exit(f"{path} defines {name} {symbols.count(name)} times, expected {count}")
-    print(f"Verified {len(members)} archive members, TraceHBonds linkage and shared state")
+    print(f"Verified {len(members)} archive members, TraceHBonds and FreeVolume linkage and shared state")

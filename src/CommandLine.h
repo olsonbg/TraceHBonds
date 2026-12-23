@@ -3,6 +3,10 @@
 
 #include "TraceHBonds.h"
 
+enum class CommandLineMode { Combined, FreeVolume };
+
+int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
+
 struct CommandLineOptions
 {
 	// Paths and output names borrow storage from argv.
@@ -19,7 +23,7 @@ struct CommandLineOptions
 };
 
 // Parse once at startup with fresh options. getopt_long uses process-wide state.
-int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options);
+int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode);
 int ValidateCommandLine(char *programName, const CommandLineOptions &options);
 void PrintCalculationSummary(const CommandLineOptions &options);
 

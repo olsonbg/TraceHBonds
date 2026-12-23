@@ -1,28 +1,40 @@
 # TraceHBonds handoff
 
-M07 is complete on `refactor/split-calculations`. The only executable,
-TraceHBonds, compiles main.cpp and links the TraceCore static library.
-The other 28 translation units are in the archive. See the
-[build guidance](MAINTENANCE.md#build-and-routine-checks).
+M08 is complete on `refactor/split-calculations`. The combined TraceHBonds
+and dedicated FreeVolume link TraceCore. Their entry points in src/main.cpp
+and src/freeVolumeMain.cpp select a mode for RunCommandLine in
+[src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Before [M08](TASKS.md#m08-free-volume-cli), settle the
-dedicated executable names and handling of conflicting options. Then add
-the free-volume CLI using TraceCore and compare with TraceHBonds --freevolume.
-Keep the compatibility CLI and prior builds intact.
+**Next action** — In [M09](TASKS.md#m09-hydrogen-bond-cli), rename the
+combined target to TraceHBondsLegacy and introduce the dedicated TraceHBonds
+in the same change. Compare legacy behavior with the tagged reference.
+Keep all three entry points linked to TraceCore.
 
 ## Decisions and open questions
 
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.
-- Retain the compatibility executable and add two CLIs linked to one static
-  library. Preserve the existing build, numerical and threading behavior.
-  M07 uses the proposed TraceCore name. FreeVolume and HydrogenBonds and
-  the dedicated CLI option policies remain open.
+- Keep the legacy CLI intact, including mixed flags. Dedicated CLIs share
+  input and verbosity options and reject conflicting flags with guidance.
+  FreeVolume requires -i, -m and -t because only LAMMPS dispatches free
+  volume. It accepts --freevolume and uses fixed output filenames. The
+  dedicated TraceHBonds will reject --freevolume and keep modes explicit.
+  M10 covers migration documentation and repeated timing for all three.
 - Keep baseline outputs local. Establish variability before setting numerical
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M08 automated results** — Both linkage checks, 35 dedicated option cases,
+33 compatibility comparisons, 17 focused cases and the full ARC and PIB
+checks passed. See [M08 checks](TESTING.md#m08-checks) for the local
+build/m08 and build/m08-fv results.
+
+**M08 manual review** — Checked compiler flags, worker ownership, thread
+counts and sampling logs. Three group-volume warnings occurred on FreeVolume
+at four workers. Combined one-worker PIB exceeded the M01 wall-time range.
+Keep the estimator and earlier threaded ARC discrepancy under observation.
 
 **M07 automated results** — Archive and linkage checks, 33 CLI comparisons,
 17 focused cases and both full workloads at one and four workers passed.
@@ -92,6 +104,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M08 added FreeVolume and tests/check_freevolume_cli.py alongside TraceHBonds.
 - M07 introduced TraceCore and added tests/check_archive.py.
 - M06 separated calculation stages and added mode and early-return tests.
 - M05 separated shared declarations and added tests/molecular_layout.cpp.

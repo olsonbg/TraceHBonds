@@ -46,6 +46,7 @@ cd build
 cmake -DCMAKE_BUILD_TYPE=release ..
 make
 src/TraceHBonds --help
+src/FreeVolume --help
 ```
 
 To generate the documentation as html, which will be available at
@@ -83,8 +84,14 @@ full-style data file, molecule definitions and a trajectory beginning its
 atom columns with `id mol x y z` or `id mol xs ys zs`.
 
 ```bash
-TraceHBonds --freevolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory.lammpstrj
+FreeVolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory.lammpstrj
 ```
+
+`FreeVolume` requires all three inputs. It accepts their long forms
+`--input`, `--molecules` and `--trajectory`, plus `--verbose`, `--brief`
+and an optional `--freevolume`. It rejects hydrogen-bond options, including
+output prefixes and suffixes. Existing `TraceHBonds --freevolume` commands
+still work with the combined executable.
 
 The current implementation assumes the five PIB atom types and radii in
 [src/freeVolume.cpp](src/freeVolume.cpp) and a probe radius of 0.75.

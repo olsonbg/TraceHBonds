@@ -25,13 +25,18 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M02 Explicit source list
 
-- [ ] M02 — Replace the source glob with an explicit list. Compare compiled
+- [x] M02 — Replace the source glob with an explicit list. Compare compiled
   sources, definitions, compiler flags and link dependencies.
 
-### Remaining milestones
+[M02 validation](TESTING.md#m02-checks)
+
+### M03 Command-line parsing
 
 - [ ] M03 — Extract parsing and validation. Compare help, errors, repeated
   matches, formatting and mixed flags. Keep option pointers valid.
+
+### Remaining milestones
+
 - [ ] M04 — Extract thread startup, shutdown and verbosity. Verify worker
   counts and completion with both calculations.
 - [ ] M05 — Separate shared molecular and cell declarations. Preserve

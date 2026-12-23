@@ -8,6 +8,10 @@ Record the compiler and native CPU because CMake enables native optimization
 and LTO. The project leaves the C++ dialect to the toolchain. Preserve its
 extensions, the generated TraceHBondsConfig.h and feature definitions.
 
+When adding or removing a translation unit, update SRC_FILES in
+[src/CMakeLists.txt](src/CMakeLists.txt) and reconfigure. Check the generated
+object list and link order against the intended change.
+
 Check Boost.Iostreams, Threads and optional BZip2, LibLZMA and ZLIB discovery
 in the configure output and effective compiler flags. Linux pthread builds
 are the reference. The serial fallback and Windows cross-build are unverified.

@@ -10,3 +10,5 @@
 - Recorded Release baselines for both calculations at one and four workers.
   Documented a missing bond in one threaded ARC run and free-volume sampling
   variability and warnings in the [M01 report](TESTING.md#m01-results).
+- Replaced CMake source discovery with an explicit list of the same 28
+  translation units in their existing link order.

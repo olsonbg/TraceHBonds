@@ -1,12 +1,12 @@
 # TraceHBonds handoff
 
-M01 is complete on `refactor/split-calculations`. TraceHBonds is still the
-only executable target. No changes to build inputs or algorithms were made.
+M02 is complete on `refactor/split-calculations`. TraceHBonds remains the
+only target executable. Its 28 sources are explicit in src/CMakeLists.txt.
 
-**Next action** — [M02](TASKS.md#m02-explicit-source-list) replaces the glob
-in src/CMakeLists.txt with the same explicit source list. Compare sources,
-flags and link settings in a separate build, then repeat the
-[baseline checks](TESTING.md#m01-results). Preserve build/baseline.
+**Next action** — [M03](TASKS.md#m03-command-line-parsing) extracts argument
+parsing and validation. Preserve option storage lifetimes, repeated matches,
+mixed flags, help and exit behavior. Add new compilation units to the CMake
+list explicitly. Keep build/baseline and build/m02 intact.
 
 ## Decisions and open questions
 
@@ -21,27 +21,33 @@ flags and link settings in a separate build, then repeat the
 
 ## Validation
 
-**Repository checks** — The four-file checkpoint and local tag were verified.
+**M02** — The separate Release build matched the baseline compiler and link
+settings and machine instructions. Single-worker ARC files matched exactly.
+The four-worker comparison matched after normalizing chain indices. Both PIB
+frames passed structural checks with one volume warning. See the
+[M02 checks](TESTING.md#m02-checks) for scope and artifacts.
+
+**M01 repository checks** — The four-file checkpoint and local tag were verified.
 The checkpoint is unsigned because the configured signing key was unavailable.
 Git signing settings were left intact.
 
-**Automated results** — Verified input and executable hashes. The Release
+**M01 automated results** — Verified input and executable hashes. The Release
 build and all timed invocations finished. All six one-worker ARC outputs
 matched exactly. Use `build/baseline/arc1-0` as the reference. Keep
 `arc4-4` as evidence of one missing bond in frame zero. All 24 PIB JSON
 files passed structural checks. See the [M01 report](TESTING.md#m01-results)
 for comparison rules, timing ranges, warnings and artifact locations.
 
-**Manual review** — Inspected worker logs, the missing bond and output diffs.
+**M01 manual review** — Inspected worker logs, the missing bond and output diffs.
 The threaded discrepancy first appears before duplicate removal. Its cause
 is unresolved. The PIB estimates include nine group-volume warnings. Keep
 investigations separate from the extraction. No numerical tolerance was set.
 
-**Pending** — No candidate build yet. Windows, serial fallback and visual
-rendering were outside the Linux baseline. No additional M01 approval is pending.
+**Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
 
+- M02 replaced the source glob without changing the compiled source order.
 - M01 measured the tagged build. The [testing guide](TESTING.md) records
   the procedure and limitations.
 - M00 established the checkpoint and documentation workflow. See the

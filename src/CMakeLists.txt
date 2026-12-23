@@ -1,5 +1,33 @@
-# get all *.cpp files
-file(GLOB SRC_FILES *.cpp)
+set(SRC_FILES
+	Histograms.cpp
+	HydrogenBonds.cpp
+	Lifetime.cpp
+	ListOfHBonds.cpp
+	MagicNumber.cpp
+	OpenFile.cpp
+	Point.cpp
+	ReadCarMdf.cpp
+	ReadLAMMPS.cpp
+	RemoveDuplicates.cpp
+	SimpleMath.cpp
+	Structure.cpp
+	Thread.cpp
+	Trace.cpp
+	TraceHBonds.cpp
+	WorkerThreads.cpp
+	correlation.cpp
+	cpu.cpp
+	deleteVectorPointers.cpp
+	flags.cpp
+	freeVolume.cpp
+	help.cpp
+	main.cpp
+	neighborhist.cpp
+	neighborhistPrint.cpp
+	queue.cpp
+	sizehist.cpp
+	sizehistPrint.cpp
+)
 ADD_EXECUTABLE(TraceHBonds ${SRC_FILES})
 
 # Link the executable to a library.

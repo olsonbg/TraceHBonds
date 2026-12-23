@@ -201,3 +201,38 @@ Group volumes for three or more sites use a separate Monte Carlo estimate.
 Compare sampled fractions separately from summed group volumes. Review sample
 counts and distributions before interpreting timing or numerical changes.
 These observed ranges are descriptive and do not establish pass thresholds.
+
+## M02 checks
+
+The separate Linux Release build in `build/m02` used the M01 commands and
+verified input and baseline binary checksums. The generated configuration
+header, flags.make, DependInfo.cmake and build.make matched after replacing
+only the absolute build directory. The link.txt command matched exactly,
+including 28 objects in order and all libraries. Disassembly matched.
+The only binary differences were the ELF build ID and the help timestamp
+from `__TIME__` in src/help.cpp. Existing compiler warnings persisted.
+
+- All 17 focused cases matched baseline exit statuses, output file sets
+  and data bytes, including BigTest and both ARC storage paths.
+- The full ARC runs recorded 510,452 bonds each. All 1,007 one-worker
+  files matched M01 arc1-0 byte for byte. The four-worker output matched
+  that reference after ignoring the numeric Current Element indices in
+  158 files. The M01 missing bond did not recur in this trial.
+- One four-worker PIB run passed both JSON checks. Frame 1 sampled 7.5408%
+  over 250,000 throws, slightly above the M01 observed maximum of 7.53627%.
+  Frame 2 sampled 7.62952% over 210,000 throws. The log included one
+  Maximum Possible warning and the known empty-bond message. Sampling
+  varies independently and the executable instructions matched M01.
+  This check does not establish statistical equivalence or a timing trend.
+
+Run directories follow the M01 naming scheme. The copied validate.py
+compares ARC files within its own build, so first compare the one-worker
+output against the original. From the repository root, use these checks
+with Bash. Inspect the validator output for FAILED lines.
+
+```bash
+diff -qr -x command -x metrics.json -x stdout.log -x stderr.log build/baseline/arc1-0 build/m02/arc1-0
+python3 -B build/m02/validate.py arc pib
+```
+
+The full repeated timing matrix remains scheduled for M10.

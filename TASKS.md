@@ -99,20 +99,21 @@ crashes separately and retain failing cases in regression reports.
   `probe.size`. Keep TraceHBondsLegacy compatible and reject this option in
   TraceHBonds. Test omitted versus explicit default and at least two other
   radii with known geometry at one and four workers.
-- [ ] FV01b — Require an atom-radius mapping file for every free-volume
-  calculation. Proposed syntax is `--atom-radii FILE`, with one positive
+- [ ] FV01b — Require an atom-radius mapping file for the dedicated
+  FreeVolume executable. Proposed syntax is `--atom-radii FILE`, with one positive
   integer LAMMPS type ID and one finite positive radius in angstroms per
   whitespace-separated row. Radii are independent of the probe radius.
-  Remove the compiled PIB radii and provide the former mapping only as an
-  explicit example file. Never supply a default file or fallback radius.
+  Remove hardcoded radii from the dedicated path. Provide a PIB example
+  file. Never supply a default file or fallback radius to FreeVolume.
   Reject missing, unreadable, empty, malformed or duplicate mappings with
   a nonzero exit. After loading topology, check every distinct AtomTypeID
   used by the dataset and report all missing IDs together before queuing
   trajectory work or writing output. Keep the validated mapping available
-  to workers and use it for the grid cutoff. Apply this requirement to
-  FreeVolume and TraceHBondsLegacy --freevolume, including mixed commands.
-  This deliberately changes legacy free-volume usage after M10. Leave
-  hydrogen-bond runs and help independent of the file. Update help,
+  to workers and use it for the grid cutoff. Preserve TraceHBondsLegacy
+  unchanged wherever possible, including its original PIB radii and CLI.
+  Verify legacy --freevolume runs without a file and that the dedicated
+  path cannot inherit legacy defaults through TraceCore. Keep hydrogen-bond
+  runs and help independent of the mapping file. Update FreeVolume help,
   migration examples and benchmarks. Test full and incomplete coverage,
   invalid values, nonconsecutive IDs, IDs beyond five, and reproduction of
   the previous PIB overlap decisions with the explicit example mapping.

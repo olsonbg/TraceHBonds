@@ -60,12 +60,17 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M07 Common static library
 
-- [ ] M07 — Move implementation outside main into one CMake STATIC target.
+- [x] M07 — Move implementation outside main into one CMake STATIC target.
   Verify TraceHBonds links the archive and passes the baseline matrix.
+
+[M07 validation](TESTING.md#m07-checks)
+
+### M08 Free-volume CLI
+
+- [ ] M08 — Add a free-volume CLI. Compare with TraceHBonds --freevolume.
 
 ### Remaining milestones
 
-- [ ] M08 — Add a free-volume CLI. Compare with TraceHBonds --freevolume.
 - [ ] M09 — Add a hydrogen-bond CLI. Compare individual modes, --all and
   output modifiers. Verify all three executables link the same library.
 - [ ] M10 — Repeat the full matrix and timings, investigate deviations and
@@ -73,8 +78,9 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ## Proposed and deferred
 
-Proposed names are TraceCore, FreeVolume and HydrogenBonds. Decide how the
-dedicated CLIs handle conflicting options before M08.
+M07 uses TraceCore for the library. FreeVolume and HydrogenBonds remain
+proposed names. Decide how the dedicated CLIs handle conflicting options
+before M08.
 
 Track separately the retained-coordinate concurrency risk, temporary LAMMPS
 ID indexing, lifetime frame-zero assumptions, unused free-volume HB allocations,

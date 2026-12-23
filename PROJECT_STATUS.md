@@ -1,15 +1,14 @@
 # TraceHBonds handoff
 
-M06 is complete on `refactor/split-calculations`. TraceHBonds remains the
-only executable. In [TraceHBonds.cpp](src/TraceHBonds.cpp), doArcFile owns
-the topology vectors and coordinates prepareTopology, dispatchReader,
-collectFrames and postprocessHydrogenBonds. The helpers are private to that
-translation unit. The CLI still ignores the coordinator return value.
+M07 is complete on `refactor/split-calculations`. The only executable,
+TraceHBonds, compiles main.cpp and links the TraceCore static library.
+The other 28 translation units are in the archive. See the
+[build guidance](MAINTENANCE.md#build-and-routine-checks).
 
-**Next action** — [M07](TASKS.md#m07-common-static-library) moves the
-implementation outside main into one CMake STATIC target. Preserve the
-compiler settings and dependency linkage. Check the archive, final executable
-symbols and both calculations against the baseline using a fresh build.
+**Next action** — Before [M08](TASKS.md#m08-free-volume-cli), settle the
+dedicated executable names and handling of conflicting options. Then add
+the free-volume CLI using TraceCore and compare with TraceHBonds --freevolume.
+Keep the compatibility CLI and prior builds intact.
 
 ## Decisions and open questions
 
@@ -18,11 +17,20 @@ symbols and both calculations against the baseline using a fresh build.
   The original freevolume branch was left at `921477f`.
 - Retain the compatibility executable and add two CLIs linked to one static
   library. Preserve the existing build, numerical and threading behavior.
-  The proposed target names and dedicated CLI option policies remain open.
+  M07 uses the proposed TraceCore name. FreeVolume and HydrogenBonds and
+  the dedicated CLI option policies remain open.
 - Keep baseline outputs local. Establish variability before setting numerical
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M07 automated results** — Archive and linkage checks, 33 CLI comparisons,
+17 focused cases and both full workloads at one and four workers passed.
+See [M07 checks](TESTING.md#m07-checks) for comparisons and timing.
+
+**M07 manual review** — Verified shared symbols, dependency order and
+thread counts. The external library set was unchanged. PIB variability
+and the earlier threaded ARC discrepancy remain open.
 
 **M06 automated results** — All 33 CLI comparisons and 17 focused cases
 passed. ARC and PIB completed with one and four workers. See the
@@ -84,6 +92,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M07 introduced TraceCore and added tests/check_archive.py.
 - M06 separated calculation stages and added mode and early-return tests.
 - M05 separated shared declarations and added tests/molecular_layout.cpp.
 - M04 extracted worker ownership and moved the verbosity definition out of main.

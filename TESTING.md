@@ -399,3 +399,46 @@ The one-worker second-frame fraction was below the M01 one-worker minimum
 of 7.62892%. Sampling varies across runs. The M04 one-worker second frame
 also fell below that range. These single trials establish neither statistical
 equivalence nor a performance trend. Repeated trials remain scheduled for M10.
+
+## M07 checks
+
+The separate Linux Release build in build/m07 used the verified M01 inputs
+and reference executable. For a pthread build using CMake Unix Makefiles,
+run the [archive check](tests/check_archive.py) with GNU ar and nm available.
+The symbol checks require an unstripped binary and LTO-aware tools.
+
+```bash
+python3 -B tests/check_archive.py build/m07
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m07/src/TraceHBonds
+diff -qr -x command -x metrics.json -x stdout.log -x stderr.log -x threads.txt build/baseline/arc1-0 build/m07/arc1-0
+python3 -B build/m07/validate.py arc pib
+```
+
+The archive check passed. Comparing ar output against M06 link.txt showed
+all 28 non-main objects in their previous relative order. TraceHBonds linked
+only main.cpp.o directly plus libTraceCore.a and external dependencies.
+The archive had no main. The executable had one main. Each had one definition
+of THB_VERBOSE, inQueue and outQueue. Both targets matched the M06 compile
+flags and definitions after accounting for the build path. The generated
+configuration matched. Existing warnings persisted. The ten ELF runtime
+dependencies matched as a set. Boost.Random and Boost.Regex now precede
+the compression libraries in the link command and dynamic dependency list.
+
+- All 33 CLI comparisons and 17 focused cases passed. BigTest retained 4,539
+  bonds. Only Current Element indices in its two chain files differed.
+  Both full workloads showed two and five OS threads including main.
+- ARC --all recorded 510,452 bonds at both worker counts. The 1,007
+  one-worker files matched exactly. Only Current Element indices differed
+  in 98 four-worker files. Wall times were 76.58 s and 33.72 s respectively.
+- PIB passed all four JSON and hit-fraction checks. Neither run logged
+  volume warnings. Both retained the empty-bond diagnostic.
+
+| Workers | Wall seconds | Frame 1 samples | Fraction (%) | Frame 2 samples | Fraction (%) |
+|---|---:|---:|---:|---:|---:|
+| 1 | 326.92 | 1,000,000 | 7.52690 | 230,000 | 7.66043 |
+| 4 | 353.94 | 940,000 | 7.50394 | 1,160,000 | 7.63759 |
+
+The one-worker first-frame estimate slightly exceeded the M01 one-worker
+maximum of 7.52326%. The four-worker second frame had 268 groups versus
+the M01 measured minimum of 270. These stochastic observations do not
+establish a timing trend or statistical equivalence. M10 covers repeated trials.

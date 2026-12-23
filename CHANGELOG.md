@@ -24,3 +24,6 @@
 - Separated topology preparation, trajectory dispatch, frame collection
   and hydrogen-bond postprocessing in doArcFile. Extended [CLI regression
   coverage](TESTING.md#m06-checks) to all six modes and three early returns.
+- Moved the 28 implementation translation units into the TraceCore static
+  library. TraceHBonds links that archive from main.cpp. Added a
+  [linkage regression check](tests/check_archive.py).

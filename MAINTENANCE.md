@@ -1,0 +1,39 @@
+# Maintaining TraceHBonds
+
+## Build and routine checks
+
+See [installation](README.md#installation) and the [baseline procedure](TESTING.md).
+Use separate out-of-source directories under the ignored build directory.
+Record the compiler and native CPU because CMake enables native optimization
+and LTO. The project leaves the C++ dialect to the toolchain. Preserve its
+extensions, the generated TraceHBondsConfig.h and feature definitions.
+
+Check Boost.Iostreams, Threads and optional BZip2, LibLZMA and ZLIB discovery
+in the configure output and effective compiler flags. Linux pthread builds
+are the reference. The serial fallback and Windows cross-build are unverified.
+When Doxygen is detected, the optional docs target builds API documentation.
+
+Before handing off, inspect Git status, staged and unstaged diffs and new
+files. Check Markdown links and anchors, run applicable regression checks
+and record skipped checks in [project status](PROJECT_STATUS.md).
+
+## Troubleshooting
+
+- Missing frames or files can indicate unsupported compression, a missing
+  matching MDF file, a trajectory header mismatch or an unwritable directory.
+  Check stderr, stdout and the expected file set. The main function ignores
+  the coordinator return value.
+- For unexpected worker counts inspect SLURM_CPUS_PER_TASK, then
+  SLURM_CPUS_ON_NODE and Linux affinity. The reader uses the worker pool.
+  If completion stalls, compare frames declared with jobs returned.
+- For free volume verify atom types 1 through 5 and the PIB radius assumptions.
+  The output prefix is fixed. Start each run in a fresh directory.
+
+## Recovery
+
+Inspect `git show --stat pre-split-baseline`. To recover the exact build inputs
+without replacing working files, use `git worktree add --detach ../TraceHBonds-reference pre-split-baseline`
+in an authorized session with an unused sibling path. Point tests to the
+original external datasets. Keep the reference build separate from candidate
+builds. The tag is local and will be absent in other clones unless shared.
+No packaging or release procedure is established in the inspected build files.

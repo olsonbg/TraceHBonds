@@ -8,10 +8,18 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 
 ![Hydrogen bond strings, colored by chain length](/images/HydrogenBondStringsB.png?raw=true "Hydrogen Bond strings")
 
+For LAMMPS trajectories, TraceHBonds can also estimate
+[free volume](#free-volume) using a probe and Monte Carlo sampling.
+
+Developers can start with the [project handoff](PROJECT_STATUS.md),
+[roadmap](TASKS.md), [testing guide](TESTING.md) and
+[maintenance guide](MAINTENANCE.md).
+
 # Contents
 
   * [Installation](#installation)
   * [Usage](#usage)
+      * [Free volume](#free-volume)
   * [Input](#input)
       * [Discover](#discover)
       * [LAMMPS](#lammps)
@@ -26,14 +34,18 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 
 # Installation
 
-To compile the program
+Use CMake 3.10 or later, a C++ compiler, pthreads and Boost.Iostreams.
+For compressed inputs install the corresponding zlib, BZip2 or LibLZMA
+development libraries. Doxygen is optional.
+
+To compile the program in a fresh checkout
 
 ```bash
 mkdir build
 cd build
 cmake -DCMAKE_BUILD_TYPE=release ..
 make
-src/TraceHBonds
+src/TraceHBonds --help
 ```
 
 To generate the documentation as html, which will be available at
@@ -51,7 +63,8 @@ cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> .
 
 # Usage
 
-A typical command line would look like this when using CAR/MDF files:
+The following examples assume TraceHBonds is on PATH. For hydrogen-bond
+analysis with a Discover ARC file and matching MDF file, use
 
 ```bash
 TraceHBonds --input molecule.arc -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
@@ -60,10 +73,33 @@ TraceHBonds --input molecule.arc -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 
 or this when using _LAMMPS_ trajectory files:
 
 ```bash
-TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecule molecule.dat -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
+TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecules molecule.dat -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
 ```
 
-Below is a table of all options available from the command line. The long
+## Free volume
+
+Run from an empty output directory with absolute input paths. Use a LAMMPS
+full-style data file, molecule definitions and a trajectory beginning its
+atom columns with `id mol x y z` or `id mol xs ys zs`.
+
+```bash
+TraceHBonds --freevolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory.lammpstrj
+```
+
+The current implementation assumes the five PIB atom types and radii in
+[src/freeVolume.cpp](src/freeVolume.cpp) and a probe radius of 0.75.
+Verify that mapping before interpreting results. It writes one JSON file
+per frame, starting with `fv-FreeVolume1.json`, containing cell dimensions,
+probe size, fractional free volume and grouped sample locations and volumes.
+Repeated runs vary and can overwrite earlier files. The program may print
+`No hydrogen bonds found.` after producing the files. Check the JSON directly.
+CAR/ARC input does not dispatch free-volume jobs.
+
+## Command-line options
+
+The output naming, cutoff and force-field requirements below apply to
+hydrogen-bond analysis. Free volume uses fixed filenames and skips matching.
+The long
 form options are preceded with `--`, and short form a single `-`. For
 options with both a long and short form, either one may be used on the
 command line.
@@ -72,9 +108,9 @@ command line.
 
 |Long form                                                   | Short form |Option Type    | Required? | Description |
 |:-----------------------------------------------------------|:----------:|:--------------|:---------:|:------------|
-|input                          <a name="input-t"></a>       |   i        | string        | yes       | The archive file generated from _Discover_ (without .arc), or the _LAMMPS_ data file with the extension. |
+|input                          <a name="input-t"></a>       |   i        | string        | yes       | The _Discover_ archive file including its extension, or the _LAMMPS_ data file with the extension. |
 |[trajectory](#trajectory)      <a name="trajectory-t"></a>  |   t        | string        | no        | The trajectory file generated from _LAMMPS_, required when load _LAMMPS_ data. |
-|[molecule](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | The molecule file used for defining molecules in LMMPS data file. |
+|[molecules](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | The molecule file used for defining molecules in LMMPS data file. |
 |outprefix                                                   |   p        | string        | yes       | All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix|
 |outsuffix                                                   |   s        | string        | yes       | All output will have this string as a suffix to the filenames. For example, to save data as 'HBonds1.dat', use `-s .dat` as the suffix|
 |rcutoff                                                     |   r        | real number   | yes       | Set the cutoff length, in angstroms, for the determination of a hydrogen bond (e.g. `-r 2.5`). |
@@ -94,7 +130,8 @@ command line.
 |[list](#list)                  <a name="list-t"></a>        |            |               | no        | Save list of all hydrogen bonds. |
 |[sizehist](#sizehist)          <a name="sizehist-t"></a>    |            |               | no        | Save hydrogen bond strings and histograms. |
 |[neighborhist](#neighborhist)  <a name="neighborhist-t"></a>|            |               | no        | Save neighbor length lists. |
-|all                                                         |            |               | no        | Do all calculations and save all data. |
+|all                                                         |            |               | no        | Run all six hydrogen-bond calculations. |
+|[freevolume](#free-volume) | | | no | Estimate free volume from a LAMMPS trajectory. |
 |help                                                        |   h        |               | no        | This help screen |
 
 # Input
@@ -139,7 +176,7 @@ trajectory file. The trajectory file must be saved by a dump custom or
 custom/gz command with atom attributes starting with 'id mol x y z', any
 other atom attribute may follow.
 
-### <a name="molecule"></a>Molecule (--molecule)
+### <a name="molecule"></a>Molecule (--molecules)
 
 The [--molecule](#molecule-t) option is used when loading _LAMMPS_ trajectory
 and data files, and loads a file that defines which atoms belong to which

@@ -7,3 +7,6 @@
   checkpoint `pre-split-baseline` (`2fb1d1a`).
 - Added the project handoff, executable split roadmap, testing and maintenance
   guides, agent instructions and current free-volume usage notes.
+- Recorded Release baselines for both calculations at one and four workers.
+  Documented a missing bond in one threaded ARC run and free-volume sampling
+  variability and warnings in the [M01 report](TESTING.md#m01-results).

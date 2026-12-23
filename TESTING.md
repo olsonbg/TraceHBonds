@@ -1,7 +1,7 @@
 # Regression and timing plan
 
-These are proposed Linux checks for [M01](TASKS.md#m01-baseline). They have
-not been run. Obtain approval before configuring, compiling or executing.
+The [M01 results](#m01-results) cover the current Linux reference.
+Use a separate directory for each [subsequent milestone](TASKS.md).
 The repository has no registered CTest suite. Travis describes compilation only.
 
 ## Reference
@@ -16,9 +16,10 @@ git rev-parse --short pre-split-baseline
 git diff pre-split-baseline -- CMakeLists.txt config src docs
 ROOT="$PWD"
 DATA="$ROOT/datafiles"
-mkdir build/baseline
-(cd build/baseline && cmake -DCMAKE_BUILD_TYPE=Release ../.. && cmake --build .)
-EXE="$ROOT/build/baseline/src/TraceHBonds"
+mkdir -p build
+workbuild=$(mktemp -d "$ROOT/build/recheck.XXXXXX") || exit 1
+(cd "$workbuild" && cmake -DCMAKE_BUILD_TYPE=Release ../.. && cmake --build . --parallel 4) || exit 1
+EXE="$workbuild/src/TraceHBonds"
 export SLURM_CPUS_PER_TASK=4
 ```
 
@@ -30,7 +31,7 @@ approved fixtures. Never write into input or historical result directories.
 
 ## Focused cases
 
-Use Bash and GNU time. Each invocation creates a unique working directory
+Use Bash and GNU time where installed. M01 used the Python fallback below. Each invocation creates a unique working directory
 and records logs, status and timing alongside the generated files.
 
 ```bash
@@ -61,8 +62,8 @@ run_trace_case -i "$big/S0002.data" -m "$big/Large-molecules.txt" \
 ```
 
 The PIB gzip file has two scaled-coordinate frames. The similarly named
-PIB XZ dump uses an unsupported column layout. Confirm the proposed BigTest
-force-field selection finds bonds before adopting it as a reference.
+PIB XZ dump uses an unsupported column layout. The BigTest
+selection produced 4,539 bonds in the reference run.
 
 ## Broader checks and acceptance
 
@@ -96,3 +97,107 @@ reported count. Use one warm-up and at least five measured runs per case,
 adding trials for stochastic variation. Alternate reference and candidate.
 Report medians and spread of wall time, CPU time and peak RSS with sample
 counts for free volume. Keep verbosity and output storage consistent.
+
+## M01 results
+
+The local Release build at `build/baseline/src/TraceHBonds` used the source
+of `pre-split-baseline` (2fb1d1a) after the documentation commit ef10a34.
+The build inputs matched the tag. The ten inputs and executable passed
+SHA-256 verification. Run these checks from the repository root.
+
+```bash
+sha256sum -c build/baseline/inputs.sha256
+(cd build/baseline && sha256sum -c binary.sha256)
+```
+
+The host was Linux x86-64, Core i5-8400, CPUs 0–5. CMake 4.3.6 and GCC
+16.2.1 used the default C++ dialect, native optimization, O3, automatic
+LTO, NDEBUG and pthreads. Boost 1.91.0, BZip2 1.0.8, LibLZMA 5.8.4
+and zlib 1.4 were detected. Configure warned about CMP0167. Compilation
+warned about the sizehistPrint guard, ignored remove_if results and a
+possible string overread in LAMMPS processing.
+
+### Local evidence
+
+The ignored `build/baseline/` directory holds environment.txt, configure.log,
+build.log, CMakeCache.txt, src/CMakeFiles/TraceHBonds.dir/{flags.make,link.txt},
+checksums, series.log and arc-validation.log. Each run has its command,
+stdout.log, stderr.log, metrics.json and outputs. Directory names combine
+arc or pib, the requested worker count and the trial number. Trial 0 was
+the warm-up. The ARC warm-ups overlapped the PIB warm-up. Measured trials
+1–5 ran sequentially, alternating worker counts, with verbose logging.
+
+GNU time was unavailable. The local measure.py used time.monotonic() around
+process launch and os.wait4(), recording exit status, ru_utime, ru_stime and
+ru_maxrss in KiB. The local series.py assumes unused run names. Do not rerun
+it over the reference. To inspect saved files use
+`python3 -B build/baseline/validate.py arc pib`. Read FAILED lines even if
+the helper exits zero. It omits failed comparisons from its timing summary.
+The table includes all five measured invocations per row, including arc4-4.
+
+### Timings
+
+Median and [minimum, maximum] for the full 1,000-frame ARC --all case
+and two-frame gzip PIB case. CPU is user plus system time. No trial timed out.
+
+| Case | Workers | Wall seconds | CPU seconds | Peak RSS MiB |
+|---|---:|---:|---:|---:|
+| ARC | 1 | 80.05 [79.57, 81.27] | 78.99 [78.74, 79.28] | 387.03 [386.82, 387.16] |
+| ARC | 4 | 34.27 [33.62, 35.31] | 79.46 [78.17, 80.58] | 393.84 [392.02, 395.39] |
+| PIB | 1 | 278.59 [266.23, 546.15] | 276.36 [264.01, 541.08] | 49.94 [37.70, 106.58] |
+| PIB | 4 | 332.87 [106.32, 556.91] | 392.88 [110.29, 605.76] | 75.06 [30.77, 118.01] |
+
+### Hydrogen-bond comparisons
+
+All six one-worker runs matched across 1,007 files with 510,452 bonds.
+For a fresh one-worker full ARC output directory, check the file manifest
+using Bash and GNU sha256sum. The expected digest is
+`089eea23036286a213fd55ee38095ba4af3ff3e63a9c75e95f7a2ac8a4c3f743`.
+
+```bash
+(export LC_ALL=C; sha256sum HBonds*.dat | sha256sum)
+```
+
+Five of six four-worker runs matched after regrouping paired list, length
+and angle rows by frame and ignoring only the numeric Current Element index
+in chain files. Trace merges chains in completion order. Historical lifetime
+and neighbor tables matched the single-worker files byte for byte.
+
+**Exception** — arc4-4 exited zero but recorded 558,919 candidates instead
+of 558,920 and 510,451 final bonds. The sole missing row was frame 0,
+Molecule2 O1347–H1852 to Molecule10 O186, length 1.814 and angle 115.016.
+Neighbor tables and lifetimes changed too. The reader appends to coordinate
+vectors while workers can read them. This is a possible cause only. Flag
+any recurrence and retain the exact single-worker comparison.
+
+Focused runs temp and retained exercised both storage paths. Individual
+lengths, angles, list and histogram files matched their combined runs.
+The single-frame lifetime file has only its header. Repeating -A o2h changed
+496 bonds to 509. BigTest yielded 2,276 and 2,263 bonds. Both JSON structure
+and chain files parsed, and the POV-Ray header was inspected. Help and missing
+hydrogen arguments exited 1. No calculation, ARC --freevolume and ARC mixed
+--all --freevolume exited zero without calculation files.
+
+### Free-volume comparisons
+
+Both frames in all 12 invocations passed checks for cell, probe, finite
+in-cell coordinates, group counts, nonnegative finite volumes and agreement
+between hit fractions and JSON. All runs ended with the misleading empty
+hydrogen-bond message. The table lists measured sample counts in thousands,
+in trial order, and observed ranges across those five trials.
+
+| Workers | Frame | Samples × 1,000 | Sampled fraction (%) | Groups | Summed group volume (rounded) |
+|---|---:|---|---|---|---|
+| 1 | 1 | 810, 610, 460, 1500, 860 | 7.47506–7.52326 | 245–546 | 27,068–40,035 |
+| 1 | 2 | 650, 370, 560, 150, 200 | 7.62892–7.73933 | 397–1343 | 14,444–31,468 |
+| 4 | 1 | 500, 440, 1100, 1560, 20 | 7.36000–7.53627 | 213–1069 | 2,470–40,724 |
+| 4 | 2 | 1260, 20, 280, 230, 740 | 7.39000–7.65698 | 270–1055 | 2,478–38,617 |
+
+Two frames stopped at 20,000 samples with only eight sites in their largest
+group. The largest group observed in a longer trial had 115,550 sites.
+The program printed nine Maximum Possible warnings across seven runs.
+The largest excess was about 2.14% for a five-site group in pib1-5.
+Group volumes for three or more sites use a separate Monte Carlo estimate.
+Compare sampled fractions separately from summed group volumes. Review sample
+counts and distributions before interpreting timing or numerical changes.
+These observed ranges are descriptive and do not establish pass thresholds.

@@ -9,20 +9,27 @@ Investigate unexplained differences before advancing.
 
 ## M01 Baseline
 
-- [ ] After approval, verify the tag and required input files. Record source,
+- [x] After approval, verify the tag and required input files. Record source,
   compiler, dependencies, flags, CPU affinity and worker counts. Build a
   fresh Release reference in an unused directory.
-- [ ] Capture files, logs and exit codes for PIB free volume and both
+- [x] Capture files, logs and exit codes for PIB free volume and both
   hydrogen-bond input formats. Exercise temporary and retained coordinates.
-- [ ] Repeat both calculations at one and multiple workers. Record numerical
+- [x] Repeat both calculations at one and multiple workers. Record numerical
   variation, output ordering, wall time, CPU time and peak memory. Identify
   failed or skipped cases and document comparison rules and artifact paths
   in the handoff. A zero exit code alone is insufficient.
 
+Results and known deviations are in the [M01 report](TESTING.md#m01-results).
+
 ## Extraction
+
+### M02 Explicit source list
 
 - [ ] M02 — Replace the source glob with an explicit list. Compare compiled
   sources, definitions, compiler flags and link dependencies.
+
+### Remaining milestones
+
 - [ ] M03 — Extract parsing and validation. Compare help, errors, repeated
   matches, formatting and mixed flags. Keep option pointers valid.
 - [ ] M04 — Extract thread startup, shutdown and verbosity. Verify worker

@@ -4,7 +4,7 @@
  * \brief Defines inQueue and outQueue
  */
 #include "queue.h"
-#include "Thread.h"
+#include "cpu.h"
 #include "WorkerThreads.h"
 
 #ifdef PTHREADS
@@ -20,6 +20,49 @@ Queue<struct worker_data_s> inQueue;
  * Queue of completed jobs.
  */
 Queue<struct worker_data_s> outQueue;
+
+WorkerPool::WorkerPool(unsigned int optionsFlags) : flags(optionsFlags)
+{
+	VERBOSE_MSG("Starting " << NumberOfCPUs() << " threads.");
+
+	for (unsigned int j=0; j != NumberOfCPUs(); ++j)
+	{
+		// Setup and start a thread.
+		threads.push_back( new MyThread() );
+		threads.at(j)->start();
+	}
+}
+
+WorkerPool::~WorkerPool()
+{
+	// Tell the threads to exit.
+	// Use a dummy worker_data_s. All that matters is the jobtype. The other
+	// parameters are set just to avoid 'uninitialize parameter' warning by
+	// the compiler.
+	struct worker_data_s wd;
+	wd.jobtype = THREAD_JOB_EXIT;
+	wd.jobnum  = 0;
+	wd.flags = flags;
+	wd.hydrogens = NULL;
+	wd.acceptors = NULL;
+	wd.hb = NULL;
+	wd.TrjIdx = 0;
+	wd.num_threads = NumberOfCPUs();
+	wd.rCutoff = 0.0;
+	wd.angleCutoff = 0.0;
+
+	for (unsigned int j=0; j != NumberOfCPUs(); ++j) {
+		inQueue.push(wd); }
+
+	// Wait for the threads to return.
+	for (unsigned int j=0; j != NumberOfCPUs(); ++j) {
+		threads.at(j)->join(); }
+
+	while ( !threads.empty() ) {
+		delete threads.back();
+		threads.pop_back();
+	}
+}
 
 void *MyThread::run()
 {

@@ -272,3 +272,49 @@ python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m03/src/Tra
 
 Use the M02 comparison commands with m03 in place of m02. The repeated
 timing matrix remains scheduled for M10.
+
+## M04 checks
+
+The Linux Release builds used verified M01 inputs and executable. The M03
+configuration, flags and link order were preserved. The runs in `build/m04`
+used the initial build. Renaming a constructor parameter removed a shadowing
+warning in `build/m04-final`. Disassembly matched and binary differences
+were confined to the build ID and help timestamp. Existing warnings remain.
+The final binary had one definition each of THB_VERBOSE, inQueue and outQueue.
+
+The CLI comparison now includes four worker cases. At one and four workers
+it checks the startup banner, timeout, exit, streams and files on both a
+no-calculation return and a single ARC frame. All 24 cases passed on the
+final build. The M04 measure.py also sampled /proc/PID/task half a second
+after launch for the four full runs. Each threads.txt recorded the expected
+two or five threads including main. All runs completed with the requested
+worker counts.
+
+```bash
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m04-final/src/TraceHBonds
+diff -qr -x command -x metrics.json -x stdout.log -x stderr.log -x threads.txt build/baseline/arc1-0 build/m04/arc1-0
+python3 -B build/m04/validate.py arc pib
+```
+
+Check for FAILED lines as in M01. The 17 focused cases matched exit codes,
+filenames and bytes after ignoring only numeric Current Element indices in
+the two BigTest chain files. BigTest retained 4,539 bonds. Both full ARC
+runs had 510,452 bonds. All 1,007 one-worker files matched exactly. Only
+chain indices differed in 185 four-worker files. Wall times were 81.13 s
+and 34.12 s respectively. The one-worker run overlapped the final rebuild.
+
+Both PIB runs passed both frame checks. Neither logged volume warnings.
+Both retained the empty-bond diagnostic.
+
+| Workers | Wall seconds | Frame 1 samples | Fraction (%) | Frame 2 samples | Fraction (%) |
+|---|---:|---:|---:|---:|---:|
+| 1 | 625.85 | 780,000 | 7.49295 | 1,320,000 | 7.59197 |
+| 4 | 436.31 | 30,000 | 7.44 | 1,300,000 | 7.61215 |
+
+The single-worker run exceeded the M01 wall-time range with 2.10 million
+samples versus at most 1.65 million in M01 at one worker. Its 298 seconds
+per million samples fell within the measured 263–331 range. Its second
+frame fraction was below the M01 one-worker range. The short four-worker
+first frame produced 1,372 groups, above the M01 range, with only 14 sites
+in the largest group. Sampling and group-volume estimation are stochastic.
+Single trials do not establish a timing trend or statistical equivalence.

@@ -7,12 +7,12 @@ import sys
 import tempfile
 
 
-def run(binary, args, expected):
+def run(binary, args, expected, workers=1):
     with tempfile.TemporaryDirectory(dir=build) as work:
         # Give both programs the same argv[0] to preserve help line wrapping.
         result = subprocess.run(
             ["TraceHBonds", *args], executable=binary, cwd=work,
-            env=dict(os.environ, SLURM_CPUS_PER_TASK="1"),
+            env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
             capture_output=True, timeout=30)
         if result.returncode != expected:
             raise SystemExit(f"{binary} {args} exited {result.returncode}, expected {expected}")
@@ -58,4 +58,17 @@ if __name__ == "__main__":
             for key in before:
                 if before[key] != after[key]:
                     sys.exit(f"{key} differs for {args}")
-    print(f"Matched {len(invalid) + len(valid)} CLI cases")
+    # Exercise shutdown after an early return and after a queued frame.
+    worker_cases = [
+        ["--verbose", *source, *hb],
+        ["--verbose", *source, *hb, "-p", "hb", "-s", ".dat",
+         "-r", "2.5", "-a", "90", "--list"],
+    ]
+    for workers in (1, 4):
+        for args in worker_cases:
+            before = run(reference, args, 0, workers)
+            after = run(candidate, args, 0, workers)
+            banner = f"Starting {workers} threads.".encode()
+            if after["stdout"].splitlines().count(banner) != 1 or before != after:
+                sys.exit(f"Worker startup or output differs with {workers} workers for {args}")
+    print(f"Matched {len(invalid) + len(valid)} CLI cases and {2 * len(worker_cases)} worker cases")

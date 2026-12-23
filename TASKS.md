@@ -39,13 +39,18 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M04 Worker lifecycle
 
-- [ ] M04 — Extract thread startup, shutdown and verbosity. Verify worker
+- [x] M04 — Extract thread startup, shutdown and verbosity. Verify worker
   counts and completion with both calculations.
 
-### Remaining milestones
+[M04 validation](TESTING.md#m04-checks)
+
+### M05 Shared molecular and cell declarations
 
 - [ ] M05 — Separate shared molecular and cell declarations. Preserve
   layouts and verify both coordinate-storage paths.
+
+### Remaining milestones
+
 - [ ] M06 — Separate topology setup, reader dispatch, completion handling
   and hydrogen-bond postprocessing. Check both readers and all six modes.
 - [ ] M07 — Move implementation outside main into one CMake STATIC target.

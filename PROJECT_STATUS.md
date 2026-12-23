@@ -1,13 +1,14 @@
 # TraceHBonds handoff
 
-M03 is complete on `refactor/split-calculations`. TraceHBonds remains the
-only executable. The new src/CommandLine.h and src/CommandLine.cpp handle
-options, validation and summary output. main owns the options through shutdown.
+M04 is complete on `refactor/split-calculations`. TraceHBonds remains the
+only executable. In main, WorkerPool spans doArcFile and shuts down before
+the options are destroyed. src/WorkerThreads.cpp owns the queues and
+src/flags.cpp defines THB_VERBOSE. Validation still sets verbosity.
 
-**Next action** — [M04](TASKS.md#m04-worker-lifecycle) extracts worker startup,
-shutdown and verbosity. Preserve the single THB_VERBOSE definition and the
-timing of its assignment in ValidateCommandLine. Keep queue ownership, exit
-jobs and join order intact. Use a fresh build and retain baseline, m02 and m03.
+**Next action** — [M05](TASKS.md#m05-shared-molecular-and-cell-declarations)
+separates shared molecular and cell declarations from chain analysis in
+src/ListOfHBonds.h. Preserve layouts and verify retained and temporary
+coordinates. Use a new build directory and retain all prior results.
 
 ## Decisions and open questions
 
@@ -21,6 +22,16 @@ jobs and join order intact. Use a fresh build and retain baseline, m02 and m03.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M04 automated results** — Both calculations completed with one and four
+workers. Linux thread counts matched the banners plus main. All CLI, worker,
+focused, full ARC and PIB checks passed under the [M04 comparison rules](TESTING.md#m04-checks).
+
+**M04 manual review** — Checked queue and verbosity definitions, shutdown
+order, chain index differences and PIB sampling variability. The one-worker
+PIB trial exceeded prior wall times and sample counts. Repeated comparisons
+remain scheduled for M10. Stable CPU allocation and successful thread
+creation and joins are still assumed.
 
 **M03 automated results** — All 20 CLI comparisons and 17 focused cases
 matched. Both full ARC runs passed. Both PIB frames passed structural checks.
@@ -56,6 +67,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M04 extracted worker ownership and moved the verbosity definition out of main.
 - M03 extracted the compatibility CLI and added tests/compare_cli.py.
 - M02 replaced the source glob without changing the compiled source order.
 - M01 measured the tagged build. The [testing guide](TESTING.md) records

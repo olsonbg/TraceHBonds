@@ -15,3 +15,6 @@
 - Extracted TraceHBonds command-line parsing, validation and calculation
   summaries into [CommandLine.cpp](src/CommandLine.cpp). Added a
   [CLI comparison](tests/compare_cli.py) and recorded [M03 checks](TESTING.md#m03-checks).
+- Moved thread startup and shutdown into WorkerPool and the verbosity
+  definition into src/flags.cpp. Added [worker checks](TESTING.md#m04-checks)
+  for early returns and completed work.

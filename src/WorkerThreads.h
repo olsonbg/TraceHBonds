@@ -11,6 +11,7 @@
 #include <list>
 #include <queue>
 #include <pthread.h>
+#include "Thread.h"
 #include "VectorTypes.h"
 #include "Point.h"
 #include "TraceHBonds.h"
@@ -22,6 +23,20 @@
 #include "correlation.h"
 #include "freeVolume.h"
 
+
+// One pool per process. Keep it alive until all queued work has completed.
+class WorkerPool
+{
+	public:
+		explicit WorkerPool(unsigned int optionsFlags);
+		~WorkerPool();
+		WorkerPool(const WorkerPool &) = delete;
+		WorkerPool &operator=(const WorkerPool &) = delete;
+
+	private:
+		unsigned int flags;
+		std::vector<MyThread *> threads;
+};
 
 /**
  * \anchor JobTypes

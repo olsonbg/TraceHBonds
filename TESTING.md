@@ -893,3 +893,49 @@ changed by more than 1e-6 degrees, including O444–H949–O2073 (109.82 to
 160.10 degrees). This estimate covers one frame before duplicate removal.
 R05 leaves angles unchanged. Final bond counts and lifetime effects of
 changing angles remain untested.
+
+## R03 lifetime indexing
+
+Use a fresh Release build and the full M10 ARC arguments. From the repository
+root, set `build` to the build directory. The full comparison below uses
+local R03 run directories. Substitute fresh run paths for later checks.
+
+```bash
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$build" \
+  tests/lifetime.cpp "$build/src/libTraceCore.a" -pthread -lboost_iostreams \
+  -lbz2 -llzma -lz -o "$build/check-lifetime"
+for n in 1 4; do
+  SLURM_CPUS_PER_TASK=$n timeout 15 "$build/check-lifetime" || exit 1
+done
+python3 -B tests/check_lifetimes.py build/r03/dedicated1 build/r03/legacy4
+python3 -B tests/check_arc.py build/r03/dedicated1 build/r03/legacy4
+```
+
+### Automated results
+
+The six-frame test produced two rows instead of one on R05 (build/r03/before.log).
+R03 passed with one and four workers. The test supplies frame groups in
+chronological order and with frame zero last, then checks an empty first
+frame. For histories 110110 and 011100 only the first pair qualifies.
+Its continuous values are 1, 0.5, 0 and intermittent values are 1, 0.5, 0.5.
+A separate four-worker CLI check on a modified local copy of the R02 ARC
+sample moved frame-zero hydrogens away from all acceptors. It wrote the
+1,493 later bonds and no lifetime file (build/r03/empty-first).
+
+The Release build passed the archive and 86 CLI checks. Both full runs
+matched across 1,007 tables with the usual ordering allowances. The Python
+check independently constructs bit histories from the molecule and atom
+names in the D4out bond list and compares both columns at printed precision.
+All 500 lags matched for both runs. Of 1,007 one-worker tables, 1,006 were
+byte-identical to R05. Only HBonds-lifetimes.dat changed, at all 499
+nonzero lags. Lag one changed from 0.938192 to 0.93718 in both columns.
+
+### Review and limits
+
+Lifetime previously allocated 534 rows for 496 frame-zero pairs. The
+extra indices could refer to the next stored group or run past the vector
+if frame zero was stored last. The regression reproduced the extra rows
+without deliberately dereferencing past the vector. R03 preserves the
+frame-zero pair definition, moving window, worker jobs and normalization.
+It does not add pairs first seen later. Full trajectory checks covered ARC,
+not LAMMPS or free volume. Keep pre-R03 lifetime results as historical data.

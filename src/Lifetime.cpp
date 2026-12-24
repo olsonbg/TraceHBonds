@@ -3,37 +3,25 @@
 void
 Lifetime(std::vector< std::vector<bool> >*b,  HBVecIter *TrjIdx_iter )
 {
-	HBVec::iterator iter_hb;
-	HBVec::iterator iter_begin;
-	HBVec::iterator iter_end;
+	// Frame groups can arrive in any order. Only frame zero defines the
+	// pairs to track, even when a later frame contains more bonds.
+	const unsigned int NumFrames = TrjIdx_iter->size();
+	const unsigned int NumHBsInFrameZero = NumFrames == 0 ? 0 :
+		TrjIdx_iter->at(0).end - TrjIdx_iter->at(0).begin;
 
-
-	unsigned int MaxNumHBsInFrame=0;
-
-	for(unsigned int i=0; i < TrjIdx_iter->size(); ++i) {
-		iter_begin = TrjIdx_iter->at(i).begin;
-		iter_end   = TrjIdx_iter->at(i).end;
-
-		unsigned int NumHBsInFrame=0;
-		for(iter_hb = iter_begin ; iter_hb < iter_end; ++iter_hb ) {
-			++NumHBsInFrame; }
-
-		if (NumHBsInFrame > MaxNumHBsInFrame) {
-			MaxNumHBsInFrame = NumHBsInFrame; }
+	if (THB_VERBOSE) {
+		unsigned int maximum = 0;
+		for (const auto &frame : *TrjIdx_iter) {
+			const unsigned int count = frame.end - frame.begin;
+			if (count > maximum)
+				maximum = count;
+		}
+		VERBOSE_MSG("\tMaximum number of Hydrogen bonds in a frame: " << maximum);
 	}
 
-	VERBOSE_MSG("\tMaximum number of Hydrogen bonds in a frame: " << MaxNumHBsInFrame);
-
-
-	if (MaxNumHBsInFrame == 0)
+	b->assign(NumHBsInFrameZero, std::vector<bool>(NumFrames,false));
+	if (NumHBsInFrameZero == 0)
 		return;
-
-	unsigned int NumFrames = TrjIdx_iter->size();
-	iter_begin = TrjIdx_iter->at( 0 ).begin;
-	iter_end   = TrjIdx_iter->at( 0 ).end;
-
-	// Initialize all elements to false.
-	b->assign(MaxNumHBsInFrame, std::vector<bool>(NumFrames,false));
 
 #ifdef PTHREADS
 	for( unsigned int jobnum=0; jobnum < NumberOfCPUs(); ++jobnum)
@@ -44,7 +32,7 @@ Lifetime(std::vector< std::vector<bool> >*b,  HBVecIter *TrjIdx_iter )
 		wd.num_threads = NumberOfCPUs();
 		wd.TrjIdx_iter = TrjIdx_iter;
 
-		wd.b = new std::vector< std::vector<bool> >(MaxNumHBsInFrame,
+		wd.b = new std::vector< std::vector<bool> >(NumHBsInFrameZero,
 		                                            std::vector<bool>(NumFrames,false));
 
 		inQueue.push(wd);
@@ -56,7 +44,7 @@ Lifetime(std::vector< std::vector<bool> >*b,  HBVecIter *TrjIdx_iter )
 		wd[jobnum] = outQueue.pop(); }
 
 	// Merge the results, if any b->at(i).at(j) is true, set it.
-	for ( unsigned int i=0; i < MaxNumHBsInFrame; ++i ) {
+	for ( unsigned int i=0; i < NumHBsInFrameZero; ++i ) {
 		for ( unsigned int j=0; j < NumFrames; ++j ) {
 			for ( unsigned int t=0; t < NumberOfCPUs(); ++t ) {
 				if ( wd[t].b->at(i).at(j) ) {
@@ -83,15 +71,12 @@ LifetimeThread(std::vector< std::vector<bool> >*b,  HBVecIter *TrjIdx_iter,
 	HBVec::iterator iter_end;
 
 	unsigned int NumFrames = TrjIdx_iter->size();
-	iter_begin = TrjIdx_iter->at( 0 ).begin;
-	iter_end   = TrjIdx_iter->at( 0 ).end;
-
-	HBVec::iterator iter_hbmain = iter_begin;
-
-	unsigned int NumHBsInFrameZero = b->size();
+	const auto &first = TrjIdx_iter->at(0);
+	const unsigned int NumHBsInFrameZero = first.end - first.begin;
 
 	for( unsigned int h=ThreadID; h < NumHBsInFrameZero; h += NumThreads)
 	{
+		const auto *pair = first.begin[h];
 		b->at(h).at(0) = true;
 		for( unsigned int f=1; f < NumFrames; ++f )
 		{
@@ -101,8 +86,8 @@ LifetimeThread(std::vector< std::vector<bool> >*b,  HBVecIter *TrjIdx_iter,
 
 			for(iter_hb = iter_begin ; iter_hb < iter_end; ++iter_hb )
 			{
-				if ( ((*iter_hb)->hydrogen == (*(iter_hbmain+h))->hydrogen) &&
-				     ((*iter_hb)->acceptor == (*(iter_hbmain+h))->acceptor) )
+				if ( ((*iter_hb)->hydrogen == pair->hydrogen) &&
+				     ((*iter_hb)->acceptor == pair->acceptor) )
 				{
 					// This matched the hydrogen bond in the first frame.
 					b->at(h).at(f) = true;

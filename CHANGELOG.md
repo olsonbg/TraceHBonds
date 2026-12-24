@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed lifetime calculations in TraceHBonds and TraceHBondsLegacy when
+  later frames have more bonds than frame zero. This could include spurious
+  pairs or read past the bond vector. Recompute affected lifetime tables.
+  See [R03 checks](TESTING.md#r03-lifetime-indexing).
+
 - Corrected the stored donor–acceptor distance in TraceCore to use the
   length of the nearest periodic displacement. Bond selection and CLI
   tables are unchanged. See [R05 checks](TESTING.md#r05-minimum-image-distance).

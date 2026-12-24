@@ -108,9 +108,11 @@ uncertainty for each issue. A successful retry alone cannot close a finding.
 - [x] R05 — Correct Point::minimumImageDistance following the R02 finding,
   ahead of R03 by request. Verify periodic geometry, stored distances and
   full ARC outputs. See [R05 evidence](TESTING.md#r05-minimum-image-distance).
-- [ ] R03 — Check LifetimeThread indexing with fewer bonds in frame zero
+- [x] R03 — Check LifetimeThread indexing with fewer bonds in frame zero
   than in later frames. Verify lifetime results against a small known
   trajectory, including out-of-order frame completion.
+  [R03 checks](TESTING.md#r03-lifetime-indexing) confirmed extra rows and
+  verified the corrected frame-zero bounds and both correlation columns.
 - [ ] R04 — Audit retained-coordinate reads during vector growth in both
   calculations. Check synchronization and pointer validity under overlapping
   loading and processing. Record whether a race is confirmed and any

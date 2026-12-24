@@ -122,8 +122,8 @@ the reported maximum. Retain logs and check every expected frame.
 Hydrogen-bond workers can finish out of order. Keep list rows paired with
 their corresponding lengths and angles. A four-worker legacy run missed
 one frame-zero bond. For reproducibility checks, compare with
-`SLURM_CPUS_PER_TASK=1` on Linux. Interpret lifetime results cautiously
-when frame zero contains fewer bonds than a later frame.
+`SLURM_CPUS_PER_TASK=1` on Linux. Recompute lifetime tables made before R03
+if a later frame had more bonds than frame zero.
 
 ## Command-line options
 
@@ -580,7 +580,16 @@ Seven (7) column data, in tab delimited format. The columns are:
 ## <a name="lifetime"></a> Hydrogen bond lifetime correlations (--lifetime)
 
 The [--lifetime](#lifetime-t) option calculates the continuous and
-intermittent hydrogen bond lifetime autocorrelation.
+intermittent hydrogen bond lifetime autocorrelation. It tracks only the
+hydrogen–acceptor pairs present in frame zero, using trajectory frame IDs
+regardless of worker completion order. If frame zero has no bonds, the
+program skips the lifetime file. Use a fresh output directory to avoid
+confusing a previous file with new results.
+
+For each tracked pair, each bonded frame in the first half of the trajectory
+is a time origin. Continuous correlation requires the pair to remain bonded
+throughout the lag. Intermittent correlation permits breaks if the pair is
+bonded again at the end of the lag. Both are normalized at lag zero.
 
 ### <a name="lifetime-files"></a>File Created
 
@@ -590,7 +599,7 @@ intermittent hydrogen bond lifetime autocorrelation.
 
 Three column data, in tab delimited format. The columns are:
 
- 1. Frame number, starting with 0.
+ 1. Lag in frames, starting with 0.
  1. Continuous hydrogen bond lifetime correlation
  1. Intermittent hydrogen bond lifetime correlation
 

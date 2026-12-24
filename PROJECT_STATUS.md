@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-R05 is complete on `fix/minimum-image-distance` and awaits review.
-Local `master` includes R02 at 084076c, after the signed split checkpoint
+R03 is complete on `fix/lifetime-indexing` and awaits review.
+Local `master` includes R05 at 56fe9a8, after the signed split checkpoint
 `post-split-baseline` (d3253a6). Remote master was checked via HTTPS.
 Nothing was pushed.
 
@@ -10,10 +10,10 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review R05 for local merge into `master`. Then start
-[R03](TASKS.md#reliability-investigations) on its own branch to check
-frame-zero lifetime indexing. R04 still covers retained coordinates in
-LAMMPS and the broader concurrency audit.
+**Next action** — Review R03 for local merge into `master`. Then start
+[R04](TASKS.md#reliability-investigations) on its own branch to audit
+retained coordinates during overlapping LAMMPS reading and analysis in
+both calculations. Periodic angles remain a separate investigation.
 
 The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
 covers probe radius, mandatory atom radii for FreeVolume only, profiling
@@ -35,6 +35,12 @@ and overlap of reading and calculation. The executable split is complete.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R03** — The old lifetime table included 38 extra rows on D4out-NPT331.
+The six-frame regression, empty-first-frame CLI check, archive and 86 CLI
+cases passed. Both full runs matched an independent calculation at all
+500 lags. Use build/r03/dedicated1 as the corrected ARC reference.
+Only lifetimes changed from R05. See [R03 checks](TESTING.md#r03-lifetime-indexing).
 
 **R05** — All ten distance cases failed before the fix and passed after.
 The ARC snapshot checks passed with one and four workers. Both full runs
@@ -158,6 +164,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R03 restricted lifetime tracking to hydrogen–acceptor pairs in frame zero.
 
 - R05 corrected retained donor–acceptor distances in TraceCore.
 

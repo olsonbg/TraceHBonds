@@ -43,6 +43,8 @@ untracked user work. Check outstanding approvals before acting.
   `python3 -B tests/check_arc.py REFERENCE_DIRECTORY CANDIDATE_DIRECTORY`
   with Python 3.10+ and a one-worker reference. Compare bond identities,
   lengths and angles together, preserving duplicates across reordered rows.
+  Use a post-R03 reference for lifetimes and verify the D4out-NPT331
+  fixture with `python3 -B tests/check_lifetimes.py CANDIDATE_DIRECTORY`.
 - Preserve free-site DFS order. `groupBox` uses consecutive points.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.

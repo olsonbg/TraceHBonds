@@ -19,11 +19,12 @@ typedef std::vector<struct HydrogenBond *> HBVec;
 typedef std::vector<struct HydrogenBondIterator_s> HBVecIter;
 
 /**
- * Track bonded and non-bonded states of each hydrogen bond
+ * Track each hydrogen–acceptor pair present in frame zero. An empty first
+ * frame yields an empty table. Columns follow trajectory frame IDs.
  *
  * Puts LifetimeThread() in the Queue, and combines results from each job.
  *
- * \param[out] b            Boolean indicating wheter hydrogen bonds are formed,
+ * \param[out] b            Boolean indicating whether hydrogen bonds are formed,
  *                          and in which frame
  * \param[in]  TrjIdx_iter  Structure containing iterator for beginning and end
  *                          of each frame.

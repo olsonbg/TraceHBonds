@@ -64,6 +64,9 @@ untracked user work. Check outstanding approvals before acting.
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
+- Any replacement for whole-cell FFV stopping must retain the legacy
+  cell rule as a FreeVolume command-line option. Preserve the sample cap
+  and keep group integration independent. See [R11](TESTING.md#r11-whole-cell-ffv-stopping).
 - For integration stopping changes run the [R10 trials](TESTING.md#r10-integration-stopping).
   Preserve the error budget across repeated checks. Keep frame search and
   legacy stopping separate from dedicated group integration.

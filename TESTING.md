@@ -1825,3 +1825,105 @@ After naming the parameters, the 40,000-trial summary, 48 sampling JSON
 files and all 33 replay traces and JSON files matched 4574920 byte for
 byte. Seven hit counts at every supported full checkpoint gave 1,503,236
 matching decisions. See build/r10-doc for the comparison and Doxygen output.
+
+## R11 whole-cell FFV stopping
+
+**Decision.** Keep the current whole-cell default for now. The R10
+uncertainty test is a promising option for FFV alone. Grouping needs a
+separate minimum sampling density or a validated stability test. Two
+PIB frames cannot establish a transferable minimum. Before changing the
+default, test progressively denser samples across cell sizes, probe radii
+and materials, recording connectivity and the share of sites in the
+largest group. An FFV precision target alone cannot certify those results.
+
+Any future replacement must let FreeVolume users explicitly select the
+original whole-cell rule on the command line. A proposed spelling is
+`--cell-stopping legacy`. This is not an available flag yet. Preserve
+the 10,000-draw checks, initial 2.0, positive previous estimate, strict
+relative change below 0.00001 and independent --max-samples safeguard.
+Verify identical seeded frame draws, sites and groups against R10 with
+one and four workers. Keep R10 group integration and TraceHBondsLegacy
+unchanged.
+
+### Reproduction
+
+Use a fresh directory under build/ and a normal CMake Release build of
+75224a4. The recorded run reused build/r10-doc/release from ee41dcf,
+which has identical production sources. Run from the repository root.
+
+```sh
+out=$(mktemp -d build/cell.XXXXXX) || exit 1
+c++ -O3 -march=native -flto=auto -Isrc tests/cell_stopping.cpp src/Point.cpp -o "$out/trials"
+"$out/trials"
+python3 -B tests/check_cell_density.py build/r10-doc/release "$out/pib"
+```
+
+Pass the path to your Release build as the first Python argument.
+The C++ test includes freeVolume.cpp to call both private sampling
+methods directly. The Python test compiles a temporary instrumented
+copy against TraceCore. It seeds the cell generator, records both stop
+times and calls the production grouping function on common prefixes.
+It stops before volume integration, which cannot affect grouping. No
+production source or executable is modified. Use the Linux GCC/libstdc++
+environment and the external two-frame PIB fixture from R09.
+
+### Accuracy and cost
+
+For a fixed frame with independent uniform points, the accessible count
+is binomial. Apply the [R10 bound](#r10-integration-stopping) to this count,
+using the same 2% relative target and 5% maximum per-frame risk across
+all checks. At 7.5% FFV this permits 0.15 percentage points of error,
+a useful comparison at roughly the current mean draw cost on this case.
+This is an exploratory precision target. The scientific tolerance for
+other materials remains open. The risk applies to false declarations
+per frame, without a simultaneous guarantee across a trajectory.
+
+For each known FFV, 10,000 paired runs share independent binomial batches
+until one rule stops. The other continues on the same stream (seed 911).
+The limit is ten million draws. Each pair of entries below gives current
+then candidate. A false stop means declaring convergence more than 2%
+from truth under this evaluation target. Capped estimates are separate.
+MAE is mean absolute error including caps, in fractional units.
+
+| True FFV | Mean draws | MAE | False stops | Caps | Caps outside target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0% | 10M / 10M | 0 / 0 | 0 / 0 | 10000 / 10000 | 0 / 0 |
+| 0.01% | 1.435M / 10M | 6.96e-6 / 2.49e-6 | 606 / 0 | 631 / 10000 | 570 / 5078 |
+| 0.1% | 2.646M / 10M | 4.16e-5 / 8.16e-6 | 2341 / 0 | 699 / 10000 | 199 / 528 |
+| 1% | 1.411M / 8.768M | 1.03e-4 / 2.69e-5 | 1017 / 0 | 0 / 0 | 0 / 0 |
+| 7.5% | 819111 / 793050 | 2.88e-4 / 2.38e-4 | 87 / 0 | 0 / 0 | 0 / 0 |
+| 50% | 442875 / 40000 | 6.80e-4 / 2.01e-3 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 100% | 20000 / 10000 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+The candidate converged in 40,000 runs. All 30,000 runs at the three
+lowest fractions reached the cap. Zero hits cannot demonstrate relative
+precision or prove a blocked cell. Keep cap warnings and partial-batch
+accounting. For rare access, evaluate an absolute precision target only
+after establishing a scientifically meaningful threshold. At 50% the
+candidate saved draws but increased mean error within the target.
+
+### Grouping sensitivity
+
+PIB probe radius 0.75 Å, seeds 2, 11 and 29, two frames per seed.
+Density is retained sites per Å³ of cell volume. Columns show ranges
+over six frame and seed combinations. Prefixes within each run share
+draws. The same seed is reused across frames.
+
+| Prefix | Draws | Density | Groups | Singletons | Largest group in sites |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current rule | 230k–870k | 0.105–0.394 | 305–964 | 125–369 | 1031–62905 |
+| Candidate | 770k–800k | 0.355–0.361 | 317–351 | 127–142 | 55656–57673 |
+| Twice candidate | 1.54M–1.60M | 0.712–0.725 | 202–240 | 60–88 | 115252–118321 |
+
+Doubling candidate draws changed FFV by at most 0.044 percentage points
+but reduced group counts by 30.6–42.5%. Largest-group share rose from
+93.0–96.4% to 97.6–98.8%. At seed 11 frame 2 the current rule stopped at
+230k with 7.580% FFV and 964 groups. At 780k the candidate gave 7.586%
+and 350 groups. Neither sample establishes the true group count.
+
+Seed 2 matched the R10 80k prefix counts and produced byte-identical
+metrics with one and four workers. See build/r11/final-pib and
+final-trials.log. The first simulation report (trials.log) used floating
+point comparisons that misclassified some exact 2% ties. The final report
+compares integer hit errors exactly for these probabilities. The separate
+20,001-draw regression covers a partial cap after two equal sparse batches.

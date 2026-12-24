@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [R11](TESTING.md#r11-whole-cell-ffv-stopping) compared whole-cell FFV
+  stopping rules and measured how sampling density changes PIB grouping.
+  Production behavior and command-line options are unchanged.
+
 - FreeVolume now checks [group integration uncertainty](TESTING.md#r10-integration-stopping)
   after each full batch. Matching successive estimates alone no longer
   establish convergence. The code names the accuracy and confidence targets

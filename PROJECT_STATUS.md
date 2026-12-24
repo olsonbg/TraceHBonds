@@ -1,20 +1,19 @@
 # TraceHBonds handoff
 
-All milestones through R18 are complete. Local `master` includes R18 at
-`7e6cd20` and the M11 plan at `de5915b`. Nothing was pushed.
-[M11 final regression and checkpoint](TASKS.md#m11-final-regression-and-checkpoint)
-comes first, followed by the
-[M12 Doxygen documentation audit and modernization](TASKS.md#m12-doxygen-documentation-audit-and-modernization).
-Neither milestone has started.
+All milestones through R18 are complete. [M11 regression](TESTING.md#m11-final-regression-and-checkpoint)
+passed on clean local `master` at `6956135f502d2e8e1af63e7e281d64c54fabc032`.
+The evidence is on `test/m11-final-regression` with logs under
+`build/m11-work`. No tag, merge or push has been made for M11.
+[M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization) follows the checkpoint.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Begin M11 by recording the local `master` commit to
-test and reviewing the unpublished changes. The proposed
-`post-roadmap-baseline` tag requires separate approval after validation.
+**Next action** — Obtain separate approval for a local signed annotated
+`post-roadmap-baseline` tag on the tested commit above. Verify the
+signature and target before closing [M11](TASKS.md#m11-final-regression-and-checkpoint).
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -43,6 +42,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M11** — At one and four workers, both angle policies matched D4out and
+BigTest references, including lifetimes. All 86 reader cases agreed with
+R18. Both cell rules reproduced FV09 on all 501 PIB frames. See the
+[report](TESTING.md#m11-final-regression-and-checkpoint) for timings,
+the corrected probe invocation and the unsupported timing input.
 
 **R18** — [Reader status](TESTING.md#r18-reader-exit-status) passed the
 86-case matrix on Release and diagnostic builds. All 40 dedicated input

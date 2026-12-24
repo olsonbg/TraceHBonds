@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Next milestone** — [M11 final regression and checkpoint](#m11-final-regression-and-checkpoint).
+**In progress** — [M11 final regression and checkpoint](#m11-final-regression-and-checkpoint).
 [M12 Doxygen documentation audit and modernization](#m12-doxygen-documentation-audit-and-modernization) follows M11.
 All earlier milestones are complete. R18 merged into local `master` at `7e6cd20`.
 
@@ -379,6 +379,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
      Once approved, create the GPG-signed annotated `post-roadmap-baseline`
      tag locally. Verify its signature and confirm it points to that commit.
 
+[Regression and timing](TESTING.md#m11-final-regression-and-checkpoint)
+passed on `6956135f502d2e8e1af63e7e281d64c54fabc032`. Step 6 remains
+open for separate tag approval, creation and verification.
 Publication, branch deletion and build cleanup are outside M11.
 
 ## M12 Doxygen documentation audit and modernization

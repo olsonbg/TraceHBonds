@@ -3108,3 +3108,114 @@ fixture and a relink interrupted the first ARC suite. The first CLI
 comparison exposed a legacy mixed ARC message change. After correcting
 dispatch detection, the CLI comparison and both mixed later-error checks
 passed. See final for reruns, including audit and traced results.tsv.
+
+## M11 final regression and checkpoint
+
+### Candidate and scope
+
+On 24 December 2026 the clean local master was
+`6956135f502d2e8e1af63e7e281d64c54fabc032`. GitHub master was
+`7362d68e4068972a9e10e4f300fd373b331750cf` by HTTPS ls-remote,
+matching origin/master. The 83 unpublished commits changed 85 paths
+(+11,066/−1,342). Review covered the history, path and size changes,
+build definitions and selected dispatch, worker and calculation changes.
+The first nine commits include the original CPU, compiler, FreeVolume
+and Blender work through pre-split-baseline (2fb1d1a). No unexpected
+artifacts surfaced. The cumulative whitespace check reports a tab at
+src/freeVolume.cpp:899 from 9a7aedc. The check from 2fb1d1a passed.
+Only the roadmap and handoff changed since R18 (7e6cd20).
+
+Local evidence is under `build/m11-work`. See revisions, history, stat,
+hashes.log, config.log and build.log. The M01 binary and all ten input
+checksums passed. The Release build used GCC 16.2.1, the default dialect,
+native optimization, O3, automatic LTO and pthreads. Existing CMake
+policy, sizehistPrint guard and ignored remove_if warnings remain.
+
+### Regression procedure and results
+
+Use a new directory for each repeat. Follow [M10](#m10-final-validation)
+with the [R14](#r14-periodic-hydrogen-bond-angles) fourth argument to
+compare_cli.py and the [R18](#r18-reader-exit-status) exit expectations.
+Set SLURM_CPUS_PER_TASK to 1 and 4 for trajectory runs.
+
+```bash
+ulimit -c 0
+R=$(mktemp -d "$PWD/build/m11-repeat.XXXXXX")
+B=$R/release
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" --parallel 4
+python3 -B tests/check_archive.py "$B"
+python3 -B tests/check_lammps_ids.py "$B" "$R/ids"
+python3 -B tests/audit_reader_status.py "$B" "$R/ids" "$R/audit"
+python3 -B tests/check_probe_radius.py "$B" "$R/probes"
+```
+
+- checks.log covers all 28 archive members, linkage and shared state
+  for three binaries, 33 legacy cases, dedicated help, option rejection
+  and 11 output comparisons, FreeVolume help, mapping and snapshot tests.
+  The CLI references were M01 and the periodic trial built from d3459aa.
+- audit/results.tsv matched the first six columns of the R18 Release
+  matrix across 86 cases. All eight normal lists matched after sorting
+  with duplicates preserved. All 18 controls succeeded. The 40 invalid
+  dedicated cases exited 1 and the 28 invalid legacy cases exited 0.
+  See readers.log and invalid.log for location checks, 160 reader cases,
+  160 malformed CAR/ARC cases and the LAMMPS indexing audit. The bad
+  third ARC frame reported file line 18 at both worker counts.
+- Repeat the R14 D4out commands with --all. Both worker counts matched
+  all 1,007 files against the one-worker R14 references (a0c17b7).
+  The one-worker results also matched R07 directly. TraceHBonds had
+  665,235 periodic bonds and TraceHBondsLegacy had 510,452 raw bonds.
+  All 500 lifetime rows matched independent recomputation in every run.
+  See periodic.log, raw.log, r07.log and unit.log for geometry, angle,
+  lifetime and grouping checks, including the 128 KiB stack run.
+- For [R15 BigTest](#r15-lammps-snapshot-indexing), compare --all and
+  --list --lengths --angles --lifetime to each executable's retained
+  R14 one-worker output. All nine retained and four temporary tables
+  matched on the documented two-frame XZ fixture, including lifetimes.
+  The joint identity, length and angle comparison preserved multiplicity
+  (4,793 dedicated and 4,539 legacy). See big.py and big.log.
+- The [FV03 replay](#fv03-deterministic-freevolume-replay) passed 18
+  fixtures. Periodic volume bounds and cell and integration stopping
+  tests passed (replay.log and stopping.log). The first probe invocation
+  passed the executable where the script expects a build directory and
+  failed before launching FreeVolume (probes.log). The corrected run
+  passed at both worker counts, including radius limits, both rules,
+  bounded sampling, cell-only output and opt-in pocket JSON
+  (probes-retry.log and probes-retry/).
+- For full PIB, use the [FV15](#fv15-full-trajectory) seed-2 shim from
+  the probe test and the seeded run function in tests/profile_trajectory.py.
+  Compare by frame ID to the saved one-worker FV09 (a15e7d5) outputs in
+  build/fv15.h3ivMh/local. Every hit count, sample count, printed FFV
+  and status matched for all 501 frames with both worker counts. Legacy
+  had 32,299,630 hits in 427,500,000 draws and confidence had 29,746,396
+  in 394,000,000. All converged with empty stderr and no pocket files.
+  See pib.py, legacy.log and confidence.log.
+
+### Timing and exclusions
+
+Run ordinary Release processes sequentially without LD_PRELOAD. Use
+the two-frame BigTest command above with TraceHBonds --all. For
+FreeVolume use the FV15 arguments with dump-000000-2timesteps.lammpstrj.gz,
+examples/PIB.radii, default probe and sample limit, and no pockets.
+Time launch through exit with Python perf_counter, checking output
+afterward. Run one warm-up per combination, then three measured rounds
+in table order (one worker first), reversing the order in round two.
+
+| Two-frame workload | 1 worker, median s (range) | 4 workers, median s (range) |
+| --- | ---: | ---: |
+| TraceHBonds | 1.4202 (1.3903–1.4295) | 0.8988 (0.8587–0.9065) |
+| FreeVolume legacy | 0.4801 (0.4165–0.5040) | 0.2678 (0.1522–0.3406) |
+| FreeVolume confidence | 0.3806 (0.3768–0.3808) | 0.2302 (0.2298–0.2466) |
+
+All 18 measured runs passed (wall.py and wall.log). Hydrogen-bond
+tables matched R14 and both PIB frames converged in every run. These
+local checks include startup and I/O. Independent draws change the work.
+No long-trajectory scaling, network storage or diagnostic build timings
+were attempted. The R18 diagnostic matrix was not repeated.
+
+Excluded all correctness runs, warm-ups and two preliminary series.
+In timing.log the first PIB warm-up exited 1 on line 9 of
+dump-2timesteps.lammpstrj.xz. Its id mass type columns lack the required
+id mol prefix. The documented gzip fixture passed all runs in retry.log,
+but the subprocess timeout introduced coarse polling intervals. The
+final series used blocking waits. All attempts remain under build/m11-work.

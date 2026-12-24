@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Next milestone** — [M14 Pre-publication repository and history audit](#m14-pre-publication-repository-and-history-audit).
+**Next milestone** — [M15 Release documentation and migration notes](#m15-release-documentation-and-migration-notes).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771` and M13 at `ba75de8`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
@@ -438,7 +438,7 @@ require separate approval.
 
 ## M14 Pre-publication repository and history audit
 
-- [ ] M14 — Review everything that would reach GitHub with `master` and
+- [x] M14 — Review everything that would reach GitHub with `master` and
   `v3.0.0`. Complete M14 through M17 before any push.
   1. Recheck SSH authentication for `origin`. The previous SSH query failed
      with `Permission denied (publickey)`. Public HTTPS reads succeeded.
@@ -449,6 +449,10 @@ require separate approval.
   3. Verify the signed tag and tested commit against [M13](TESTING.md#m13-version-and-release-preparation).
      Record the reviewed range, findings and blockers without copying
      sensitive values. Seek approval before any history or Git configuration changes.
+
+[Audit results](TESTING.md#m14-publication-audit) cover local `master`
+through `384b7e6` and the signed tag. SSH authentication remains a
+publication blocker. Recheck access and review later changes before M18.
 
 ## M15 Release documentation and migration notes
 

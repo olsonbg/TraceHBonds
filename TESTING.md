@@ -3357,3 +3357,54 @@ startup and I/O. Unseeded sampling changes the work between trials.
 | TraceHBonds | 1.4508 (1.4427–1.4513) | 0.8762 (0.8577–0.8938) |
 | FreeVolume legacy | 0.3903 (0.2800–0.5642) | 0.3064 (0.2117–0.3736) |
 | FreeVolume confidence | 0.3845 (0.3830–0.3873) | 0.2318 (0.2307–0.2461) |
+
+## M14 publication audit
+
+On 24 December 2026, the public HTTPS query returned GitHub `master`
+at `7362d68e4068972a9e10e4f300fd373b331750cf`, matching `origin/master`.
+It returned no `v3.0.0` tag. Remote master was an ancestor of local
+`master` at `384b7e6c1381b2aa278b5db04570390a3ae62454`. The reviewed
+scope ends there. Refresh it before publication, including this report.
+
+**Access blocker** — The configured SSH remote rejected the read-only
+query with `Permission denied (publickey)`. The session's SSH agent had
+no identities loaded. Public reads do not establish write access.
+Recheck authenticated access before publication. No push, dry run,
+history rewrite or configuration change was made.
+
+### History and signatures
+
+- All 93 commits shared one author and committer identity. The contact
+  address already appeared in the remote history. Git reported 78 good
+  signatures with unknown signer trust and 15 unsigned commits from
+  `2fb1d1a` through `1383d5f`, before the signing convention. No signature
+  failed. Keep the original history and check branch requirements before M18.
+- `git verify-tag v3.0.0` and `git verify-commit 74ed28b` succeeded with
+  the same trust warning. Both the tag object and target matched the
+  [M13 record](#m13-version-and-release-preparation). The tagged commit
+  is an ancestor of local master. Only AGENTS.md, PROJECT_STATUS.md,
+  TASKS.md and TESTING.md changed after it.
+
+### Content review
+
+Enumerated objects with `git rev-list --objects 384b7e6 refs/tags/v3.0.0 ^7362d68`
+and inspected them with `git cat-file --batch`. Checked each commit's
+tree for transient paths and modes. The local Python audit and summary
+are in `build/m14-work/audit.py` and `final.log`. Gitleaks and TruffleHog
+were unavailable. Pattern and entropy checks can miss unrecognized secrets.
+
+- Reviewed 663 distinct blobs, commit and tag text, and 197 trees.
+  The cumulative diff added 59 files and modified 44 (+12,033/−1,573).
+  No outgoing file path disappeared before the final tree. The largest
+  blob was TESTING.md at 178,563 bytes. The only new executable file was
+  the Blender Python script. Two small synthetic trajectory fixtures and
+  the PIB radii example are intentional. No build products or full datasets
+  surfaced.
+- Checked for private keys, token formats, credential assignments, private
+  paths, network addresses and unusual strings. Reviewed matches included
+  safety instructions, a Doxygen example, public URLs, relative fixture
+  paths, identifiers, Git IDs and documented SHA-256 digests. No suspected
+  credentials or personal filesystem paths surfaced.
+- `git diff --check 7362d68 384b7e6` flagged one tab on an otherwise
+  blank line at src/freeVolume.cpp:916 from `9a7aedc`. The check from
+  `pre-split-baseline` passed. Left the tested source unchanged.

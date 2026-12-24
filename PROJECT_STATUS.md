@@ -12,9 +12,12 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — After roadmap integration, start the [M14 repository
-and history audit](TASKS.md#m14-pre-publication-repository-and-history-audit)
-from updated local `master`. Recheck SSH access after the public-key failure.
+**Next action** — Obtain approval to merge `docs/m14-publication-audit`
+into local `master` before starting [M15 release documentation](TASKS.md#m15-release-documentation-and-migration-notes).
+
+SSH authentication to `origin` failed and the agent listed no identities.
+Public HTTPS reads succeeded. Resolve access before publication and refresh
+the audit for commits after `384b7e6`. Local documentation work can continue.
 
 M15 covers release notes, M16 moves CI to GitHub Actions and M17 validates
 the tagged source in isolation. Complete them before M18 publication.
@@ -47,6 +50,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M14** — [Publication audit](TESTING.md#m14-publication-audit) covered
+93 commits and 663 file versions. No suspected secrets were found. The
+signed tag and tested commit verified. Preserve the 15 older unsigned commits.
 
 **M13** — [Version and regression checks](TESTING.md#m13-version-and-release-preparation)
 passed for all three executables. The generated manuals report 3.0.0.

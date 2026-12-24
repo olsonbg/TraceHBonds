@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Scheduled [FV07–FV09](TASKS.md#freevolume-sampling-and-pocket-analysis-after-r08)
+  after R08 for opt-in pocket analysis, optional whole-cell stopping by
+  uncertainty, and validation of sampling requirements before choosing
+  defaults. The CLI is unchanged.
+
 - [R12](TESTING.md#r12-sampling-density-and-connectivity) measured changes
   in free-site connectivity across three probe sizes. No production change.
 

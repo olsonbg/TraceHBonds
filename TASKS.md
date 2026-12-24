@@ -241,6 +241,37 @@ each FreeVolume correction separately. Preserve legacy behavior.
   with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
   assignments and compare results with retained mode at one and four workers.
 
+## FreeVolume sampling and pocket analysis after R08
+
+These changes apply only to dedicated FreeVolume. Keep TraceHBondsLegacy
+unchanged. Implement the two parts of FV07 separately for review.
+
+- [ ] FV07 — Separate pocket analysis from whole-cell FFV and offer
+  uncertainty-based stopping.
+  - [ ] Default to reporting per-frame FFV, hits, draws and cap warnings
+    without retaining site coordinates, grouping, integrating pocket volumes
+    or writing JSON. Add `--analyze-pockets` to enable those steps and the
+    existing `fv-FreeVolumeN.json` output. Document the flag in help and
+    script migration guidance. With identical seeded draws, verify matching
+    cell results in both modes, no JSON writes by default and unchanged
+    pocket output with the flag at one and four workers.
+  - [ ] Add `--cell-stopping legacy|confidence` with `legacy` as the default.
+    Validate the optional rule against [R11](TESTING.md#r11-whole-cell-ffv-stopping)
+    for repeated checks, rare or zero hits, error rates and sample caps.
+    Preserve `--max-samples` and R10 group integration. Explain that FFV
+    precision alone cannot establish pocket connectivity.
+- [ ] FV08 — Establish pocket sampling requirements by material and probe
+  radius. Extend the [R12 density series](TESTING.md#r12-sampling-density-and-connectivity)
+  across seeds and cell sizes. Define the feature size to resolve, measure
+  new pockets, mergers and connectivity of previously sampled sites, and
+  report where a density or stability criterion is supported by the data.
+- [ ] FV09 — Combine the validated stopping requirements and choose defaults.
+  Apply pocket sampling requirements only with `--analyze-pockets`. Distinguish
+  FFV convergence, pocket resolution and sample exhaustion in reports.
+  Compare accuracy, connectivity, runtime and memory with FV07 before
+  changing defaults. Keep explicit legacy cell stopping available and
+  document behavior where pocket resolution remains unvalidated.
+
 ## Decisions and deferred work
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible

@@ -9,15 +9,17 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
 **Next action** — Start [R07](TASKS.md#correctness-priorities-after-fv06)
-on periodic hydrogen-bond angles when requested. R08 follows.
+on periodic hydrogen-bond angles when requested. R08 follows, then
+[FV07–FV09](TASKS.md#freevolume-sampling-and-pocket-analysis-after-r08).
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- Keep whole-cell stopping unchanged. No universal grouping density was
-  established. Any replacement must offer a FreeVolume command-line option
-  for the legacy cell rule. Neither investigation changed the CLI.
+- FV07 will make grouping and JSON opt-in with `--analyze-pockets` and
+  offer optional confidence-based cell stopping. Keep legacy cell stopping
+  as the default pending FV08 validation and FV09 review. These options
+  are planned. Current FreeVolume still groups and writes JSON on every run.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.

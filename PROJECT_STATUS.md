@@ -1,8 +1,8 @@
 # TraceHBonds handoff
 
-FV02 profiling is on `perf/freevolume-profiling` and awaits local merge
-approval. Local `master` includes the approved FV01b fast-forward to
-4b30542. Remote master was last checked at 7362d68 during FV01b integration.
+FV03 replay is complete on `test/freevolume-replay` and awaits local
+merge approval. Local `master` includes the approved FV02 fast-forward
+to 3a8a826. Remote master was checked at 7362d68 during FV02 integration.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -10,9 +10,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review FV02 and obtain approval before merging locally.
-Then start [FV03](TASKS.md#free-volume-follow-up-after-m10) on a fresh branch
-to replay identical points before optimizing atom checks in FV04.
+**Next action** — Review FV03 and obtain approval before merging locally.
+Then start [FV04](TASKS.md#free-volume-follow-up-after-m10) on a fresh branch
+to index atoms per frame and compare against the exhaustive replay.
 Periodic angles and temporary LAMMPS ID indexing remain separate investigations.
 
 The executable split is complete. Preserve legacy behavior and overlap
@@ -33,6 +33,12 @@ of reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV03** — [Deterministic replay](TESTING.md#fv03-deterministic-freevolume-replay)
+passed seven cases and detected the intentional cutoff change in a test
+copy. See build/fv03 for traces, negative controls and Release checks.
+All 48 seeded outputs matched FV02. Tiny cells are covered with the current
+exhaustive search. Actual grid behavior remains to be tested in FV04.
 
 **FV02** — Atom sampling consumed about 95% of summed stage time in
 [bounded PIB runs](TESTING.md#fv02-measurements). The benchmark and
@@ -197,6 +203,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV03 added explicit point replay and full-precision group checks.
 
 - FV02 measured the three FreeVolume stages on bounded PIB frames.
 

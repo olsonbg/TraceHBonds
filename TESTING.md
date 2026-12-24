@@ -1273,3 +1273,54 @@ Capture the streams separately as the benchmark does. A replay with
 separate streams in build/fv02/split passed the one-atom counter and
 empty-frame checks. All 48 seeded JSON files matched both original FV02
 replays and FV01b byte for byte. The failed check remains in checks.log.
+
+## FV03 deterministic FreeVolume replay
+
+Run from the repository root with Python 3.10+ and the Release compiler.
+Keep the replay macro confined to this standalone test. The driver uses
+the production sampling loops, grouping, volume calculation and JSON writer.
+It supplies points directly at both draw sites, independently of RNG seeds.
+
+```bash
+out=$(mktemp -d build/replay.XXXXXX) || exit 1
+c++ -O3 -march=native -flto=auto -Isrc -DTHB_REPLAY_FREEVOLUME \
+  tests/freevolume_replay.cpp src/freeVolume.cpp src/Point.cpp -o "$out/replay"
+python3 -B tests/check_freevolume_replay.py "$out/replay" "$out/first"
+python3 -B tests/check_freevolume_replay.py "$out/replay" "$out/second"
+diff -r "$out/first" "$out/second"
+```
+
+The [Python checks](tests/check_freevolume_replay.py) write one input per
+case for the [driver](tests/freevolume_replay.cpp). A and I mark atom
+and integration draws. Each trace lists the occupied flags, then group
+IDs, volumes, counts and coordinates in visitation order. Keep fixtures
+fixed when comparing implementations. For a reference and candidate run
+the checks separately, then compare corresponding trace and JSON files.
+Logs can contain unrelated diagnostics.
+
+The reference checks atom distances against 27 periodic images. Integration
+uses ordinary distances in a known 3 × 1 × 1 box. Atom and integration
+tangencies are misses. Free sites exactly two probe radii apart connect.
+Expected site indices specify group membership and DFS order. Coordinates
+must match exactly before formatting. The independent analytic volumes
+allow 2 × 10⁻¹⁵ relative error for floating-point evaluation order. Printed
+volumes must match at six significant digits.
+
+Seven fixtures cover periodic faces, edges and corners, a shuffled chain,
+an empty free-site list, exact cutoffs and their adjacent doubles, and
+identical draws at different probe sizes. The cells exercise dimensions
+that will yield one or two bins under the planned FV04 cutoff rule.
+Repeat after adding the grid to exercise actual wrapping and deduplication.
+
+### FV03 results
+
+All seven cases produced identical repeat traces and JSON in build/fv03.
+A negative control in a disposable source copy changed atom overlap from
+strict to inclusive. It left integration draws unused. After improving
+the failure message, the check identified the first changed decision
+(periodic, zero-based draw 3). See negative.log and negative2.log.
+
+The ordinary Release archive, CLI comparisons, mapping, snapshot,
+grouping (normal and 128 KiB stacks) and sampling checks passed. All 48
+seeded JSON files matched FV02. The FreeVolume executable differed only
+in its build ID and compile time. Its .text section matched byte for byte.

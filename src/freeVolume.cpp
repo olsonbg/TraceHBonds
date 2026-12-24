@@ -17,6 +17,15 @@
 #include "OutputFormat.h"
 #include "MessageDefines.h"
 
+#ifdef THB_REPLAY_FREEVOLUME
+// Provided only by the standalone regression driver in tests/.
+namespace replay {
+Point draw(bool integration);
+void check(bool occupied);
+void results(const std::vector<std::vector<Point>> &groups, const std::vector<double> &volumes);
+}
+#endif
+
 bool AtomRadii::load(const char *path)
 {
 	std::ifstream file(path);
@@ -262,8 +271,11 @@ double MonteCarloIntegration(Point Min,
 	const unsigned int throwsPerCheck = sampling.batch(limit);
 	for(unsigned int i = 0; i < throwsPerCheck; i++)
 	{
-		// Each call to dis(gen) generates a new random double.
+#ifdef THB_REPLAY_FREEVOLUME
+		Point rXYZ = replay::draw(true);
+#else
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
+#endif
 		bool occupiedSite = false;
 		for(Point p: g)
 		{
@@ -276,6 +288,9 @@ double MonteCarloIntegration(Point Min,
 				break;
 			}
 		}
+#ifdef THB_REPLAY_FREEVOLUME
+		replay::check(occupiedSite);
+#endif
 		if (occupiedSite)
 			sampling.hits++;
 	}
@@ -505,8 +520,11 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	const unsigned int throwsPerCheck = sampling.batch(options.maxSamples);
 	for(unsigned int i = 0; i < throwsPerCheck; i++)
 	{
-		// Each call to dis(gen) generates a new random double.
+#ifdef THB_REPLAY_FREEVOLUME
+		Point rXYZ = replay::draw(false);
+#else
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
+#endif
 		bool occupiedSite = false;
 		for (size_t index = 0; index < atom->size(); ++index)
 		{
@@ -524,6 +542,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 				break;
 			}
 		}
+#ifdef THB_REPLAY_FREEVOLUME
+		replay::check(occupiedSite);
+#endif
 		if ( !occupiedSite )
 			freeVolumeCoord.push_back(rXYZ);
 	}
@@ -599,6 +620,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 
 	const char *oPrefix="fv";
 	const char *oSuffix=".json";
+#ifdef THB_REPLAY_FREEVOLUME
+	replay::results(groups, freeVolumes);
+#endif
 	saveFreeVolume(Cell,
 	               TrjIdx,
 	               oPrefix,

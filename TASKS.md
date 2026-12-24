@@ -162,9 +162,11 @@ crashes separately and retain failing cases in regression reports.
   peak memory. Prioritize the most expensive stage first.
   [Bounded PIB measurements](TESTING.md#fv02-measurements) favor the
   atom search (FV04) after replay coverage (FV03).
-- [ ] FV03 — Replay identical points in a test harness. Cover periodic faces,
+- [x] FV03 — Replay identical points in a test harness. Cover periodic faces,
   edges and corners, exact cutoffs, variable probe radii and tiny grids.
   Require matching decisions, locations, group IDs, membership and volumes.
+  [Seven exact-point cases](TESTING.md#fv03-deterministic-freevolume-replay)
+  passed against the exhaustive implementation.
 - [ ] FV04 — Index atoms per frame in a periodic grid sized from the largest
   used atom radius plus the probe (AtomRadii::maxCutoff). Wrap neighbor indices, avoid
   duplicate cells and retain the existing minimum-image overlap test.

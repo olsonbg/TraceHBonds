@@ -26,6 +26,9 @@ and record skipped checks in [project status](PROJECT_STATUS.md).
 For FreeVolume performance work, follow the [FV02 benchmark](TESTING.md#fv02-freevolume-profiling).
 Keep THB_PROFILE_FREEVOLUME confined to a separate build. Revisit the
 ordered-pair count when replacing the exhaustive grouping loop.
+Run [FV03 replay](TESTING.md#fv03-deterministic-freevolume-replay) before
+and after changing either search or integration. Keep the replay macro
+out of regular and timing builds.
 
 ## Troubleshooting
 

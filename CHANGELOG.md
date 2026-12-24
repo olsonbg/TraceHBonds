@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added [deterministic FreeVolume replay](TESTING.md#fv03-deterministic-freevolume-replay)
+  for checking overlap decisions, group order and volumes before grid changes.
+
 - Added an optional [FreeVolume profiling build](TESTING.md#fv02-freevolume-profiling)
   and a two-frame PIB benchmark for sampling, grouping and integration.
   Standard builds retain their existing behavior.

@@ -1,0 +1,42 @@
+name: Linux CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install build and manual dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake python3 libboost-iostreams-dev zlib1g-dev libbz2-dev liblzma-dev \
+            doxygen graphviz ghostscript texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Build all three executables
+        run: |
+          cmake -S . -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+
+      - name: Check CLIs, TraceCore and calculations
+        run: bash tests/ci.sh build
+
+      - name: Generate and check HTML and LaTeX manuals
+        run: |
+          cmake --build build --target docs 2>&1 | tee build/docs.log
+          # Doxygen can return success even if formula rendering fails.
+          if grep -i 'error:' build/docs.log; then exit 1; fi
+          python3 -B tests/check_docs.py build
+          make -C build/docs/latex LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+          test -s build/docs/latex/refman.pdf

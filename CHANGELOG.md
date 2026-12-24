@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Replaced Travis with [Linux CI](TESTING.md#m16-linux-ci) on GitHub
+  Actions. Pushes and pull requests build all three tools, run standalone
+  regressions and check the generated API manuals.
+
 - Audited outgoing history and prepared [draft release notes](RELEASE_NOTES.md).
   These documentation updates follow the signed tag and leave the
   executables unchanged.

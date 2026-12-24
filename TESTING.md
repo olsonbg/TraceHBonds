@@ -2,7 +2,7 @@
 
 The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
-The repository has no registered CTest suite. Travis describes compilation only.
+Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
 ## Reference
 
@@ -3432,3 +3432,46 @@ With `SLURM_CPUS_PER_TASK=1`, both commands in the draft exited 0.
   Frame 2 group 295 reported 5.3458 Å³ against a maximum of 5.30144 Å³.
   Its sampling warning confirms it reached the cap without convergence.
   This run checks output selection only. See [known limitations](README.md#known-limitations).
+
+## M16 Linux CI
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes and
+pull requests with read-only repository access. Use a fresh checkout on
+Linux, Python 3.10+, GCC and the packages listed in the workflow. From the
+repository root, run the following commands with Bash.
+
+```bash
+cmake -S . -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel 2
+bash tests/ci.sh build
+```
+
+Run the workflow's manual step with matching latex and dvips on PATH.
+See [the documentation procedure](#m12-api-documentation). Validate YAML
+and Actions syntax with `actionlint .github/workflows/ci.yml`.
+The [regression script](tests/ci.sh) creates a fresh directory under the
+build for each run. Keep external ARC and PIB comparisons, historical CLI
+baselines, memory checks and timings in the separate release procedure.
+
+### Local results
+
+Used a tracked-file export of `7304e10` plus tests/ci.sh in
+`build/m16-work/source`, without datafiles, Git history or previous builds.
+Actionlint 1.7.7, YAML trigger checks and Bash syntax checks passed.
+
+- Release built on Gentoo with GCC 16.2.1 and CMake 4.3.6. Existing
+  CMake policy, header guard and ignored return warnings remain.
+  See configure.log, build.log and tests.log in `build/m16-work`.
+- All three version and help checks passed. Verified 28 archive members,
+  entry points and single definitions of shared queues and verbosity.
+  Snapshot, lifetime and probe checks passed at one and four workers.
+  All six indexing fixtures and malformed frame checks passed, along with
+  radii, geometry, small-stack grouping, replay, bounds and stopping tests.
+- Doxygen 1.16.1 reported no warnings or errors with TeX Live 2026 first
+  on PATH. Checked 165 HTML pages and 452 LaTeX targets. The 253-page PDF
+  retained the M13 repeated-label warnings without undefined references.
+  See source/build/docs.log and source/build/pdf.log under the same directory.
+
+The local run used installed dependencies. GitHub checkout, Ubuntu 24.04
+package installation, hosted execution and the master badge require M18
+verification after an authorized push.

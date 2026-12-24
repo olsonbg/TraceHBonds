@@ -4,7 +4,7 @@ TraceHBonds
 A program for finding strings of hydrogen bonded atoms in a trajectory file
 generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 
-[![Build Status](https://travis-ci.com/olsonbg/TraceHBonds.svg?branch=master)](https://travis-ci.com/olsonbg/TraceHBonds)
+[![Linux CI](https://github.com/olsonbg/TraceHBonds/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/olsonbg/TraceHBonds/actions/workflows/ci.yml)
 
 ![Hydrogen bond strings, colored by chain length](/images/HydrogenBondStringsB.png?raw=true "Hydrogen Bond strings")
 

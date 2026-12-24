@@ -56,6 +56,10 @@ untracked user work. Check outstanding approvals before acting.
 
 ## Regression checks
 
+- Run [Linux CI checks](TESTING.md#m16-linux-ci) with
+  `bash tests/ci.sh BUILD_DIRECTORY` after a fresh Release build. Keep
+  hosted checks independent of external data and local reference builds.
+
 - Keep [the project version](MAINTENANCE.md#versioning-and-release-preparation)
   in the top-level CMake `PROJECT` declaration. After a version change,
   reconfigure to regenerate TraceHBondsConfig.h and the Doxygen project

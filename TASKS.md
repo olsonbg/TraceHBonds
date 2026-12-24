@@ -1,8 +1,8 @@
 # Executable split roadmap
 
-**Next milestone** — [M16 GitHub Actions continuous integration](#m16-github-actions-continuous-integration).
+**Next milestone** — [M17 Independent clean-checkout validation](#m17-independent-clean-checkout-validation).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
-M13 at `ba75de8` and M14 at `0b2bc40`.
+M13 at `ba75de8`, M14 at `0b2bc40` and M15 at `7304e10`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -471,13 +471,16 @@ are ready for review. The release date and publication remain open.
 
 ## M16 GitHub Actions continuous integration
 
-- [ ] M16 — Replace Travis CI and its README badge with GitHub Actions.
+- [x] M16 — Replace Travis CI and its README badge with GitHub Actions.
   1. Configure a fresh Linux Release build for pushes and pull requests.
      Check all three CLIs, version reporting, TraceCore linkage and shared state.
   2. Run self-contained regressions and generate and check the API manuals.
      Keep external trajectories, local baselines and prior builds out of CI.
   3. Validate workflow syntax and run the commands locally. Record any
      differences from the hosted environment. Verify the hosted run in M18.
+
+[Local CI results](TESTING.md#m16-linux-ci) passed. Confirm the hosted
+run and badge in M18 after publication of the branch.
 
 ## M17 Independent clean-checkout validation
 

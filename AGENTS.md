@@ -51,8 +51,20 @@ untracked user work. Check outstanding approvals before acting.
   Worker jobs borrow pointers and iterators. Keep their owners alive until
   all corresponding jobs finish. Preserve the order of duplicate removal
   and iterator reconstruction.
-- Treat datafiles as external read-only inputs. Leave prior builds and
-  results intact. Use separate ignored directories for builds and each run.
+
+## Local builds and archives
+
+- Treat datafiles as external read-only inputs. Use `build/work/<milestone>/`
+  (for example, `build/work/r19/`) with a fresh subdirectory for each build
+  and run. Leave prior builds and results intact until archived.
+- Keep `build/baseline/`, `build/release/`, `build/m11-work/` and
+  `build/m13-work/` available as references. For older paths in testing
+  notes, see `build/archives/RESTORE.md` when local archives are available.
+- After a milestone merges, archive its work under `build/archives/` as
+  a uniquely named `.tar.zst`. Preserve scripts, logs and results. Store
+  symlinks without following them. Update `SHA256SUMS` and `RESTORE.md`.
+  Compare the archive with the originals and verify checksums before
+  removing the archived working copy. Keep these artifacts out of Git.
 
 ## Regression checks
 

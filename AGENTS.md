@@ -26,6 +26,9 @@ untracked user work. Check outstanding approvals before acting.
   LAMMPS uses snapshots only in temporary hydrogen-bond modes.
 - Queue frames as they load so analysis overlaps trajectory I/O. Workers
   may finish out of order. Use chronological frame IDs for lifetime analysis.
+  Size lifetime tables and bound worker reads by the hydrogen–acceptor
+  pairs in frame zero. Use the maximum bond count only for diagnostics.
+  An empty first frame yields no lifetime file.
 - Preserve one definition of each queue and THB_VERBOSE per process. Keep
   reader completion, frame completion and postprocessing barriers intact.
   Worker jobs borrow pointers and iterators. Keep their owners alive until
@@ -45,6 +48,13 @@ untracked user work. Check outstanding approvals before acting.
   lengths and angles together, preserving duplicates across reordered rows.
   Use a post-R03 reference for lifetimes and verify the D4out-NPT331
   fixture with `python3 -B tests/check_lifetimes.py CANDIDATE_DIRECTORY`.
+- For lifetime changes, run the [six-frame test](TESTING.md#r03-lifetime-indexing)
+  with one and four workers. It covers frame zero finishing last and an
+  empty first frame.
+- `Point::minimumImage` returns a displacement. Its magnitude is the
+  periodic distance. Run the [geometry checks](TESTING.md#r05-minimum-image-distance)
+  and [ARC snapshot test](TESTING.md#r02-arc-frame-snapshots) when changing
+  this calculation. CLI tables omit the stored donor–acceptor distance.
 - Preserve free-site DFS order. `groupBox` uses consecutive points.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.

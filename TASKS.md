@@ -1,7 +1,7 @@
 # Executable split roadmap
 
 **Roadmap complete through [M13](#m13-version-300-and-release-preparation).**
-Local `master` includes M11 at `9de18ff` and M12 at `61e4771`.
+Local `master` includes M11 at `9de18ff`, M12 at `61e4771` and M13 at `ba75de8`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the

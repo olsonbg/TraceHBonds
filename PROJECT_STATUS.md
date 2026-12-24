@@ -1,8 +1,8 @@
 # TraceHBonds handoff
 
-Local `master` includes the M13 roadmap at `eda1f31`.
-[M13](TASKS.md#m13-version-300-and-release-preparation) is complete on
-`feature/m13-version`. The verified local signed tag `v3.0.0` points to
+Local `master` includes [M13](TASKS.md#m13-version-300-and-release-preparation)
+at `ba75de8`. Only documentation changed after the tested commit.
+The verified local signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`. Nothing was pushed.
 The verified local signed tag
 `post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
@@ -12,8 +12,8 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge `feature/m13-version` into
-local `master`. Release and publication require separate approval.
+**Next action** — Decide whether to publish version 3.0.0. Release and
+push approvals remain separate. No further milestone is scheduled.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

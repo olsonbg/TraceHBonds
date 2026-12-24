@@ -57,8 +57,12 @@ untracked user work. Check outstanding approvals before acting.
 ## Regression checks
 
 - Keep [the project version](MAINTENANCE.md#versioning-and-release-preparation)
-  in the top-level CMake `PROJECT` declaration. For version or CLI changes,
-  run `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
+  in the top-level CMake `PROJECT` declaration. After a version change,
+  reconfigure to regenerate TraceHBondsConfig.h and the Doxygen project
+  number. Rebuild the executables and manuals and run the
+  [release checks](TESTING.md#m13-version-and-release-preparation).
+  For CLI changes, also check version reporting with
+  `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
   Preserve standalone `--version` and the `--v` abbreviation for `--verbose`.
 - See [split validation](TESTING.md#m10-final-validation) for archive and CLI
   checks. The original combined TraceHBonds reference is tagged
@@ -177,6 +181,8 @@ Sandbox permissions may still apply to allowed operations.
   approval after a merge.
 - Ask before creating milestone or release tags. Use GPG-signed annotated
   tags for significant checkpoints and verify them with `git verify-tag`.
+  Compare `git rev-parse 'refs/tags/TAG^{commit}'` with the approved tested
+  commit. Later documentation commits can put the branch tip ahead of it.
   Retain `pre-split-baseline`, `post-split-baseline` and `post-roadmap-baseline`.
 - Ask before changing Git configuration, remotes or hooks.
 

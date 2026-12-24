@@ -3661,3 +3661,30 @@ For PIB and BigTest, export maps using both the existing ranges and
 with a single `# AtomID MoleculeID` header, each corresponding file matched
 byte for byte (18,772 and 46,008 atoms respectively). Local results are in
 `build/work/ma01/{PIB,BigTest}/{file,bonds}/atoms.map`.
+
+## MA02 MolAssign data rewrite
+
+Run [Linux CI](#m16-linux-ci) in a fresh Release directory. The MolAssign
+test constructs expected bytes for all three sources, including shuffled
+IDs, mixed line endings, tabs, comments, charges, image flags, velocities
+and a missing final newline. It checks both output modes, input protection,
+invalid paths and options, and map readback. To repeat the round trip
+with a full-style data file in a fresh directory, run
+
+```bash
+MolAssign -i system.data --molecules-from-bonds --output-map before.map --output-data copy.data
+MolAssign -i copy.data --use-molecule-ids --output-map after.map
+cmp before.map after.map
+```
+
+Repeat with `-m ranges.txt` and `--use-molecule-ids` in the first command.
+Independently substitute the second atom token by original ID from
+`before.map` in the input bytes and compare the complete result to `copy.data`.
+
+Local evidence is in `build/work/ma02/`. All six comparisons and readbacks
+passed on PIB (18,772 atoms) and BigTest (46,008 atoms). Range and bond
+maps matched MA01. Gzip, bzip2 and xz fixtures produced the expected
+plain data (`verify.py`, `verify.log`). Release CI, CLI comparisons against
+MA01, R17 error and location checks and the 86-case reader status audit
+passed (`ci.log`, `regression.log`, `audit_reader_status/results.tsv`).
+Doxygen checks covered 170 HTML pages and 462 LaTeX reference targets.

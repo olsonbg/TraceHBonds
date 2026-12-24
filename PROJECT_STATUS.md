@@ -21,12 +21,15 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/ma01-molassign-map`
-  into local `master` and begin [MA02](TASKS.md#ma02-rewrite-data-file-molecule-ids).
-  Local `master` includes R20 at `f4a7348`. No push is authorized.
+- **Next** — Obtain approval to merge `feature/ma02-rewrite-data`
+  into local `master` and begin [MA03](TASKS.md#ma03-rewrite-trajectory-molecule-ids).
+  Local `master` includes MA01 at `ab62816`. No push is authorized.
+- [MA02](README.md#rewrite-a-lammps-data-file) streams a second pass
+  using atom lines from TraceCore. Keep input stable. Range IDs must
+  be positive for data output so readback preserves the map.
 - [MA01](README.md#molassign) supports `--output-map FILE` with any
   of the three topology sources. It writes a new file in ascending atom
-  ID order. Data and trajectory rewrites remain scheduled separately.
+  ID order.
 - [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity)
   adds `--molecules-from-bonds`. Iterative traversal of the original
   topology numbers components by minimum atom ID, starting at 1.
@@ -35,7 +38,7 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [MA02 through MA06](TASKS.md#molassign) cover rewriting and extracting
+- [MA03 through MA06](TASKS.md#molassign) cover rewriting and extracting
   LAMMPS data and trajectories, then regression and performance checks.
   PDF and PCF calculations remain in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
@@ -62,6 +65,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**MA02** — [Byte and map checks](TESTING.md#ma02-molassign-data-rewrite)
+passed for all sources on fixtures, PIB and BigTest. Linux CI, CLI and
+reader regressions passed. See `build/work/ma02/`.
 
 **MA01** — [Map export checks](TESTING.md#ma01-molassign-map-export)
 passed, including all three sources, input protection, Linux CI and

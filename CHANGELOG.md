@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- MolAssign can now write an uncompressed LAMMPS data file with
+  [`--output-data FILE`](README.md#rewrite-a-lammps-data-file), preserving
+  all bytes outside the molecule fields.
+
 - Added [MolAssign](README.md#molassign) to export an ordered atom-to-molecule
   map from a LAMMPS data file with any of the three assignment methods.
   No trajectory is required.

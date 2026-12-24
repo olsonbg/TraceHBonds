@@ -82,8 +82,9 @@ batch size must update the checkpoint number and the tests together.
 ## Troubleshooting
 
 - [MolAssign](src/molAssignMain.cpp) calls ReadLAMMPSConnections directly.
-  Use a new map path. Exit 1 on a write failure can leave an incomplete
-  file. Check stderr and retain failed attempts separately.
+  Use distinct new paths. With both outputs requested, MolAssign writes
+  data first. Exit 1 may leave an incomplete file or a complete data file
+  without its map. Check stderr and retain failed attempts separately.
 
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.

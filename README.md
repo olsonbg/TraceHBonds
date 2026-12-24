@@ -172,8 +172,8 @@ MolAssign -i system.data --use-molecule-ids --output-map ids.map
 MolAssign -i system.data -m ranges.txt --output-map ranges.map
 ```
 
-The output path must be new. MolAssign reads no trajectory and starts
-no analysis workers. Each original atom ID appears once, in ascending
+Use a new path for each output. MolAssign reads no trajectory and starts
+no analysis workers. Each original atom ID appears once in the map, in ascending
 numeric order. For example, a file with two molecules might contain
 
 ```text
@@ -189,6 +189,24 @@ for each pair in the original trajectory. Equal molecule IDs identify
 intramolecular pairs and different IDs identify intermolecular pairs.
 This works with shuffled dump rows and avoids copying the trajectory.
 Use a map from the same topology with unchanged atom IDs and connectivity.
+
+### Rewrite a LAMMPS data file
+
+Use `--output-data FILE` alone or with `--output-map FILE`. To assign
+molecules from bonds and check the saved IDs, run
+
+```bash
+MolAssign -i system.data --molecules-from-bonds --output-data assigned.data --output-map assigned.map
+MolAssign -i assigned.data --use-molecule-ids --output-map check.map
+cmp assigned.map check.map
+```
+
+Keep the input unchanged while MolAssign reads it twice. The new file
+is uncompressed. Only the second field of each `Atoms # full` row changes.
+Spacing, line endings, comments, coordinates and other sections are preserved.
+Use positive molecule IDs in range files for rewrites. A literal zero is
+valid for map export alone, but a data reader assigns each zero-ID atom
+its own molecule. If either output fails, check stderr before using any files.
 
 ## Free volume
 

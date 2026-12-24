@@ -32,7 +32,9 @@ untracked user work. Check outstanding approvals before acting.
 - Keep [MolAssign](src/molAssignMain.cpp) linked to TraceCore. Export
   the topology map by original atom ID without analysis workers. Require
   fresh output paths. Run [MA01 checks](TESTING.md#ma01-molassign-map-export).
-  For planned [rewrites](TASKS.md#molassign), reuse that map.
+  For [data rewrites](TESTING.md#ma02-molassign-data-rewrite), use the
+  atom line numbers from ReadLAMMPSConnections and keep the input stable
+  across both passes. Reuse the topology map for trajectory rewrites.
   Stream rewrites by original atom ID and preserve untouched fields verbatim.
   The analysis reader converts coordinates and discards extra columns.
 - Keep new free-volume options and requirements scoped to FreeVolume.

@@ -170,12 +170,14 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 /**
  * @brief Load topology without starting workers or reading a trajectory.
  * Supply an empty topology. On success, membership receives an independent
- * numeric mapping if requested. The caller owns the topology even on error.
+ * numeric mapping if requested. Optional atomLines receives one-based source
+ * lines in topology order. The caller owns the topology even on error.
  */
 bool ReadLAMMPSConnections(const char *fileData, LammpsMoleculeSource source,
                            std::vector<thbAtom *> *atoms, LammpsAtomIndex &index,
                            std::vector<thbMolecule *> *molecules,
                            std::vector<thbBond *> *bonds,
-                           LammpsMoleculeMap *membership = nullptr);
+                           LammpsMoleculeMap *membership = nullptr,
+                           std::vector<int> *atomLines = nullptr);
 
 #endif

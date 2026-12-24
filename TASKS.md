@@ -4,8 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [MA01](#ma01-standalone-utility-and-molecule-map)
-after approval, then proceed with [MA02](#ma02-rewrite-data-file-molecule-ids).
+**Next** — Integrate [MA02](#ma02-rewrite-data-file-molecule-ids)
+after approval, then proceed with [MA03](#ma03-rewrite-trajectory-molecule-ids).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -580,14 +580,16 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   atom in ascending atom ID order with sparse and shuffled IDs. Document
   reuse by external PDF and PCF programs without copying trajectories.
 
-[MA01 verification](TESTING.md#ma01-molassign-map-export) passed on the feature branch.
+[MA01 verification](TESTING.md#ma01-molassign-map-export) passed. Local `master` includes MA01 at `ab62816`.
 
 ### MA02 Rewrite data file molecule IDs
 
-- [ ] MA02 — Add `--output-data FILE`. Replace only the molecule field in
+- [x] MA02 — Add `--output-data FILE`. Replace only the molecule field in
   `Atoms # full` rows. Compare every other byte, including whitespace,
   comments, charges, coordinates, image flags and unrelated sections.
   Read the result back with R19 and verify the exported mapping.
+
+[MA02 verification](TESTING.md#ma02-molassign-data-rewrite) passed on the feature branch.
 
 ### MA03 Rewrite trajectory molecule IDs
 

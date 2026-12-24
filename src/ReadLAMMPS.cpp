@@ -594,7 +594,7 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 bool ReadLAMMPSConnections(const char *fileData, LammpsMoleculeSource selection,
                            std::vector<thbAtom *> *atoms, LammpsAtomIndex &index,
                            std::vector<thbMolecule *> *molecules, std::vector<thbBond *> *bonds,
-                           LammpsMoleculeMap *membership)
+                           LammpsMoleculeMap *membership, std::vector<int> *atomLines)
 {
 	const bool fromData = selection.kind == LammpsMoleculeSource::DataIds;
 	const bool needsFile = !fromData && selection.kind != LammpsMoleculeSource::Bonds;
@@ -631,6 +631,8 @@ bool ReadLAMMPSConnections(const char *fileData, LammpsMoleculeSource selection,
 	DeleteVectorPointers(ranges);
 	if (ok && membership)
 		membership->swap(ids);
+	if (ok && atomLines)
+		atomLines->swap(source.atoms);
 	return ok;
 }
 

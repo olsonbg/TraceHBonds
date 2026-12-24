@@ -18,6 +18,8 @@ the parser policy and the calculations available through @ref ::doArcFile "doArc
 @ref molAssignMain.cpp "MolAssign" calls @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
 directly without starting workers. Its `--output-map FILE` writes one
 atom ID and molecule ID per row in ascending atom ID order.
+Its `--output-data FILE` streams a second pass over the same input, replacing only
+the molecule field on full-style atom lines recorded by TraceCore.
 
 For LAMMPS, TraceHBonds, FreeVolume and MolAssign require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. The ID option reads

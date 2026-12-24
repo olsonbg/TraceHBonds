@@ -4,10 +4,13 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include <fstream>
 #include <getopt.h>
 #include "deleteVectorPointers.h"
 #include "help.h"
 #include "ReadLAMMPS.h"
+#include "OpenFile.h"
 
 namespace {
 
@@ -15,10 +18,13 @@ void help()
 {
 	auto &out = std::cout;
 	out << "MolAssign Version " << TraceHBonds_VERSION << "\n\n";
-	HelpIndented("Usage: MolAssign -i DATA --output-map FILE "
+	HelpIndented("Usage: MolAssign -i DATA [--output-map FILE] [--output-data FILE] "
 	             "(-m RANGES | --use-molecule-ids | --molecules-from-bonds)", 0, 76, out);
 	out << "\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full. No trajectory required.", out);
+	out << "Choose one or both outputs. Each path must be new.\n";
+	HelpOption("--output-data FILE", nullptr, "Write an uncompressed copy changing only molecule IDs "
+	           "in Atoms # full. Use positive IDs in a range file.", out);
 	HelpOption("--output-map FILE", nullptr, "Write a new text file with header # AtomID MoleculeID "
 	           "and one row per atom in ascending atom ID order.", out);
 	out << "Choose one molecule source\n";
@@ -53,6 +59,75 @@ bool writeMap(const char *path, const LammpsMoleculeMap &ids)
 	return true;
 }
 
+// TraceCore identifies the atom rows. Check their original IDs on the second
+// pass and edit the token in place so no coordinate or comment is reformatted.
+bool replaceMolecule(std::string &row, unsigned int atom, unsigned int molecule)
+{
+	const auto pos = row.find_first_not_of(" \t\r");
+	if (pos == std::string::npos)
+		return false;
+	const char *start = row.c_str() + pos;
+	char *end;
+	errno = 0;
+	const auto id = std::strtoul(start, &end, 10);
+	if (errno || start == end || id != atom || (*end != ' ' && *end != '\t'))
+		return false;
+	const auto first = row.find_first_not_of(" \t", end - row.c_str());
+	if (first == std::string::npos)
+		return false;
+	const auto last = row.find_first_of(" \t", first);
+	if (last == std::string::npos)
+		return false;
+	row.replace(first, last - first, std::to_string(molecule));
+	return true;
+}
+
+bool writeData(const char *data, const char *path, const std::vector<int> &lines,
+               const std::vector<thbAtom *> &atoms, const LammpsMoleculeMap &ids)
+{
+	std::ifstream file;
+	boost::iostreams::filtering_istream input;
+	if (!openfile(data, &input, &file))
+		return false;
+	auto *output = std::fopen(path, "wbx");
+	if (!output) {
+		std::cerr << path << ": Cannot create data file: " << std::strerror(errno) << "\n";
+		return false;
+	}
+	std::string row;
+	size_t next = 0;
+	int line = 0;
+	bool ok = true;
+	while (std::getline(input, row)) {
+		++line;
+		if (next < lines.size() && line == lines[next]) {
+			const auto id = atoms[next]->ID;
+			if (!replaceMolecule(row, id, ids.at(id))) {
+				std::cerr << data << ":" << line << ": Expected atom " << id << " during rewrite\n";
+				ok = false;
+				break;
+			}
+			++next;
+		}
+		// getline retains CR and sets eof on a final line without LF.
+		if (!input.eof())
+			row.push_back('\n');
+		if (std::fwrite(row.data(), 1, row.size(), output) != row.size()) {
+			ok = false;
+			break;
+		}
+	}
+	if (ok && (!completeInputStream(input) || next != lines.size())) {
+		std::cerr << data << ":" << line + 1 << ": Incomplete input during rewrite\n";
+		ok = false;
+	}
+	if (std::fclose(output) != 0 || !ok) {
+		std::cerr << path << ": Data rewrite failed. Output may be incomplete.\n";
+		return false;
+	}
+	return true;
+}
+
 } // namespace
 
 /// Load topology once and export its numeric membership before exiting.
@@ -64,6 +139,7 @@ int main(int argc, char **argv)
 	}
 	const option options[] = {
 		{"input", required_argument, nullptr, 'i'},
+		{"output-data", required_argument, nullptr, 'D'},
 		{"output-map", required_argument, nullptr, 'o'},
 		{"molecules", required_argument, nullptr, 'm'},
 		{"use-molecule-ids", no_argument, nullptr, 'd'},
@@ -74,6 +150,7 @@ int main(int argc, char **argv)
 	};
 	const char *data = nullptr;
 	const char *output = nullptr;
+	const char *outputData = nullptr;
 	LammpsMoleculeSource source;
 	unsigned int sources = 0;
 	int c;
@@ -85,6 +162,13 @@ int main(int argc, char **argv)
 				return 1;
 			}
 			data = optarg;
+			break;
+		case 'D':
+			if (outputData) {
+				std::cerr << "Specify --output-data only once.\n";
+				return 1;
+			}
+			outputData = optarg;
 			break;
 		case 'o':
 			if (output) {
@@ -115,10 +199,16 @@ int main(int argc, char **argv)
 			return 1;
 		}
 	}
-	if (!data || !*data || !output || !*output || sources != 1 ||
+	if (!data || !*data || (!output && !outputData) || sources != 1 ||
+	    (output && !*output) || (outputData && !*outputData) ||
 	    (source.file && !*source.file) || optind != argc) {
-		std::cerr << "MolAssign requires --input FILE, --output-map FILE and exactly one of "
+		std::cerr << "MolAssign requires --input FILE, --output-map FILE and/or --output-data FILE, and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
+		return 1;
+	}
+
+	if (output && outputData && std::strcmp(output, outputData) == 0) {
+		std::cerr << "Use separate paths for --output-map and --output-data.\n";
 		return 1;
 	}
 
@@ -127,9 +217,25 @@ int main(int argc, char **argv)
 	std::vector<thbMolecule *> molecules;
 	std::vector<thbBond *> bonds;
 	LammpsMoleculeMap ids;
-	const bool loaded = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds, &ids);
+	std::vector<int> lines;
+	bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds,
+	                                &ids, outputData ? &lines : nullptr);
+	// A zero in a range file is a literal label. In a data file it would
+	// instead request an independent molecule for every such atom.
+	if (ok && outputData && source.file) {
+		for (const auto &entry : ids) {
+			if (!entry.second) {
+				std::cerr << source.file << ": Molecule ID zero for atom " << entry.first
+				          << " cannot be preserved with --output-data. Use positive range IDs.\n";
+				ok = false;
+				break;
+			}
+		}
+	}
+	if (ok && outputData)
+		ok = writeData(data, outputData, lines, atoms, ids);
 	DeleteVectorPointers(bonds);
 	DeleteVectorPointers(molecules);
 	DeleteVectorPointers(atoms);
-	return loaded && writeMap(output, ids) ? 0 : 1;
+	return ok && (!output || writeMap(output, ids)) ? 0 : 1;
 }

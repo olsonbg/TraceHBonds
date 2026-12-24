@@ -83,8 +83,13 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
 
 ### M10 Final validation and migration
 
-- [ ] M10 — Repeat the full matrix and timings, investigate deviations and
+- [x] M10 — Repeat the full matrix and timings, investigate deviations and
   update user documentation with verified invocations and limitations.
+
+[M10 report](TESTING.md#m10-final-validation) — Validation finished with
+open reliability findings. Investigate SIGSEGV on PIB, missing frame-zero
+bonds and lifetime indexing separately. Preserve concurrent frame loading
+and analysis. Frame completion order may vary.
 
 ## Free-volume follow-up after M10
 
@@ -137,8 +142,8 @@ crashes separately and retain failing cases in regression reports.
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible
 options with a nonzero exit and direct users to the appropriate executable.
-Keep free-volume filenames fixed through M10. Document migration and verify
-all three executables in M10.
+Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
+a shared implementation change is necessary.
 
 Track separately the retained-coordinate concurrency risk, temporary LAMMPS
 ID indexing, lifetime frame-zero assumptions, unused free-volume HB allocations,

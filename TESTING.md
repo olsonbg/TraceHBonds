@@ -568,3 +568,145 @@ for dir in build/m09 build/m09-legacy; do
   diff -qr -x command -x metrics.json -x stdout.log -x stderr.log -x threads.txt build/baseline/arc1-0 "$dir/arc1-0"
 done
 ```
+
+## M10 final validation
+
+The split was tested on 23 December 2026. The matrix is complete with
+**three crashes and one numerical mismatch**. Keep these findings open.
+A successful repeat does not invalidate a failed attempt.
+
+### Setup and coverage
+
+The fresh Linux Release build in build/m10 used source d19d8dc, GCC 16.2.1,
+CMake 4.3.6, the i5-8400 and CPUs 0–5. The reference was the M01 binary
+from 2fb1d1a. Its checksum and all ten input hashes passed. Compile flags,
+link commands and generated configuration matched M09 after path normalization.
+Existing header guard, ignored return and LAMMPS string warnings persisted.
+
+```bash
+python3 -B tests/check_archive.py build/m10
+python3 -B tests/check_freevolume_cli.py build/m10/src/FreeVolume
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds build/m10/src/TraceHBondsLegacy build/m10/src/TraceHBonds
+python3 -B tests/check_arc.py build/baseline/arc1-0 build/m10/legacy/arc4-0 build/m10/dedicated/arc4-5
+```
+
+All three targets passed archive and shared-state checks. The 33 legacy,
+18 hydrogen-bond and 35 free-volume CLI cases passed. The 17 focused cases
+each ran on reference, legacy and dedicated TraceHBonds. All 51 matched
+expected statuses and data after accounting for chain indices. BigTest
+retained 4,539 bonds. The ARC comparison script requires Python 3.10+
+and the full 1,000-frame HBonds --all fixture. It pairs each identity row
+with its length and angle, preserves multiplicity and ignores only numeric
+Current Element indices in chain files. It accepted reordered legacy/arc4-0
+and rejected legacy/arc4-1 as expected.
+
+### Timings
+
+Each configuration used one warm-up (0) and five scheduled measurements
+(1–5). The order was ref, legacy, dedicated on even trials and reversed
+on odd trials. All workloads ran sequentially at one then four workers
+with --verbose. The observed OS thread counts were two and five including
+main. Four supplemental runs (6) followed the original 72 attempts.
+Tables include the five validated measurements per configuration, excluding
+warm-ups and the four anomalies detailed below. This selection can bias
+timings, especially for long PIB runs that crashed.
+
+Ref is the original TraceHBonds, legacy is TraceHBondsLegacy and dedicated
+is TraceHBonds for ARC or FreeVolume for PIB. Each timing or memory entry
+is the median [minimum–maximum]. CPU is user plus system. Sample counts
+are totals across both PIB frames per included trial in execution order.
+
+| Case | CLI | Workers | Wall s | CPU s | Peak RSS MiB | Samples × 1,000 |
+|---|---|---:|---|---|---|---|
+| arc | ref | 1 | 75.01 [75.00–75.95] | 74.67 [74.62–75.60] | 386.96 [386.89–388.79] | — |
+| arc | ref | 4 | 32.18 [32.11–32.34] | 75.46 [75.36–75.73] | 392.68 [392.06–395.60] | — |
+| arc | legacy | 1 | 75.36 [74.56–75.56] | 75.02 [74.26–75.22] | 387.16 [387.09–387.76] | — |
+| arc | legacy | 4 | 32.29 [32.27–32.43] | 75.70 [75.64–76.03] | 393.73 [392.25–394.25] | — |
+| arc | dedicated | 1 | 75.42 [73.85–75.70] | 75.08 [73.51–75.34] | 387.19 [387.00–387.56] | — |
+| arc | dedicated | 4 | 32.23 [32.18–32.30] | 75.79 [75.53–76.07] | 394.86 [392.17–395.46] | — |
+| pib | ref | 1 | 618.14 [184.56–624.80] | 615.00 [183.51–621.65] | 80.33 [45.48–110.39] | 2140, 2230, 1660, 2150, 810 |
+| pib | ref | 4 | 258.91 [66.19–382.05] | 504.52 [69.57–554.28] | 101.65 [25.83–111.84] | 1990, 1980, 330, 2040, 1240 |
+| pib | legacy | 1 | 451.38 [280.49–882.65] | 443.84 [278.99–874.51] | 81.79 [68.53–107.51] | 2760, 1550, 1510, 1090, 2640 |
+| pib | legacy | 4 | 277.34 [63.15–358.46] | 363.74 [66.50–607.58] | 71.16 [24.80–123.81] | 310, 1400, 2230, 1400, 2040 |
+| pib | dedicated | 1 | 620.47 [207.64–711.23] | 617.19 [204.83–707.50] | 79.15 [39.67–96.20] | 2010, 730, 1970, 2550, 2210 |
+| pib | dedicated | 4 | 370.95 [262.36–396.28] | 531.27 [319.50–783.90] | 97.34 [67.88–151.98] | 1860, 2410, 1490, 1250, 2570 |
+
+Dedicated ARC median wall times were within 0.6% of reference at both
+worker counts. For four-worker PIB, dedicated trials sampled a median
+1.86 million points versus 1.98 million for reference, but sample counts
+alone do not account for group sizes, per-frame load imbalance or the
+second Monte Carlo stage. The observed wall-time difference warrants
+profiling with identical inputs and sample points before drawing conclusions.
+
+### Numerical comparisons and investigation
+
+All 18 one-worker ARC runs matched all 1,007 M01 data files byte for byte.
+Of 19 four-worker runs, 18 matched after allowing frame completion order
+and chain indices. Each matching run had 558,920 candidates and 510,452
+bonds across 1,000 frames. The exception, legacy/arc4-1, exited zero in
+32.22 s with one fewer candidate and final bond. The only missing row
+was frame 0, O444–H949 to Molecule3 O2073, length 1.85724 and angle
+109.818. Lifetime and neighbor tables changed. M01 lost a different bond
+in the same frame. This discrepancy precedes duplicate removal.
+
+Manual review found that PositionsCAR queues frames during reading.
+ReadCar appends to retained atom vectors while HBs can read earlier entries.
+Reallocation is a plausible hazard. No race was proven. Preserve overlapped
+reading and processing, including on NFS. The benchmark did not measure
+the fraction processed before reader completion.
+
+TrajectoryIndexIterator maps contiguous frame groups by TrajIdx. Chronological
+indices matter for correlations even when worker completion order varies.
+Lifetime sizes the table to the maximum bond count (534), but LifetimeThread
+indexes that many bonds starting at frame zero (normally 496). The extra
+38 entries can come from the following stored group. Matching results
+against the reference cannot verify the scientific correctness of that rule.
+
+For PIB, all 36 completed runs passed both JSON checks, including cell,
+probe, coordinates, group counts, finite nonnegative volumes and hit fractions.
+All printed the empty-bond message. Twelve Maximum Possible warnings across
+nine runs reached 2.50% excess. The fractional result uses accepted sites
+divided by throws. Group volumes use a separate integration for groups of
+three or more sites. Both stages use independent random seeds and stop on
+relative changes between cumulative estimates in 10,000-throw batches.
+Pooled percentages below use total hits divided by total throws for each
+frame. Other entries are medians [minimum–maximum] across five measurements.
+
+| CLI | Workers | Frame | Fraction % | Pooled % | Groups | Summed volume |
+|---|---:|---:|---|---:|---|---|
+| ref | 1 | 1 | 7.52 [7.49–7.53] | 7.51463 | 248.00 [238.00–1741.00] | 36694.10 [7796.98–40816.39] |
+| ref | 1 | 2 | 7.64 [7.62–7.68] | 7.63998 | 367.00 [270.00–459.00] | 32717.09 [30236.76–39885.67] |
+| ref | 4 | 1 | 7.50 [7.45–7.56] | 7.50750 | 345.00 [292.00–1094.00] | 33237.75 [2504.71–35691.20] |
+| ref | 4 | 2 | 7.63 [7.60–7.65] | 7.63198 | 289.00 [252.00–743.00] | 35918.97 [22245.69–39497.28] |
+| legacy | 1 | 1 | 7.52 [7.48–7.54] | 7.50487 | 264.00 [243.00–752.00] | 37372.67 [22045.92–38891.88] |
+| legacy | 1 | 2 | 7.64 [7.52–7.67] | 7.63631 | 256.00 [253.00–1359.00] | 38271.10 [3686.71–40594.38] |
+| legacy | 4 | 1 | 7.50 [7.45–7.55] | 7.51906 | 370.00 [300.00–1062.00] | 32813.85 [2491.53–35864.54] |
+| legacy | 4 | 2 | 7.64 [7.60–7.65] | 7.62959 | 306.00 [260.00–817.00] | 36418.10 [21786.02–39388.19] |
+| dedicated | 1 | 1 | 7.55 [7.54–7.65] | 7.55313 | 317.00 [254.00–1448.00] | 34183.32 [12983.14–39101.60] |
+| dedicated | 1 | 2 | 7.61 [7.59–7.67] | 7.62178 | 268.00 [248.00–446.00] | 38156.09 [30066.97–40131.50] |
+| dedicated | 4 | 1 | 7.52 [7.49–7.52] | 7.51448 | 258.00 [234.00–283.00] | 37652.17 [36437.45–39101.27] |
+| dedicated | 4 | 2 | 7.65 [7.60–7.68] | 7.65713 | 404.00 [245.00–1023.00] | 31400.50 [19046.74–38757.78] |
+
+Three of 39 PIB attempts terminated with SIGSEGV. Each left only frame 1
+JSON and empty stdout and stderr logs. Core dumps were disabled.
+
+| Trial | Wall s | CPU s | Peak RSS KiB |
+|---|---:|---:|---:|
+| ref/pib1-5 | 1276.72 | 1264.66 | 246452 |
+| legacy/pib1-1 | 869.94 | 865.67 | 153288 |
+| dedicated/pib4-2 | 553.87 | 837.85 | 179724 |
+
+The failure also occurred in the original binary. All three use the same
+recursive groupRecursion traversal in src/freeVolume.cpp. Large connected
+groups could exhaust the worker stack. The shell stack limit was 8 MiB
+and Thread uses default pthread attributes. No backtrace establishes the
+fault location. Capture a failing stack and group depth before choosing
+a fix. The one-worker failures also warrant investigation independently
+of concurrent frame access.
+
+Raw runs and local-only helpers are under build/m10. Inspect series.log,
+finish.log, environment.txt and each run's command, metrics.json, threads.txt
+and output logs. From that directory, `python3 -B report.py` recomputes
+the tables and prints FAILED and MISMATCH findings. Inspect those lines
+even on a zero exit. Earlier M02–M08 build artifacts were removed after
+M09. Their reports remain historical. The M01 and M09 directories remain.

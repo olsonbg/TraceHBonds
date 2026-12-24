@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Completed [split validation](TESTING.md#m10-final-validation) and added
+  [ARC output comparison](tests/check_arc.py). Documented intermittent
+  free-volume crashes, a missing bond and lifetime indexing limitations.
 - Renamed the combined executable to TraceHBondsLegacy. TraceHBonds now
   requires an explicit hydrogen-bond calculation and directs --freevolume
   users to FreeVolume. See [script migration](README.md#free-volume).

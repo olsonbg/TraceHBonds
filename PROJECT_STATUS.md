@@ -1,14 +1,15 @@
 # TraceHBonds handoff
 
-M09 is complete on `refactor/split-calculations`. TraceHBonds (main.cpp),
+M10 validation is complete with open findings on `refactor/split-calculations`. TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — [M10](TASKS.md#m10-final-validation-and-migration) covers
-the full regression matrix, repeated timings and verified migration guide.
-Check storage before starting trials. About 6.5 GB remained after M09.
-Preserve earlier results and use separate output directories.
+**Next action** — Investigate the PIB crash in isolation with a failing
+stack trace before optimizing. The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
+covers probe radius, mandatory atom radii for FreeVolume only, profiling
+and spatial grids. These are planned changes. Preserve legacy behavior
+and overlap of reading and calculation. The executable split is complete.
 
 ## Decisions and open questions
 
@@ -20,11 +21,24 @@ Preserve earlier results and use separate output directories.
   FreeVolume requires -i, -m and -t because only LAMMPS dispatches free
   volume. It accepts --freevolume and uses fixed output filenames. The
   dedicated TraceHBonds rejects --freevolume and requires an explicit mode.
-  M10 covers migration documentation and repeated timing for all three.
+  See [migration](README.md#free-volume) and [validation](TESTING.md#m10-final-validation).
 - Keep baseline outputs local. Establish variability before setting numerical
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M10 automated results** — Source d19d8dc passed linkage, 86 CLI and
+51 focused cases. Of 76 benchmark attempts including four supplements,
+36 ARC and 36 PIB runs passed output checks. The original, legacy and
+dedicated free-volume programs each crashed once. One four-worker legacy
+ARC run missed one bond. See build/m10/series.log and finish.log. Earlier
+M02–M08 local artifacts were removed with approval.
+
+**M10 manual review** — Checked the missing row, PIB logs, shared sampling
+and grouping code, frame lifetimes and worker access. Stack exhaustion and
+concurrent vector growth remain hypotheses. LifetimeThread uses the maximum
+frame count of bonds when indexing frame zero. No production fixes or
+release actions were made. Windows, serial and rendering remain unverified.
 
 **M09 automated results** — Verified all three targets, 33 legacy, 18
 hydrogen-bond and 35 free-volume CLI cases, both sets of 17 focused cases
@@ -115,6 +129,7 @@ investigations separate from the extraction. No numerical tolerance was set.
 
 ## History
 
+- M10 completed repeated comparisons and documented unresolved failures.
 - M09 renamed the combined CLI to TraceHBondsLegacy and added the dedicated TraceHBonds.
 - M08 added FreeVolume and tests/check_freevolume_cli.py alongside TraceHBonds.
 - M07 introduced TraceCore and added tests/check_archive.py.

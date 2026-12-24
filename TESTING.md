@@ -2424,3 +2424,43 @@ Separately, ordinary unseeded medians in run.log were 1.318 and 0.451 s
 for legacy and 1.369 and 0.501 s for confidence at one and four workers.
 These include all three trials per case and exclude the 12 seeded checks.
 Full trajectory scaling remains for FV15.
+
+## FV14 coordinate generation
+
+Run the [FV10 procedure](#fv10-whole-cell-profiling) first. Reuse its
+profile build, seed shim, eight-frame prefix and one-worker profile logs.
+Use the same compiler and Release optimization flags for the standalone
+probe so that the constructor arguments have the same evaluation order.
+
+```bash
+c++ -Wall -Wextra -O3 -march=native -flto=auto -Isrc \
+  tests/freevolume_coordinates.cpp src/Point.cpp -o "$base/coordinates"
+python3 -B tests/profile_coordinates.py "$base/profile" "$base/coordinates" \
+  "$base/probes/seed.so" "$base/cell" "$base/coordinates-run" > "$base/coordinates.log"
+```
+
+The probe repeats the freeVolume draw expression for each frame's box
+and sample count. Each frame starts a fresh mt19937 with test seed 2.
+Timers surround the entire draw loop, excluding seeding and setup.
+Three sums keep the coordinates observable and must repeat across trials.
+The driver checks frame IDs, samples, hits, caps and atom checks against
+the baseline. It alternates the order of the probe and the profiled
+FreeVolume process. Use one worker to avoid contention.
+
+FV13 (65b58c9) on the PIB prefix gave the following medians over five
+pairs per rule. Each ratio divides summed probe time by summed sampling
+time for that pair. No trials were excluded. See build/fv14.mKaJkF/results.log
+and results/ using build/fv13.4yZE7x/run as the baseline.
+
+| Rule | Draws | Coordinate seconds | Sampling seconds | Median ratio | Range |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Legacy | 5,480,000 | 0.190 | 1.013 | 18.7% | 18.5–20.3% |
+| Confidence | 6,290,000 | 0.217 | 1.153 | 18.8% | 18.6–18.9% |
+
+This estimates the cost in isolation. The sums add work and the CPU may
+overlap draws with atom checks in the real loop. The denominator excludes
+input and grid setup. If costs were additive, halving coordinate time
+would save roughly 9% of sampling time. Actual end-to-end savings need
+measurement. Defer generator changes given the limited potential gain and
+the requirement to preserve the random sequence. Revisit only if full
+trajectory measurements justify a sequence-preserving experiment.

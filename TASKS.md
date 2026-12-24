@@ -295,9 +295,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   Include setup cost and memory in the comparison. Verify overlap decisions
   with the [grid replay](TESTING.md#fv04-periodic-atom-grid).
   See the [packed grid comparison](TESTING.md#fv13-packed-atom-grid).
-- [ ] FV14 — Measure the cost of generating random coordinates as a fraction
+- [x] FV14 — Measure the cost of generating random coordinates as a fraction
   of sampling time. Document whether further work is justified. Keep the
-  generator and seeding unchanged.
+  generator and seeding unchanged. See the [coordinate timing results](TESTING.md#fv14-coordinate-generation).
 - [ ] FV15 — Validate cumulative performance and scaling against FV10 on
   a full trajectory with one and multiple workers. Compare local and NFS
   input where available. Report repeated timings, frames per second,

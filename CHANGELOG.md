@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [FV14](TESTING.md#fv14-coordinate-generation) adds a standalone timing
+  probe for random coordinates. The estimate was about 19% of whole-cell
+  sampling time on eight PIB frames. Production sampling is unchanged.
+
 - [FV13](TESTING.md#fv13-packed-atom-grid) stores each bin’s atom positions
   and squared cutoffs together to speed up repeated FreeVolume overlap
   tests. Bin order, atom order within each bin and stopping rules are unchanged.

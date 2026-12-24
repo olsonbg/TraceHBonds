@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV12 at 92d42cd.
-FV13 is on `perf/fv13-atom-grid` pending local merge approval.
+Local `master` includes FV13 at 65b58c9.
+FV14 is on `perf/fv14-coordinate-cost` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV13 into local master.
-Then start [FV14](TASKS.md#whole-cell-freevolume-performance) from
-updated master to measure random coordinate generation cost. R13 follows R08
+**Next action** — Obtain approval to merge FV14 into local master.
+Then start [FV15](TASKS.md#whole-cell-freevolume-performance) from
+updated master to compare full trajectory performance with FV10. R13 follows R08
 and investigates TraceHBonds reader exit status separately.
 
 Preserve legacy behavior and overlap between reading and calculation.
@@ -38,6 +38,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV14** — [Coordinate timing](TESTING.md#fv14-coordinate-generation)
+estimated 18.7% of sampling time for legacy and 18.8% for confidence.
+Five one-worker pairs per rule matched FV13 counters and repeated
+coordinate sums. See build/fv14.mKaJkF/results.log. Keep the generator
+and seeding unchanged. The isolated estimate includes checksum overhead.
 
 **FV13** — [Packed atom bins](TESTING.md#fv13-packed-atom-grid) cut median
 elapsed time by 12–17% on eight PIB frames with higher peak RSS. Both

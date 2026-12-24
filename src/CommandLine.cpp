@@ -307,6 +307,15 @@ void PrintCalculationSummary(const CommandLineOptions &options)
 
 int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 {
+	// Keep --version standalone so getopt_long still accepts --v for --verbose.
+	if (argc == 2 && std::strcmp(argv[1], "--version") == 0)
+	{
+		const char *name = mode == CommandLineMode::Combined ? "TraceHBondsLegacy" :
+		                   mode == CommandLineMode::FreeVolume ? "FreeVolume" : "TraceHBonds";
+		std::cout << name << " Version " << TraceHBonds_VERSION << "\n";
+		return EXIT_SUCCESS;
+	}
+
 	CommandLineOptions options;
 	int status = ParseCommandLine(argc, argv, options, mode);
 	if (status != EXIT_SUCCESS)

@@ -1,3 +1,5 @@
 // the configured options and settings
+#define TraceHBonds_VERSION "@TraceHBonds_VERSION@"
+#define TraceHBonds_VERSION_PATCH @TraceHBonds_VERSION_PATCH@
 #define TraceHBonds_VERSION_MAJOR @TraceHBonds_VERSION_MAJOR@
 #define TraceHBonds_VERSION_MINOR @TraceHBonds_VERSION_MINOR@

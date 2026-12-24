@@ -16,10 +16,11 @@ enum class CommandLineMode {
 /**
  * Parse, validate and run one invocation. The process-wide getopt state,
  * verbosity flag and queues require a single invocation at a time.
+ * Standalone --version prints to stdout before input validation or worker startup.
  * @param argc Argument count including the program name.
  * @param argv Writable process arguments kept alive through worker shutdown.
  * @param mode Entry point policy for options, geometry and error reporting.
- * @return 1 on help or invalid arguments. Dedicated tools propagate
+ * @return 0 for --version, 1 on help or invalid arguments. Dedicated tools propagate
  * doArcFile() failures and return 0 on success, including zero bonds.
  * Combined mode returns 0 after dispatch even if the reader failed.
  */

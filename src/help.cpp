@@ -74,6 +74,7 @@ void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &
 void FreeVolumeHelp(unsigned int defaultMaxSamples)
 {
 	auto &out = std::cout;
+	out << "FreeVolume Version " << TraceHBonds_VERSION << "\n\n";
 	HelpIndented("Usage: FreeVolume -i DATA -m MOLS -t DUMP --atom-radii FILE [options]", 0, 76, out);
 	out << "\n";
 	HelpIndented("By default, report fractional free volume (FFV) for each frame without writing JSON.", 8, 76, out);
@@ -102,6 +103,7 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	HelpOption("--freevolume", nullptr, "Optional. Free volume is already enabled.", out);
 	HelpOption("--verbose", nullptr, "Show progress.", out);
 	HelpOption("--brief", nullptr, "Disable verbose output.", out);
+	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
 	HelpOption("--help", "-h", "Show this help.", out);
 
 	out << "Example:\n";
@@ -111,8 +113,7 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 void Help(char *name, bool hydrogenOnly)
 {
 	std::cerr << "\n" << name << " Version ";
-	std::cerr << TraceHBonds_VERSION_MAJOR << ".";
-	std::cerr << TraceHBonds_VERSION_MINOR;
+	std::cerr << TraceHBonds_VERSION;
 	std::cerr << "\n";
 	std::cerr << "\n";
 
@@ -204,6 +205,7 @@ void Help(char *name, bool hydrogenOnly)
 	HelpOption("--all",
 	           NULL,
 	           "Do all calculations and save all data.");
+	HelpOption("--version", nullptr, "Show the version and exit. Use alone.");
 	HelpOption("--help",
 	           "-h",
 	           "This help screen");

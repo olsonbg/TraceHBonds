@@ -29,6 +29,14 @@ html = docs / "html"
 latex = docs / "latex"
 pages = {path: Page(path) for path in html.rglob("*.html")}
 errors = []
+header = (docs.parent / "TraceHBondsConfig.h").read_text()
+version = re.search(r'^#define TraceHBonds_VERSION "(\d+\.\d+\.\d+)"$', header, re.M)
+if not version:
+    sys.exit("Missing configured project version")
+for path in (html / "index.html", latex / "refman.tex"):
+    if not path.is_file() or version[1] not in path.read_text(encoding="utf-8").replace(r"\+", ""):
+        errors.append(f"{path.name} missing version {version[1]}")
+
 for path, page in pages.items():
     for link in page.links:
         url = urlsplit(link)

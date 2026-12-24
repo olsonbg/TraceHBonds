@@ -110,4 +110,18 @@ without replacing working files, use `git worktree add --detach ../TraceHBonds-r
 in an authorized session with an unused sibling path. Point tests to the
 original external datasets. Keep the reference build separate from candidate
 builds. The tag is local and will be absent in other clones unless shared.
-No packaging or release procedure is established in the inspected build files.
+
+## Versioning and release preparation
+
+Set the shared version once in the top-level CMake `PROJECT` declaration.
+Use a major increment for incompatible CLI changes, a minor increment for
+compatible features and a patch increment for compatible fixes. Reconfigure
+to regenerate TraceHBondsConfig.h and the Doxygen project number.
+Update the README and changelog, then run
+`python3 -B tests/check_version.py "$B" MAJOR.MINOR.PATCH` with the Release
+build directory and expected version. Check the generated manual too.
+
+Record the exact tested commit and validation results before requesting
+tag approval. Verify the approved signed annotated tag with `git verify-tag`
+and compare its peeled commit to the tested commit. Keep local integration,
+tagging, publication and release approvals separate.

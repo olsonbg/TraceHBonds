@@ -1,6 +1,8 @@
 /**
 @mainpage TraceCore and the three command lines
 
+Run any executable with `--version` alone to print its name and version without reading data.
+
 Each executable calls @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
 the parser policy and the calculations available through @ref ::doArcFile "doArcFile()".
 

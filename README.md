@@ -11,6 +11,9 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
 `TraceHBondsLegacy` retains the original combined command line.
+All three executables and TraceCore share version **3.0.0**. Run any
+executable with `--version` alone to print its name and version to stdout
+and exit successfully without input files.
 
 Developers can start with the [project handoff](PROJECT_STATUS.md),
 [roadmap](TASKS.md), [testing guide](TESTING.md) and
@@ -19,6 +22,7 @@ Developers can start with the [project handoff](PROJECT_STATUS.md),
 # Contents
 
   * [Installation](#installation)
+  * [Migrating from 2.2](#migrating-from-22)
   * [Usage](#usage)
       * [Free volume](#free-volume)
   * [Input](#input)
@@ -68,6 +72,31 @@ To cross-compile, use your toolchain cmake file as:
 ```bash
 cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> ..
 ```
+
+# Migrating from 2.2
+
+For an existing combined command such as
+
+```bash
+TraceHBonds --freevolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz
+```
+
+use the dedicated executable with a radius for every atom type. For PIB
+with the example type mapping, request pocket analysis and JSON with
+
+```bash
+FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
+  --atom-radii examples/PIB.radii --analyze-pockets
+```
+
+Omit `--analyze-pockets` for whole-cell FFV only. To keep the old combined
+options and built-in radii, change just the executable to `TraceHBondsLegacy`.
+
+For hydrogen bonds, select an analysis such as `--list` or `--all`.
+`TraceHBonds` now uses periodic angles, so results can change near cell
+boundaries. Use `TraceHBondsLegacy` for raw-coordinate angles. Check exit
+status in scripts. Both dedicated executables return 1 for input failures,
+even when earlier frames produced output. Legacy retains its exit behavior.
 
 # Usage
 
@@ -143,7 +172,7 @@ hit count and draw count on stdout. It discards the sampled coordinates.
 Add `--analyze-pockets` to retain accessible sites, group them into
 pockets, estimate pocket volumes and write per-frame JSON files.
 
-**FreeVolume requires an explicit `--atom-radii FILE` on every run.**
+**FreeVolume requires an explicit `--atom-radii FILE` for every calculation.**
 Use two whitespace-separated columns per row. The first column is the
 positive integer LAMMPS atom **type** ID from the Atoms section. The second
 is its finite positive radius in angstroms. For example, a dataset using

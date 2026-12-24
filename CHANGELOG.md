@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### 3.0.0 migration from 2.2
+
+- TraceCore and all three executables share a semantic version. Run
+  `TraceHBonds --version`, `FreeVolume --version` or
+  `TraceHBondsLegacy --version` without input files.
+- Move `TraceHBonds --freevolume` scripts to `FreeVolume --atom-radii FILE`
+  with the same LAMMPS inputs. Add `--analyze-pockets` for pocket JSON.
+  See the [migration examples](README.md#migrating-from-22).
+- TraceHBonds now requires a hydrogen-bond mode and uses periodic angles.
+  Both dedicated tools exit 1 on input failures. TraceHBondsLegacy retains
+  the combined interface, raw angles and legacy exit behavior.
+
+### Changes since 2.2
+
 - [M12](TESTING.md#m12-api-documentation) documents the three entry points,
   frame ownership, periodic geometry and sampling precision in HTML and
   LaTeX. Adds a check for missing API pages and local references.

@@ -23,7 +23,7 @@ def check_help(text):
         sys.exit("FreeVolume help exceeds 76 columns")
     options = ["--input FILE", "--molecules FILE", "--trajectory FILE", "--atom-radii FILE",
                "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
-               "--analyze-pockets", "--freevolume", "--verbose", "--brief", "--help"]
+               "--analyze-pockets", "--freevolume", "--verbose", "--brief", "--version", "--help"]
     aliases = {"--input FILE": "-i FILE", "--molecules FILE": "-m FILE",
                "--trajectory FILE": "-t FILE", "--help": "-h"}
     for option in options:

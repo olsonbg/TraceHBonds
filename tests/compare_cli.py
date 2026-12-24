@@ -55,6 +55,15 @@ if __name__ == "__main__":
         for args in cases:
             before = run(reference, args, expected)
             after = run(candidate, args, expected)
+            # M13 adds one help entry and a patch component to the 2.2 banner.
+            # check_version.py verifies the configured version independently.
+            if (b"\nTraceHBonds Version 2.2\n" in before["stderr"] and
+                    b"        --version\n" in after["stderr"]):
+                after["stderr"] = re.sub(rb"(?m)^TraceHBonds Version [0-9]+\.[0-9]+\.[0-9]+$",
+                                         b"TraceHBonds Version 2.2", after["stderr"], count=1)
+                after["stderr"] = after["stderr"].replace(
+                    b"        --version\n                Show the version and exit. Use alone.\n\n",
+                    b"", 1)
             for key in before:
                 if before[key] != after[key]:
                     sys.exit(f"{key} differs for {args}")

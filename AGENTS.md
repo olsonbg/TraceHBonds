@@ -56,6 +56,10 @@ untracked user work. Check outstanding approvals before acting.
 
 ## Regression checks
 
+- Keep [the project version](MAINTENANCE.md#versioning-and-release-preparation)
+  in the top-level CMake `PROJECT` declaration. For version or CLI changes,
+  run `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
+  Preserve standalone `--version` and the `--v` abbreviation for `--verbose`.
 - See [split validation](TESTING.md#m10-final-validation) for archive and CLI
   checks. The original combined TraceHBonds reference is tagged
   `pre-split-baseline`. The current TraceHBonds is hydrogen-bond only.

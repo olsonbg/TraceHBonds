@@ -8,7 +8,7 @@ endif( NOT DEFINED CMAKE_BUILD_TYPE )
 string(TOUPPER ${CMAKE_BUILD_TYPE} CMAKE_BUILD_TYPE)
 message("CMAKE_BUILD_TYPE is ${CMAKE_BUILD_TYPE}")
 
-PROJECT(TraceHBonds)
+PROJECT(TraceHBonds VERSION 3.0.0)
 
 # This gets prepdended to all CXX_FLAGS_* strings.
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wformat -Wstrict-aliasing -Wshadow -Wpacked -Wmissing-noreturn -march=native -pipe -O3 -flto=auto" )
@@ -16,10 +16,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wformat -Wstrict-aliasing
 # Use this for debugging with valgrind.
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG -fdata-sections -ffunction-sections -Wl,--gc-sections -Wl,--print-gc-sections -ggdb -Wl,-Map=output.map -Wl,--cref -O2")
 
-
-# The version number.
-set (TraceHBonds_VERSION_MAJOR 2)
-set (TraceHBonds_VERSION_MINOR 2)
 
 # configure a header file to pass some of the CMake settings
 # to the source code

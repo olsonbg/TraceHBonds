@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Roadmap complete through [M13](#m13-version-300-and-release-preparation).**
+**Next milestone** — [M14 Pre-publication repository and history audit](#m14-pre-publication-repository-and-history-audit).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771` and M13 at `ba75de8`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
@@ -435,6 +435,66 @@ comparison, generated pages, PDF checks and runtime safeguards.
 passed. The local signed tag `v3.0.0` points to tested commit `74ed28b`.
 Retain all checkpoint tags. Publishing a release and pushing any refs
 require separate approval.
+
+## M14 Pre-publication repository and history audit
+
+- [ ] M14 — Review everything that would reach GitHub with `master` and
+  `v3.0.0`. Complete M14 through M17 before any push.
+  1. Recheck SSH authentication for `origin`. The previous SSH query failed
+     with `Permission denied (publickey)`. Public HTTPS reads succeeded.
+     Confirm remote refs, fast-forward ancestry and any tag conflicts.
+  2. Inspect all outgoing commits, including files later removed, for
+     secrets, private paths or data, large binaries and generated artifacts.
+     Review authorship, signatures and the cumulative diff.
+  3. Verify the signed tag and tested commit against [M13](TESTING.md#m13-version-and-release-preparation).
+     Record the reviewed range, findings and blockers without copying
+     sensitive values. Seek approval before any history or Git configuration changes.
+
+## M15 Release documentation and migration notes
+
+- [ ] M15 — Prepare the 3.0.0 changelog and draft GitHub release notes.
+  1. Separate 3.0.0 changes from later work. Explain the executable split,
+     migration from 2.2, radii, pocket output and reader exit codes.
+  2. Describe numerical corrections that affect comparisons with older
+     results, supported platforms, dependencies and unverified configurations.
+  3. Check examples and links against the tagged source. Explain that the
+     handoff in the tag predates release validation. Preserve the signed tag.
+     Leave the publication date open until release.
+
+## M16 GitHub Actions continuous integration
+
+- [ ] M16 — Replace Travis CI and its README badge with GitHub Actions.
+  1. Configure a fresh Linux Release build for pushes and pull requests.
+     Check all three CLIs, version reporting, TraceCore linkage and shared state.
+  2. Run self-contained regressions and generate and check the API manuals.
+     Keep external trajectories, local baselines and prior builds out of CI.
+  3. Validate workflow syntax and run the commands locally. Record any
+     differences from the hosted environment. Verify the hosted run in M18.
+
+## M17 Independent clean-checkout validation
+
+- [ ] M17 — Verify that a user can build the exact signed `v3.0.0` source.
+  1. Confirm the tag resolves to `74ed28b`. In a fresh isolated checkout,
+     follow the documented build steps without local artifacts or datasets.
+  2. Check the three executables, archive, self-contained tests and manuals.
+     Record the revision, environment, commands, results and limitations.
+  3. Review changes since the tag and resolve outstanding publication blockers.
+     If the tested code needs a fix, pause for a release decision and
+     revalidate the revised candidate.
+
+## M18 Controlled publication and GitHub release
+
+- [ ] M18 — Review M14–M17 evidence and refresh the audit through the final
+  local `master`. Scheduling this milestone grants no publication approval.
+  1. Recheck remote refs and authentication. Obtain approval for a dry run
+     targeting only `master` and `v3.0.0`. Review the proposed updates.
+  2. Obtain separate approval for the actual push of those two refs only.
+     Keep development branches and internal checkpoint tags local.
+  3. Verify the remote branch, tag object and tested commit against local
+     IDs. Check the hosted CI result before requesting release approval.
+  4. With separate release approval, publish the source-only GitHub release
+     using the reviewed notes. Omit native binaries built with `-march=native`.
+     Verify the release page and source downloads and record the release URL.
 
 ## Decisions and deferred work
 

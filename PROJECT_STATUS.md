@@ -12,8 +12,13 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Decide whether to publish version 3.0.0. Release and
-push approvals remain separate. No further milestone is scheduled.
+**Next action** — After roadmap integration, start the [M14 repository
+and history audit](TASKS.md#m14-pre-publication-repository-and-history-audit)
+from updated local `master`. Recheck SSH access after the public-key failure.
+
+M15 covers release notes, M16 moves CI to GitHub Actions and M17 validates
+the tagged source in isolation. Complete them before M18 publication.
+No push or GitHub release is authorized.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

@@ -6,6 +6,10 @@
   probe for random coordinates. The estimate was about 19% of whole-cell
   sampling time on eight PIB frames. Production sampling is unchanged.
 
+- Planned [FV16](TASKS.md#unscheduled-freevolume-follow-up) to reuse
+  help formatting for FreeVolume and list `--analyze-pockets` explicitly.
+  Scheduling remains open.
+
 - [FV13](TESTING.md#fv13-packed-atom-grid) stores each bin’s atom positions
   and squared cutoffs together to speed up repeated FreeVolume overlap
   tests. Bin order, atom order within each bin and stopping rules are unchanged.

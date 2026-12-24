@@ -59,6 +59,9 @@ untracked user work. Check outstanding approvals before acting.
 - See [split validation](TESTING.md#m10-final-validation) for archive and CLI
   checks. The original combined TraceHBonds reference is tagged
   `pre-split-baseline`. The current TraceHBonds is hydrogen-bond only.
+- Use the signed `post-roadmap-baseline` tag for the [M11 regression](TESTING.md#m11-final-regression-and-checkpoint).
+  It points to the tested code before the M12 documentation changes.
+  Compare seeded FreeVolume results by frame ID across one and four workers.
 - For the full 1,000-frame ARC `--all` fixture, run
   `python3 -B tests/check_arc.py REFERENCE_DIRECTORY CANDIDATE_DIRECTORY`
   with Python 3.10+ and a one-worker reference. Compare bond identities,
@@ -116,6 +119,16 @@ untracked user work. Check outstanding approvals before acting.
 - Retain failed attempts and partial outputs even when retries pass.
   Report exclusions from timing summaries.
 
+## API documentation
+
+- Maintain [the Doxygen main page](docs/include/mainpage.dox) for both HTML
+  and LaTeX. Keep file comments on implementations linked from call graphs.
+- For [documentation checks](TESTING.md#m12-api-documentation), configure a
+  fresh build directory with Doxygen available. Run
+  `cmake --build "$B" --target docs` and `python3 -B tests/check_docs.py "$B"`
+  with `B` set to that directory. Use matching `latex` and `dvips` on PATH.
+  Inspect the build log even on success because formula rendering can fail.
+
 ## Git workflow and safety
 
 Keep both tools, TraceHBondsLegacy and TraceCore in one repository.
@@ -160,7 +173,7 @@ Sandbox permissions may still apply to allowed operations.
   approval after a merge.
 - Ask before creating milestone or release tags. Use GPG-signed annotated
   tags for significant checkpoints and verify them with `git verify-tag`.
-  Retain `pre-split-baseline` and `post-split-baseline`.
+  Retain `pre-split-baseline`, `post-split-baseline` and `post-roadmap-baseline`.
 - Ask before changing Git configuration, remotes or hooks.
 
 ### Hard stops

@@ -1,17 +1,17 @@
 # TraceHBonds handoff
 
-Local `master` includes M11 at `9de18ff`. The verified local signed tag
+Local `master` includes [M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization)
+at `61e4771`. No later milestone is scheduled. Nothing was pushed.
+The verified local signed tag
 `post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
-[M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization) is complete
-on `docs/m12-doxygen`. No later milestone is scheduled. Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to integrate `docs/m12-doxygen`
-into local `master`.
+**Next action** — Review [deferred work](TASKS.md#decisions-and-deferred-work)
+when choosing the next objective.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

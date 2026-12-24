@@ -1,7 +1,7 @@
 # Executable split roadmap
 
 **Roadmap complete through [M12](#m12-doxygen-documentation-audit-and-modernization).**
-M11 merged into local `master` at `9de18ff`. M12 awaits local integration.
+Local `master` includes M11 at `9de18ff` and M12 at `61e4771`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the

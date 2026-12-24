@@ -65,21 +65,63 @@ untracked user work. Check outstanding approvals before acting.
 - Retain failed attempts and partial outputs even when retries pass.
   Report exclusions from timing summaries.
 
-## Branches and signing
+## Git workflow and safety
 
-- Keep both tools, TraceHBondsLegacy and TraceCore in one repository.
-  Start each independently reviewable objective from up-to-date `master`
-  on a short-lived branch named `fix/`, `feature/`, `refactor/`, `test/`
-  or `perf/` followed by a descriptive slug. Track unrelated fixes separately.
-- Sign every new commit and verify the signature. If signing fails,
-  stop and report the error.
-  Never bypass signing or fall back to an unsigned commit.
-- Before merging, verify remote state, review the full change against
-  `master` and run the relevant checks. Merge completed work into `master`
-  preserving individual commits. Start the next branch from updated `master`.
-- Use annotated tags for significant checkpoints. Retain both
-  `pre-split-baseline` and `post-split-baseline`. Treat release approval
-  separately from merging.
+Keep both tools, TraceHBondsLegacy and TraceCore in one repository.
+Development, integration and publication require separate authorization.
+Sandbox permissions may still apply to allowed operations.
+
+### Local development allowed without asking
+
+- Inspect repository state and history, compare branches, verify commit
+  and tag signatures, query remotes with `git ls-remote` and fetch without
+  pruning (`git fetch --no-prune --no-prune-tags`).
+- Check staged, unstaged and untracked files before starting. Preserve user
+  work. Never automatically stash, discard or overwrite it. Ask before
+  including any related pre-existing changes in a commit.
+- For each distinct objective or risky experiment, create and switch to a
+  short-lived local branch from up-to-date local `master`. Use `feature/`,
+  `fix/`, `refactor/`, `perf/`, `test/`, `docs/` or `experiment/` followed by
+  a descriptive slug. Keep unrelated work separate.
+- Run relevant checks and update affected documentation. Stage only the
+  intended changes by explicit path or hunk. Avoid `git add .` and
+  `git add -A`. Review the entire staged diff before committing.
+- Commit completed logical units on the current local task branch. Keep
+  commits small, focused and atomic. Explain what changed and why. Prefer
+  concise prefixes such as `feat:`, `fix:`, `refactor:`, `test:` or `docs:`.
+- GPG-sign every new commit and verify it immediately with
+  `git verify-commit HEAD`. Stop and report any signing or verification
+  failure. Never fall back to an unsigned commit.
+
+### Actions requiring explicit approval
+
+- **Integration.** Verify remote state, review the full diff against the
+  target branch, run relevant checks and present the results. Ask before
+  merging (including a local fast-forward), rebasing or cherry-picking
+  into `master`, `main`, `develop` or any other shared branch. Preserve
+  individual commits when merging. If a milestone awaits integration,
+  `$project-next` must request merge approval before proceeding to the
+  dependent milestone. Start it from updated local `master`.
+- **Publication.** Ask separately before every push to any remote,
+  including feature branches and tags. Obtain separate release approval.
+- Ask before amending commits, interactive rebases, deleting branches or
+  tags, or moving or replacing tags. Branch cleanup requires separate
+  approval after a merge.
+- Ask before creating milestone or release tags. Use GPG-signed annotated
+  tags for significant checkpoints and verify them with `git verify-tag`.
+  Retain `pre-split-baseline` and `post-split-baseline`.
+- Ask before changing Git configuration, remotes or hooks.
+
+### Hard stops
+
+- Never force-push, including `--force-with-lease`, or bypass hooks or
+  signing checks. Never commit directly to `main`, `master`, `develop` or
+  another shared branch. Switch to a local task branch first.
+- Never run destructive history or working-tree commands such as
+  `git reset --hard`, `git clean -fd` or `git checkout -- .` unless the
+  user explicitly requests that action in the current prompt.
+- Never stage or commit secrets, credentials, `.env` files, large binaries
+  or unrelated pre-existing changes.
 
 ## Milestone workflow
 

@@ -1,17 +1,17 @@
 # TraceHBonds handoff
 
-FreeVolume sampling safeguards are complete on
-`feature/freevolume-sampling-limits` and await review.
-Local `master` includes FV01 at ff11518, after the signed split checkpoint
-`post-split-baseline` (d3253a6). Remote master was checked via HTTPS.
-Nothing was pushed.
+Local `master` includes the FreeVolume sampling safeguards (476f13f) and
+Git workflow rules (0362b70). Both branches were approved for local merge.
+Remote master was checked via HTTPS at 7362d68. Nothing was pushed.
+The archive, CLI, LAMMPS snapshot, grouping and sampling checks passed
+during integration. Replay outputs are in build/limits/merge-replay.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review the sampling safeguards for local merge into `master`. Then start
+**Next action** — Start
 [FV01b](TASKS.md#free-volume-follow-up-after-m10) on a new branch for the
 required FreeVolume atom-radius file. Periodic angles and temporary
 LAMMPS ID indexing remain separate investigations.

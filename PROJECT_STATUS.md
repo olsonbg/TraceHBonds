@@ -1,6 +1,6 @@
 # TraceHBonds handoff
 
-[TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) was published on 24 December 2026. GitHub master is at `822b417`.
+[TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) was published on 24 December 2026.
 The application and its build configuration still match the tested commit.
 The published signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
@@ -15,6 +15,10 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 **Roadmap complete.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
 after the manual dependency fix. No publication steps remain.
+
+**Unscheduled** — [FV17](TASKS.md#fv17-single-json-file-for-a-freevolume-trajectory)
+would let FreeVolume write all frames to one JSON file, with pocket data
+only when requested.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

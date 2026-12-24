@@ -1,22 +1,20 @@
 # TraceHBonds handoff
 
-FV06 is on `perf/freevolume-integration` and awaits local merge approval.
-Local `master` includes the approved FV05 fast-forward to ef79739.
-Remote master was checked at 7362d68 during FV05 integration.
-Nothing was pushed.
+Local `master` includes the approved FV06 fast-forward to 0e33d3a.
+Remote master was checked at 7362d68. Nothing was pushed.
+The executable split and scheduled FreeVolume optimizations are complete.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review FV06 and obtain approval before merging locally.
-The scheduled FreeVolume work ends here. Consider investigating the
-existing above-bound volume warnings separately before numerical changes.
-Periodic angles and temporary LAMMPS ID indexing remain separate investigations.
+**Next action** — Start [R06](TASKS.md#correctness-priorities-after-fv06)
+with the above-bound FreeVolume estimate for FV02 frame 2, group 267.
+R07 covers periodic hydrogen-bond angles and R08 covers temporary
+LAMMPS atom ID indexing. All three investigations are scheduled and unstarted.
 
-The executable split is complete. Preserve legacy behavior and overlap
-of reading and calculation.
+Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 

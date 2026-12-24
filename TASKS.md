@@ -183,6 +183,26 @@ crashes separately and retain failing cases in regression reports.
   [FV06 measurements](TESTING.md#fv06-measurements) show gains for large
   groups and mixed end-to-end PIB timings.
 
+## Correctness priorities after FV06
+
+Investigate in order, one milestone at a time. Record reproducible evidence,
+the affected outputs and any remaining uncertainty before proposing changes.
+
+- [ ] R06 — Investigate FreeVolume estimates above the theoretical maximum.
+  Start with [FV02 frame 2, group 267](TESTING.md#fv02-measurements)
+  in `build/fv02/runs/4-5-profile`. Independently check the bound and
+  compare the integration box and estimated volume against known geometry.
+  Distinguish converged estimates from capped estimates and check whether
+  sampling variability explains the excess.
+- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
+  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
+  with boundary-crossing and interior controls. Quantify changes to
+  candidates, bonds after duplicate removal and lifetime results.
+- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
+  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
+  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
+  assignments and compare results with retained mode at one and four workers.
+
 ## Decisions and deferred work
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible
@@ -190,12 +210,6 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Review periodic donor–hydrogen–acceptor angles separately. The shared
-search uses raw coordinates for angles. The [frame-zero check](TESTING.md#r05-minimum-image-distance)
-found changes to candidate selection. Test boundary cases and quantify
-effects after duplicate removal and on lifetime results before changing it.
-
-Track separately temporary LAMMPS ID indexing,
-reader error propagation, non-pthread support, CAR free-volume support and
+Track reader error propagation, non-pthread support, CAR free-volume support and
 the misleading empty-bond diagnostic. Changes to random seeding or numerical
 parameters require a separate decision.

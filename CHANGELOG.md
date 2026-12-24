@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Scheduled [R06–R08](TASKS.md#correctness-priorities-after-fv06) to investigate
+  FreeVolume estimates above the theoretical maximum, periodic hydrogen-bond
+  angles and temporary LAMMPS atom ID indexing, in that order.
+
 - FreeVolume [indexes larger groups](TESTING.md#fv06-integration-grid)
   during Monte Carlo integration. The integration box, sampling sequence
   and distance test are unchanged.

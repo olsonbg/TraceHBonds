@@ -2711,3 +2711,74 @@ Temporary LAMMPS indexing remains a separate R08 investigation.
 Each of the four full ARC runs matched all 1,007 files under check_arc.py.
 TraceHBonds matched 665,235 retained bonds and TraceHBondsLegacy matched
 510,452. Independent histories reproduced all 500 lifetime rows in each run.
+
+## R08 temporary LAMMPS indexing
+
+At a0c17b7, doArcFile in src/TraceHBonds.cpp selects SaveMemory when
+no size histogram, neighbor histogram or free volume is requested.
+In src/ReadLAMMPS.cpp, ReadLAMMPSPositions then sets snapshotIndex to
+the external atom ID. ReadLAMMPSFrameCoordinates appends rows in dump
+order under FrameStorage::DumpOrder, bypassing LammpsAtomIndex.
+HBs in src/HydrogenBonds.cpp uses vector::at(snapshotIndex) for H, A
+and D. This only works when each accessed ID equals its zero-based row
+position in every frame. Both hydrogen-bond executables are affected.
+
+### Reproduce the audit
+
+Run the [R04 snapshot procedure](#r04-lammps-frame-snapshots) to build
+check-lammps with the extended tests/lammps_snapshot.cpp. For the retained
+R14 Release build the following commands use a separate test directory.
+
+```bash
+B=build/r14-work/release
+R=$(mktemp -d build/r08.XXXXXX)
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$B" \
+  tests/lammps_snapshot.cpp "$B/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lbz2 -llzma -lz -o "$R/check-lammps"
+for n in 1 4; do
+  SLURM_CPUS_PER_TASK=$n timeout 15 "$R/check-lammps" tests/lammps_snapshot.dump || exit 1
+done
+(ulimit -c 0
+ python3 -B tests/audit_lammps_indexing.py "$B" "$R/check-lammps" "$R/runs")
+```
+
+The audit expects correct assignments and exits 1 on the affected build.
+The probe inspects two queued frames before starting workers, recording
+frame, ID, slot and resolved x (or invalid). All y and z are zero.
+Topology order is reversed. Each CLI runs separately with one and four
+workers, comparing bond identities, lengths and angles for
+`--list --lengths --angles` with and without `--sizehist`.
+Only frame zero should have a bond, with length 2 and angle 180°.
+Zero-based IDs are synthetic controls.
+
+| Dump case | Temporary result in both tools at both worker counts |
+| --- | --- |
+| Zero-based, ordered | Correct |
+| Zero-based, H and A rows exchanged | Missed the bond |
+| IDs 1–4, ordered, unselected fourth atom | Reported length 1 in both frames |
+| IDs 1–4, H and A rows exchanged | Missed the bond |
+| IDs 1–3, ordered, acceptor last | Aborted accessing slot 3 of 3 |
+| IDs 11, 29, 51, shuffled | Aborted accessing slot 29 of 3 |
+
+All 24 retained runs were correct. Of 24 temporary runs, 12 silently
+returned incorrect results and eight aborted with std::out_of_range
+(SIGABRT). Five of six temporary coordinate maps failed. All retained
+maps passed. The audit reported 25 failures across 36 comparisons.
+See build/r08-audit/final.log and final/ for per-run evidence.
+
+### Proposed correction
+
+Reuse FrameStorage::TopologyOrder for temporary hydrogen-bond jobs.
+Assign topology slots once, resize each private snapshot and resolve
+each ID through the existing lookup. Preserve empty history and skip
+donor–acceptor distance in temporary mode. Remove the unused dump-order
+path after checking callers. Exercise unknown, duplicate and missing IDs,
+truncation, and failure after a valid frame before adopting the change.
+Keep CLI error status handling separate for R13.
+
+A scratch copy of ReadLAMMPS.cpp linked ahead of the R14 archive used
+direct snapshots for SaveMemory as well as dedicated FreeVolume. All 36
+comparisons and both R04 worker counts passed. No production code changed.
+See build/r08-audit/trial.cpp, retry.sh and trial-final.log. The initial
+scratch compile used -Isrc and shadowed the system lzma.h. Switching to
+-iquote src resolved it. Both trial.log and retry.log are retained.

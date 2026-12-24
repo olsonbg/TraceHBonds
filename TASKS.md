@@ -330,10 +330,8 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   The experimental change affected every D4out frame.
 - [x] R14 — [Corrected periodic hydrogen-bond angles](TESTING.md#r14-periodic-hydrogen-bond-angles)
   in TraceHBonds for ARC and LAMMPS. Keep TraceHBondsLegacy on raw angles.
-- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
-  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
-  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
-  assignments and compare results with retained mode at one and four workers.
+- [x] R08 — [Audited temporary LAMMPS indexing](TESTING.md#r08-temporary-lammps-indexing).
+  Confirmed incorrect bonds and worker aborts. A separate fix is proposed.
 - [ ] R13 — Investigate why TraceHBonds reports reader errors but exits
   successfully. Start with the [unknown ID case](TESTING.md#fv11-lammps-atom-lookup).
   Trace LAMMPS and CAR/ARC failures through MyThread::run, collectFrames,

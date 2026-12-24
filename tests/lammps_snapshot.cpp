@@ -2,6 +2,7 @@
 // order differ. Change history after publication to expose any aliasing.
 #include "WorkerThreads.h"
 #include "ReadLAMMPS.h"
+#include <string>
 
 extern Queue<worker_data_s> inQueue, outQueue;
 
@@ -84,8 +85,46 @@ static bool check(const char *path, bool volume, bool direct)
     return true;
 }
 
+// R08. Inspect both queued snapshots before starting workers. Report invalid
+// slots safely so the CLI can exercise worker failures in separate processes.
+static int inspect(const char *path, bool temporary, int count, char **ids)
+{
+    std::vector<thbAtom> storage(count);
+    std::vector<thbAtom *> atoms, hydrogens, acceptors;
+    for (int i = 0; i < count; ++i) {
+        storage[i].ID = std::stoul(ids[i]);
+        atoms.push_back(&storage[i]);
+    }
+    const LammpsAtomIndex index(atoms);
+    PBC cell;
+    if (!ReadLAMMPSPositions(path, &atoms, index, &cell, &hydrogens, &acceptors,
+                             2.5, 90, temporary, 0, FreeVolumeOptions{}) || cell.frames != 2)
+        return 1;
+    for (unsigned int f = 0; f < cell.frames; ++f) {
+        auto job = inQueue.pop();
+        if (job.TrjIdx != f || job.saveMemory != temporary || job.coordinates->size() != atoms.size())
+            return 1;
+        for (auto *atom : atoms) {
+            if (atom->p.size() != (temporary ? 0u : cell.frames))
+                return 1;
+            const auto slot = atom->snapshotIndex;
+            std::cout << f << ' ' << atom->ID << ' ' << slot << ' ';
+            if (slot < job.coordinates->size())
+                std::cout << job.coordinates->at(slot).x();
+            else
+                std::cout << "invalid";
+            std::cout << '\n';
+        }
+        delete job.hb;
+        delete job.coordinates;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc >= 4 && (std::string(argv[1]) == "temporary" || std::string(argv[1]) == "retained"))
+        return inspect(argv[2], std::string(argv[1]) == "temporary", argc - 3, argv + 3);
     if (argc != 2 || !check(argv[1], true, true) || !check(argv[1], true, false) ||
         !check(argv[1], false, false)) {
         std::cerr << "LAMMPS snapshot check failed\n";

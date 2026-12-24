@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R07 at d3459aa.
-R14 is on `fix/r14-periodic-angles` pending local merge approval.
+Local `master` includes R14 at a0c17b7.
+R08 is on `test/r08-lammps-indexing` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R14 into local master.
-Then start [R08](TASKS.md#reliability-investigations-after-fv16) to audit
-temporary LAMMPS atom indexing. R13 follows.
+**Next action** — Obtain approval to merge R08 into local master.
+Recommend scheduling a separate temporary LAMMPS indexing fix before
+[R13](TASKS.md#reliability-investigations-after-fv16), the reader status audit.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +37,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R08** — [Temporary LAMMPS indexing](TESTING.md#r08-temporary-lammps-indexing)
+can silently corrupt bonds or abort in both hydrogen-bond tools. Use
+retained mode for now. The audit intentionally exits 1 on a0c17b7.
+A scratch topology-order trial passed all comparisons. Production is
+unchanged. See build/r08-audit/{final,trial-final}.log.
 
 **R14** — [Periodic angles](TESTING.md#r14-periodic-hydrogen-bond-angles)
 for TraceHBonds only. Keep separate R07 periodic and raw references.

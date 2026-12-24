@@ -4,6 +4,7 @@
  */
 #ifndef _help_h
 #define _help_h
+#include <iostream>
 #include "TraceHBondsConfig.h"
 #include "TraceHBonds.h"
 
@@ -24,8 +25,9 @@ char * word_wrap (char* string, int line_width);
  * \param[in] text   String to print out
  * \param[in] indent Number of characters to indent \p text
  * \param[in] wrap   Length of string, for word wrapping.
+ * \param[in] out Destination for formatted text.
  */
-void HelpIndented(const char *text, unsigned int indent, unsigned int wrap);
+void HelpIndented(const char *text, unsigned int indent, unsigned int wrap, std::ostream &out = std::cerr);
 
 /**
  * Show help for an option, listing the short, and long-hand notations.
@@ -33,8 +35,11 @@ void HelpIndented(const char *text, unsigned int indent, unsigned int wrap);
  * \param[in] v1   Short-hand notation of a command line option
  * \param[in] v2   Long-hand notation of a command line option
  * \param[in] text Description of the command line option
+ * \param[in] out Destination for formatted text.
  */
-void HelpOption(const char *v1, const char *v2, const char *text);
+void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &out = std::cerr);
+
+void FreeVolumeHelp(unsigned int defaultMaxSamples);
 
 /**
  * Show help

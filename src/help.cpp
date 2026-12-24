@@ -37,7 +37,7 @@ char * word_wrap (char* string, int line_width) {
 	return(string);
 }
 
-void HelpIndented(const char *text, unsigned int indent, unsigned int wrap)
+void HelpIndented(const char *text, unsigned int indent, unsigned int wrap, std::ostream &out)
 {
 	char wrapped_text[strlen(text)+1];
 	strcpy(wrapped_text,text);
@@ -45,30 +45,67 @@ void HelpIndented(const char *text, unsigned int indent, unsigned int wrap)
 	word_wrap(wrapped_text,wrap-indent);
 
 	for( unsigned int i = 0; i < indent; i++)
-		std::cerr << " ";
+		out << " ";
 
 	for(unsigned int i=0; i < strlen(wrapped_text); i++)
 	{
-		std::cerr << wrapped_text[i];
+		out << wrapped_text[i];
 		if ( wrapped_text[i] == '\n')
 		{
 			for( unsigned int ii = 0; ii < indent; ii++)
-				std::cerr << " ";
+				out << " ";
 		}
 	}
-	std::cerr << "\n";
+	out << "\n";
 }
 
-void HelpOption(const char *v1, const char *v2, const char *text)
+void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &out)
 {
 	int INDENT=8;
 	int WRAP=76;
 
-	if (v1 != NULL) HelpIndented(v1, INDENT, WRAP);
-	if (v2 != NULL) HelpIndented(v2, INDENT, WRAP);
-	if (text != NULL) HelpIndented(text, 2*INDENT, WRAP);
+	if (v1 != NULL) HelpIndented(v1, INDENT, WRAP, out);
+	if (v2 != NULL) HelpIndented(v2, INDENT, WRAP, out);
+	if (text != NULL) HelpIndented(text, 2*INDENT, WRAP, out);
 
-	std::cerr << "\n";
+	out << "\n";
+}
+
+void FreeVolumeHelp(unsigned int defaultMaxSamples)
+{
+	auto &out = std::cout;
+	HelpIndented("Usage: FreeVolume -i DATA -m MOLS -t DUMP --atom-radii FILE [options]", 0, 76, out);
+	out << "\n";
+	HelpIndented("By default, report fractional free volume (FFV) for each frame without writing JSON.", 8, 76, out);
+	out << "\nRequired inputs\n";
+	HelpOption("--input FILE", "-i FILE", "LAMMPS data file.", out);
+	HelpOption("--molecules FILE", "-m FILE", "Molecule definitions.", out);
+	HelpOption("--trajectory FILE", "-t FILE", "LAMMPS trajectory.", out);
+	HelpOption("--atom-radii FILE", nullptr,
+	           "Give one LAMMPS type ID and radius in angstroms per row. "
+	           "Every type in the data file needs a finite positive radius.", out);
+
+	out << "Options\n";
+	HelpOption("--probe-radius R", nullptr,
+	           "Probe radius in angstroms (default 0.75). Use a finite positive value. "
+	           "Values outside 0.1 to 3.0 angstroms trigger a warning.", out);
+	const std::string limit = "Set a positive sample limit for each frame and each pocket "
+	                          "integration (default " + std::to_string(defaultMaxSamples) + ").";
+	HelpOption("--max-samples N", nullptr, limit.c_str(), out);
+	HelpOption("--cell-stopping MODE", nullptr,
+	           "Choose legacy (default) or confidence (2% relative error at "
+	           "95% confidence). This rule applies only to whole-cell FFV.", out);
+	HelpOption("--analyze-pockets", nullptr,
+	           "Group free sites, calculate pocket volumes and write a JSON "
+	           "file per frame in the current directory (fv-FreeVolume1.json, "
+	           "fv-FreeVolume2.json, ...). Pocket resolution remains unverified.", out);
+	HelpOption("--freevolume", nullptr, "Optional. Free volume is already enabled.", out);
+	HelpOption("--verbose", nullptr, "Show progress.", out);
+	HelpOption("--brief", nullptr, "Disable verbose output.", out);
+	HelpOption("--help", "-h", "Show this help.", out);
+
+	out << "Example:\n";
+	HelpIndented("FreeVolume -i PIB.data -m mol.txt -t dump.gz --atom-radii PIB.radii", 8, 76, out);
 }
 
 void Help(char *name, bool hydrogenOnly)

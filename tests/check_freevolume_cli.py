@@ -10,10 +10,38 @@ def check(binary, args, expected):
         result = subprocess.run([binary, *args], cwd=work, capture_output=True,
                                 text=True, timeout=10)
         output = result.stdout + result.stderr
+        normalized = " ".join(output.split())
         if (result.returncode != 1 or any(Path(work).iterdir()) or "Starting " in output
-                or any(word not in output for word in expected)):
+                or any(word not in normalized for word in expected)):
             sys.exit(f"Unexpected result for {args} (exit {result.returncode})\n{output}")
-        return output
+        return result
+
+
+def check_help(text):
+    lines = text.splitlines()
+    if any(len(line) > 76 for line in lines):
+        sys.exit("FreeVolume help exceeds 76 columns")
+    options = ["--input FILE", "--molecules FILE", "--trajectory FILE", "--atom-radii FILE",
+               "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
+               "--analyze-pockets", "--freevolume", "--verbose", "--brief", "--help"]
+    aliases = {"--input FILE": "-i FILE", "--molecules FILE": "-m FILE",
+               "--trajectory FILE": "-t FILE", "--help": "-h"}
+    for option in options:
+        label = " " * 8 + option
+        if lines.count(label) != 1:
+            sys.exit(f"Expected one help entry for {option}")
+        start = lines.index(label) + 1
+        if option in aliases:
+            if lines[start] != " " * 8 + aliases[option]:
+                sys.exit(f"Missing short option for {option}")
+            start += 1
+        description = lines[start:lines.index("", start)]
+        if not description or any(len(line) - len(line.lstrip()) != 16 for line in description):
+            sys.exit(f"Incorrect description indentation for {option}")
+        if option == "--analyze-pockets":
+            details = " ".join(line.strip() for line in description)
+            if any(word not in details for word in ("Group free sites", "pocket volumes", "JSON")):
+                sys.exit("Incomplete pocket analysis help")
 
 
 if __name__ == "__main__":
@@ -23,17 +51,21 @@ if __name__ == "__main__":
     flags = "povray lifetime lengths angles sizehist neighborhist json incell jsonall all list"
     values = dict(outprefix="p", outsuffix="s", bins="b", rcutoff="r",
                   anglecutoff="a", hydrogen="H", acceptor="A")
-    usage = ["Usage: FreeVolume", "Pocket resolution remains unverified", "--input", "--molecules", "--trajectory",
-             "--verbose", "--brief", "--freevolume", "--max-samples", "10000000",
-             "--cell-stopping", "legacy", "confidence", "--analyze-pockets", "--atom-radii FILE", "--probe-radius", "angstroms", "0.75", "Example:"]
-    for help_arg in ("--help", "-h"):
-        output = check(binary, [help_arg], usage)
-        if any("--" + name in output for name in [*flags.split(), *values]):
-            sys.exit("FreeVolume help includes hydrogen-bond options")
+    usage = ["Usage: FreeVolume", "without writing JSON", "Pocket resolution remains unverified",
+             "10000000", "legacy", "confidence", "angstroms", "0.75", "Example:"]
+    help_text = check(binary, ["--help"], usage)
+    short = check(binary, ["-h"], usage)
+    if help_text.stderr or short.stderr or short.stdout != help_text.stdout:
+        sys.exit("FreeVolume help flags must give identical output on stdout only")
+    check_help(help_text.stdout)
+    if any("--" + name in help_text.stdout for name in [*flags.split(), *values]):
+        sys.exit("FreeVolume help includes hydrogen-bond options")
     inputs = ["-i", "data", "-m", "mols", "-t", "dump"]
     for args in ([], inputs[:2], inputs[2:], inputs[:4], inputs[:2] + inputs[4:],
                  [*inputs, "extra"], ["--unknown"], ["--input"]):
-        check(binary, args, usage)
+        result = check(binary, args, usage)
+        if result.stdout != help_text.stdout or not result.stderr:
+            sys.exit(f"Expected help on stdout and diagnostics on stderr for {args}")
     check(binary, ["--cell-stopping"], ["--cell-stopping", "argument"])
     for value in ("", "other", "Confidence", "legacy1"):
         check(binary, ["--cell-stopping", value], ["--cell-stopping", "legacy", "confidence"])
@@ -50,9 +82,13 @@ if __name__ == "__main__":
         check(binary, ["--verbose", *inputs, *args], ["--atom-radii"])
     for name in ("TraceHBonds", "TraceHBondsLegacy"):
         other = binary.with_name(name)
+        help_result = check(other, ["--help"], [])
+        short = check(other, ["-h"], [])
+        if help_result.stdout or short.stdout or not short.stderr or short.stderr != help_result.stderr:
+            sys.exit(f"{name} help flags must give identical output on stderr only")
         for option in ("--probe-radius", "--max-samples", "--atom-radii", "--analyze-pockets", "--cell-stopping"):
             check(other, ["--verbose", option, "1"], [option])
-            if option in check(other, ["--help"], []):
+            if option in help_result.stderr:
                 sys.exit(f"{name} advertises {option}")
     conflicts = [["--" + name] for name in flags.split()]
     for name, short in values.items():

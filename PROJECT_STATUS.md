@@ -1,8 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV14 at b172ea5.
-FV15 is on `test/fv15-full-trajectory`. The FV16 plan and schedule
-are on `docs/fv16-help-plan` at d4a044f. Both await local merge approval.
+Local `master` includes FV15 and the FV16 plan at 4dfd9b0.
+FV16 is on `refactor/fv16-shared-help` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -10,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV15 and the FV16 planning
-branch into local master. Then start FV16 to share the help formatting
-in src/help.cpp. R07, R08 and R13 follow in that order.
+**Next action** — Obtain approval to merge FV16 into local master.
+Then start [R07](TASKS.md#reliability-investigations-after-fv16) to
+investigate periodic donor–hydrogen–acceptor angles. R08 and R13 follow.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -38,6 +37,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV16** — [Shared help](TESTING.md#fv16-shared-help) in src/help.cpp.
+FreeVolume keeps stdout and uses the shared formatting helpers. The
+other tools retain stderr. All 15 before/after cases, archive, CLI and
+mapping checks passed. See build/fv16.0hGF2c/{capture,checks}.log.
+Existing compiler warnings remain.
 
 **FV15** — [Full PIB trajectory](TESTING.md#fv15-results) in
 build/fv15.h3ivMh/local.log. All ten seeded checks matched by frame.

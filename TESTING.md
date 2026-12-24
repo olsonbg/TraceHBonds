@@ -2520,3 +2520,29 @@ Going from one to four workers improved throughput about 3.9× for
 both rules, up from about 1.5× on FV10. The reader shares the pool.
 One worker queues every snapshot before sampling. Multiple workers
 can process frames during reading, and the number waiting affects RSS.
+
+## FV16 shared help
+
+Use a fresh Release build and the original combined reference from
+[M10](#m10-final-validation). Run from the repository root.
+
+```bash
+python3 -B tests/check_archive.py "$build"
+python3 -B tests/check_freevolume_cli.py "$build/src/FreeVolume"
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds \
+  "$build/src/TraceHBondsLegacy" "$build/src/TraceHBonds"
+```
+
+Check both help flags, no arguments, `--unknown` and `--input` without
+a value for each executable. Give each before/after pair the same argv[0]
+and an empty working directory. Compare status, stdout and stderr separately,
+normalizing only the compile timestamp. The FV16 captures under
+build/fv16.0hGF2c/{before,after} used the FV13 binaries as the reference
+because production sources were unchanged through 4dfd9b0.
+
+All 15 cases returned 1 without starting workers or creating files.
+Only FreeVolume stdout changed. Its two help flags produce identical
+stdout with empty stderr. Invalid invocations retain diagnostics on
+stderr. The CLI check verifies 76-column wrapping, long and short option
+labels at eight spaces and descriptions at sixteen including continuation
+lines. It requires a separate entry for `--analyze-pockets`.

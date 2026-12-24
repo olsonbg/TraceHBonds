@@ -15,30 +15,6 @@ static constexpr int PocketsOption = 259;
 static constexpr int CellStoppingOption = 260;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
-static void FreeVolumeHelp()
-{
-	std::cout << "Usage: FreeVolume -i DATA -m MOLECULES -t TRAJECTORY --atom-radii FILE [options]\n"
-	             "  -i, --input FILE        LAMMPS data file\n"
-	             "  -m, --molecules FILE    Molecule definitions\n"
-	             "  -t, --trajectory FILE   LAMMPS trajectory\n"
-	             "      --atom-radii FILE   Required: one LAMMPS type ID and radius in angstroms per row\n"
-	             "                          Cover every used type with a finite positive radius\n"
-	             "      --probe-radius R    Positive probe radius in angstroms (default 0.75)\n"
-	             "                          Warn outside 0.1 to 3.0 angstroms\n"
-	             "      --max-samples N     Positive sample cap per frame and per group\n"
-	             "                          (default " << DefaultMaxSamples << ")\n"
-	             "      --cell-stopping MODE  legacy (default) or confidence (2% relative error, 95%)\n"
-	             "                          Applies to FFV only, not pocket resolution\n"
-	             "      --freevolume        Optional (already enabled)\n"
-	             "      --verbose           Show progress\n"
-	             "      --brief             Disable verbose output\n"
-	             "  -h, --help              Show this help\n"
-	             "Reports per-frame FFV. Use --analyze-pockets to group sites, calculate pocket\n"
-	             "volumes and write fv-FreeVolume1.json, fv-FreeVolume2.json, ... in the current directory.\n"
-	             "FFV convergence follows the selected rule. Pocket resolution remains unverified.\n"
-	             "Example: FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz --atom-radii PIB.radii\n";
-}
-
 static bool FreeVolumeOption(int c, const option *entry)
 {
 	if (c == 0)
@@ -222,7 +198,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			case '?':
 			default:
 				if (mode == CommandLineMode::FreeVolume)
-					FreeVolumeHelp();
+					FreeVolumeHelp(DefaultMaxSamples);
 				else
 					Help(argv[0], mode == CommandLineMode::HydrogenBonds);
 				return(1);
@@ -235,7 +211,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{
 			std::cerr << "FreeVolume requires LAMMPS input (-i), molecules (-m) "
 			             "and trajectory (-t) with no positional arguments.\n";
-			FreeVolumeHelp();
+			FreeVolumeHelp(DefaultMaxSamples);
 			return EXIT_FAILURE;
 		}
 		if (!options.atomRadiiFile)

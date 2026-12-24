@@ -305,7 +305,7 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 
 ## FreeVolume help after FV15
 
-- [ ] FV16 — Share help formatting across the three executables.
+- [x] FV16 — [Share help formatting](TESTING.md#fv16-shared-help) across the three executables.
   1. Capture `-h`, `--help`, unknown options and missing inputs for each
      executable. Check stdout, stderr and exit status separately.
   2. Let `HelpIndented` and `HelpOption` in src/help.cpp accept an output

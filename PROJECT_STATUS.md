@@ -1,7 +1,8 @@
 # TraceHBonds handoff
 
 Local `master` includes [M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization)
-at `61e4771`. No later milestone is scheduled. Nothing was pushed.
+at `61e4771`. [M13](TASKS.md#m13-version-300-and-release-preparation) is
+scheduled next. The project still reports 2.2. Nothing was pushed.
 The verified local signed tag
 `post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
 
@@ -10,8 +11,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review [deferred work](TASKS.md#decisions-and-deferred-work)
-when choosing the next objective.
+**Next action** — After roadmap integration, start M13 from updated local
+`master`. Prepare version 3.0.0 across TraceCore and all three executables.
+Tagging, release and publication remain subject to separate approval.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

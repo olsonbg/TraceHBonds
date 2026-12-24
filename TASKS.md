@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Roadmap complete through [M12](#m12-doxygen-documentation-audit-and-modernization).**
+**Next milestone** — [M13 Version 3.0.0 and release preparation](#m13-version-300-and-release-preparation).
 Local `master` includes M11 at `9de18ff` and M12 at `61e4771`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
@@ -406,6 +406,33 @@ Publication, branch deletion and build cleanup are outside M11.
 
 See [M12 results](TESTING.md#m12-api-documentation) for the warning
 comparison, generated pages, PDF checks and runtime safeguards.
+
+## M13 Version 3.0.0 and release preparation
+
+- [ ] M13 — Adopt semantic versioning for TraceCore, TraceHBonds,
+  TraceHBondsLegacy and FreeVolume. Preserve calculation and threading behavior.
+  1. Define the shared major, minor and patch version `3.0.0` once in
+     `CMakeLists.txt`. Preserve the current CMake minimum and compiler settings.
+  2. Generate the version through `config/TraceHBondsConfig.h.in`.
+  3. Add `--version` to all three executables. Print the executable name
+     and version and exit successfully without inputs or worker startup.
+  4. Show the same version in each help banner and in the generated
+     Doxygen HTML and LaTeX documentation.
+  5. Update README.md and CHANGELOG.md with migration examples from 2.2.
+     Explain the hydrogen-bond-only TraceHBonds CLI, the combined legacy
+     interface, required FreeVolume radii and optional pocket analysis.
+     Highlight changes to angle calculations and reader exit codes.
+  6. Test standalone version output, exit status and help consistency for
+     each executable. Check that existing analysis invocations still work.
+  7. Run a fresh Release build, the [M11 regression suite](TESTING.md#m11-final-regression-and-checkpoint)
+     and [M12 documentation checks](TESTING.md#m12-api-documentation).
+     Record the tested commit, results and limitations in TESTING.md.
+  8. Present the exact tested commit for separate tag approval. Only after
+     approval, create the local GPG-signed annotated tag `v3.0.0`, run
+     `git verify-tag v3.0.0` and confirm the tag resolves to that commit.
+
+Retain all checkpoint tags. Publishing a release and pushing any refs
+require separate approval.
 
 ## Decisions and deferred work
 

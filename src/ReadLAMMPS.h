@@ -101,8 +101,8 @@ struct MoleculeDefs
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                        std::vector<struct MoleculeDefs *> *moldefs);
 
-// Temporary hydrogen-bond coordinates retain their original dump order.
-enum class FrameStorage { History, DumpOrder, TopologyOrder };
+// All snapshots use topology order, either copied from history or filled directly.
+enum class FrameStorage { History, TopologyOrder };
 
 /**
  * \brief Read atom coordinates from a frame of a LAMMPS trajectory file.

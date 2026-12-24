@@ -24,7 +24,10 @@ untracked user work. Check outstanding approvals before acting.
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. CAR/ARC and LAMMPS workers use private
   frame snapshots. Set snapshotIndex before queuing jobs. Dedicated FreeVolume
-  fills snapshots directly in topology order without atom history. Preserve
+  and temporary LAMMPS hydrogen-bond jobs fill snapshots directly in
+  topology order without atom history. Never use an external ID as a slot.
+  Run the [indexing audit](TESTING.md#r15-lammps-snapshot-indexing) when
+  changing these paths. Preserve
   retained history for legacy free volume and hydrogen-bond modes that need it.
   Reuse LammpsAtomIndex for direct and retained rows, including shuffled
   dumps. Keep the index alive through reader completion and run

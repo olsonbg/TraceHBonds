@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R14 at a0c17b7.
-R08 is on `test/r08-lammps-indexing` pending local merge approval.
+Local `master` includes R08 at f0c387e.
+R15 is on `fix/r15-lammps-indexing` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R08 into local master.
-Recommend scheduling a separate temporary LAMMPS indexing fix before
-[R13](TASKS.md#reliability-investigations-after-fv16), the reader status audit.
+**Next action** — Obtain approval to merge R15 into local master.
+Then start [R13](TASKS.md#reliability-investigations-after-fv16), the
+reader status audit. R15 preserves the existing CLI exit behavior.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -38,9 +38,15 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**R15** — [Temporary LAMMPS fix](TESTING.md#r15-lammps-snapshot-indexing)
+in both hydrogen-bond tools. All 36 audit comparisons and 32 malformed
+CLI cases passed. BigTest matched R14 retained results. All 501 seeded
+PIB frames matched at one and four workers. See build/r15-work for logs.
+Existing compiler warnings remain.
+
 **R08** — [Temporary LAMMPS indexing](TESTING.md#r08-temporary-lammps-indexing)
-can silently corrupt bonds or abort in both hydrogen-bond tools. Use
-retained mode for now. The audit intentionally exits 1 on a0c17b7.
+could silently corrupt bonds or abort in both tools before R15.
+The original audit exits 1 on a0c17b7.
 A scratch topology-order trial passed all comparisons. Production is
 unchanged. See build/r08-audit/{final,trial-final}.log.
 

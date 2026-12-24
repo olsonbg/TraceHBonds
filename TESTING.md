@@ -2302,8 +2302,8 @@ python3 -B tests/check_lammps_ids.py "$base/release" "$base/ids"
 ```
 
 The topology owns a single hash table of borrowed atom pointers. Bond
-endpoints, molecule ranges and retained trajectory rows use it. Temporary
-coordinates still follow dump order pending R08. The test checks the
+endpoints, molecule ranges and retained trajectory rows use it. At FV11, temporary
+coordinates still followed dump order. [R15](#r15-lammps-snapshot-indexing) corrected this. The test checks the
 hydrogen-bond identities and both free-volume frame reports. In a second
 dump an unknown ID in frame two must stop publication, drain frame one
 and report the ID. FreeVolume propagates reader failure. TraceHBonds
@@ -2743,6 +2743,7 @@ done
 ```
 
 The audit expects correct assignments and exits 1 on the affected build.
+For the original probe and audit use the tests at f0c387e.
 The probe inspects two queued frames before starting workers, recording
 frame, ID, slot and resolved x (or invalid). All y and z are zero.
 Topology order is reversed. Each CLI runs separately with one and four
@@ -2782,3 +2783,57 @@ comparisons and both R04 worker counts passed. No production code changed.
 See build/r08-audit/trial.cpp, retry.sh and trial-final.log. The initial
 scratch compile used -Isrc and shadowed the system lzma.h. Switching to
 -iquote src resolved it. Both trial.log and retry.log are retained.
+
+## R15 LAMMPS snapshot indexing
+
+ReadLAMMPSPositions assigns snapshotIndex in topology order before it
+queues any work. Temporary hydrogen-bond jobs now use the same direct
+snapshot allocation as dedicated FreeVolume. ReadLAMMPSFrameCoordinates
+resolves every external ID through LammpsAtomIndex and fills each slot
+once. Retained jobs still copy history. The dump-order path was removed.
+This fixes both hydrogen-bond tools without changing their angle policies,
+coordinate history requirements or frame scheduling.
+
+Use a fresh Release build and a new output directory. Run from the root.
+
+```bash
+set -e
+R=$(mktemp -d "$PWD/build/r15.XXXXXX")
+B=$R/release
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" -j4
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$B" \
+  tests/lammps_snapshot.cpp "$B/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lbz2 -llzma -lz -o "$R/lammps_snapshot"
+for n in 1 4; do
+  SLURM_CPUS_PER_TASK=$n timeout 15 "$R/lammps_snapshot" tests/lammps_snapshot.dump
+done
+(ulimit -c 0
+ python3 -B tests/audit_lammps_indexing.py "$B" "$R/lammps_snapshot" "$R/audit")
+python3 -B tests/check_lammps_ids.py "$B" "$R/ids"
+```
+
+All 36 [R08 comparisons](#r08-temporary-lammps-indexing) passed.
+The snapshot test checks shifted and scaled coordinates, empty temporary
+history and omission of the stored donor–acceptor distance. The audit also
+rejects unknown IDs, duplicate IDs, a short declared count and a truncated
+row in the first or second frame. A queue marker verifies that only complete
+jobs precede it and the probe checks the cell metadata after rejection.
+All 32 malformed CLI runs diagnosed the problem without writing partial
+bond files. The audit allows exit 0 or 1 for these diagnostics pending R13.
+
+For BigTest use the two-frame command above with each executable and one
+and four workers. Compare retained `--all` and temporary
+`--list --angles --lengths --lifetime` to that executable's one-worker
+R14 retained reference. Compare bond IDs, lengths and angles as tuples
+with multiplicity. Use tests/check_arc.py contents() for remaining files.
+All nine retained and four temporary tables matched per run. TraceHBonds
+found 4,793 bonds and TraceHBondsLegacy found 4,539.
+
+Local evidence is under build/r15-work. See audit.log, big.log and
+checks.log. Both snapshot tests, archive linkage, R14 CLI comparisons,
+LAMMPS ID checks, FreeVolume CLI and radius mapping checks passed.
+Existing compiler warnings remain in build.log.
+The [long memory check](#fv12-direct-snapshots) against R14 matched
+all 501 seeded PIB frames at one and four workers (pib.log). Every frame
+hit the 10,000-sample cap. This checks reproducibility only.

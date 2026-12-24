@@ -91,13 +91,12 @@ or this when using _LAMMPS_ trajectory files:
 TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecules molecule.dat -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
 ```
 
-**LAMMPS warning for both hydrogen-bond executables.** When run without
-`--sizehist` or `--neighborhist`, the temporary coordinate reader can
-silently assign positions to the wrong atoms or abort. Sorting the dump
-does not resolve one-based IDs. For now, include `--sizehist` with an
-output prefix (or use `--all`) to retain coordinates. This uses more
-memory and writes extra files. Recheck earlier temporary-mode results.
-See the [R08 audit](TESTING.md#r08-temporary-lammps-indexing).
+**Recheck older LAMMPS hydrogen-bond results.** Before [R15](TESTING.md#r15-lammps-snapshot-indexing),
+runs without `--sizehist`, `--neighborhist` or `--all` could assign coordinates
+to the wrong atoms or abort, even with sorted one-based IDs. Rerun those
+analyses with a corrected build. Both hydrogen-bond tools now match
+coordinates by atom ID regardless of dump order. Check diagnostics even
+on a successful exit, since reader failures can still return zero.
 
 ## Free volume
 

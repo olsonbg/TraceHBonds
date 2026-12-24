@@ -39,7 +39,7 @@ def fixture(folder, ids, order):
                 dump.write(f"{ids[i]} 1 {x[i]} 0 0\n")
 
 
-def run(folder, binary, workers, mode):
+def run(folder, binary, workers, mode, diagnostic=None):
     out = folder / f"{binary}-{workers}-{mode}"
     out.mkdir()
     args = ["-i", "../data", "-m", "../mol", "-t", "../dump", "--verbose",
@@ -52,6 +52,12 @@ def run(folder, binary, workers, mode):
                             capture_output=True, text=True)
     (out / "stdout").write_text(result.stdout)
     (out / "stderr").write_text(result.stderr)
+    if diagnostic:
+        # R13 will investigate CLI status. Reject crashes and partial output.
+        if (result.returncode not in (0, 1) or diagnostic not in result.stderr
+                or any(out.glob("hb*.dat"))):
+            sys.exit(f"Unexpected reader failure behavior in {out}")
+        return
     if result.returncode or result.stderr:
         return f"exit {result.returncode}: {result.stderr.strip()}"
     if f"Starting {workers} threads." not in result.stdout.splitlines():
@@ -90,4 +96,30 @@ for name, (ids, order) in cases.items():
                 failures += 1
                 print(name, binary, workers, "retained", retained, "temporary", temporary)
 print(f"{failures} failed comparisons across {len(cases)} fixtures")
-sys.exit(bool(failures))
+if failures:
+    sys.exit(1)
+
+# Check that a rejected frame never enters the queue, even after a valid job.
+ids, order = cases["sparse"]
+dump = (work / "sparse" / "dump").read_text()
+first = dump[:dump.index("ITEM: TIMESTEP", 1)]
+errors = {
+    "unknown": (first.replace("51 1 4", "52 1 4"), "Unknown LAMMPS atom ID 52"),
+    "duplicate": (first.replace("51 1 4", "29 1 4"), "Duplicate LAMMPS atom ID 29"),
+    "missing": (first.replace("ATOMS\n3\n", "ATOMS\n2\n"), "atom count does not match"),
+    "truncated": (first.rsplit("11 1 1", 1)[0], "Incomplete LAMMPS coordinate row"),
+}
+for error, (bad, diagnostic) in errors.items():
+    for complete in (0, 1):
+        folder = work / f"{error}-{complete}"
+        fixture(folder, ids, order)
+        (folder / "dump").write_text(first * complete + bad)
+        result = subprocess.run([probe, "reject", str(complete), folder / "dump",
+                                 *map(str, reversed(ids))], capture_output=True, text=True, timeout=15)
+        (folder / "probe.log").write_text(result.stdout + result.stderr)
+        if result.returncode or diagnostic not in result.stderr:
+            sys.exit(f"Failed queue or frame metadata check in {folder}")
+        for binary in ("TraceHBonds", "TraceHBondsLegacy"):
+            for workers in (1, 4):
+                run(folder, binary, workers, "temporary", diagnostic)
+print("Malformed first and second frames rejected without publishing incomplete jobs")

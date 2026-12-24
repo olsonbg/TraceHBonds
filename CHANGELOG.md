@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- [R08](TESTING.md#r08-temporary-lammps-indexing) identified a temporary
-  LAMMPS coordinate indexing error in both hydrogen-bond executables.
-  Use retained mode until corrected. This audit leaves production unchanged.
+- [R15](TESTING.md#r15-lammps-snapshot-indexing) fixes the
+  [R08 indexing defect](TESTING.md#r08-temporary-lammps-indexing) in
+  TraceHBonds and TraceHBondsLegacy. Recheck earlier LAMMPS hydrogen-bond
+  results from temporary mode. One-based, sparse or shuffled IDs could
+  silently change bonds or cause an abort.
 
 - [R14](TESTING.md#r14-periodic-hydrogen-bond-angles) corrects the
   donor–hydrogen–acceptor angle across periodic boundaries in TraceHBonds.

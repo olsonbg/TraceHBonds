@@ -21,7 +21,8 @@ static bool check(const char *path, bool volume, bool direct)
     const unsigned int flags = volume ? static_cast<unsigned int>(Flags::FREEVOLUME) : 0;
     FreeVolumeOptions settings;
     settings.probeRadius = 1.25;
-    settings.maxSamples = direct ? 12345 : 0;
+    const bool temporary = direct && !volume;
+    settings.maxSamples = direct && volume ? 12345 : 0;
     donor.AtomTypeID = 1;
     hydrogen.AtomTypeID = 2;
     acceptor.AtomTypeID = 3;
@@ -35,7 +36,7 @@ static bool check(const char *path, bool volume, bool direct)
         index.find(11) != &donor || index.find(12) != nullptr)
         return false;
     if (!ReadLAMMPSPositions(path, &atoms, index, &cell, &hydrogens, &acceptors,
-                             2.5, 90, false, flags, settings) || cell.frames != 2)
+                             2.5, 90, temporary, flags, settings) || cell.frames != 2)
         return false;
     if (direct) {
         for (auto *atom : atoms)
@@ -75,7 +76,7 @@ static bool check(const char *path, bool volume, bool direct)
         for (auto hb : *job.hb) {
             if (hb->donor != &donor || hb->hydrogen != &hydrogen ||
                 hb->acceptor != &acceptor || hb->length != 2 ||
-                hb->acceptorDonorDistance != 3 || hb->angle != 180)
+                hb->acceptorDonorDistance != (temporary ? 0 : 3) || hb->angle != 180)
                 return false;
             delete hb;
         }
@@ -87,7 +88,7 @@ static bool check(const char *path, bool volume, bool direct)
 
 // R08. Inspect both queued snapshots before starting workers. Report invalid
 // slots safely so the CLI can exercise worker failures in separate processes.
-static int inspect(const char *path, bool temporary, int count, char **ids)
+static int inspect(const char *path, bool temporary, int count, char **ids, unsigned int frames = 2)
 {
     std::vector<thbAtom> storage(count);
     std::vector<thbAtom *> atoms, hydrogens, acceptors;
@@ -97,12 +98,19 @@ static int inspect(const char *path, bool temporary, int count, char **ids)
     }
     const LammpsAtomIndex index(atoms);
     PBC cell;
-    if (!ReadLAMMPSPositions(path, &atoms, index, &cell, &hydrogens, &acceptors,
-                             2.5, 90, temporary, 0, FreeVolumeOptions{}) || cell.frames != 2)
+    const bool ok = ReadLAMMPSPositions(path, &atoms, index, &cell, &hydrogens, &acceptors,
+                                        2.5, 90, temporary, 0, FreeVolumeOptions{});
+    if (ok != (frames == 2) || cell.frames != frames ||
+        cell.p.size() != frames || cell.angles.size() != frames)
         return 1;
-    for (unsigned int f = 0; f < cell.frames; ++f) {
+    // With no workers, the marker must immediately follow all complete jobs.
+    worker_data_s marker{};
+    marker.jobtype = THREAD_JOB_EXIT;
+    inQueue.push(marker);
+    for (unsigned int f = 0; f < frames; ++f) {
         auto job = inQueue.pop();
-        if (job.TrjIdx != f || job.saveMemory != temporary || job.coordinates->size() != atoms.size())
+        if (job.jobtype != THREAD_JOB_HBS || job.TrjIdx != f ||
+            job.saveMemory != temporary || job.coordinates->size() != atoms.size())
             return 1;
         for (auto *atom : atoms) {
             if (atom->p.size() != (temporary ? 0u : cell.frames))
@@ -118,15 +126,17 @@ static int inspect(const char *path, bool temporary, int count, char **ids)
         delete job.hb;
         delete job.coordinates;
     }
-    return 0;
+    return inQueue.pop().jobtype == THREAD_JOB_EXIT ? 0 : 1;
 }
 
 int main(int argc, char **argv)
 {
+    if (argc >= 5 && std::string(argv[1]) == "reject")
+        return inspect(argv[3], true, argc - 4, argv + 4, std::stoul(argv[2]));
     if (argc >= 4 && (std::string(argv[1]) == "temporary" || std::string(argv[1]) == "retained"))
         return inspect(argv[2], std::string(argv[1]) == "temporary", argc - 3, argv + 3);
     if (argc != 2 || !check(argv[1], true, true) || !check(argv[1], true, false) ||
-        !check(argv[1], false, false)) {
+        !check(argv[1], false, false) || !check(argv[1], false, true)) {
         std::cerr << "LAMMPS snapshot check failed\n";
         return 1;
     }

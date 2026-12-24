@@ -498,37 +498,32 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 			z = z*CellDimensions.z();
 		}
 
-		if (storage == FrameStorage::DumpOrder)
-			Coordinates->push_back( Point(x,y,z) - theOffset );
-		else
-		{
 #ifdef THB_PROFILE_FREEVOLUME
-			const auto start = fvprofile::Clock::now();
+		const auto start = fvprofile::Clock::now();
 #endif
-			auto *target = index.find(ID);
-			if (!target) {
-				std::cerr << "Unknown LAMMPS atom ID " << ID << " in trajectory\n";
+		auto *target = index.find(ID);
+		if (!target) {
+			std::cerr << "Unknown LAMMPS atom ID " << ID << " in trajectory\n";
+			return false;
+		}
+#ifdef THB_PROFILE_FREEVOLUME
+		const auto found = fvprofile::Clock::now();
+		lookupTime += found - start;
+#endif
+		if (direct) {
+			const auto slot = target->snapshotIndex;
+			if (seen[slot]) {
+				std::cerr << "Duplicate LAMMPS atom ID " << ID << " in trajectory\n";
 				return false;
 			}
-#ifdef THB_PROFILE_FREEVOLUME
-			const auto found = fvprofile::Clock::now();
-			lookupTime += found - start;
-#endif
-			if (direct) {
-				const auto slot = target->snapshotIndex;
-				if (seen[slot]) {
-					std::cerr << "Duplicate LAMMPS atom ID " << ID << " in trajectory\n";
-					return false;
-				}
-				seen[slot] = 1;
-				(*Coordinates)[slot] = Point(x,y,z) - theOffset;
-			} else {
-				target->p.push_back(Point(x,y,z) - theOffset);
-			}
-#ifdef THB_PROFILE_FREEVOLUME
-			storeTime += fvprofile::Clock::now() - found;
-#endif
+			seen[slot] = 1;
+			(*Coordinates)[slot] = Point(x,y,z) - theOffset;
+		} else {
+			target->p.push_back(Point(x,y,z) - theOffset);
 		}
+#ifdef THB_PROFILE_FREEVOLUME
+		storeTime += fvprofile::Clock::now() - found;
+#endif
 	}
 
 	return(true);
@@ -748,13 +743,13 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 
 	VERBOSE_MSG("Reading atom coordinates from " << fileTrj);
 
-	// Only dedicated FreeVolume has a positive sample limit. Legacy and
-	// retained hydrogen-bond jobs still need the history-and-copy path.
-	const bool direct = (flags & Flags::FREEVOLUME) && volume.maxSamples;
-	const auto storage = direct ? FrameStorage::TopologyOrder :
-	                     SaveMemory ? FrameStorage::DumpOrder : FrameStorage::History;
+	// Temporary hydrogen-bond jobs and dedicated FreeVolume need no history.
+	// Resolve external IDs to stable topology slots before publishing each frame.
+	const bool dedicatedVolume = (flags & Flags::FREEVOLUME) && volume.maxSamples;
+	const bool direct = SaveMemory || dedicatedVolume;
+	const auto storage = direct ? FrameStorage::TopologyOrder : FrameStorage::History;
 	for (unsigned int i = 0; i < atom->size(); ++i)
-		atom->at(i)->snapshotIndex = storage == FrameStorage::DumpOrder ? atom->at(i)->ID : i;
+		atom->at(i)->snapshotIndex = i;
 
 	time_t timer = time(NULL);
 
@@ -802,7 +797,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		}
 
 #ifdef THB_PROFILE_FREEVOLUME
-		if (direct)
+		if (dedicatedVolume)
 			std::fprintf(stderr, "\nFV_READ frame=%u input_s=%.9f lookup_s=%.9f history_s=0 snapshot_s=%.9f\n",
 			             Cell->frames, fvprofile::Seconds(loaded - start - lookupTime - storeTime).count(),
 			             fvprofile::Seconds(lookupTime).count(),

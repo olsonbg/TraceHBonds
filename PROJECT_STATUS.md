@@ -1,8 +1,8 @@
 # TraceHBonds handoff
 
-FV05 is on `perf/freevolume-site-grid` and awaits local merge approval.
-Local `master` includes the approved FV04 fast-forward to 93d342b.
-Remote master was checked at 7362d68 during FV04 integration.
+FV06 is on `perf/freevolume-integration` and awaits local merge approval.
+Local `master` includes the approved FV05 fast-forward to ef79739.
+Remote master was checked at 7362d68 during FV05 integration.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -10,10 +10,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review FV05 and obtain approval before merging locally.
-Then evaluate [FV06](TASKS.md#free-volume-follow-up-after-m10) on a fresh
-branch. Preserve the integration box distance convention and require
-matching results and measured gains before keeping an index.
+**Next action** — Review FV06 and obtain approval before merging locally.
+The scheduled FreeVolume work ends here. Consider investigating the
+existing above-bound volume warnings separately before numerical changes.
 Periodic angles and temporary LAMMPS ID indexing remain separate investigations.
 
 The executable split is complete. Preserve legacy behavior and overlap
@@ -34,6 +33,13 @@ of reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV06** — [Measurements](TESTING.md#fv06-measurements) show mixed
+PIB wall times and faster integration for large connected groups in a
+synthetic box. The seeded 80,000-draw PIB comparison used 37.8% fewer
+site checks. All 13 replays, 48 seeded outputs per build and both PIB
+frames at both budgets matched FV05. See build/fv06 for logs. Existing
+above-bound warnings persist. No unrestricted convergence trial was run.
 
 **FV05** — [Bounded PIB measurements](TESTING.md#fv05-measurements)
 show about 54× faster grouping at 0.75 Å with little end-to-end change.
@@ -216,6 +222,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV06 indexed integration groups of 16 or more sites in dedicated FreeVolume.
 
 - FV05 indexed free sites and preserved the original DFS order.
 

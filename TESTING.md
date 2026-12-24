@@ -1486,3 +1486,114 @@ runs had about 12,800 free sites across two frames and spent about
 5.1 ms grouping. Of 60 measured frames, 59 reported the cap. Integrated
 groups reached the cap in 113/114 FV04, 105/106 FV05 and 101/101 profiled
 estimates. Above-bound warnings numbered 3, 4 and 6 respectively.
+
+## FV06 integration grid
+
+Use the [FV04 replay procedure](#fv04-periodic-atom-grid) with the FV05
+driver as reference. The diagonal chain exercises the strict sphere
+boundary, empty bins and changes on all three axes. The seam case
+uses the images produced by groupBox. Its second site moves from
+x = 0 to x = 20. Subsequent sites stay in the original cell.
+A draw at x = 0 must miss and a draw at x = 20 must hit.
+
+Use two fresh Release builds as in [FV02](#fv02-freevolume-profiling)
+and set reference to the FV05 build directory. Run from the project root.
+
+```bash
+for limit in 80000 20000; do
+  python3 -B tests/profile_freevolume.py "$base/release" "$base/profile" \
+    "$base/runs-$limit" "$reference/release" --samples "$limit" \
+    > "$base/$limit.jsonl" || exit 1
+done
+```
+
+The 20,000-draw run checks overhead for small groups. At 80,000 draws
+many more groups qualify for the index. Occupancy may converge at an
+earlier 10,000-draw checkpoint. Preserve those runs. Empty bins require
+no site checks. Repeat the seeded PIB comparison from FV04 against
+FV05 with both budgets. Keep the seed shim out of timing runs.
+
+All 13 replays matched FV05 byte for byte, including the full-precision
+traces. The diagonal chain used 65 site checks instead of 706 and the
+seam case used 32 instead of 173. All 48 seeded files per build and
+both seeded PIB frames at one and four workers matched at the tested
+budgets. Archive, CLI, mapping, sampling, grouping, reduced stack and
+LAMMPS snapshot checks passed in both builds. The ordinary build passed
+baseline CLI comparisons. See build/fv06/checks.log, fixed.log and large.log.
+
+### FV06 measurements
+
+Linux, GCC 16.2.1, i5-8400. Same PIB input, mapping and 0.75 Å probe
+as FV05. Each table shows medians (minimum–maximum) over five trials
+per case. Each round used FV05, FV06 and profiled FV06 in sequence with
+independent draws. Exclude only six warm-ups per budget. See
+build/fv06/80000.jsonl and build/fv06/20000.jsonl.
+
+#### 80,000 draws
+
+| Build | Workers | Wall s | CPU s | Peak KiB |
+|---|---:|---:|---:|---:|
+| FV05 | 1 | 5.706 (5.594–5.876) | 5.639 (5.514–5.823) | 22,900 (22,648–23,024) |
+| FV06 | 1 | 5.479 (5.445–5.517) | 5.429 (5.396–5.451) | 22,848 (22,812–22,992) |
+| Profiled FV06 | 1 | 5.512 (5.390–5.598) | 5.474 (5.333–5.546) | 22,992 (22,780–23,012) |
+| FV05 | 4 | 3.545 (3.489–3.797) | 5.559 (4.129–5.796) | 23,796 (23,372–24,008) |
+| FV06 | 4 | 3.614 (3.455–3.696) | 5.452 (5.356–5.547) | 23,872 (23,812–23,944) |
+| Profiled FV06 | 4 | 3.473 (3.427–3.633) | 5.330 (5.274–5.477) | 23,872 (23,648–24,040) |
+
+Median wall time fell 4.0% at one worker and rose 1.9% at four, where
+the ranges overlap. Median CPU time fell at both worker counts. Only
+two frames can overlap. The ordinary FV06 runs indexed 1,268 of 11,108
+integrated groups. Frame caps occurred in 59 of 60 frames. One FV05
+frame converged early. Group caps occurred in 9,139/10,664 FV05,
+9,505/11,108 FV06 and 9,507/11,132 profiled estimates. Above-bound
+warnings numbered 74, 63 and 60 respectively.
+
+#### 20,000 draws
+
+| Build | Workers | Wall s | CPU s | Peak KiB |
+|---|---:|---:|---:|---:|
+| FV05 | 1 | 1.734 (1.715–1.892) | 1.708 (1.694–1.847) | 22,304 (22,272–22,452) |
+| FV06 | 1 | 1.750 (1.653–1.841) | 1.701 (1.638–1.821) | 22,424 (22,312–22,580) |
+| Profiled FV06 | 1 | 1.740 (1.714–1.912) | 1.719 (1.676–1.874) | 22,536 (22,352–22,584) |
+| FV05 | 4 | 1.596 (1.590–1.620) | 1.658 (1.645–1.685) | 22,476 (22,280–22,572) |
+| FV06 | 4 | 1.716 (1.587–1.776) | 1.766 (1.637–1.817) | 22,376 (22,208–22,488) |
+| Profiled FV06 | 4 | 1.620 (1.582–1.694) | 1.690 (1.651–1.756) | 22,540 (22,264–22,580) |
+
+Median wall time rose 0.9% at one worker and 7.5% at four. Both
+ranges overlap. No ordinary run had a group of 16 sites. One profiled
+group qualified. At this budget there is no evidence of a speedup.
+59 of 60 frames reported the cap. Group caps occurred in 1,800/1,814
+FV05, 1,771/1,778 FV06 and 1,918/1,929 profiled estimates. Above-bound
+warnings numbered 55, 54 and 69. The existing warnings remain unresolved.
+Neither budget establishes time to convergence.
+
+### FV06 controlled comparisons
+
+With the test seed and one worker at 80,000 draws, both profiled builds
+used 84,360,000 integration draws across two PIB frames. Site checks fell
+from 649,424,406 to 403,687,910 (37.8%). Both JSON files matched.
+This comparison is excluded from the independent timing trials.
+Renaming a shadowing constructor parameter left both timed executable
+checksums unchanged. See build/fv06/final.log.
+
+For a separate stress test, use atom.data and mol from the sampling
+regression and the example PIB mapping. Generate two frames with the
+frame helper in tests/check_probe_radius.py, using side 32 for both.
+Use the ordinary FreeVolume builds with --verbose, --max-samples 20000,
+the default probe and one or four workers. The largest group in each
+measured frame contained at least 19,974 sites. This synthetic box
+exercises large connected groups and does not represent the PIB workload.
+
+Both seeded outputs matched FV05 with both worker counts. Exclude
+the four seeded checks and four warm-ups. Five independent trials per
+case, alternating FV05 and FV06, gave the following wall times including
+Python subprocess timeout polling overhead (build/fv06/dense.log).
+
+| Workers | FV05 median s (range) | FV06 median s (range) |
+|---|---:|---:|
+| 1 | 0.965 (0.915–0.967) | 0.164 (0.164–0.164) |
+| 4 | 0.465 (0.464–0.520) | 0.114 (0.114–0.115) |
+
+16 of 20 FV05 frames and 18 of 20 FV06 frames reported the cap.
+All 21 integrated groups per build reported the cap. No above-bound
+warnings occurred.

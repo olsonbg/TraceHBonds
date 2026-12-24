@@ -46,6 +46,15 @@ normal floating-point range, check every unordered pair. Sort earlier
 neighbors before appending later ones in index order. This preserves
 the first visits of the exhaustive DFS and the inputs to groupBox.
 
+[FV06 integration](TESTING.md#fv06-integration-grid) uses a nonperiodic
+IntegrationGrid for dedicated groups of at least 16 sites with normal
+squared probe radii. Smaller groups and legacy use the direct scan.
+Each axis uses the box span divided by the probe diameter, rounded down
+with at least one bin and capped at the ceiling of the cube root of
+eight times the site count. Each sphere goes into every bin intersecting
+its Cartesian bounds in site order. A draw searches just its own bin
+and tests squared distance strictly below the squared probe radius.
+
 ## Troubleshooting
 
 - Missing frames or files can indicate unsupported compression, a missing

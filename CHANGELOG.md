@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- FreeVolume [indexes larger groups](TESTING.md#fv06-integration-grid)
+  during Monte Carlo integration. The integration box, sampling sequence
+  and distance test are unchanged.
+
 - FreeVolume uses a [periodic site grid](TESTING.md#fv05-site-grid)
   to check each nearby pair once while preserving group traversal order.
   TraceHBondsLegacy retains its exhaustive search.

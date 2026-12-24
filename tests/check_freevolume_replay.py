@@ -17,7 +17,7 @@ def distance(a, b, cell):
                for image in itertools.product((-1, 0, 1), repeat=3))
 
 
-def run(name, cell, radius, atoms, draws, groups, integration=()):
+def run(name, cell, radius, atoms, draws, groups, integration=(), images=None):
     directory = work / name
     directory.mkdir()
     lines = [(*cell, radius, len(draws), len(atoms))]
@@ -54,15 +54,16 @@ def run(name, cell, radius, atoms, draws, groups, integration=()):
             cap = radius - d / 2
             volume = 2 * sphere - 2 * math.pi * cap**2 * (radius - cap / 3)
         elif len(points) > 2:
-            # The sole integrated group is a straight chain away from the seam.
+            centers = images or points
             assert gid == 0 and len(integration) == len(draws)
             hits = 0
             for i, point in enumerate(integration):
-                hit = any(math.dist(point, site) < radius for site in points)
+                hit = any(math.dist(point, site) < radius for site in centers)
                 assert int(next(trace)) == hit, (name, "integration", i)
                 hits += hit
             assert group["sampling"]["hits"] == hits
-            volume = 3 * (hits / len(integration))  # 3 x 1 x 1 integration box
+            box = math.prod(max(axis) - min(axis) + 2 * radius for axis in zip(*centers))
+            volume = box * (hits / len(integration))
         actual_id, actual_volume, count = next(trace).split()
         assert int(actual_id) == group["id"] == gid
         assert int(count) == group["count"] == len(points)
@@ -135,3 +136,17 @@ run("sparse", (1e6,) * 3, 0.25, [(0.25, origin)],
 # Coordinates multiple images away must still use the original overlap rule.
 run("unwrapped", (12,) * 3, 0.5, [(0.5, (36, -24, 48))],
     [origin, (11.75, 0, 0), (1, 0, 0)], [[2]])
+
+# Larger groups exercise the nonperiodic integration index. Probe the
+# strict boundary and empty bins on all three axes of a diagonal chain.
+chain = [(i / 2,) * 3 for i in range(32)]
+run("diagonal", (40,) * 3, 0.5, [(0.5, (25,) * 3)], chain, [list(range(32))],
+    [(x, 0, 0) for x in (math.nextafter(0.5, 0), 0.5, math.nextafter(0.5, 1), 15)]
+    + chain[4:18] + [(15, 1, i) for i in range(14)])
+
+# groupBox chooses each image relative to the previous ORIGINAL site.
+# Only the second site moves. A draw near x=0 must not wrap to x=20.
+seam = [(x, 1, 1) for x in [19, *range(15)]]
+run("seam", (20,) * 3, 0.5, [(0.5, (10, 10, 10))], seam, [list(range(16))],
+    [(x, 1, 1) for x in (0, 0.5, 1, 2, 3, 4, 8, 12, 14, 14.5, 15, 18, 19, 19.5, 20, 20.5)],
+    [seam[0], (20, 1, 1), *seam[2:]])

@@ -176,10 +176,12 @@ crashes separately and retain failing cases in regression reports.
   unordered pair once and preserve traversal order where observable.
   [FV05 measurements](TESTING.md#fv05-measurements) show faster grouping
   with exact replay and seeded matches at both tested probe sizes.
-- [ ] FV06 — If profiling warrants it, index sites in the integration box
+- [x] FV06 — If profiling warrants it, index sites in the integration box
   using its existing distance convention. Repeat replay and end-to-end
   benchmarks at one and four workers for each optimization. Keep changes
   only with matching results and measured gains.
+  [FV06 measurements](TESTING.md#fv06-measurements) show gains for large
+  groups and mixed end-to-end PIB timings.
 
 ## Decisions and deferred work
 

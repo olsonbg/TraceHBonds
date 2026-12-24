@@ -1,21 +1,25 @@
 """Linux PIB benchmark for ordinary and instrumented Release builds."""
+import argparse
 import json
 import math
 import os
 from pathlib import Path
 import subprocess
-import sys
 import time
 
-if len(sys.argv) not in (4, 5):
-    sys.exit("Usage: profile_freevolume.py ORDINARY PROFILE NEW_DIRECTORY [REFERENCE]")
-ordinary, profile, work = (Path(arg).resolve() for arg in sys.argv[1:4])
+parser = argparse.ArgumentParser(description=__doc__)
+for name in ("ordinary", "profile", "work"):
+    parser.add_argument(name, type=Path)
+parser.add_argument("reference", type=Path, nargs="?")
+parser.add_argument("--samples", type=int, choices=(20000, 80000), default=20000)
+args = parser.parse_args()
+ordinary, profile, work = args.ordinary.resolve(), args.profile.resolve(), args.work.resolve()
 builds = {"ordinary": ordinary, "profile": profile}
-if len(sys.argv) == 5:
-    builds = {"reference": Path(sys.argv[4]).resolve(), **builds}
+if args.reference:
+    builds = {"reference": args.reference.resolve(), **builds}
 root = Path(__file__).resolve().parents[1]
 pib = root / "datafiles/PIB"
-limit = 20000
+limit = args.samples
 work.mkdir()
 
 
@@ -48,23 +52,29 @@ def run(label, build, workers, trial):
         groups = data["freevolume"]
         sites = sum(g["count"] for g in groups)
         assert data["probe"]["size"] == 0.75
-        assert math.isclose(data["fractional free volume"], sites / limit, rel_tol=1e-5)
+        # Occupancy can converge at any full checkpoint after its first batch.
+        totals = [limit] if "sampling" in data else range(20000, limit + 1, 10000)
+        possible = [n for n in totals if math.isclose(
+            data["fractional free volume"], sites / n, rel_tol=1e-5)]
+        assert possible
         assert all(len(g["locations"]) == g["count"] and math.isfinite(g["volume"])
                    and g["volume"] >= 0 for g in groups)
         if rows:
             row = next(r for r in rows if int(r["frame"]) == frame)
             # Occupancy starts at 2.0. Integration can converge at its first batch.
             integrated = [g["count"] for g in groups if g["count"] > 2]
-            assert int(row["samples"]) == limit and int(row["sites"]) == sites
+            assert int(row["samples"]) in possible and int(row["sites"]) == sites
             assert int(row["capped"]) == ("sampling" in data)
             assert int(row["capped_groups"]) == sum("sampling" in g for g in groups)
             assert int(row["largest"]) == max((g["count"] for g in groups), default=0)
             assert 0 <= int(row["pair_checks"]) <= sites * (sites - 1) // 2
             # A blocked point needs at least one check. Empty neighborhoods need none.
-            assert limit - sites <= int(row["atom_checks"]) <= limit * 18772
+            assert int(row["samples"]) - sites <= int(row["atom_checks"]) <= int(row["samples"]) * 18772
             draws = int(row["integration_samples"])
             assert draws % 10000 == 0 and 10000 * len(integrated) <= draws <= limit * len(integrated)
-            assert draws <= int(row["site_checks"]) <= limit * sum(integrated)
+            # Empty integration bins can skip every site. Each hit needs a check.
+            hits = sum(g["sampling"]["hits"] for g in groups if "sampling" in g)
+            assert hits <= int(row["site_checks"]) <= limit * sum(integrated)
             for key, value in row.items():
                 if key == "largest":
                     result[key] = max(result.get(key, 0), int(value))

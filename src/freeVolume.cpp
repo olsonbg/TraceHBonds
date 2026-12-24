@@ -12,6 +12,7 @@
 #include <limits>
 #include <sstream>
 #include <random>
+#include <memory>
 #include <algorithm>
 #include "freeVolume.h"
 #include "OutputFormat.h"
@@ -245,6 +246,64 @@ void saveFreeVolume(Point Cell,
 	}
 }
 
+namespace {
+// groupBox has already chosen the images. Index the ordinary Cartesian
+// bounds of each sphere so a draw needs only its own bin, without wrapping.
+class IntegrationGrid
+{
+	struct Axis
+	{
+		double low, scale;
+		size_t count;
+
+		Axis(double lower, double high, double diameter, size_t cap)
+		    : low(lower), scale(0), count(1)
+		{
+			const double span = high - low;
+			if (std::isnormal(span) && span >= 2 * diameter)
+			{
+				count = static_cast<size_t>(std::min(double(cap), span / diameter));
+				scale = count / span;
+			}
+		}
+
+		size_t bin(double coordinate) const
+		{
+			const double index = (coordinate - low) * scale;
+			return static_cast<size_t>(std::max(0.0, std::min(index, double(count - 1))));
+		}
+	};
+
+	Axis x, y, z;
+	std::vector<std::vector<Point>> bins;
+
+	size_t index(size_t i, size_t j, size_t k) const
+	{
+		return (i * y.count + j) * z.count + k;
+	}
+
+public:
+	IntegrationGrid(Point low, Point high, double r, const std::vector<Point> &sites,
+	                size_t cap)
+	    : x(low.x(), high.x(), 2*r, cap), y(low.y(), high.y(), 2*r, cap),
+	      z(low.z(), high.z(), 2*r, cap), bins(x.count * y.count * z.count)
+	{
+		// Preserve site order and let the original strict distance test
+		// decide membership, including exact tangencies.
+		for (Point p : sites)
+			for (size_t i = x.bin(p.x()-r); i <= x.bin(p.x()+r); ++i)
+				for (size_t j = y.bin(p.y()-r); j <= y.bin(p.y()+r); ++j)
+					for (size_t k = z.bin(p.z()-r); k <= z.bin(p.z()+r); ++k)
+						bins[index(i, j, k)].push_back(p);
+	}
+
+	const std::vector<Point> &candidates(Point p) const
+	{
+		return bins[index(x.bin(p.x()), y.bin(p.y()), z.bin(p.z()))];
+	}
+};
+} // namespace
+
 // Monte Carlo Integration
 double MonteCarloIntegration(Point Min,
                              Point Max,
@@ -253,6 +312,14 @@ double MonteCarloIntegration(Point Min,
                              unsigned int limit, Sampling &sampling)
 {
 	double rSquared = r*r;
+	// Small groups are cheaper to scan directly. Bound bin storage even
+	// when the integration box spans distant images.
+	std::unique_ptr<IntegrationGrid> grid;
+	if (limit && g.size() >= 16 && std::isnormal(rSquared))
+	{
+		const size_t cap = std::ceil(std::cbrt(8.0 * g.size()));
+		grid.reset(new IntegrationGrid(Min, Max, r, g, cap));
+	}
 
 	// Will be used to obtain a seed for the random number engine
 	std::random_device rd;
@@ -277,7 +344,7 @@ double MonteCarloIntegration(Point Min,
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
 #endif
 		bool occupiedSite = false;
-		for(Point p: g)
+		for (Point p : (grid ? grid->candidates(rXYZ) : g))
 		{
 #ifdef THB_PROFILE_FREEVOLUME
 			++sampling.checks;

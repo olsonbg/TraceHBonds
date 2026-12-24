@@ -2373,3 +2373,54 @@ Ordinary medians include all three unseeded runs per case. Exclude all
 12 seeded checks and the four long memory runs. With one and four workers
 respectively, legacy took 1.703 and 0.552 s and confidence took 1.640 and
 0.565 s. Independent sample counts vary. No consistent speedup was observed.
+
+## FV13 packed atom grid
+
+Repeat the [FV10 benchmark](#fv10-whole-cell-profiling) and the
+[FV04 replay](#fv04-periodic-atom-grid). Build the replay with profiling
+to check the number of distance tests. The packed case interleaves bins,
+uses different radii within one bin and checks early exits, a periodic
+hit and exact tangencies. Compare the trace and JSON with FV12 (92d42cd).
+
+The exploratory runs used the eight-frame PIB gzip input, confidence
+stopping, one worker and seed 2. Every variant matched the FV12 result
+by frame with 6,290,000 draws and 34,848,816 atom checks. Times are
+medians of three profiled runs in alternating order. Grid and sampling
+times sum over frames. Wall time includes input and grid construction.
+
+| Layout | Grid ms | Sampling s | Wall s | Peak KiB |
+| --- | ---: | ---: | ---: | ---: |
+| FV12 linked bins | 1.42 | 1.466 | 1.682 | 24492 |
+| Packed positions and cutoffs | 3.68 | 1.195 | 1.402 | 25424 |
+| Precomputed neighbor lists | 44.53 | 1.207 | 1.458 | 26664 |
+| Packed with lists | 46.64 | 1.204 | 1.455 | 27368 |
+
+Peak RSS comes from one separate run per layout using the existing
+gzip file. Preparing the input in the timing driver raised its inherited
+RSS floor to about 28 MiB. See build/fv13.4yZE7x/screen.log and rss.log.
+The list prototypes stored up to 27 unsigned indices per atom in visit
+order. Packing alone had the lowest median wall time and used less memory
+than either list variant. It adds setup work that short runs may never
+recover. Each active grid stores one position and squared cutoff per
+atom and releases its temporary links before sampling. Site queries
+retain linked bins. Legacy and far-unwrapped frames retain exhaustive scans.
+
+For the final Release comparison, reuse the compressed prefix and the
+run helper in tests/profile_cell.py. Alternate FV12 and FV13, reversing
+order on trial two. Use the seed shim for both builds in all three pairs
+per case. Compare hits, draws, printed FFV and status by frame. Median
+wall time and median peak RSS from pair.log include all 24 runs.
+
+| Rule | Workers | FV12 s | FV13 s | FV12 KiB | FV13 KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Legacy | 1 | 1.476 | 1.237 | 24312 | 25200 |
+| Legacy | 4 | 0.617 | 0.541 | 24720 | 27024 |
+| Confidence | 1 | 1.652 | 1.374 | 24440 | 25176 |
+| Confidence | 4 | 0.591 | 0.499 | 25388 | 27796 |
+
+All seeded results matched FV12 and the FV10 procedure matched FV09.
+Profiled atom checks matched FV12 frame by frame under both rules.
+Separately, ordinary unseeded medians in run.log were 1.318 and 0.451 s
+for legacy and 1.369 and 0.501 s for confidence at one and four workers.
+These include all three trials per case and exclude the 12 seeded checks.
+Full trajectory scaling remains for FV15.

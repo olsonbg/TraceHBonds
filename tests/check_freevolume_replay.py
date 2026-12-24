@@ -82,6 +82,9 @@ def run(name, cell, radius, atoms, draws, groups, integration=(), box=None):
             if name.startswith("cutoff-") or name == "mixed":
                 # All bins are adjacent, with one atom and no duplicate visits.
                 assert checks == len(draws), name
+            if name == "packed":
+                # First hit, second hit, wrapped hit, then three tangencies/misses.
+                assert checks == 1 + 2 + 1 + 3, name
             if name == "lattice":
                 assert checks < len(atoms) * len(free), name
     print(name, "passed")
@@ -95,6 +98,12 @@ run("periodic", (12, 10, 8), 0.5, [(0.5, origin), (1, (8, 6, 4))],
      (1, 0, 0), (3, 0, 0), (2, 0, 0), (6.5, 6, 4), (9, 6, 4),
      (0.25, 5, 4), (11.75, 5, 4)], [[3, 5, 4], [6], [8, 9]],
     [(x, 0, 0) for x in (0.5, 1, 1.25, 1.5, 1.75, 2, 2.5, 2.75, 3, 3.25)])
+
+# Interleaved bins with different cutoffs. The first and third atoms
+# share a bin, and the last draw is tangent to both large and small atoms.
+run("packed", (12, 12, 12), 0.25,
+    [(0.25, (6.125, 0, 0)), (0.25, origin), (1.25, (5.25, 0, 0)), (0.25, (7.25, 0, 0))],
+    [(6.125, 0, 0), (6.6875, 0, 0), (11.875, 0, 0), (6.75, 0, 0)], [[3]])
 
 # With cutoff 1.5 these dimensions give one, two and three cells respectively.
 run("mixed", (2, 3, 4.5), 0.75, [(0.75, origin)],

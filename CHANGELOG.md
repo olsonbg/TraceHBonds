@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [FV13](TESTING.md#fv13-packed-atom-grid) stores each bin’s atom positions
+  and squared cutoffs together to speed up repeated FreeVolume overlap
+  tests. Bin order, atom order within each bin and stopping rules are unchanged.
+
 - [FV12](TESTING.md#fv12-direct-snapshots) fills dedicated FreeVolume
   snapshots directly in topology order. Reject duplicate IDs, incorrect
   atom counts and truncated rows before publishing a frame. Legacy free

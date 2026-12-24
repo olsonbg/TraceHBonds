@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV11 at b444053.
-FV12 is on `perf/fv12-direct-snapshots` pending local merge approval.
+Local `master` includes FV12 at 92d42cd.
+FV13 is on `perf/fv13-atom-grid` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV12 into local master.
-Then start [FV13](TASKS.md#whole-cell-freevolume-performance) from
-updated master to evaluate grid storage and traversal. R13 follows R08
+**Next action** — Obtain approval to merge FV13 into local master.
+Then start [FV14](TASKS.md#whole-cell-freevolume-performance) from
+updated master to measure random coordinate generation cost. R13 follows R08
 and investigates TraceHBonds reader exit status separately.
 
 Preserve legacy behavior and overlap between reading and calculation.
@@ -38,6 +38,13 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV13** — [Packed atom bins](TESTING.md#fv13-packed-atom-grid) cut median
+elapsed time by 12–17% on eight PIB frames with higher peak RSS. Both
+rules matched FV12 at one and four workers. See build/fv13.4yZE7x/
+for screen.log, rss.log, pair.log and run.log. All 18 replays, 60 probe
+JSON files per build, CLI, archive, mapping, ID, snapshot and small-stack
+checks passed (checks.log and groups.log). Existing compiler warnings remain.
 
 **FV12** — [Direct snapshots](TESTING.md#fv12-direct-snapshots) matched
 all 501 capped frames and both seeded stopping rules on the short run.

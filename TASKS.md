@@ -290,10 +290,11 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   Verify cutoff alignment, snapshot lifetime and peak memory on a long
   trajectory. Leave temporary hydrogen-bond indexing for R08.
   See the [501-frame memory comparison](TESTING.md#fv12-direct-snapshots).
-- [ ] FV13 — Optimize periodic grid storage and traversal. Compare contiguous
+- [x] FV13 — Optimize periodic grid storage and traversal. Compare contiguous
   atom storage and precomputed neighbor lists against the current grid.
   Include setup cost and memory in the comparison. Verify overlap decisions
   with the [grid replay](TESTING.md#fv04-periodic-atom-grid).
+  See the [packed grid comparison](TESTING.md#fv13-packed-atom-grid).
 - [ ] FV14 — Measure the cost of generating random coordinates as a fraction
   of sampling time. Document whether further work is justified. Keep the
   generator and seeding unchanged.

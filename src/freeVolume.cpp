@@ -649,6 +649,7 @@ class PeriodicGrid
 		}
 	};
 
+protected:
 	const size_t count;
 	Axis x, y, z;
 	std::vector<size_t> head, next;
@@ -683,6 +684,23 @@ public:
 		}
 	}
 
+protected:
+	template<class Visit>
+	bool visitBins(Point point, Visit visit) const
+	{
+		size_t xs[3], ys[3], zs[3];
+		const auto nx = x.neighbors(point.x(), xs);
+		const auto ny = y.neighbors(point.y(), ys);
+		const auto nz = z.neighbors(point.z(), zs);
+		for (size_t i = 0; i < nx; ++i)
+			for (size_t j = 0; j < ny; ++j)
+				for (size_t k = 0; k < nz; ++k)
+					if (visit(bin(xs[i], ys[j], zs[k])))
+						return true;
+		return false;
+	}
+
+public:
 	// Inserting in reverse gives ascending indices within each bin.
 	// Stop at end to restrict a site query to earlier sites.
 	template<class Visit>
@@ -695,18 +713,60 @@ public:
 					return true;
 			return false;
 		}
+		return visitBins(point, [&](size_t b) {
+			for (size_t a = head[b]; a < end; a = next[a])
+				if (visit(a))
+					return true;
+			return false;
+		});
+	}
+};
 
-		size_t xs[3], ys[3], zs[3];
-		const auto nx = x.neighbors(point.x(), xs);
-		const auto ny = y.neighbors(point.y(), ys);
-		const auto nz = z.neighbors(point.z(), zs);
-		for (size_t i = 0; i < nx; ++i)
-			for (size_t j = 0; j < ny; ++j)
-				for (size_t k = 0; k < nz; ++k)
-					for (size_t a = head[bin(xs[i], ys[j], zs[k])]; a < end; a = next[a])
-						if (visit(a))
-							return true;
-		return false;
+// Atom queries revisit the same bins many times. Replace each linked
+// list with a contiguous range in the same order, keeping cutoffs paired.
+class AtomGrid : private PeriodicGrid
+{
+	struct Atom { Point position; double cutoffSquared; };
+	std::vector<Atom> packed;
+	const std::vector<Point> &positions;
+	const std::vector<double> &cutoffs;
+
+public:
+	AtomGrid(Point cell, const std::vector<Point> &coordinates, size_t points,
+	         double cutoff, size_t cap, const std::vector<double> &squared)
+	    : PeriodicGrid(cell, coordinates, points, cutoff, cap),
+	      positions(coordinates), cutoffs(squared)
+	{
+		if (head.empty())
+			return;
+		packed.reserve(count);
+		for (auto &first : head)
+		{
+			const size_t start = packed.size();
+			for (size_t a = first; a < count; a = next[a])
+				packed.push_back({positions[a], cutoffs.at(a)});
+			first = start;
+		}
+		head.push_back(count);
+		std::vector<size_t>().swap(next);
+	}
+
+	template<class Visit>
+	bool visitAtoms(Point point, Visit visit) const
+	{
+		if (head.empty())
+		{
+			for (size_t a = 0; a < count; ++a)
+				if (visit(positions.at(a), cutoffs.at(a)))
+					return true;
+			return false;
+		}
+		return visitBins(point, [&](size_t b) {
+			for (size_t a = head[b]; a < head[b+1]; ++a)
+				if (visit(packed[a].position, packed[a].cutoffSquared))
+					return true;
+			return false;
+		});
 	}
 };
 
@@ -841,8 +901,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto gridStart = Clock::now();
 #endif
-	const PeriodicGrid grid(Cell, coordinates, atom->size(),
-	                        options.maxSamples ? options.radii->maxCutoff : 0, binCap(atom->size()));
+	const AtomGrid grid(Cell, coordinates, atom->size(),
+	                    options.maxSamples ? options.radii->maxCutoff : 0,
+	                    binCap(atom->size()), cutoffSquared);
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto samplingStart = Clock::now();
 #endif
@@ -857,13 +918,12 @@ void freeVolume(std::vector<thbAtom *> *atom,
 #else
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
 #endif
-		const bool occupiedSite = grid.visitUntil(rXYZ, atom->size(), [&](size_t index) {
+		const bool occupiedSite = grid.visitAtoms(rXYZ, [&](Point position, double cutoff) {
 #ifdef THB_PROFILE_FREEVOLUME
 			++sampling.checks;
 #endif
-			Point position = coordinates.at(index);
 			const double dSquared = position.minimumImage(rXYZ, Cell).magnitudeSquared();
-			return dSquared < cutoffSquared.at(index);
+			return dSquared < cutoff;
 		});
 #ifdef THB_REPLAY_FREEVOLUME
 		replay::check(occupiedSite);

@@ -22,11 +22,12 @@ untracked user work. Check outstanding approvals before acting.
   `--atom-radii FILE` for dedicated FreeVolume. Validate all used types before
   dispatch. Keep cutoffs in snapshot order and run the [mapping checks](TESTING.md#fv01b-atom-radii).
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
-  distinct from chain analysis. Both calculations use retained coordinates.
-  CAR/ARC and LAMMPS workers use private frame snapshots. Set snapshotIndex
-  before queuing jobs. Retained LAMMPS snapshots follow topology order,
-  even for shuffled dump rows. Reuse the topology's LammpsAtomIndex for
-  retained rows. Keep the index alive through reader completion and run
+  distinct from chain analysis. CAR/ARC and LAMMPS workers use private
+  frame snapshots. Set snapshotIndex before queuing jobs. Dedicated FreeVolume
+  fills snapshots directly in topology order without atom history. Preserve
+  retained history for legacy free volume and hydrogen-bond modes that need it.
+  Reuse LammpsAtomIndex for direct and retained rows, including shuffled
+  dumps. Keep the index alive through reader completion and run
   the [ID checks](TESTING.md#fv11-lammps-atom-lookup) when changing lookup.
   Only the reader accesses growing history.
   Release snapshots in collectFrames and use history after both barriers.
@@ -63,7 +64,7 @@ untracked user work. Check outstanding approvals before acting.
   this calculation. CLI tables omit the stored donor–acceptor distance.
 - When changing frame ownership, run the [LAMMPS snapshot check](TESTING.md#r04-lammps-frame-snapshots)
   and [ARC snapshot check](TESTING.md#r02-arc-frame-snapshots) with one and
-  four workers.
+  four workers. For FreeVolume also run the [long memory check](TESTING.md#fv12-direct-snapshots).
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.

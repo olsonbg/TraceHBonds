@@ -437,13 +437,13 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
 
 #ifdef THB_PROFILE_FREEVOLUME
 // The reader owns these counters and resets them before each frame.
-static thread_local fvprofile::Clock::duration lookupTime, appendTime;
+static thread_local fvprofile::Clock::duration lookupTime, storeTime;
 #endif
 
 bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                                 const LammpsAtomIndex &index,
                                 std::vector<Point> *Coordinates,
-                                bool SaveMemory,
+                                FrameStorage storage,
                                 class Point CellDimensions,
                                 class Point Offset,
                                 unsigned int N,
@@ -468,11 +468,21 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 		theOffset = Point(0,0,0);
 	}
 
-	for (unsigned int i=0; (i < N) && !in->eof(); ++i)
+	const bool direct = storage == FrameStorage::TopologyOrder;
+	if (direct && N != Coordinates->size()) {
+		std::cerr << "LAMMPS frame atom count does not match topology\n";
+		return false;
+	}
+	// With N distinct known IDs every slot is written exactly once.
+	std::vector<unsigned char> seen(direct ? N : 0);
+	for (unsigned int i=0; i < N && (direct || !in->eof()); ++i)
 	{
-		in->getline(line,GETLINE_BUF); (*lineno)++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
+		in->getline(line,GETLINE_BUF);
+		if (direct && !*in) {
+			std::cerr << "Incomplete LAMMPS coordinate row for atom " << i + 1 << "\n";
+			return false;
+		}
+		(*lineno)++;
 
 		n = sscanf(line, "%u %*u %lf %lf %lf", &ID, &x, &y, &z);
 		if (n != 4)
@@ -488,7 +498,7 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 			z = z*CellDimensions.z();
 		}
 
-		if ( SaveMemory )
+		if (storage == FrameStorage::DumpOrder)
 			Coordinates->push_back( Point(x,y,z) - theOffset );
 		else
 		{
@@ -504,9 +514,19 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 			const auto found = fvprofile::Clock::now();
 			lookupTime += found - start;
 #endif
-			target->p.push_back(Point(x,y,z) - theOffset);
+			if (direct) {
+				const auto slot = target->snapshotIndex;
+				if (seen[slot]) {
+					std::cerr << "Duplicate LAMMPS atom ID " << ID << " in trajectory\n";
+					return false;
+				}
+				seen[slot] = 1;
+				(*Coordinates)[slot] = Point(x,y,z) - theOffset;
+			} else {
+				target->p.push_back(Point(x,y,z) - theOffset);
+			}
 #ifdef THB_PROFILE_FREEVOLUME
-			appendTime += fvprofile::Clock::now() - found;
+			storeTime += fvprofile::Clock::now() - found;
 #endif
 		}
 	}
@@ -517,7 +537,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
                           const LammpsAtomIndex &index,
                           struct PBC *Cell,
                           std::vector<Point> *Coordinates,
-                          bool SaveMemory) {
+                          FrameStorage storage) {
 
 	char line[GETLINE_BUF+1];
 	int n; // To check number of assigned values in sscanf
@@ -609,7 +629,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 				return(ReadLAMMPSFrameCoordinates(in,
 				                                  index,
 				                                  Coordinates,
-				                                  SaveMemory,
+				                                  storage,
 				                                  Point(0,0,0),
 				                                  PointOffset,
 				                                  NumberOfAtoms,
@@ -618,7 +638,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 				return(ReadLAMMPSFrameCoordinates(in,
 				                                  index,
 				                                  Coordinates,
-				                                  SaveMemory,
+				                                  storage,
 				                                  Cell->p.back(),
 				                                  PointOffset,
 				                                  NumberOfAtoms,
@@ -728,10 +748,13 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 
 	VERBOSE_MSG("Reading atom coordinates from " << fileTrj);
 
-	// Retained snapshots are dense even for sparse or unordered atom IDs.
-	// Preserve the existing temporary-mode indexing convention.
+	// Only dedicated FreeVolume has a positive sample limit. Legacy and
+	// retained hydrogen-bond jobs still need the history-and-copy path.
+	const bool direct = (flags & Flags::FREEVOLUME) && volume.maxSamples;
+	const auto storage = direct ? FrameStorage::TopologyOrder :
+	                     SaveMemory ? FrameStorage::DumpOrder : FrameStorage::History;
 	for (unsigned int i = 0; i < atom->size(); ++i)
-		atom->at(i)->snapshotIndex = SaveMemory ? atom->at(i)->ID : i;
+		atom->at(i)->snapshotIndex = storage == FrameStorage::DumpOrder ? atom->at(i)->ID : i;
 
 	time_t timer = time(NULL);
 
@@ -740,16 +763,22 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		struct worker_data_s wd;
 
 		wd.coordinates = new std::vector<Point>;
-		wd.coordinates->reserve(atom->size());
+#ifdef THB_PROFILE_FREEVOLUME
+		const auto allocation = fvprofile::Clock::now();
+#endif
+		if (direct)
+			wd.coordinates->resize(atom->size());
+		else
+			wd.coordinates->reserve(atom->size());
 		wd.saveMemory = SaveMemory;
 		wd.jobtype = (flags & Flags::FREEVOLUME) ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
 
 #ifdef THB_PROFILE_FREEVOLUME
-		lookupTime = appendTime = fvprofile::Clock::duration::zero();
+		lookupTime = storeTime = fvprofile::Clock::duration::zero();
 		const auto start = fvprofile::Clock::now();
 #endif
 		const auto queued = Cell->frames;
-		if (!ReadLAMMPSFrame(&inTrj, index, Cell, wd.coordinates, SaveMemory)) {
+		if (!ReadLAMMPSFrame(&inTrj, index, Cell, wd.coordinates, storage)) {
 			delete wd.coordinates;
 			// A rejected ID follows the box header. Only count jobs actually
 			// published, so collection can drain earlier frames and finish.
@@ -767,17 +796,17 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 #endif
 		// Only the reader may access growing history. The frame reader
 		// has already resolved dump IDs, so copy in topology order.
-		if (!SaveMemory) {
+		if (storage == FrameStorage::History) {
 			for (auto *a : *atom)
 				wd.coordinates->push_back(a->p.at(Cell->frames - 1));
 		}
 
 #ifdef THB_PROFILE_FREEVOLUME
-		if (wd.jobtype == THREAD_JOB_FREEVOLUME && volume.maxSamples)
-			std::fprintf(stderr, "\nFV_READ frame=%u input_s=%.9f lookup_s=%.9f history_s=%.9f snapshot_s=%.9f\n",
-			             Cell->frames, fvprofile::Seconds(loaded - start - lookupTime - appendTime).count(),
-			             fvprofile::Seconds(lookupTime).count(), fvprofile::Seconds(appendTime).count(),
-			             fvprofile::Seconds(fvprofile::Clock::now() - loaded).count());
+		if (direct)
+			std::fprintf(stderr, "\nFV_READ frame=%u input_s=%.9f lookup_s=%.9f history_s=0 snapshot_s=%.9f\n",
+			             Cell->frames, fvprofile::Seconds(loaded - start - lookupTime - storeTime).count(),
+			             fvprofile::Seconds(lookupTime).count(),
+			             fvprofile::Seconds(start - allocation + storeTime).count());
 #endif
 		// Do not update message more often then once per second.
 		if ( difftime(time(NULL), timer) > 1.0 )

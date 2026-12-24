@@ -5,7 +5,7 @@
 
 extern Queue<worker_data_s> inQueue, outQueue;
 
-static bool check(const char *path, bool volume)
+static bool check(const char *path, bool volume, bool direct)
 {
     thbAtom donor, hydrogen, acceptor;
     donor.ID = 11;
@@ -20,7 +20,15 @@ static bool check(const char *path, bool volume)
     const unsigned int flags = volume ? static_cast<unsigned int>(Flags::FREEVOLUME) : 0;
     FreeVolumeOptions settings;
     settings.probeRadius = 1.25;
-    settings.maxSamples = 12345;
+    settings.maxSamples = direct ? 12345 : 0;
+    donor.AtomTypeID = 1;
+    hydrogen.AtomTypeID = 2;
+    acceptor.AtomTypeID = 3;
+    AtomRadii radii;
+    radii.byType = {{1, 1.0}, {2, 0.5}, {3, 1.5}};
+    if (!radii.prepare(atoms, settings.probeRadius))
+        return false;
+    settings.radii = &radii;
     const LammpsAtomIndex index(atoms);
     if (index.find(51) != &acceptor || index.find(29) != &hydrogen ||
         index.find(11) != &donor || index.find(12) != nullptr)
@@ -28,16 +36,24 @@ static bool check(const char *path, bool volume)
     if (!ReadLAMMPSPositions(path, &atoms, index, &cell, &hydrogens, &acceptors,
                              2.5, 90, false, flags, settings) || cell.frames != 2)
         return false;
-    if (acceptor.p.size() != 2 || acceptor.p[0].x() != 4 || acceptor.p[1].x() != 7)
-        return false;
-    std::swap(acceptor.p[0], acceptor.p[1]);
+    if (direct) {
+        for (auto *atom : atoms)
+            if (!atom->p.empty())
+                return false;
+    } else {
+        if (acceptor.p.size() != 2 || acceptor.p[0].x() != 4 || acceptor.p[1].x() != 7)
+            return false;
+        std::swap(acceptor.p[0], acceptor.p[1]);
+    }
 
     if (volume) {
         // Inspect the actual inputs to the stochastic calculation.
         for (unsigned int f = 0; f < 2; ++f) {
             auto job = inQueue.pop();
             if (job.jobtype != THREAD_JOB_FREEVOLUME || job.atom != &atoms ||
-                job.volume.probeRadius != 1.25 || job.volume.maxSamples != 12345 ||
+                job.volume.probeRadius != 1.25 || job.volume.maxSamples != settings.maxSamples ||
+                job.volume.radii != &radii ||
+                radii.cutoffSquared != std::vector<double>{2.75*2.75, 2.25*2.25, 1.75*1.75} ||
                 job.TrjIdx != f || !job.coordinates || job.coordinates->size() != 3 ||
                 job.coordinates->at(0).x() != (f ? 7 : 4) ||
                 job.coordinates->at(1).x() != 1 || job.coordinates->at(2).x() != 2)
@@ -70,7 +86,8 @@ static bool check(const char *path, bool volume)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2 || !check(argv[1], true) || !check(argv[1], false)) {
+    if (argc != 2 || !check(argv[1], true, true) || !check(argv[1], true, false) ||
+        !check(argv[1], false, false)) {
         std::cerr << "LAMMPS snapshot check failed\n";
         return 1;
     }

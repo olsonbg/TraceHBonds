@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [FV12](TESTING.md#fv12-direct-snapshots) fills dedicated FreeVolume
+  snapshots directly in topology order. Reject duplicate IDs, incorrect
+  atom counts and truncated rows before publishing a frame. Legacy free
+  volume and retained hydrogen-bond jobs continue to use coordinate history.
+
 - [FV11](TESTING.md#fv11-lammps-atom-lookup) reuses one atom ID index
   for LAMMPS bonds, molecules and retained frames in both calculations.
   Unknown retained IDs stop reading after previously queued frames.

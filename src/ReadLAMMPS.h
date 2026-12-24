@@ -101,13 +101,16 @@ struct MoleculeDefs
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                        std::vector<struct MoleculeDefs *> *moldefs);
 
+// Temporary hydrogen-bond coordinates retain their original dump order.
+enum class FrameStorage { History, DumpOrder, TopologyOrder };
+
 /**
  * \brief Read atom coordinates from a frame of a LAMMPS trajectory file.
  */
 bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                                 const LammpsAtomIndex &index,
                                 std::vector<Point> *Coordinates,
-                                bool SaveMemory,
+                                FrameStorage storage,
                                 class Point CellDimensions,
                                 class Point Offset,
                                 unsigned int N,
@@ -120,7 +123,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
                           const LammpsAtomIndex &index,
                           struct PBC *Cell,
                           std::vector<Point> *Coordinates,
-                          bool SaveMemory);
+                          FrameStorage storage);
 
 /**
  * \brief Read all coordinates and Cell sizes from the LAMMPS trajectory file.

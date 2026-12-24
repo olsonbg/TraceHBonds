@@ -1,4 +1,4 @@
-"""Exercise retained LAMMPS ID lookup through both dedicated executables."""
+"""Exercise LAMMPS ID lookup through both dedicated executables."""
 import os
 from pathlib import Path
 import subprocess
@@ -64,4 +64,21 @@ for workers in (1, 4):
                 assert (folder / "HBonds-list.dat").read_text().split() == [
                     "0", "Molecule1", "Atom11", "Molecule2", "Atom29", "Molecule3", "Atom51"
                 ], folder
-print("Sparse topology, shuffled frames and unknown ID checks passed")
+    # Do not publish a partially filled direct snapshot, even after a valid frame.
+    for name, malformed, diagnostic in [
+        ("duplicate", dump.replace("51 1 0.35", "11 1 0.35"), "Duplicate LAMMPS atom ID"),
+        ("missing", dump.replace("ATOMS\n3\n", "ATOMS\n2\n"), "atom count does not match"),
+        ("truncated", dump.rsplit("29 1 0.1", 1)[0], "Incomplete LAMMPS coordinate row"),
+    ]:
+        folder = work / f"{workers}-{name}"
+        folder.mkdir()
+        (folder / "dump").write_text(malformed)
+        result = subprocess.run(
+            [build / "src/FreeVolume", "--atom-radii", "../map", "--max-samples", "10000",
+             "-i", "../atoms", "-m", "../mol", "-t", "dump"], cwd=folder, timeout=15,
+            env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
+            capture_output=True, text=True)
+        (folder / "log").write_text(result.stdout + result.stderr)
+        assert result.returncode == 1 and diagnostic in result.stderr, folder
+        assert result.stdout.count("Free-volume found") == (0 if name == "missing" else 1), folder
+print("Sparse topology, shuffled frames and invalid snapshot checks passed")

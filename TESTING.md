@@ -2332,3 +2332,44 @@ including timer overhead. Topology setup fell from about 0.82 to 0.032 s.
 Peak RSS medians rose by 808–1,792 KiB. Timings use separate FV10 and
 FV11 runs with independent random draws. Repeat on longer trajectories
 and NFS before generalizing the speedups.
+
+## FV12 direct snapshots
+
+Repeat the [FV11 checks](#fv11-lammps-atom-lookup) with FV11 (b444053)
+as the reference and the [FV10 build procedure](#fv10-whole-cell-profiling).
+Use the ordinary Release builds and seed shim for the long memory check.
+
+```bash
+python3 -B tests/check_snapshot_memory.py "$ref" "$base/release" \
+  "$base/probes/seed.so" "$base/long" > "$base/long.log"
+```
+
+The [memory check](tests/check_snapshot_memory.py) compares all 501 frames
+of datafiles/PIB/dump-000000.lammpstrj.xz at seed 2 with 10,000 draws per
+frame. All frames reached the legacy rule's cap. Compare hits, printed FFV
+and status by frame across builds and worker counts. These runs test
+memory and reproducibility only. Use the short benchmark for timing.
+
+| Workers | FV11 peak KiB | FV12 peak KiB | Reduction |
+| ---: | ---: | ---: | ---: |
+| 1 | 492092 | 249572 | 49.3% |
+| 4 | 272964 | 31164 | 88.6% |
+
+One measurement per case on Linux in build/fv12.sYwYpY/long.log. The
+reader still occupies a worker. With one worker, all snapshots queue
+before sampling starts. With more workers the queue can still grow if
+sampling falls behind. Cell dimensions and angles remain in PBC.
+
+The R04 fixture now checks empty atom histories for dedicated FreeVolume,
+distinct cutoffs in topology order, and retained history for legacy and
+hydrogen-bond snapshots. The ID test rejects duplicate, missing, unknown
+and truncated coordinates before queuing a direct snapshot. All 60 seeded
+probe JSON files matched FV11 byte for byte in each build configuration.
+In direct mode FV_READ reports zero history time. Snapshot time includes
+vector initialization and indexed writes.
+
+The eight-frame runs in run.log matched FV11 under both seeded rules.
+Ordinary medians include all three unseeded runs per case. Exclude all
+12 seeded checks and the four long memory runs. With one and four workers
+respectively, legacy took 1.703 and 0.552 s and confidence took 1.640 and
+0.565 s. Independent sample counts vary. No consistent speedup was observed.

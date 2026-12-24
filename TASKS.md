@@ -285,10 +285,11 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   built once per topology. Measure reader throughput. Test sparse IDs and
   shuffled rows with both calculations using the [R04 checks](TESTING.md#r04-lammps-frame-snapshots).
   See [FV11 results](TESTING.md#fv11-results) for timing and memory.
-- [ ] FV12 — Avoid retaining coordinate history in dedicated FreeVolume.
+- [x] FV12 — Avoid retaining coordinate history in dedicated FreeVolume.
   Fill private snapshots directly in topology order using the FV11 lookup.
   Verify cutoff alignment, snapshot lifetime and peak memory on a long
   trajectory. Leave temporary hydrogen-bond indexing for R08.
+  See the [501-frame memory comparison](TESTING.md#fv12-direct-snapshots).
 - [ ] FV13 — Optimize periodic grid storage and traversal. Compare contiguous
   atom storage and precomputed neighbor lists against the current grid.
   Include setup cost and memory in the comparison. Verify overlap decisions
@@ -311,6 +312,14 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
   with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
   assignments and compare results with retained mode at one and four workers.
+- [ ] R13 — Investigate why TraceHBonds reports reader errors but exits
+  successfully. Start with the [unknown ID case](TESTING.md#fv11-lammps-atom-lookup).
+  Trace LAMMPS and CAR/ARC failures through MyThread::run, collectFrames,
+  doArcFile and RunCommandLine. Review the FreeVolume-only status handling
+  in 4b30542. Compare missing files, malformed first and later frames,
+  normal EOF and valid zero-bond runs at one and four workers. Record exit
+  codes, diagnostics, partial files and queue completion. Propose a status
+  contract and regression tests before changing CLI or legacy behavior.
 
 ## Decisions and deferred work
 
@@ -319,6 +328,6 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Track reader error propagation, non-pthread support, CAR free-volume support and
+Track non-pthread support, CAR free-volume support and
 the misleading empty-bond diagnostic. Changes to random seeding or numerical
 parameters require a separate decision.

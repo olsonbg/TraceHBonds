@@ -1,7 +1,8 @@
 # TraceHBonds handoff
 
-Local `master` includes FV13 at 65b58c9.
-FV14 is on `perf/fv14-coordinate-cost` pending local merge approval.
+Local `master` includes FV14 at b172ea5.
+FV15 is on `test/fv15-full-trajectory`. The FV16 plan and schedule
+are on `docs/fv16-help-plan` at d4a044f. Both await local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,10 +10,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV14 into local master.
-Then start [FV15](TASKS.md#whole-cell-freevolume-performance) from
-updated master to compare full trajectory performance with FV10. R13 follows R08
-and investigates TraceHBonds reader exit status separately.
+**Next action** — Obtain approval to merge FV15 and the FV16 planning
+branch into local master. Then start FV16 to share the help formatting
+in src/help.cpp. R07, R08 and R13 follow in that order.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -38,6 +38,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV15** — [Full PIB trajectory](TESTING.md#fv15-results) in
+build/fv15.h3ivMh/local.log. All ten seeded checks matched by frame.
+All 24 timing runs converged. Throughput improved 2.82–2.93× at one
+worker and 7.23–7.36× at four over FV10 on local NVMe. No NFS mount
+was available. See tests/profile_trajectory.py to repeat the comparison.
 
 **FV14** — [Coordinate timing](TESTING.md#fv14-coordinate-generation)
 estimated 18.7% of sampling time for legacy and 18.8% for confidence.

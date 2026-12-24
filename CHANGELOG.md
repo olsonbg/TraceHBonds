@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [FV15](TESTING.md#fv15-results) validates whole-cell FreeVolume on
+  501 local PIB frames. Four-worker throughput exceeded FV10 by more
+  than sevenfold with both stopping rules. Seeded results matched FV09.
+
 - [FV14](TESTING.md#fv14-coordinate-generation) adds a standalone timing
   probe for random coordinates. The estimate was about 19% of whole-cell
   sampling time on eight PIB frames. Production sampling is unchanged.

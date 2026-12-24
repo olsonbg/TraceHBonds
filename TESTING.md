@@ -2464,3 +2464,59 @@ would save roughly 9% of sampling time. Actual end-to-end savings need
 measurement. Defer generator changes given the limited potential gain and
 the requirement to preserve the random sequence. Revisit only if full
 trajectory measurements justify a sequence-preserving experiment.
+
+## FV15 full trajectory
+
+Use ordinary Release builds of FV09 (a15e7d5), FV10 (d347a5e) and the
+candidate with the same compiler and flags. Obtain seed.so from the
+[FV10 procedure](#fv10-whole-cell-profiling). Run on Linux with the
+501-frame PIB input. For an NFS comparison, pass an identical trajectory
+on the mount and use a separate output directory. Keep topology and
+molecule files local. Leave the filesystem cache in place.
+
+```bash
+python3 -B tests/profile_trajectory.py "$fv09" "$fv10" "$current" \
+  "$base/probes/seed.so" datafiles/PIB/dump-000000.lammpstrj.xz \
+  "$base/local" > "$base/local.log" 2>&1
+```
+
+For each stopping rule, compare the seed-2 hits, sample count, printed
+FFV and status by frame against FV09 with one worker. Check FV10 and
+the candidate with one and four workers. Exclude those ten seeded runs
+from timing. Run three ordinary trials per case sequentially, reversing
+the case order on trial two. Time from process launch through exit.
+Record throughput as 501 divided by elapsed seconds and peak resident
+memory from wait4. Independent draws can change the work per run.
+
+### FV15 results
+
+Linux i5-8400, local NVMe, original XZ file, whole-cell mode with default
+probe and sample limit. The FV13 binary (65b58c9) also represents FV14
+because only tests and documentation changed. See build/fv15.h3ivMh/local.log
+and local/ for the 34 runs. All passed with empty stderr. No NFS mount
+was available. These timings include XZ decompression and do not predict
+cold-cache, HDD or network performance.
+
+All five seeded runs per rule agreed on every frame. Legacy reported
+32,299,630 hits in 427,500,000 draws and confidence reported 29,746,396
+in 394,000,000. All frames converged, including in the 24 unseeded trials.
+All 24 are included below. Peak KiB is the median of three peak RSS
+values. Throughput uses the median wall time.
+
+| Rule | Workers | Build | Seconds by trial | Median s | Frames/s | Peak KiB | Median draws |
+| --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
+| Legacy | 1 | FV10 | 249.54, 257.65, 249.11 | 249.54 | 2.01 | 490912 | 400360000 |
+| Legacy | 1 | FV14 | 87.83, 88.40, 91.29 | 88.40 | 5.67 | 249644 | 399730000 |
+| Legacy | 4 | FV10 | 158.64, 163.01, 167.73 | 163.01 | 3.07 | 272584 | 402820000 |
+| Legacy | 4 | FV14 | 21.86, 23.33, 22.54 | 22.54 | 22.23 | 140380 | 392240000 |
+| Confidence | 1 | FV10 | 260.01, 260.94, 263.33 | 260.94 | 1.92 | 490844 | 391930000 |
+| Confidence | 1 | FV14 | 89.74, 89.03, 86.65 | 89.03 | 5.63 | 249544 | 392000000 |
+| Confidence | 4 | FV10 | 167.70, 168.33, 166.83 | 167.70 | 2.99 | 272084 | 391860000 |
+| Confidence | 4 | FV14 | 22.89, 22.80, 22.42 | 22.80 | 21.97 | 138680 | 391990000 |
+
+Relative to FV10, throughput increased 2.82× and 2.93× at one worker
+and 7.23× and 7.36× at four for legacy and confidence respectively.
+Going from one to four workers improved throughput about 3.9× for
+both rules, up from about 1.5× on FV10. The reader shares the pool.
+One worker queues every snapshot before sampling. Multiple workers
+can process frames during reading, and the number waiting affects RSS.

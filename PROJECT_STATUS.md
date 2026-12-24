@@ -1,18 +1,17 @@
 # TraceHBonds handoff
 
-R06 is complete on `test/freevolume-volume-bounds` pending local merge
-approval. Local `master` includes the approved roadmap at c7d721e and
-FV06 at 0e33d3a. Remote master was checked at 7362d68. Nothing was pushed.
+Local `master` includes the approved R06 fast-forward to 9d6867f.
+Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R06 locally before starting
-[R07](TASKS.md#correctness-priorities-after-fv06) on periodic hydrogen-bond
-angles. R08 follows on temporary LAMMPS atom ID indexing. Changes to
-FreeVolume geometry and stopping rules are separate, unscheduled decisions.
+**Next action** — Start [R09](TASKS.md#correctness-priorities-after-fv06)
+with the R06 translation case. Correct periodic placement before changing
+the integration stopping rule in R10. Then investigate periodic hydrogen-bond
+angles in R07 and temporary LAMMPS atom ID indexing in R08.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

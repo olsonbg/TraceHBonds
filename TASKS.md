@@ -185,8 +185,8 @@ crashes separately and retain failing cases in regression reports.
 
 ## Correctness priorities after FV06
 
-Investigate in order, one milestone at a time. Record reproducible evidence,
-the affected outputs and any remaining uncertainty before proposing changes.
+Follow the listed order, one milestone at a time. Measure the effects of
+each FreeVolume correction separately. Preserve legacy behavior.
 
 - [x] R06 — Investigate FreeVolume estimates above the theoretical maximum.
   Start with [FV02 frame 2, group 267](TESTING.md#fv02-measurements)
@@ -195,8 +195,19 @@ the affected outputs and any remaining uncertainty before proposing changes.
   Distinguish converged estimates from capped estimates and check whether
   sampling variability explains the excess.
   [R06 evidence](TESTING.md#r06-freevolume-volume-bounds) separates lost
-  periodic overlap from sampling variation and early stopping. Geometry
-  and convergence changes remain separate decisions.
+  periodic overlap from sampling variation and early stopping.
+- [ ] R09 — Correct periodic placement during FreeVolume group integration.
+  Verify that translating the R06 three-site group across a cell boundary
+  preserves its overlaps and the analytic union volume of about 4.18412 Å³.
+  Test branched and cell-spanning groups, including cycles that wrap around
+  the cell. Check interior controls and compare seeded PIB results at one
+  and four workers. Keep sampling and stopping rules unchanged.
+- [ ] R10 — Replace the FreeVolume integration stopping rule with a
+  statistically justified uncertainty criterion. Document the accuracy
+  target and account for repeated checks. Test the R06 first-batch and
+  equal-batch cases, rare hits, zero hits and sample caps. Validate error
+  rates and draw counts against known volumes over independent trials.
+  Compare with R09 at one and four workers using the same geometry.
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
   with boundary-crossing and interior controls. Quantify changes to

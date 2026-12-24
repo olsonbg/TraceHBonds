@@ -6,9 +6,9 @@
   that reproduce a converged estimate above the theoretical maximum
   and isolate a periodic placement error. Calculations are unchanged.
 
-- Scheduled [R06–R08](TASKS.md#correctness-priorities-after-fv06) to investigate
-  FreeVolume estimates above the theoretical maximum, periodic hydrogen-bond
-  angles and temporary LAMMPS atom ID indexing, in that order.
+- Scheduled [FreeVolume corrections](TASKS.md#correctness-priorities-after-fv06)
+  for periodic placement (R09) and integration stopping (R10) ahead of the
+  hydrogen-bond angle (R07) and temporary LAMMPS indexing (R08) investigations.
 
 - FreeVolume [indexes larger groups](TESTING.md#fv06-integration-grid)
   during Monte Carlo integration. The integration box, sampling sequence

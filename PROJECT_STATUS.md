@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R15 at 0f3e7af.
-R13 is on `test/r13-reader-status` pending local merge approval.
+Local `master` includes R13 at f05c546.
+R16 is on `fix/r16-arc-frames` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R13 into local master and
-decide on the [reader status proposal](TESTING.md#proposed-reader-contract).
-Prioritize CAR/ARC hangs and aborts. Confirm legacy exit behavior separately.
+**Next action** — Obtain approval to merge R16 into local master.
+Next consider [distinguishing input errors from EOF](TESTING.md#proposed-reader-contract)
+in LAMMPS and handling empty trajectories. Decide CLI status changes separately.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +37,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R16** — [CAR/ARC validation](TESTING.md#r16-cararc-frame-validation)
+passed 160 malformed cases and both snapshot checks. All 86 reader cases
+finished without hangs or aborts. Full D4out tables and lifetimes matched
+for both tools at one and four workers. See build/r16-work for logs.
+Existing build warnings and false success exit codes remain.
 
 **R13** — [Reader audit](TESTING.md#r13-reader-status) at 0f3e7af.
 Of 68 invalid runs, 44 returned success, 12 timed out, four aborted and

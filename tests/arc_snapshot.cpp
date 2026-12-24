@@ -3,7 +3,7 @@
 
 extern Queue<worker_data_s> outQueue;
 
-static bool check(const char *path, bool saveMemory)
+static bool check(const char *path, bool saveMemory, bool valid)
 {
     thbAtom donor, hydrogen, acceptor;
     donor.ID = 0;
@@ -16,8 +16,8 @@ static bool check(const char *path, bool saveMemory)
     std::vector<thbAtom *> hydrogens{&hydrogen}, acceptors{&acceptor};
     PBC cell;
     const auto flags = static_cast<unsigned int>(Flags::PERIODIC_ANGLES);
-    if (!PositionsCAR(path, &atoms, &cell, &hydrogens, &acceptors, 2.5, 90, saveMemory, flags)
-        || cell.frames != 2)
+    if (PositionsCAR(path, &atoms, &cell, &hydrogens, &acceptors, 2.5, 90, saveMemory, flags) != valid
+        || cell.frames != 2 || cell.p.size() != 2 || cell.angles.size() != 2)
         return false;
 
     for (auto atom : atoms)
@@ -59,7 +59,9 @@ static bool check(const char *path, bool saveMemory)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2 || !check(argv[1], false) || !check(argv[1], true)) {
+    // Optional second input appends a malformed frame to the valid pair.
+    if ((argc != 2 && argc != 3) || !check(argv[1], false, true) || !check(argv[1], true, true)
+        || (argc == 3 && (!check(argv[2], false, false) || !check(argv[2], true, false)))) {
         std::cerr << "ARC frame snapshot check failed\n";
         return 1;
     }

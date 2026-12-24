@@ -4,6 +4,7 @@
 #include "cpu.h"
 #include "MessageDefines.h"
 #include <time.h>
+#include <cmath>
 
 unsigned int toUInt(std::string s)
 {
@@ -359,6 +360,78 @@ bool ConnectionsMDF(const char *filename,
 	return(true);
 }
 
+namespace {
+enum class CarResult { Frame, End, Error };
+
+// Parse into private storage. A box header alone does not promise a worker job.
+CarResult ReadCar(std::istream &in, size_t expected, std::vector<Point> &coordinates,
+                  Point &box, Point &angles, const char *filename, unsigned int frame)
+{
+	std::string line;
+	unsigned int lineno = 0;
+	bool haveBox = false, previousEnd = false;
+	auto error = [&](const char *reason) {
+		std::cerr << "Error reading " << filename << ", frame " << frame
+		          << ", frame line " << lineno << ": " << reason << "\n";
+		return CarResult::Error;
+	};
+
+	while (std::getline(in, line)) {
+		++lineno;
+		if (line.find_first_not_of(" \t\r") == std::string::npos)
+			continue;
+		if (line.compare(0, 3, "end") == 0 &&
+		    line.find_first_not_of(" \t\r", 3) == std::string::npos) {
+			if (!haveBox)
+				return error("end before periodic box");
+			if (previousEnd) {
+				if (coordinates.size() != expected)
+					return error("too few atoms for MDF topology");
+				return CarResult::Frame;
+			}
+			previousEnd = true;
+			continue;
+		}
+		previousEnd = false;
+		if (line[0] == '!' || line.find("Materials Studio Generated CAR File") == 0 ||
+		    line.find("Configurations") == 0 || line.find("PBC=ON") == 0 ||
+		    line.find("PBC=OFF") == 0)
+			continue;
+
+		double x, y, z;
+		if (line.find("PBC ") == 0) {
+			if (haveBox)
+				return error("duplicate periodic box or missing frame terminator");
+			double alpha, beta, gamma;
+			if (sscanf(line.c_str(), "%*s %le %le %le %le %le %le",
+			           &x, &y, &z, &alpha, &beta, &gamma) != 6 ||
+			    !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
+			    x <= 0 || y <= 0 || z <= 0 ||
+			    !(alpha > 0 && alpha < 180 && beta > 0 && beta < 180 &&
+			      gamma > 0 && gamma < 180))
+				return error("invalid periodic box");
+			box = Point(x, y, z);
+			angles = Point(alpha, beta, gamma);
+			haveBox = true;
+			continue;
+		}
+		if (!haveBox)
+			return error("coordinate before periodic box");
+		if (coordinates.size() >= expected)
+			return error("too many atoms for MDF topology");
+		if (sscanf(line.c_str(), "%*s %le %le %le", &x, &y, &z) != 3 ||
+		    !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
+			return error("invalid atom coordinates");
+		coordinates.emplace_back(x, y, z);
+	}
+	if (in.bad() || !in.eof())
+		return error("input stream failure");
+	if (haveBox)
+		return error("missing double end at EOF");
+	return CarResult::End;
+}
+}
+
 bool PositionsCAR(const char *filename,
                   std::vector<struct thbAtom *> *atom,
                   struct PBC *Cell,
@@ -393,11 +466,21 @@ bool PositionsCAR(const char *filename,
 			wd.saveMemory = SaveMemory;
 			wd.jobtype = THREAD_JOB_HBS;
 
-			/** Read CAR, or next frame of ARC. */
-			if ( !ReadCar(&CARin, atom, Cell, wd.coordinates, SaveMemory) ) {
+			Point box, angles;
+			const auto result = ReadCar(CARin, atom->size(), *wd.coordinates,
+			                            box, angles, filename, Cell->frames + 1);
+			if (result != CarResult::Frame) {
 				delete wd.coordinates;
-				break;
+				return result == CarResult::End;
 			}
+
+			// CAR coordinates follow MDF order. Commit only complete frames.
+			if (!SaveMemory)
+				for (size_t i = 0; i < atom->size(); ++i)
+					(*atom)[i]->p.push_back((*wd.coordinates)[i]);
+			Cell->p.push_back(box);
+			Cell->angles.push_back(angles);
+			++Cell->frames;
 
 			// Update the message every second.
 			if ( difftime(time(NULL), timer) > 1.0 )
@@ -420,110 +503,5 @@ bool PositionsCAR(const char *filename,
 
 			inQueue.push(wd);
 		}
-		CARifp.close();
 	}
-
-	return(true);
-}
-
-bool ReadCar(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-             std::vector<struct thbAtom *> *atom,
-             struct PBC *Cell,
-             std::vector<Point> *Coordinates,
-             bool SaveMemory)
-{
-	char line[83];
-	char CarEND[] = "end                                                                             ";
-	
-	int n; // To check number of assigned values in sscanf
-	int lineno=0; // Line number of datafile, used for error messages.
-
-	/*
-	 * For each frame, start counting from atomNum=0. car/arc/mdf files
-	 * guarantee the the order of the atoms will not change and the sequence of
-	 * atoms in the car/arc files are the same as in the mdf file.
-	 */
-	unsigned int atomNum = 0;
-
-	if ( in->eof() ) { return(false);}
-	in->getline(line,82); lineno++;
-	if ( in->eof() ) {
-		DEBUG_MSG("line[0]: <EOF>" << line);
-		return(false);
-	}
-
-	while ( ! in->eof() )
-	{
-		// VERBOSE_MSG(":" << line);
-		if ( line[0] == '!' )
-		{}//	std::cout << "# Found a comment." << "\n";
-		else if ( ! strncmp(line, "Materials Studio Generated CAR File", 35) )
-		{}//	std::cout << "# Found Materials Studio comment." << "\n";
-		else if ( *line == *CarEND )
-		{
-			in->getline(line,82); lineno++;
-			// Two 'end' statements in a row indicate a new frame of the
-			// trajectory.
-			if ( *line == *CarEND ) {
-				atomNum = 0;
-				// return after reading a full frame.
-				return(true);
-			}
-			continue;
-		}
-		else if ( ! strncmp(line, "PBC=ON", 6) ) {  }
-		else if ( ! strncmp(line, "PBC=OFF", 7) ) {  }
-		else if ( ! strncmp(line, "Configurations", 14) ) {}
-		else if ( ! strncmp(line, "PBC ", 4) )
-		{
-			double CellX, CellY, CellZ;
-			double CellAlpha, CellBeta, CellGamma;
-
-			n = sscanf( line,
-			            "%*s %le %le %le %le %le %le",
-			            &CellX, &CellY, &CellZ,
-			            &CellAlpha, &CellBeta, &CellGamma);
-
-			if ( n != 6 )
-			{
-				std::cerr << "Error on line 1. Expected 6 arguments, read "
-				          << n << "." << "\n"
-				          << " L1: '" << lineno << "'" << "\n";
-
-				// ifp.close();
-				return(false);
-			}
-			Cell->p.push_back( Point(CellX, CellY, CellZ) );
-
-			Cell->angles.push_back( Point(CellAlpha, CellBeta, CellGamma) );
-			Cell->frames++;
-		}
-		else // Must be a new atom.
-		{
-			double x;
-			double y;
-			double z;
-
-			n = sscanf( line, "%*s %le %le %le", &x, &y, &z);
-			if ( n != 3 )
-			{
-				std::cerr << "Error on line 1. Expected 3 coordinates, read "
-				          << n << "." << "\n"
-				          << " L1: '" << lineno << "'" << "\n";
-				// ifp.close();
-				return(false);
-			}
-			Coordinates->emplace_back(x, y, z);
-			if ( !SaveMemory )
-				atom->at(atomNum)->p.push_back(Coordinates->back());
-
-			// Update atomNum counter.
-			atomNum++;
-		}
-		in->getline(line,82); lineno++;
-	}
-	// ifp.close();
-	// in.close();
-
-	return(false);
 }

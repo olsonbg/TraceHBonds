@@ -34,6 +34,9 @@ untracked user work. Check outstanding approvals before acting.
   the [ID checks](TESTING.md#fv11-lammps-atom-lookup) when changing lookup.
   Only the reader accesses growing history.
   Release snapshots in collectFrames and use history after both barriers.
+- For CAR/ARC, validate the box, exact MDF atom count and double end
+  before updating cell metadata or retained history. Report only queued
+  frames and drain them on error. Run the [R16 checks](TESTING.md#r16-cararc-frame-validation).
 - Queue frames as they load so analysis overlaps trajectory I/O. Workers
   may finish out of order. Use chronological frame IDs for lifetime analysis.
   Size lifetime tables and bound worker reads by the hydrogen–acceptor

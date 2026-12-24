@@ -100,8 +100,10 @@ coordinates by atom ID regardless of dump order.
 **Check trajectory inputs and diagnostics.** All three tools can return
 success after some reader errors. Check both stdout and stderr, and verify
 that the expected frames were processed. A bond list can omit frames with
-no bonds, so its last row alone cannot establish completeness. Malformed
-CAR/ARC frames can also stall or abort a run. See the [reader audit](TESTING.md#r13-reader-status).
+no bonds, so its last row alone cannot establish completeness. Both
+hydrogen-bond tools now [reject incomplete CAR/ARC frames](TESTING.md#r16-cararc-frame-validation)
+and suppress bond tables on reader failure. Their exit status can still
+be zero. See the [reader audit](TESTING.md#r13-reader-status).
 
 ## Free volume
 

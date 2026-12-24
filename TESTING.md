@@ -2953,3 +2953,52 @@ mode, malformed headers before and after a good frame, empty inputs,
 excess coordinates and compressed truncation. Keep the R15 invalid-ID
 and frame rollback tests. Update the old early-return expectations in
 tests/compare_cli.py only for explicitly approved behavior changes.
+
+## R16 CAR/ARC frame validation
+
+ReadCar now parses a private snapshot. PositionsCAR appends cell metadata
+and retained coordinates only after a complete frame. Require one box with
+finite positive lengths and angles between 0 and 180 degrees (exclusive),
+finite coordinates in MDF order, exactly the MDF atom count and two final
+end markers. These checks do not add support for nonorthogonal geometry.
+MyThread::run forwards reader failure to collectFrames, which drains the
+published count. Both hydrogen-bond tools skip postprocessing on failure.
+They can still return zero. Empty input and truncation before the first
+box or in compressed data need separate coverage.
+
+From the repository root with a fresh Release build in B and a new work
+directory R, run the following checks.
+
+```bash
+(ulimit -c 0
+ python3 -B tests/check_arc_frames.py "$B" "$R/invalid")
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$B" \
+  tests/arc_snapshot.cpp "$B/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lbz2 -llzma -lz -o "$R/arc_snapshot"
+for n in 1 4; do
+  SLURM_CPUS_PER_TASK=$n timeout 15 "$R/arc_snapshot" \
+    tests/arc_snapshot.arc "$R/invalid/third.arc" || exit 1
+done
+```
+
+All 160 CLI checks passed. Ten malformed inputs were tested as the first
+CAR frame and after a valid ARC frame, with both tools, memory modes and
+worker counts. Each case required a diagnostic naming the file and frame,
+completion within ten seconds, the existing exit status and no output
+tables. The snapshot test also rejected a short third frame while retaining
+the two valid cells, histories when requested, frame IDs and bond results.
+
+The [R13 audit](#r13-reader-status) completed all 86 cases on Release and
+diagnostic builds without a timeout or signal. The traces showed zero
+completed jobs for first-frame failures and exactly frame zero for later
+ARC failures. No malformed ARC run wrote a list. All 32 invalid ARC runs
+still exited zero. LAMMPS statuses and output counts matched R13.
+
+The 1,000-frame D4out --all comparisons at one and four workers matched
+the R14 one-worker references (periodic1 and raw1) across all 1,007 files
+per run using tests/check_arc.py. TraceHBonds matched 665,235 bonds and
+TraceHBondsLegacy matched 510,452. Each passed all 500 independently
+recomputed lifetime rows with tests/check_lifetimes.py (use --periodic
+for TraceHBonds). Archive, CLI, LAMMPS snapshot, ID and radius checks
+passed. See build/r16-work for audit/results.tsv, traced/results.tsv,
+periodic.log, raw.log and checks.log. Existing build warnings remain.

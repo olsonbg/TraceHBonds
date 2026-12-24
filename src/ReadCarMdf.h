@@ -16,26 +16,6 @@
 #include "MolecularData.h"
 
 /**
- * Read Discover CAR or ARC file.
- *
- * Reads atoms, coordinates, forcefields, and periodic boundary conditions from
- * CAR or a single frame of ARC file. Consecutive calls to this function will
- * read next frame.
- *
- * \param[in]  in          boost filtering_stream previously setup for file
- * \param[out] atom        atom vector containing description of all atoms
- * \param[out] Cell        periodic boundary conditions read from file
- * \param[out] Coordinates Coordinates of atoms in a frame.
- * \param[in]  SaveMemory  Bool stating memory saving routines can be used.
- *
- * \return \c TRUE on success, \c FALSE otherwise
- */
-bool ReadCar(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-             std::vector<struct thbAtom *> *atom,
-             struct PBC *Cell, std::vector<Point> *Coordinates,
-             bool SaveMemory);
-
-/**
  * Read Discover MDF file.
  *
  * Reads atoms connections, and molecule and residue information from MDF file.

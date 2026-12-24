@@ -337,7 +337,11 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   retained-mode agreement and unchanged FreeVolume results.
 - [x] R13 — [Audited reader status and queue completion](TESTING.md#r13-reader-status).
   Documented false successes, partial output, hangs and aborts. The
-  [proposed contract](TESTING.md#proposed-reader-contract) awaits review.
+  [proposed contract](TESTING.md#proposed-reader-contract) separates frame
+  publication from later reader and CLI status decisions.
+- [x] R16 — [Validate CAR/ARC frames before publication](TESTING.md#r16-cararc-frame-validation).
+  Drain earlier jobs and suppress incomplete output in both hydrogen-bond
+  tools. Preserve the CLI status policy and asynchronous processing.
 
 ## Decisions and deferred work
 

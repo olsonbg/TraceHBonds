@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [R16](TESTING.md#r16-cararc-frame-validation) fixes hangs and aborts
+  caused by incomplete CAR/ARC frames in both hydrogen-bond tools.
+  The tools drain earlier jobs and suppress partial bond tables on reader
+  failure. CLI exit codes remain unchanged.
+
 - [R13](TESTING.md#r13-reader-status) documents reader errors that return
   success, incomplete output and malformed CAR/ARC frames that can stall
   or abort hydrogen-bond analysis. This audit changes no executable.

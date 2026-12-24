@@ -303,7 +303,28 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   input where available. Report repeated timings, frames per second,
   peak memory, exclusions and seeded results for both stopping rules.
 
-## Reliability investigations after FV15
+## FreeVolume help after FV15
+
+- [ ] FV16 — Share help formatting across the three executables.
+  1. Capture `-h`, `--help`, unknown options and missing inputs for each
+     executable. Check stdout, stderr and exit status separately.
+  2. Let `HelpIndented` and `HelpOption` in src/help.cpp accept an output
+     stream. Preserve their current stderr behavior for TraceHBonds and
+     TraceHBondsLegacy, including the 76-column wrapping and indentation.
+  3. Move `FreeVolumeHelp` from src/CommandLine.cpp to src/help.cpp and
+     declare it in src/help.h. Use the shared helpers and `word_wrap` for
+     usage, options and examples on stdout. Pass the sample limit from
+     the parser so the default has one source. Keep diagnostics on stderr.
+  4. Give `--analyze-pockets` its own entry describing opt-in grouping,
+     volumes and JSON. Keep the default FFV-only behavior, required radius
+     mapping, units, defaults and pocket resolution caveat clear.
+  5. Extend tests/check_freevolume_cli.py to check both help flags, option
+     coverage, line widths, continuation indentation and separate streams.
+     Run tests/compare_cli.py and compare both hydrogen-bond help outputs
+     with their pre-change versions. Preserve exit codes, option scope
+     and the absence of worker startup or output files on help paths.
+
+## Reliability investigations after FV16
 
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)

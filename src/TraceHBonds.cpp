@@ -324,7 +324,8 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
               char *ofPrefix, char *ofSuffix,
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
-              int NumBins, unsigned int flags, FreeVolumeOptions volume)
+              int NumBins, unsigned int flags, FreeVolumeOptions volume,
+              AtomRadii &radii)
 {
 	HBVec hb;
 	Topology topology;
@@ -346,6 +347,21 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 		VERBOSE_MSG("All calculation done. Ending.");
 		DeleteVectorPointers( topology.atom ); topology.atom.clear();
 		return(0);
+	}
+
+	// Legacy mixed CAR/ARC runs never dispatch free-volume jobs.
+	if (fileTrj && (flags & Flags::FREEVOLUME))
+	{
+		if (!radii.prepare(topology.atom, volume.probeRadius))
+		{
+			DeleteVectorPointers(topology.bonds);
+			DeleteVectorPointers(topology.molecules);
+			DeleteVectorPointers(topology.atom);
+			return EXIT_FAILURE;
+		}
+		volume.radii = &radii;
+		if (volume.maxSamples)
+			VERBOSE_MSG("Maximum atom-probe cutoff (A): " << radii.maxCutoff);
 	}
 
 	VERBOSE_MSG("Max Distance (A): " << rCutoff);
@@ -377,7 +393,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 	DeleteVectorPointers( topology.atom ); topology.atom.clear();
 	DeleteVectorPointers( hb ); hb.clear();
 
-	return empty ? 1 : 0;
+	return empty && !(flags & Flags::FREEVOLUME) ? 1 : 0;
 }
 
 /*

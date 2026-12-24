@@ -8,6 +8,7 @@ import sys
 
 build, work = (Path(arg).resolve() for arg in sys.argv[1:])
 work.mkdir()
+pib = Path(__file__).resolve().parents[1] / "examples" / "PIB.radii"
 seed = work / "seed.so"
 # Override only the test children's random_device draws, leaving both
 # production engines, distributions and convergence criteria intact.
@@ -50,6 +51,8 @@ def run(n, name, radius, args, limit=None, blocked=False):
         args = [*args, "--max-samples", str(limit)]
     (directory / "dump").write_text(frame(0, sides[0]) + frame(1, sides[1]))
     binary = "TraceHBondsLegacy" if name == "legacy" else "FreeVolume"
+    if binary == "FreeVolume":
+        args = [*args, "--atom-radii", pib]
     with (directory / "log").open("w") as log:
         subprocess.run([build / "src" / binary, "--verbose", "-i", "../atom.data",
                         "-m", "../mol", "-t", "dump", *args], cwd=directory,

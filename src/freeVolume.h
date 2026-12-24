@@ -8,10 +8,23 @@
 #ifndef _freevolume_h
 #define _freevolume_h
 
+#include <map>
 #include "MolecularData.h"
+
+struct AtomRadii
+{
+	std::map<unsigned int, double> byType;
+	std::vector<double> cutoffSquared; // Topology order, like the frame snapshot.
+	double maxCutoff = 0.0;
+
+	bool load(const char *path);
+	bool prepare(const std::vector<thbAtom *> &atoms, double probe);
+};
 
 struct FreeVolumeOptions
 {
+	// Owned by RunCommandLine and immutable from dispatch through frame collection.
+	const AtomRadii *radii = nullptr;
 	double probeRadius = 0.75;
 	// Zero is reserved for the original, uncapped legacy calculation.
 	unsigned int maxSamples = 0;

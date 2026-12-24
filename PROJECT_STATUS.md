@@ -1,6 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes the FreeVolume sampling safeguards (476f13f) and
+FV01b is complete on `feature/freevolume-atom-radii` and awaits merge approval.
+Local `master` at c564669 includes the FreeVolume sampling safeguards (476f13f) and
 Git workflow rules (0362b70). Both branches were approved for local merge.
 Remote master was checked via HTTPS at 7362d68. Nothing was pushed.
 The archive, CLI, LAMMPS snapshot, grouping and sampling checks passed
@@ -11,13 +12,13 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start
-[FV01b](TASKS.md#free-volume-follow-up-after-m10) on a new branch for the
-required FreeVolume atom-radius file. Periodic angles and temporary
+**Next action** — Review FV01b and obtain approval before merging locally.
+Then start [FV02](TASKS.md#free-volume-follow-up-after-m10) on a new branch
+to profile sampling, grouping and integration. Periodic angles and temporary
 LAMMPS ID indexing remain separate investigations.
 
 The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
-covers mandatory atom radii for FreeVolume only, profiling
+covers profiling
 and spatial grids. These are planned changes. Preserve legacy behavior
 and overlap of reading and calculation. The executable split is complete.
 
@@ -28,14 +29,21 @@ and overlap of reading and calculation. The executable split is complete.
   The original freevolume branch was left at `921477f`.
 - Keep the legacy CLI intact, including mixed flags. Dedicated CLIs share
   input and verbosity options and reject conflicting flags with guidance.
-  FreeVolume requires -i, -m and -t because only LAMMPS dispatches free
-  volume. It accepts --freevolume and uses fixed output filenames. The
+  FreeVolume requires -i, -m, -t and --atom-radii FILE. Only LAMMPS
+  dispatches free volume. It accepts --freevolume and uses fixed output filenames. The
   dedicated TraceHBonds rejects --freevolume and requires an explicit mode.
   See [migration](README.md#free-volume) and [validation](TESTING.md#m10-final-validation).
 - Keep baseline outputs local. Establish variability before setting numerical
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV01b** — The explicit [PIB mapping](examples/PIB.radii) reproduced both
+bounded reference JSON files byte for byte at one and four workers. Release
+archive, CLI, snapshot, grouping, mapping and sampling checks passed.
+See [FV01b checks](TESTING.md#fv01b-atom-radii) and build/fv01b-final for
+the corrected legacy ARC path, fixture retry and bounded run limitations.
+No unrestricted timing series was run.
 
 **Sampling limits** — FreeVolume defaults to 10 million samples per estimate.
 Warnings and optional sampling metadata distinguish capped estimates.
@@ -185,6 +193,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV01b required explicit atom radii in FreeVolume and prepared worker cutoffs.
 
 - Bounded FreeVolume sampling and corrected small group volume formatting.
 

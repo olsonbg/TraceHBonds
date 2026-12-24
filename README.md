@@ -90,10 +90,28 @@ full-style data file, molecule definitions and a trajectory beginning its
 atom columns with `id mol x y z` or `id mol xs ys zs`.
 
 ```bash
-FreeVolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory.lammpstrj
+FreeVolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory.lammpstrj \
+    --atom-radii /path/to/PIB.radii
 ```
 
-`FreeVolume` requires all three inputs. It accepts their long forms
+**FreeVolume requires an explicit `--atom-radii FILE` on every run.**
+Use two whitespace-separated columns per row. The first column is the
+positive integer LAMMPS atom **type** ID from the Atoms section. The second
+is its finite positive radius in angstroms. For example, a dataset using
+only types 1 and 17 could use
+
+```text
+1 1.02975
+17 1.4908
+```
+
+Blank lines and unused types are allowed. Omit headers, comments and units.
+Each ID must occur only once. Malformed files fail before worker startup.
+After reading the topology, FreeVolume lists all missing IDs together
+and exits with an error before reading trajectory frames or writing JSON.
+There is no default file or fallback radius.
+
+For the other three inputs FreeVolume accepts the long forms
 `--input`, `--molecules` and `--trajectory`, plus `--verbose`, `--brief`
 and an optional `--freevolume`. It rejects hydrogen-bond options, including
 output prefixes and suffixes.
@@ -111,7 +129,8 @@ integration (three or more sites). It does not bound grouping time or memory.
 For example, to try a short run in a fresh output directory, use
 
 ```bash
-FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz --probe-radius 0.5 --max-samples 50000
+FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
+    --atom-radii PIB.radii --probe-radius 0.5 --max-samples 50000
 ```
 
 If an estimate reaches the limit before convergence, FreeVolume warns on
@@ -119,16 +138,20 @@ stderr and saves the estimate. The affected frame or group has a `sampling`
 object with `samples`, `hits` and `converged: false`. Check both levels even
 on exit status zero. Zero hits means no sites were observed in those draws.
 It does not prove that no sites exist. Increase the limit for a longer search.
-Only FreeVolume accepts the two options. TraceHBondsLegacy remains uncapped.
+Only FreeVolume accepts these options. TraceHBondsLegacy remains uncapped.
 
 **Migrating scripts** — Replace `TraceHBonds --freevolume` with `FreeVolume`
-and keep the three input options. To preserve the original parser, including
-mixed options, change only the executable name to `TraceHBondsLegacy` and
-keep `--freevolume`. The dedicated `TraceHBonds` rejects that option.
+and keep the three input options. Add `--atom-radii FILE` to both migrated
+and existing FreeVolume commands. The [PIB example](examples/PIB.radii)
+reproduces the original 1.02975 Å for type 1 and 1.4908 Å for types 2–5.
+Verify that these values suit your data. The probe radius is independent.
 
-[The current implementation](src/freeVolume.cpp) uses fixed PIB radii of
-1.02975 Å for type 1 and 1.4908 Å for types 2–5, independent of the probe radius.
-Verify that mapping before interpreting results. It writes one JSON file
+To preserve the original parser, including
+mixed options, change only the executable name to `TraceHBondsLegacy` and
+keep `--freevolume`. Legacy uses its built-in PIB values without a file.
+Neither legacy nor TraceHBonds accepts `--atom-radii`.
+
+FreeVolume writes one JSON file
 per frame, starting with `fv-FreeVolume1.json`, containing cell dimensions,
 probe size, fractional free volume and grouped sample locations and volumes.
 Repeated runs vary and can overwrite earlier files. The program may print

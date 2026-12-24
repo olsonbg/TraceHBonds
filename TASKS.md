@@ -137,8 +137,8 @@ crashes separately and retain failing cases in regression reports.
 - [x] Warn outside 0.1–3.0 Å, bound both sampling loops, handle zero hits
   and preserve small JSON group volumes in dedicated FreeVolume.
   [Sampling checks](TESTING.md#freevolume-sampling-limits) passed.
-- [ ] FV01b — Require an atom-radius mapping file for the dedicated
-  FreeVolume executable. Proposed syntax is `--atom-radii FILE`, with one positive
+- [x] FV01b — Require an atom-radius mapping file for the dedicated
+  FreeVolume executable. Syntax is `--atom-radii FILE`, with one positive
   integer LAMMPS type ID and one finite positive radius in angstroms per
   whitespace-separated row. Radii are independent of the probe radius.
   Remove hardcoded radii from the dedicated path. Provide a PIB example
@@ -155,6 +155,8 @@ crashes separately and retain failing cases in regression reports.
   migration examples and benchmarks. Test full and incomplete coverage,
   invalid values, nonconsecutive IDs, IDs beyond five, and reproduction of
   the previous PIB overlap decisions with the explicit example mapping.
+  [FV01b checks](TESTING.md#fv01b-atom-radii) passed. FV04 will use the
+  prepared maximum cutoff when the periodic grid is introduced.
 - [ ] FV02 — Profile sampling, grouping and integration separately. Record
   sample and distance-check counts, largest group, wall and CPU time and
   peak memory. Prioritize the most expensive stage first.
@@ -162,7 +164,7 @@ crashes separately and retain failing cases in regression reports.
   edges and corners, exact cutoffs, variable probe radii and tiny grids.
   Require matching decisions, locations, group IDs, membership and volumes.
 - [ ] FV04 — Index atoms per frame in a periodic grid sized from the largest
-  atom radius plus the selected probe radius. Wrap neighbor indices, avoid
+  used atom radius plus the probe (AtomRadii::maxCutoff). Wrap neighbor indices, avoid
   duplicate cells and retain the existing minimum-image overlap test.
 - [ ] FV05 — Index free sites with the two-probe-radius cutoff. Visit each
   unordered pair once and preserve traversal order where observable.

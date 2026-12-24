@@ -10,6 +10,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
 struct CommandLineOptions
 {
 	// Paths and output names borrow storage from argv.
+	const char *atomRadiiFile = nullptr;
 	char *fileData = nullptr;
 	char *fileTrj = nullptr;
 	char *fileMols = nullptr;

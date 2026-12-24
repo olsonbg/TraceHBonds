@@ -10,14 +10,17 @@
 
 static constexpr int ProbeRadiusOption = 256;
 static constexpr int MaxSamplesOption = 257;
+static constexpr int AtomRadiiOption = 258;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static void FreeVolumeHelp()
 {
-	std::cout << "Usage: FreeVolume -i DATA -m MOLECULES -t TRAJECTORY [options]\n"
+	std::cout << "Usage: FreeVolume -i DATA -m MOLECULES -t TRAJECTORY --atom-radii FILE [options]\n"
 	             "  -i, --input FILE        LAMMPS data file\n"
 	             "  -m, --molecules FILE    Molecule definitions\n"
 	             "  -t, --trajectory FILE   LAMMPS trajectory\n"
+	             "      --atom-radii FILE   Required: one LAMMPS type ID and radius in angstroms per row\n"
+	             "                          Cover every used type with a finite positive radius\n"
 	             "      --probe-radius R    Positive probe radius in angstroms (default 0.75)\n"
 	             "                          Warn outside 0.1 to 3.0 angstroms\n"
 	             "      --max-samples N     Positive sample cap per frame and per group\n"
@@ -27,7 +30,7 @@ static void FreeVolumeHelp()
 	             "      --brief             Disable verbose output\n"
 	             "  -h, --help              Show this help\n"
 	             "Writes fv-FreeVolume1.json, fv-FreeVolume2.json, ... in the current directory.\n"
-	             "Example: FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz\n";
+	             "Example: FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz --atom-radii PIB.radii\n";
 }
 
 static bool FreeVolumeOption(int c, const option *entry)
@@ -35,7 +38,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == ProbeRadiusOption || c == MaxSamplesOption ||
+	return c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
 
@@ -78,6 +81,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{mode == CommandLineMode::FreeVolume ? "probe-radius" : nullptr,
 		 required_argument, nullptr, ProbeRadiusOption},
 		{"max-samples", required_argument, nullptr, MaxSamplesOption},
+		{"atom-radii", required_argument, nullptr, AtomRadiiOption},
 		{0, 0, 0, 0}
 	};
 
@@ -122,6 +126,14 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				std::cout << "Option: " << long_options[option_index].name;
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
+				break;
+			case AtomRadiiOption:
+				if (options.atomRadiiFile || !*optarg)
+				{
+					std::cerr << "Specify exactly one nonempty --atom-radii FILE.\n";
+					return EXIT_FAILURE;
+				}
+				options.atomRadiiFile = optarg;
 				break;
 			case ProbeRadiusOption:
 			{
@@ -198,6 +210,11 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			std::cerr << "FreeVolume requires LAMMPS input (-i), molecules (-m) "
 			             "and trajectory (-t) with no positional arguments.\n";
 			FreeVolumeHelp();
+			return EXIT_FAILURE;
+		}
+		if (!options.atomRadiiFile)
+		{
+			std::cerr << "FreeVolume requires --atom-radii FILE.\n";
 			return EXIT_FAILURE;
 		}
 		if (options.volume.probeRadius < 0.1 || options.volume.probeRadius > 3.0)
@@ -292,17 +309,28 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	status = ValidateCommandLine(argv[0], options, mode);
 	if (status != EXIT_SUCCESS)
 		return status;
+	AtomRadii radii;
+	if (mode == CommandLineMode::FreeVolume)
+	{
+		if (!radii.load(options.atomRadiiFile))
+			return EXIT_FAILURE;
+	}
+	else if (mode == CommandLineMode::Combined && options.fileTrj && (options.flags & Flags::FREEVOLUME))
+	{
+		// Only the combined legacy entry point supplies the original PIB defaults.
+		radii.byType = {{1, 2.0595/2.0}, {2, 2.9816/2.0}, {3, 2.9816/2.0},
+		                {4, 2.9816/2.0}, {5, 2.9816/2.0}};
+	}
 	PrintCalculationSummary(options);
 
 #ifdef PTHREADS
 	WorkerPool workers(options.flags);
 #endif
 
-	doArcFile(options.fileData, options.fileTrj, options.fileMols,
-	          options.ofPrefix, options.ofSuffix,
-	          &options.match,
-	          options.rCutoff, options.angleCutoff,
-	          options.NumBins, options.flags, options.volume);
+	status = doArcFile(options.fileData, options.fileTrj, options.fileMols,
+	                   options.ofPrefix, options.ofSuffix, &options.match,
+	                   options.rCutoff, options.angleCutoff, options.NumBins,
+	                   options.flags, options.volume, radii);
 
-	return(0);
+	return mode == CommandLineMode::FreeVolume ? status : EXIT_SUCCESS;
 }

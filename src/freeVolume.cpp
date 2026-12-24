@@ -1,3 +1,7 @@
+#include <cerrno>
+#include <cmath>
+#include <cstdlib>
+#include <set>
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -7,6 +11,79 @@
 #include "freeVolume.h"
 #include "OutputFormat.h"
 #include "MessageDefines.h"
+
+bool AtomRadii::load(const char *path)
+{
+	std::ifstream file(path);
+	if (!file)
+	{
+		std::cerr << "Cannot open --atom-radii file " << path << "\n";
+		return false;
+	}
+	std::string line;
+	unsigned int number = 0;
+	while (std::getline(file, line))
+	{
+		++number;
+		std::istringstream row(line);
+		std::string id, value, extra;
+		if (!(row >> id))
+			continue;
+		row >> value;
+		char *end;
+		errno = 0;
+		const unsigned long type = std::strtoul(id.c_str(), nullptr, 10);
+		const bool validID = !errno && type && type <= std::numeric_limits<unsigned int>::max()
+		                     && id.find_first_not_of("0123456789") == std::string::npos;
+		errno = 0;
+		const double radius = std::strtod(value.c_str(), &end);
+		if (!validID || errno || end != value.c_str() + value.size() ||
+		    !std::isfinite(radius) || radius <= 0 || (row >> extra))
+		{
+			std::cerr << path << ":" << number
+			          << ": expected a positive integer type ID and a finite positive radius\n";
+			return false;
+		}
+		if (!byType.emplace(type, radius).second)
+		{
+			std::cerr << path << ":" << number << ": duplicate atom type ID " << type << "\n";
+			return false;
+		}
+	}
+	if (file.bad() || byType.empty())
+	{
+		std::cerr << "Unreadable or empty --atom-radii file " << path << "\n";
+		return false;
+	}
+	return true;
+}
+
+bool AtomRadii::prepare(const std::vector<thbAtom *> &atoms, double probe)
+{
+	std::set<unsigned int> missing;
+	cutoffSquared.clear();
+	cutoffSquared.reserve(atoms.size());
+	maxCutoff = 0.0;
+	for (const auto *atom : atoms)
+	{
+		const auto entry = byType.find(atom->AtomTypeID);
+		if (entry == byType.end())
+		{
+			missing.insert(atom->AtomTypeID);
+			continue;
+		}
+		const double cutoff = entry->second + probe;
+		maxCutoff = std::max(maxCutoff, cutoff);
+		cutoffSquared.push_back(cutoff * cutoff);
+	}
+	if (missing.empty())
+		return true;
+	std::cerr << "Missing radii for LAMMPS atom type IDs:";
+	for (auto id : missing)
+		std::cerr << " " << id;
+	std::cerr << "\n";
+	return false;
+}
 
 namespace {
 struct Sampling
@@ -406,38 +483,7 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	double freeVolumePrevious = 2.0;
 	bool goodEnough = false;
 	
-	// For the PIB file I am currently using for testing.
-	std::vector<double>rVDW = {
-	                           2.0595/2.0,
-	                           2.9816/2.0,
-	                           2.9816/2.0,
-	                           2.9816/2.0,
-	                           2.9816/2.0,
-	                          };
-
-	// Distance from particle center, plus probe radius, that is considered
-	// occupied.
-	std::vector<double>rOccupiedSquared;
-
-	
-	// std::vector<double>rVDW = { 0.5, 0.5, 0.5, 0.5, 0.5};
-	// For dendrimer used for testing.
-	// std::vector<double>rVDW = {
-	//                            2.7685,
-	//                            2.8124,
-	//                            2.3201,
-	//                            1.7744,
-	//                            2.8697,
-	//                            2.8124,
-	//                            2.3201,
-	//                            2.3201,
-	//                            0,
-	//                           };
-
-	// Build rOccupiedSquared vector
-	for(auto it = std::begin(rVDW) ; it < std::end(rVDW); ++it)
-		rOccupiedSquared.push_back( ((*it)+rProbe)*((*it)+rProbe) );
-
+	const auto &cutoffSquared = options.radii->cutoffSquared;
 	std::vector<Point>freeVolumeCoord;
 
 	while ( !goodEnough ) {
@@ -447,22 +493,11 @@ void freeVolume(std::vector<thbAtom *> *atom,
 		// Each call to dis(gen) generates a new random double.
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
 		bool occupiedSite = false;
-		double dSquared;
-		for(auto it = std::begin(*atom) ; it < std::end(*atom); ++it)
+		for (size_t index = 0; index < atom->size(); ++index)
 		{
-			Point position = coordinates.at(it - atom->begin());
-			dSquared = position.minimumImage(rXYZ, Cell).magnitudeSquared();
- 
-			// std::cout << "AtomTypeID: " << (*it)->AtomTypeID << '\n';
-			if ( (*it)->AtomTypeID > rOccupiedSquared.size() )
-			{
-				std::cerr << "Error: Atom Type ID " << (*it)->AtomTypeID
-				          << ", in frame " << TrjIdx+1 << ","
-				          << " not in rVWD vector.\n";
-				return;
-			}
-
-			if ( dSquared < rOccupiedSquared.at((*it)->AtomTypeID-1) )
+			Point position = coordinates.at(index);
+			const double dSquared = position.minimumImage(rXYZ, Cell).magnitudeSquared();
+			if (dSquared < cutoffSquared.at(index))
 			{
 				occupiedSite = true;
 				// Found an atom with a specific distance,

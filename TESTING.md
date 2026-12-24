@@ -91,6 +91,18 @@ selection produced 4,539 bonds in the reference run.
 
 ## Timing
 
+For current FreeVolume benchmarks use the [PIB mapping](examples/PIB.radii)
+explicitly. With the helper above and EXE set to the absolute FreeVolume path,
+run the following from the repository root. Keep the original combined
+reference and legacy commands unchanged. Record the mapping checksum, probe
+and sample limit. Report capped estimates separately from converged ones.
+
+```bash
+pib="$DATA/PIB"
+run_trace_case -i "$pib/4000000-final.data" -m "$pib/molecules.txt" \
+  -t "$pib/dump-000000-2timesteps.lammpstrj.gz" --atom-radii "$ROOT/examples/PIB.radii"
+```
+
 Repeat PIB with FreeVolume and multi-frame ARC with TraceHBonds. Run both
 with TraceHBondsLegacy and the original reference. Use
 SLURM_CPUS_PER_TASK set to 1 and then 4 where resources permit. Verify the
@@ -1119,3 +1131,47 @@ and 18 and 16 groups respectively reported the limit. JSON fractions,
 location counts and finite nonnegative volumes passed. These deliberately
 short estimates are for control-flow validation only. No full PIB convergence
 or performance comparison was attempted.
+
+## FV01b atom radii
+
+Use a fresh Release build with all three targets. Run the [archive and CLI checks](#m10-final-validation),
+[LAMMPS snapshot check](#r04-lammps-frame-snapshots), [group checks](#r01-grouping-stack-overflow)
+and [sampling replay](#freevolume-sampling-limits). The replay now supplies
+the PIB example only to FreeVolume. Use fresh output paths for both tests.
+
+```bash
+build=build/fv01b-final/release
+python3 -B tests/check_atom_radii.py "$build/src/FreeVolume" build/fv01b-final/maps-new
+python3 -B tests/check_probe_radius.py "$build" build/fv01b-final/replay-new
+```
+
+For a bounded overlap comparison, use the replay's seed.so with LD_PRELOAD
+only for each test process and add --max-samples 10001 to the PIB command.
+Run the pre-FV01b FreeVolume without --atom-radii at one worker, then the
+candidate with the example at one and four. Compare both JSON files with
+cmp for each pair. Keep the seed override out of production and timing runs.
+
+### Results
+
+The first build in build/fv01b failed the mixed legacy ARC CLI comparison.
+The combined flags had triggered LAMMPS radius validation for ARC.
+Requiring a trajectory path before that check restored the original output.
+The first sparse fixture title contained the word “atoms”, which the
+existing reader interpreted as a count. Only the fixture title changed.
+The failed logs remain in build/fv01b-final/maps.
+
+The final Release build in build/fv01b-final passed archive and CLI checks,
+both snapshot worker counts, both grouping stack sizes and 48 sampling outputs.
+The mapping test in maps2 rejected 18 invalid files, reported missing types
+1 and 17 once each before trajectory input, and exercised types 1, 7 and 17
+with one and four workers. Changing only type 17 changed occupancy. The
+unused type 99 did not affect the largest cutoff. Legacy used no file.
+For unsupported legacy LAMMPS types the shared check now diagnoses missing
+radii before dispatch. The legacy exit convention is unchanged.
+
+The two real PIB frames in reference, mapped1 and mapped4 matched byte for
+byte with 736 and 763 hits from 10,001 points each. Both used the original
+0.75 Å probe. The maximum cutoff was 2.2408 Å. These deliberate caps test
+overlap decisions only. All three runs reported the same above-bound estimate
+for frame 2 group 124 (5.49053 versus 5.30144). No convergence or timing
+claim is made. Periodic grid construction belongs to FV04.

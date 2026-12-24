@@ -18,7 +18,9 @@ untracked user work. Check outstanding approvals before acting.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
 - Keep new free-volume options and requirements scoped to FreeVolume.
   Change TraceHBondsLegacy only when necessary. Preserve its combined CLI
-  and defaults when editing shared code in TraceCore.
+  and defaults when editing shared code in TraceCore. Require an explicit
+  `--atom-radii FILE` for dedicated FreeVolume. Validate all used types before
+  dispatch. Keep cutoffs in snapshot order and run the [mapping checks](TESTING.md#fv01b-atom-radii).
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. Both calculations use retained coordinates.
   CAR/ARC and LAMMPS workers use private frame snapshots. Set snapshotIndex

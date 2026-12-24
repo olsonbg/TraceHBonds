@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Breaking change for FreeVolume** — Supply `--atom-radii FILE` with one
+  LAMMPS type ID and radius in angstroms per row. Missing types are reported
+  together before frame processing. See the [migration guide](README.md#free-volume)
+  and [PIB example](examples/PIB.radii). Legacy keeps its built-in radii.
+
 - FreeVolume warns outside 0.1–3.0 Å and accepts `--max-samples N`.
   Each estimate stops after at most 10 million draws by default, including
   zero-hit searches. Capped estimates carry a warning and JSON status.

@@ -28,12 +28,17 @@ and record skipped checks in [project status](PROJECT_STATUS.md).
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.
   Check stderr, stdout and the expected file set. All three entry points call
-  RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp), which preserves
-  the original behavior of ignoring the coordinator return value.
+  RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp). FreeVolume
+  propagates topology and radius validation errors. TraceHBonds and
+  TraceHBondsLegacy retain the original coordinator exit behavior.
 - For unexpected worker counts inspect SLURM_CPUS_PER_TASK, then
   SLURM_CPUS_ON_NODE and Linux affinity. The reader uses the worker pool.
   If completion stalls, compare frames declared with jobs returned.
-- For free volume verify atom types 1 through 5 and the PIB radius assumptions.
+- For FreeVolume check the [required type mapping](README.md#free-volume).
+  RunCommandLine owns the table through worker shutdown. Before dispatch
+  doArcFile prepares squared cutoffs in topology order. Use maxCutoff for
+  future grid sizing. It excludes unused types and includes the probe.
+  Only TraceHBondsLegacy supplies built-in PIB radii for types 1 through 5.
   Check stderr and both frame and group JSON for capped estimates.
   [Sampling checks](TESTING.md#freevolume-sampling-limits) cover zero hits.
   The output prefix is fixed. Start each run in a fresh directory.

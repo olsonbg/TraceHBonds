@@ -63,8 +63,14 @@ untracked user work. Check outstanding approvals before acting.
 - After a milestone merges, archive its work under `build/archives/` as
   a uniquely named `.tar.zst`. Preserve scripts, logs and results. Store
   symlinks without following them. Update `SHA256SUMS` and `RESTORE.md`.
-  Compare the archive with the originals and verify checksums before
-  removing the archived working copy. Keep these artifacts out of Git.
+  Compare the archive with the originals and run
+  `(cd build/archives && sha256sum -c SHA256SUMS)` before removing the
+  archived working copy. Keep these artifacts out of Git.
+- Test restores in a fresh `build/work/restore.XXXXXX` directory created
+  with `mktemp -d`. Extract the main archive first, then any companion
+  listed in `RESTORE.md` from `build/archives/runs/` into the restored
+  milestone directory. Use `tar --zstd --keep-old-files` to avoid overwrites.
+  Configure fresh builds because archived CMake caches can contain old paths.
 
 ## Regression checks
 

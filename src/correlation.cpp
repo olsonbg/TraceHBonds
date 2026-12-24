@@ -1,3 +1,6 @@
+/** @file
+ * @brief Continuous and intermittent lifetime correlations.
+ */
 #include "correlation.h"
 
 #ifdef PTHREADS

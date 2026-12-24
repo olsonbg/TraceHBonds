@@ -1,3 +1,6 @@
+/** @file
+ * @brief Sample periodic frames and integrate accessible pockets.
+ */
 #include "FreeVolumeProfile.h"
 #ifdef THB_PROFILE_FREEVOLUME
 #include <cstdint>
@@ -101,6 +104,7 @@ bool AtomRadii::prepare(const std::vector<thbAtom *> &atoms, double probe)
 }
 
 namespace {
+/// One cumulative estimate. Test convergence only at full batch boundaries.
 struct Sampling
 {
 	unsigned int total = 0;
@@ -167,6 +171,7 @@ struct Sampling
 } // namespace
 
 // Save free volume site coordinates to a JSON file.
+/// Write grouped sites and volumes as JSON using the one-based frame number.
 void saveFreeVolume(Point Cell,
                     unsigned int TrjIdx,
                     const char *ofPrefix, const char *ofSuffix,
@@ -273,6 +278,7 @@ void saveFreeVolume(Point Cell,
 namespace {
 // groupBox has already chosen the images. Index the ordinary Cartesian
 // bounds of each sphere so a draw needs only its own bin, without wrapping.
+/// Index the supplied sphere images inside the integration bounds without additional wrapping.
 class IntegrationGrid
 {
 	struct Axis
@@ -329,6 +335,10 @@ public:
 } // namespace
 
 // Monte Carlo Integration
+/// Estimate the fraction of the box from Min to Max covered by spheres
+/// of radius r at the supplied images g. Record draws and hits in sampling.
+/// A positive limit selects the confidence rule. Zero selects legacy stability.
+/// @return Hit fraction, including a partial final batch if capped.
 double MonteCarloIntegration(Point Min,
                              Point Max,
                              double r,
@@ -392,6 +402,7 @@ double MonteCarloIntegration(Point Min,
 }
 
 // Volume of two overlapping spheres of radius r separated by distance d.
+/// Return the union volume of two overlapping radius-r spheres at center distance d.
 inline double volTwoSpheres(double volOne,
                             double r,
                             double d)
@@ -461,6 +472,9 @@ struct GroupAxis
 };
 } // namespace
 
+/// Return the estimated sphere union volume in cubic angstroms.
+/// With a positive limit, include the periodic images intersecting the box.
+/// Legacy placement depends on consecutive points in traversal order.
 double groupBox(Point Cell,
                 double rProbe,
                 std::vector<Point> group, unsigned int limit, Sampling &sampling)
@@ -530,6 +544,7 @@ double groupBox(Point Cell,
 	return volFrac*volBox;
 }
 
+/// Append cubic angstrom volumes in group order. Only groups above two sites need integration.
 void groupVolume(Point Cell,
                  double rProbe,
                  std::vector<std::vector<Point>> *groups,
@@ -604,6 +619,7 @@ static void collectGroup(unsigned int start,
 
 namespace {
 // Frame-local index into either the atom snapshot or the sampled sites.
+/// Periodic candidate bins for atom exclusion and site connectivity. Visitors apply the exact distance test.
 class PeriodicGrid
 {
 	struct Axis
@@ -724,6 +740,7 @@ public:
 
 // Atom queries revisit the same bins many times. Replace each linked
 // list with a contiguous range in the same order, keeping cutoffs paired.
+/// Store coordinates and squared exclusion cutoffs together for one frame.
 class AtomGrid : private PeriodicGrid
 {
 	struct Atom { Point position; double cutoffSquared; };

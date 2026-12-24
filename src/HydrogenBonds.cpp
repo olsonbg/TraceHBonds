@@ -1,3 +1,6 @@
+/** @file
+ * @brief Hydrogen-bond candidate tests.
+ */
 #include "HydrogenBonds.h"
 
 void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
@@ -63,6 +66,7 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
 	BRIEF_MSG("]");
 }
 
+/// Return true when A and B share a topology bond.
 bool Connected( struct thbAtom *A, struct thbAtom *B )
 {
 	for ( std::vector<struct thbBond *>::iterator it = A->Bonds.begin();
@@ -80,6 +84,7 @@ bool Connected( struct thbAtom *A, struct thbAtom *B )
 	return(false);
 }
 
+/// Return borrowed neighbors in bond order. The first neighbor of a hydrogen supplies its donor.
 std::vector<struct thbAtom *>ConnectedAtoms( struct thbAtom *atom )
 {
 	std::vector<struct thbAtom *> c;

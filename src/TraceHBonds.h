@@ -23,6 +23,7 @@
 #include "Point.h"
 #include "flags.h"
 
+/// Process-wide verbosity set before worker startup.
 extern bool THB_VERBOSE;
 
 /**
@@ -58,7 +59,9 @@ struct HydrogenBondIterator_s
 
 /**
  *
- * Main function to drive calculations.
+ * Prepare topology and selections, run the @ref pipeline and produce outputs.
+ * Validate all used atom types before dispatching FreeVolume. On reader
+ * failure, completed frame reports can remain but bond tables are suppressed.
  *
  * \param[in] ifilename    Name of file to open for connections
  * \param[in] fileTrj      Name of file to open for coordinates (trajectory)
@@ -66,8 +69,8 @@ struct HydrogenBondIterator_s
  * \param[in] ofPrefix     Prefix of filename to save data (e.g. "HBonds")
  * \param[in] ofSuffix     Suffix of filename to save data (e.g. ".dat")
  * \param[in] match        Atoms which contribute to hydrogen bonding, specified by their forcefields,
- * \param[in] rCutoff      Maximum distance to consider for hydrogen bonding
- * \param[in] angleCutoff  Minimum angle to consider for hydrogen bonding
+ * \param[in] rCutoff      H–A cutoff in angstroms
+ * \param[in] angleCutoff  D–H–A threshold in degrees
  * \param[in,out] radii   Atom radii and derived frame cutoffs
  * \param[in] volume       Free-volume probe and sampling settings
  * \param[in] NumBins      Number of bins to output
@@ -110,11 +113,14 @@ template<class T> void DeleteVectorPointers( std::vector<T*> v );
  * (frame numbers start at 0).  TrjIdx_iter.at(5).end points to just past the
  * last hydrogen bond in frame 5.  The hydrogen bonds in \p hb are grouped by
  * trajectory index number, however the order of the groups may not be in
- * sequence because they are obtained from threads.
+ * sequence because they are obtained from threads. Supply a nonempty
+ * bond vector and one range per frame. Empty frames use two end iterators.
+ * Rebuild the ranges after erasing duplicates and keep the bond vector
+ * stable until all jobs borrowing the ranges finish.
  *
  * \param[in,out] TrjIdx_iter  Iterators for begin and end of \p hb in each
  *                             frame
- * \param[in]     hb           All hydrogem bonds
+ * \param[in]     hb           All hydrogen bonds in contiguous frame blocks
  */
 void
 TrajectoryIndexIterator( std::vector< struct HydrogenBondIterator_s > *TrjIdx_iter,

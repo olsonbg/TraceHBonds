@@ -1,3 +1,6 @@
+/** @file
+ * @brief Coordinate topology setup, frame jobs and postprocessing.
+ */
 #include "FreeVolumeProfile.h"
 #include "help.h"
 #include "OutputFormat.h"
@@ -20,11 +23,14 @@ extern Queue<struct worker_data_s> inQueue;
 extern Queue<struct worker_data_s> outQueue;
 #endif
 
+/// Frame-grouped hydrogen-bond pointers.
 typedef std::vector<struct HydrogenBond *> HBVec;
+/// Bond ranges indexed by chronological frame ID.
 typedef std::vector<struct HydrogenBondIterator_s> HBVecIter;
 
 
 // Used with remove_if()
+/// Delete one atom and return true for removal from its container.
 bool deleteAtom( struct thbAtom *atom ) {
 	// delete atom->Molecule;
 	delete atom;
@@ -34,6 +40,7 @@ bool deleteAtom( struct thbAtom *atom ) {
 namespace {
 
 // Reader and frame jobs borrow these vectors from doArcFile.
+/// Storage local to doArcFile(). Jobs borrow its vectors through the final completion barrier.
 struct Topology
 {
 	LammpsAtomIndex lammpsIndex;
@@ -44,6 +51,7 @@ struct Topology
 	std::vector<struct thbAtom *> acceptors;
 };
 
+/// Read connectivity and prepare selections before the reader can publish frames.
 bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
                      char *fileMols, HydrogenBondMatching *match, unsigned int flags)
 {
@@ -73,6 +81,7 @@ bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
 }
 
 #ifdef PTHREADS
+/// Queue one reader with borrowed topology and options. Return before trajectory I/O completes.
 void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTrj,
                     double rCutoff, double angleCutoff, bool SaveMemory,
                     unsigned int flags, FreeVolumeOptions volume)
@@ -105,6 +114,7 @@ void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTr
 }
 
 // The reader reports the frame count. Frame results can arrive before that report.
+/// Drain the reader report and every published frame, release snapshots and return reader status.
 bool collectFrames(HBVec &hb)
 {
 	bool readerOK = true;
@@ -171,6 +181,7 @@ bool collectFrames(HBVec &hb)
 }
 #endif
 
+/// Rebuild ranges after duplicate removal before starting lifetime or chain jobs.
 void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
                               std::vector<thbMolecule *> &molecules,
                               char *ofPrefix, char *ofSuffix, int NumBins, unsigned int flags)

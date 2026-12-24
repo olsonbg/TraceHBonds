@@ -32,6 +32,7 @@
 #define DEBUG_MSG(str) do { } while ( false )
 #endif
 
+/// Process-wide verbosity set before worker startup.
 extern bool THB_VERBOSE;
 
 #ifdef __linux

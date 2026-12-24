@@ -1,3 +1,6 @@
+/** @file
+ * @brief CAR/ARC input and MDF topology.
+ */
 #include "MagicNumber.h"
 #include "ReadCarMdf.h"
 #include "WorkerThreads.h"
@@ -6,6 +9,7 @@
 #include <time.h>
 #include <cmath>
 
+/// Extract an unsigned value from a valid numeric MDF field.
 unsigned int toUInt(std::string s)
 {
 	std::stringstream in(s, std::ios_base::in);
@@ -16,6 +20,7 @@ unsigned int toUInt(std::string s)
 	return result;
 };
 
+/// Extract a floating-point value from a valid numeric MDF field.
 float toFloat(std::string s)
 {
 	std::stringstream in(s, std::ios_base::in);
@@ -27,6 +32,7 @@ float toFloat(std::string s)
 	return result;
 };
 
+/// Split MDF connection specifications into residue, number, atom name and bond order fields.
 std::vector< std::string >connectedAtoms( const char *connected)
 {
 	// First split string by spaces.
@@ -231,6 +237,7 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 	return(true);
 }
 // Is b connected to a
+/// Test whether b matches connection i of a within the same molecule and residue specification.
 bool isConnectedAtom( struct thbAtom *a, struct thbAtom *b, unsigned int i)
 {
 	// Compare the first characters of Name initially, to speed this up a
@@ -245,6 +252,7 @@ bool isConnectedAtom( struct thbAtom *a, struct thbAtom *b, unsigned int i)
 	return(false);
 }
 
+/// Resolve MDF connections and attach each new bond to both participating atoms.
 void doAtomConnections( std::vector<struct thbAtom *> *atom,
                         std::vector<struct thbBond *> *bonds )
 {

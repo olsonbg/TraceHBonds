@@ -24,11 +24,17 @@
 #include "freeVolume.h"
 
 
-// One pool per process. Keep it alive until all queued work has completed.
+/**
+ * One pool per process using the shared input and output queues.
+ * The caller must finish collecting results before destruction.
+ * See @ref pipeline for frame and reader completion order.
+ */
 class WorkerPool
 {
 	public:
+		/// Start NumberOfCPUs() workers and retain optionsFlags for shutdown jobs.
 		explicit WorkerPool(unsigned int optionsFlags);
+		/// Queue one exit per worker, join all threads and release them.
 		~WorkerPool();
 		WorkerPool(const WorkerPool &) = delete;
 		WorkerPool &operator=(const WorkerPool &) = delete;
@@ -59,26 +65,14 @@ const unsigned int THREAD_JOB_FREEVOLUME       = 12; /**< freeVolume().         
 const unsigned int THREAD_JOB_PAUSE            = 90; /**< Pause thread.              */
 const unsigned int THREAD_JOB_FAILURE          = 98; /**< stop on failure.           */
 const unsigned int THREAD_JOB_EXIT             = 99; /**< Exit thread.               */
-//**@}*/
 
 /**
- *
- * Structure to hold data for worker threads to use. The current list of
- * functions for worker threads is:
- *   - HBs()
- *   - RemoveDuplicatesThread()
- *   - TraceThread()
- *   - CorrelationsThread()
- *   - LifetimeThread()
- *   - PositionsCAR()
- *   - ReadLAMMPSPositions()
- *   - freeVolume()
- *   - CorrelationsTableThread()
- *
- * This list may not be exhaustive.
- *
- * \todo Look into splitting this struct into separate ones for each thread
- * function.
+ * Job record copied through the queues. Read only the fields selected by
+ * jobtype. Copies share pointers. Topology, selections and settings must
+ * outlive all frame jobs. The reader transfers each private snapshot and
+ * frame result vector to the coordinator through the worker. Postprocessing
+ * callers keep their tables and iterator ranges alive until their own
+ * results return. See @ref pipeline.
  */
 struct worker_data_s
 {
@@ -88,7 +82,7 @@ struct worker_data_s
 	 */
 	//**@{*/
 	/** The type of job to run (e.g. THREAD_JOB_HBS)
-	 * See also \ref JobTypes
+	 * See the job constants in WorkerThreads.h.
 	 */
 	unsigned int jobtype;
 	//**@}*/
@@ -113,17 +107,17 @@ struct worker_data_s
 	/**
 	 * \name
 	 *
-	 * See \p HBs functions at \ref HBfunctions for description of variables.
+	 * Frame inputs and results for HBs() and freeVolume().
 	 */
 	//**@{*/
-	std::vector<struct HydrogenBond *> *hb;
-	Point cell;
-	std::vector<struct thbAtom *>*hydrogens;
-	std::vector<struct thbAtom *>*acceptors;
-	unsigned int TrjIdx;
-	double rCutoff;
-	double angleCutoff;
-	FreeVolumeOptions volume;
+	std::vector<struct HydrogenBond *> *hb; ///< Frame result vector drained and deleted by the coordinator.
+	Point cell; ///< Copy of this frame’s box lengths in angstroms.
+	std::vector<struct thbAtom *>*hydrogens; ///< Borrowed hydrogen selection.
+	std::vector<struct thbAtom *>*acceptors; ///< Borrowed acceptor selection.
+	unsigned int TrjIdx; ///< Zero-based frame ID, or final count in a reader result.
+	double rCutoff; ///< Maximum H–A distance in angstroms.
+	double angleCutoff; ///< Minimum D–H–A angle in degrees.
+	FreeVolumeOptions volume; ///< Copy of the sampling policy with borrowed radii.
 	//**@}*/
 
 	/** \name
@@ -133,9 +127,9 @@ struct worker_data_s
 	 * description of these variables.
 	 */
 	//**@{*/
-	struct HydrogenBondIterator_s *HBit;
-	std::vector<ListOfHBonds *> *HBStrings;
-	struct Histograms_s *Histogram;
+	struct HydrogenBondIterator_s *HBit; ///< Borrowed bond range for one frame.
+	std::vector<ListOfHBonds *> *HBStrings; ///< Chains for tracing or histogram analysis.
+	struct Histograms_s *Histogram; ///< Destination for frame statistics.
 
 	//**@}*/
 
@@ -146,27 +140,27 @@ struct worker_data_s
 	 * these variables.
 	 */
 	//**@{*/
-	vvui *vvuiC;
-	vvui *vvuiI;
-	vd *vdC;
-	vd *vdI;
-	std::vector< std::vector<bool> > *b;
-	std::vector<struct HydrogenBondIterator_s> *TrjIdx_iter;
-	unsigned int numHBs;
-	unsigned int fcutoff;
+	vvui *vvuiC; ///< Continuous counts by pair and lag.
+	vvui *vvuiI; ///< Intermittent counts by pair and lag.
+	vd *vdC; ///< Continuous correlation by lag.
+	vd *vdI; ///< Intermittent correlation by lag.
+	std::vector< std::vector<bool> > *b; ///< Presence table indexed by frame-zero pair and frame ID.
+	std::vector<struct HydrogenBondIterator_s> *TrjIdx_iter; ///< Borrowed chronological array of bond ranges.
+	unsigned int numHBs; ///< Number of tracked pairs from frame zero.
+	unsigned int fcutoff; ///< Correlation window in frames, half the trajectory length rounded down.
 	//**@}*/
 
 	/** \name
 	 * Reader inputs. Only the frame snapshot is released by collectFrames().
 	 */
 	//**@{*/
-	const char *filename;
-	const LammpsAtomIndex *lammpsIndex = nullptr;
-	bool readerOK = true;
-	std::vector<struct thbAtom *> *atom;
-	struct PBC *Cell;
-	std::vector<Point> *coordinates;
-	bool saveMemory;
+	const char *filename; ///< Borrowed trajectory path.
+	const LammpsAtomIndex *lammpsIndex = nullptr; ///< Borrowed topology lookup for the LAMMPS reader.
+	bool readerOK = true; ///< Reader completion status, independent of the frame count.
+	std::vector<struct thbAtom *> *atom; ///< Borrowed topology in snapshot order.
+	struct PBC *Cell; ///< Box history owned by the coordinator, written by the reader.
+	std::vector<Point> *coordinates; ///< Immutable frame snapshot released by collectFrames after the job returns.
+	bool saveMemory; ///< Skip retained atom history and donor–acceptor distance storage.
 	//**@}*/
 };
 

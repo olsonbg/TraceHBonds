@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [M12](TESTING.md#m12-api-documentation) documents the three entry points,
+  frame ownership, periodic geometry and sampling precision in HTML and
+  LaTeX. Adds a check for missing API pages and local references.
+
 - [M11 regression](TESTING.md#m11-final-regression-and-checkpoint)
   verified both angle policies, reader failures and seeded FreeVolume
   results at one and four workers on `6956135`. The verified signed

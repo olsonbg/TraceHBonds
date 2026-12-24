@@ -39,6 +39,7 @@ void HelpIndented(const char *text, unsigned int indent, unsigned int wrap, std:
  */
 void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &out = std::cerr);
 
+/// Print dedicated usage to stdout with defaultMaxSamples as the per-estimate cap.
 void FreeVolumeHelp(unsigned int defaultMaxSamples);
 
 /**

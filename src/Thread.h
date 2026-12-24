@@ -64,8 +64,9 @@ class Thread
 class MyThread : public Thread {
 	public:
 		/**
-		 * Function to run on thread creation. Varies depending on job type,
-		 * see \ref JobTypes in WorkerThreads.h
+		 * Pop a worker_data_s, execute the selected job and post its result.
+		 * Reader jobs enqueue frame jobs on the same input queue.
+		 * @return Null on THREAD_JOB_EXIT without posting another result.
 		 */
 		void *run();
 };

@@ -49,10 +49,10 @@ struct thbBond
  **/
 struct thbMolecule
 {
-	std::string Name;
+	std::string Name; ///< Molecule name from the topology.
 	/** All atoms associated in this molecule **/
 	std::vector<struct thbAtom *> atoms;
-	std::vector<struct thbBond *> bonds;
+	std::vector<struct thbBond *> bonds; ///< References to topology bonds.
 };
 
 /**
@@ -61,13 +61,15 @@ struct thbMolecule
 struct thbAtom
 {
 	/**
-	 * The coordinates for this atom in all frames of a trajectory.
+	 * Optional coordinate history in frame order. Only the reader accesses
+	 * this vector as it grows. Frame workers use worker_data_s::coordinates.
+	 * Dedicated FreeVolume always omits this history.
 	 */
 	std::vector<class Point> p;
 
 	// These should not change with different frames(snapshots).
 	unsigned int ID;              /**< Unique ID of this atom                */
-	unsigned int snapshotIndex;   /**< Set once before queuing frame jobs   */
+	unsigned int snapshotIndex;   /**< Zero-based topology slot fixed before dispatch   */
 	std::string Type;             /**< Type of atom (E.g., "C", "H", "N")    */
 	std::string Name;             /**< Unique name of atom                   */
 	std::string Residue;          /**< Residue this atom belongs to          */

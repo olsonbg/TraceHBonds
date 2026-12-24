@@ -11,6 +11,7 @@
 #include "WorkerThreads.h"
 #include "cpu.h"
 
+/// Process-wide verbosity set before worker startup.
 extern bool THB_VERBOSE;
 
 /** Vector of pointers to HydrogenBond struct */

@@ -1,3 +1,6 @@
+/** @file
+ * @brief Resolve competing hydrogen bonds.
+ */
 #include "RemoveDuplicates.h"
 
 bool SameAtom( struct thbAtom *A,

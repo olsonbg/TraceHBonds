@@ -36,18 +36,15 @@ template<class T> bool alloc_vector( std::vector<T> *v,
                                      unsigned int nelem);
 
 /**
- * metafunction to allocate a vector of vectors
- *
- * Allocates vector with \p melem vectors of \p nelem elements of \p val. For
- * each melem, alloc_vector(std::vector<T>*, T, unsigned int) is called with \p
- * nelem.
- *
- * Values already in \p v are never touched.
+ * Grow the first requested rows to the requested column count.
+ * Fill new elements with val and preserve existing values.
+ * The third argument counts rows and the fourth counts columns.
+ * The definition uses the opposite parameter names from this declaration.
  *
  * @param[in,out] v      vector of vectors
  * @param[in]     val    element to initialize v with
- * @param[in]     nelem  number of elements to initialize vector
- * @param[in]     melem  number of elements to initialize vector of vector
+ * @param[in]     nelem  minimum number of rows
+ * @param[in]     melem  minimum number of columns per requested row
  *
  * \tparam        T      Type of vector
  *
@@ -113,7 +110,7 @@ struct Histograms_s
  * \param[in] HBStrings   Hydrogen bond strings
  * \param[in] TrjIdx      Trajectory index to operate on (Frame number)
  *
- * \return Histograms as #Histograms_s struct.
+ * \param[out] Histogram  Chain statistics for this frame.
  */
 void
 makeHistograms( struct Histograms_s *Histogram,
@@ -139,7 +136,7 @@ void getNeighbors( struct Histograms_s *Histograms,
  * Print out histograms in various formats.
  *
  * The default output format is plain text, however, the output of hydrogen
- * bond strings may be in povray format if \p POVRAY is TRUE. If \p NumBins is
+ * bond strings may be in povray format if Flags::POVRAY is set. If \p NumBins is
  * non-zero, then each histogram will print a maximum of \p NumBins bins,
  * otherwise each histogram will output all their bins. With \p NumBins zero,
  * each histogram will be of different length (bins), therefore to aid in
@@ -164,7 +161,7 @@ void getNeighbors( struct Histograms_s *Histograms,
  * \param[in] NumBins     Number of bins to output.
  * \param[in] Cell        Dimension of periodic cell
  * \param[in] TrjIdx      Trajectory index to operate on (Frame number)
- * \param[in] POVRAY      Output in POVRAY format
+ * \param[in] flags       Output options including Flags::POVRAY.
  *
  */
 void
@@ -175,26 +172,18 @@ prntHistograms( std::ostream *out,
                 struct PBC *Cell, unsigned int TrjIdx,
                 unsigned int flags);
 /**
- * Add to the counts in element \p bin of vector \p h, making sure enough space
- * is allocated for \p h by calling
- * alloc_vector(std::vector<T>*, T, unsigned int).  Also record the maximum bin
- * as \p max noting that it may have already been assigned a value from a
- * previous call.
+ * Increment bin in h, growing the histogram and updating max as needed.
  *
  * \param[in,out] h    Vector for histogram
- * \param[in,out] max  Maximum bins in historam
+ * \param[in,out] max  Largest bin index seen
  * \param[in]     bin  Bin of histogram to add a single count to.
  */
 bool Bin(vui *h, unsigned int *max, unsigned int bin);
 
 /**
- * Add to the counts in element \p h[\p hb][\p c], making sure enough space is
- * allocated for \p h by calling
- * alloc_vector(std::vector< std::vector<T> > *, T, unsigned int,unsigned int).
- * and for \p hmax by calling
- * alloc_vector(std::vector< std::vector<T> > *, T, unsigned int,unsigned int).
- * Also, record the maximum \p c for each \p hb in \p hmax, noting that it may
- * have already been assigned a value from a previous call.
+ * Grow the histogram as needed and increment column c of row hb.
+ * Record the largest column reached in each row in hmax.
+ * @return False if either allocation fails.
  *
  * \param[in,out] h     Vector of vectors for histogram
  * \param[in,out] hmax  Maximum \p c for each \p hb bin

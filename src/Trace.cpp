@@ -1,3 +1,6 @@
+/** @file
+ * @brief Build chains from frame-local hydrogen bonds.
+ */
 #include "TraceHBonds.h"
 #include "queue.h"
 #include "WorkerThreads.h"
@@ -11,7 +14,9 @@ extern Queue<struct worker_data_s> inQueue;
 extern Queue<struct worker_data_s> outQueue;
 #endif
 
+/// Frame-grouped hydrogen-bond pointers.
 typedef std::vector<struct HydrogenBond *> HBVec;
+/// Bond ranges indexed by chronological frame ID.
 typedef std::vector<struct HydrogenBondIterator_s> HBVecIter;
 
 /*

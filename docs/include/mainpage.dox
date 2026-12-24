@@ -1,4 +1,76 @@
 /**
-\mainpage
-\htmlinclude include/README.md.html
+@mainpage TraceCore and the three command lines
+
+Each executable calls @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
+the parser policy and the calculations available through @ref ::doArcFile "doArcFile()".
+
+- @ref main.cpp "TraceHBonds" requires a hydrogen-bond analysis mode.
+  It reads CAR/ARC with MDF or LAMMPS data with molecule definitions and a dump.
+- @ref freeVolumeMain.cpp "FreeVolume" requires LAMMPS input and
+  `--atom-radii FILE`. It reports whole-cell fractional free volume (FFV).
+  Add `--analyze-pockets` for grouping and per-frame JSON.
+- @ref legacyMain.cpp "TraceHBondsLegacy" accepts the combined interface.
+  With LAMMPS input, `--freevolume` selects uncapped sampling with built-in
+  PIB radii and grouping. CAR/ARC dispatches hydrogen-bond jobs only.
+
+@section pipeline Frames and ownership
+
+The coordinator owns topology and selections. WorkerPool starts workers
+before @ref ::doArcFile "doArcFile()" queues the reader. @ref ::PositionsCAR "PositionsCAR()" and @ref ::ReadLAMMPSPositions "ReadLAMMPSPositions()"
+publish complete frames immediately so analysis can overlap input.
+Only the reader appends to retained coordinate history. Each frame job
+reads a private snapshot in topology order using thbAtom::snapshotIndex.
+LammpsAtomIndex resolves sparse IDs even when dump rows change order.
+
+The coordinator's collectFrames loop releases each returned snapshot.
+It waits for both the reader's final count and that many frame completions,
+in either order. On reader failure it drains published work and skips
+hydrogen-bond postprocessing. Earlier FreeVolume reports may remain.
+See worker_data_s for borrowed data and @ref ::RunCommandLine "RunCommandLine()" for exit status.
+
+@section geometry Hydrogen bonds and lifetime
+
+@ref ::HBs "HBs()" accepts an H–A distance strictly below the cutoff in angstroms
+and a D–H–A angle strictly above the threshold in degrees. Both programs
+use Point::minimumImage() for H–A. TraceHBonds measures the angle between
+minimum-image H–A and H–D displacements from the same hydrogen in an
+orthorhombic cell. Legacy uses the original coordinates for the angle.
+
+Frame completion order can differ from trajectory order.
+@ref ::TrajectoryIndexIterator "TrajectoryIndexIterator()" maps frame IDs to bond ranges. Removing
+duplicates invalidates ranges, so the coordinator rebuilds them before
+@ref ::Lifetime "Lifetime()". Only pairs in frame zero define rows. Columns follow
+chronological frame IDs. An empty first frame yields no lifetime file.
+
+@section sampling Monte Carlo estimates
+
+@ref ::freeVolume "freeVolume()" samples independent uniform probe centers in the periodic
+cell. A center is occupied if its minimum-image distance to any atom is
+strictly less than the sum of the two radii. FFV is the accessible fraction
+of draws. AtomRadii supplies squared cutoffs in snapshot order.
+
+Every 10,000 draws the default `--cell-stopping legacy` rule compares
+the cumulative fraction with its previous positive value. A relative
+change below 0.00001 stops sampling. This stability test gives no
+confidence guarantee. With `--cell-stopping confidence`,
+freevolume::integrationConverged() tests a 2% relative error target
+with at most 5% risk per estimate across all checks. Reaching a limit
+without convergence gives a capped estimate. A partial batch adds draws
+but cannot establish convergence.
+
+@section pockets Pocket geometry and precision
+
+@ref ::groupFreeVolume "groupFreeVolume()" connects sampled accessible centers at periodic
+distances up to two probe radii. One- and two-site sphere unions use
+analytic volumes. For larger groups, dedicated FreeVolume accounts for
+periodic wrapping and estimates the sphere union by uniform sampling
+in a bounding box. The hit fraction times box volume gives cubic
+angstroms. Each integrated group has its own draw budget and confidence
+test, independent of the cell stopping rule. Legacy uses a relative
+change threshold of 0.0001 for integration.
+
+The confidence test applies to a fixed region. It gives no simultaneous
+guarantee across groups or frames. Missed sites can split or merge
+sampled pockets. Neither FFV convergence nor precise integration
+establishes pocket resolution. See FreeVolumeOptions for defaults.
 */

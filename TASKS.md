@@ -1,8 +1,8 @@
 # Executable split roadmap
 
-**Next milestone** — [M12 Doxygen documentation audit and modernization](#m12-doxygen-documentation-audit-and-modernization).
-[M11](#m11-final-regression-and-checkpoint) is complete. Its documentation
-awaits approval for integration into local `master`.
+**Roadmap complete through [M12](#m12-doxygen-documentation-audit-and-modernization).**
+M11 merged into local `master` at `9de18ff`. M12 awaits local integration.
+See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
 affected [baseline checks](TESTING.md) on TraceHBonds after each change.
@@ -386,7 +386,7 @@ Publication, branch deletion and build cleanup are outside M11.
 
 ## M12 Doxygen documentation audit and modernization
 
-- [ ] M12 — After the M11 checkpoint, audit and update the API documentation
+- [x] M12 — After the M11 checkpoint, audit and update the API documentation
   for TraceCore and all three executables. Preserve runtime behavior.
   1. Generate a baseline with the existing CMake `docs` target. Record the
      Doxygen version and warnings. Compare the generated pages with source
@@ -403,6 +403,9 @@ Publication, branch deletion and build cleanup are outside M11.
   5. Regenerate HTML and LaTeX. Check the main page, API entries and
      cross-references. Compare warnings with the baseline. Fix broken links
      and record validation results and any unresolved warnings in TESTING.md.
+
+See [M12 results](TESTING.md#m12-api-documentation) for the warning
+comparison, generated pages, PDF checks and runtime safeguards.
 
 ## Decisions and deferred work
 

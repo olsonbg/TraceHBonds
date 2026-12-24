@@ -1,3 +1,6 @@
+/** @file
+ * @brief Write neighbor summaries.
+ */
 #include <fstream>
 #include <iostream>
 #include <vector>

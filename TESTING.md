@@ -3225,3 +3225,66 @@ dump-2timesteps.lammpstrj.xz. Its id mass type columns lack the required
 id mol prefix. The documented gzip fixture passed all runs in retry.log,
 but the subprocess timeout introduced coarse polling intervals. The
 final series used blocking waits. All attempts remain under build/m11-work.
+
+## M12 API documentation
+
+Use a fresh Linux build and Python 3.10 or newer. The optional CMake
+target requires Doxygen. Install Graphviz for graphs and use matching
+latex and dvips executables plus Ghostscript for formula images. Inspect
+the log even when the target succeeds.
+
+```bash
+B=$(mktemp -d "$PWD/build/m12-repeat.XXXXXX")
+doxygen --version
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" --target docs >"$B/docs.log" 2>&1
+grep -E 'warning:|error:' "$B/docs.log" || true
+python3 -B tests/check_docs.py "$B"
+make -C "$B/docs/latex" LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+```
+
+Open docs/html/index.html and docs/latex/refman.pdf under B. Follow
+the entry points to RunCommandLine, compare the argument and exit rules
+with CommandLine.cpp and check AtomRadii and FreeVolumeOptions against
+freeVolume.cpp. Check the snapshot handoff, degree units, both stopping
+rules and the limits on pocket precision. The script checks local HTML
+links, images, anchors, selected API pages and LaTeX label references.
+External sites and visual layout require separate review.
+
+### Results
+
+Doxygen 1.16.1 on M11 (9de18ff) emitted 103 warnings, including 13
+obsolete settings. The HTML-only main page embedded an old README with
+a local stylesheet. CommandLine.h had no API page, Point::angle described
+radians and the stopping helper was missing from the main overview.
+The new check rejected this baseline. The original docs build also
+reported a dvips error despite returning success. System dvips could
+not find l3backend-dvips.pro from TeX Live 2026. Putting the directory
+of the active latex executable first on PATH for generation restored
+the formula images. No system configuration changed.
+
+The final CMake docs build emitted zero Doxygen warnings or errors.
+All 165 HTML pages passed the local checks, including graph links and
+20 formula images. All 452 distinct LaTeX reference targets resolved.
+The 253-page PDF built with no undefined references or overfull boxes.
+TeX still reports underfull boxes and six repeated Doxygen section labels
+(doc-constructors, doc-enum-members, doc-func-members, doc-typedef-members,
+doc-var-members and doc-variable-members). Checked the rendered manual's
+extracted text and generated API entries. Individual page layouts were
+not reviewed throughout the PDF.
+
+Local evidence is under build/m12-work. See base.log, base-check.log,
+validated.log, validated-check.log, validated-pdf.log and
+validated/docs/latex/refman.log. Intermediate review, check, try1 and
+final builds retain the earlier comment, formula, missing link and
+layout findings. The validated build is the last run.
+
+Clang raw tokens excluding comments and whitespace matched M11 across
+all 41 edited C++ files (validated-tokens.log). The first local comparison
+script expected an older token dump format. After adjusting for the
+installed Clang output, both the initial 39 files and final 41 matched.
+The Release build, archive and shared-state tests, CLI comparisons,
+one- and four-worker snapshots, ID, mapping, probe and sampling checks
+passed (regression/build.log and regression/checks.log). Existing guard
+and ignored return warnings remain. No full trajectory or timing reruns
+were needed for these documentation changes.

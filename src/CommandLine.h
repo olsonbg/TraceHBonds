@@ -1,32 +1,59 @@
+/** @file
+ * @brief Shared command-line parsing and dispatch for TraceCore.
+ */
 #ifndef TRACEHBONDS_COMMANDLINE_H
 #define TRACEHBONDS_COMMANDLINE_H
 
 #include "TraceHBonds.h"
 
-enum class CommandLineMode { Combined, FreeVolume, HydrogenBonds };
-
-int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
-
-struct CommandLineOptions
-{
-	// Paths and output names borrow storage from argv.
-	const char *atomRadiiFile = nullptr;
-	char *fileData = nullptr;
-	char *fileTrj = nullptr;
-	char *fileMols = nullptr;
-	char *ofPrefix = nullptr;
-	char *ofSuffix = nullptr;
-	FreeVolumeOptions volume;
-	double rCutoff = 0.0;
-	double angleCutoff = 180.0;
-	unsigned int NumBins = 0;
-	unsigned int flags = 0;
-	HydrogenBondMatching match;
+/// Select legacy combined, dedicated FreeVolume or dedicated TraceHBonds behavior.
+enum class CommandLineMode {
+	Combined,     ///< TraceHBondsLegacy with the original option set.
+	FreeVolume,   ///< LAMMPS only, with explicit atom radii.
+	HydrogenBonds ///< TraceHBonds with periodic angles.
 };
 
-// Parse once at startup with fresh options. getopt_long uses process-wide state.
+/**
+ * Parse, validate and run one invocation. The process-wide getopt state,
+ * verbosity flag and queues require a single invocation at a time.
+ * @param argc Argument count including the program name.
+ * @param argv Writable process arguments kept alive through worker shutdown.
+ * @param mode Entry point policy for options, geometry and error reporting.
+ * @return 1 on help or invalid arguments. Dedicated tools propagate
+ * doArcFile() failures and return 0 on success, including zero bonds.
+ * Combined mode returns 0 after dispatch even if the reader failed.
+ */
+int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
+
+/// Startup settings. Path and output name pointers borrow argument storage.
+struct CommandLineOptions
+{
+	const char *atomRadiiFile = nullptr; ///< Required type-to-radius file for FreeVolume.
+	char *fileData = nullptr; ///< CAR/ARC input or LAMMPS topology.
+	char *fileTrj = nullptr; ///< LAMMPS trajectory, paired with fileMols.
+	char *fileMols = nullptr; ///< LAMMPS molecule definitions.
+	char *ofPrefix = nullptr; ///< Hydrogen-bond output prefix.
+	char *ofSuffix = nullptr; ///< Hydrogen-bond output suffix.
+	FreeVolumeOptions volume; ///< Sampling policy copied into each frame job.
+	double rCutoff = 0.0; ///< H–A distance cutoff in angstroms.
+	double angleCutoff = 180.0; ///< Minimum D–H–A angle in degrees.
+	unsigned int NumBins = 0; ///< Histogram bin count, zero for automatic sizing.
+	unsigned int flags = 0; ///< Calculation and output bits from Flags.
+	HydrogenBondMatching match; ///< Hydrogen and acceptor force-field selections.
+};
+
+/**
+ * Parse argc and argv once with getopt_long into fresh options for mode.
+ * @return 0 to continue, 1 for help, invalid options or missing FreeVolume inputs.
+ */
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode);
+/**
+ * Check required inputs and mode combinations and enable requested verbosity.
+ * Use programName for help. File contents are checked later.
+ * @return 0 on success or 1 after a diagnostic.
+ */
 int ValidateCommandLine(char *programName, const CommandLineOptions &options, CommandLineMode mode);
+/// List the selected calculations when verbose output is enabled.
 void PrintCalculationSummary(const CommandLineOptions &options);
 
 #endif

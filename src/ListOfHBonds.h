@@ -251,8 +251,7 @@ class ListOfHBonds
 		 * \param[in]  out     Stream to send output to
 		 * \param[in]  Cell    Parameters for periodic boundary conditions
 		 * \param[in]  TrjIdx  Trajectory index (frame) of interest
-		 * \param[in]  POVRAY  Bool indicating whether to output in PovRay
-		 * format, or plain text.
+		 * \param[in]  flags   Output options including Flags::POVRAY.
 		 *
 		 * \return End-to-end distance of the list of hydrogen bonds
 		 *

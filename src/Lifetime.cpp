@@ -1,3 +1,6 @@
+/** @file
+ * @brief Frame-zero pair histories.
+ */
 #include "Lifetime.h"
 
 void

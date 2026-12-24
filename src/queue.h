@@ -77,12 +77,13 @@ class Queue {
 		Queue();
 		~Queue();
 		/**
-		 * Put a job in the queue. Used for both \ref inQueue and \ref outQueue.
+		 * Copy a job into the input or completion queue in WorkerThreads.cpp.
+		 * The copy shares the original pointers. See worker_data_s.
 		 */
 		void push(T work);
 
 		/**
-		 * Take a job off the queue. Used for both \ref inQueue and \ref outQueue.
+		 * Wait for and remove the next job from this queue.
 		 */
 		T pop();
 };

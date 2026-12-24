@@ -6,6 +6,7 @@
 #ifndef _Point_h
 #define _Point_h
 
+/// Request mathematical constants from the C math header.
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -86,7 +87,7 @@ class Point {
 		double magnitudeSquared();
 
 		/**
-		 * Minimum Image vector pointing to from \p P to \p v.
+		 * Minimum-image displacement from this point to \p v in an orthorhombic cell.
 		 *
 		 * \param v   Point of interest
 		 * \param c   Dimensions of periodic cell
@@ -128,12 +129,12 @@ class Point {
 		/**
 		 * Angle formed between two vectors, the first pointing from \p u to \p a, and the second pointing from \p u to \p b, where \p u has coordinates given by x(), y(), and z().
 		 *
-		 * The calculated angle will be between 0 and \f$\pi\f$, inclusive.
+		 * Supply nonzero vectors. This operation does no periodic wrapping.
 		 *
 		 * \param[in] a  Point
 		 * \param[in] b  Point
 		 *
-		 * \return Angle, where \f$0\le \mathrm{Angle} \le \pi\f$
+		 * \return Angle in degrees from 0 to 180 for a valid cosine.
 		 */
 		double angle(Point a, Point b);
 

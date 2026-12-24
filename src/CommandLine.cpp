@@ -1,3 +1,6 @@
+/** @file
+ * @brief Parse command-line options and start the selected calculation.
+ */
 #include <cerrno>
 #include <climits>
 #include <cstring>

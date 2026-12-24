@@ -51,12 +51,17 @@ src/FreeVolume --help
 src/TraceHBondsLegacy --help
 ```
 
-To generate the documentation as html, which will be available at
-`docs/html/index.html`, use
+For API documentation, install Doxygen, Graphviz and a TeX toolchain
+before configuring. From the build directory, run
 
 ```bash
 make docs
 ```
+
+Open `docs/html/index.html` for the three command lines, frame ownership,
+hydrogen-bond geometry and free-volume sampling. LaTeX sources are in
+`docs/latex`. See [documentation checks](TESTING.md#m12-api-documentation)
+for PDF generation and link validation.
 
 To cross-compile, use your toolchain cmake file as:
 

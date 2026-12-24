@@ -11,13 +11,11 @@
 #ifdef PTHREADS
 
 /**
- * \anchor inQueue
  * Queue for starting jobs.
  */
 Queue<struct worker_data_s> inQueue;
 
 /**
- * \anchor outQueue
  * Queue of completed jobs.
  */
 Queue<struct worker_data_s> outQueue;

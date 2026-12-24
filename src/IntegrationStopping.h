@@ -1,9 +1,18 @@
+/** @file
+ * @brief Sequential precision check for cell and pocket sampling.
+ */
 #pragma once
 
 #include <cmath>
 
+/// Shared sampling rules for dedicated FreeVolume.
 namespace freevolume {
 
+/** Draws between regular convergence checks.
+ *
+ * Both cell and pocket estimates use this interval. A smaller final
+ * batch contributes to the estimate without triggering another test.
+ */
 constexpr unsigned int samplingBatchSize = 10000;
 
 /**
@@ -15,12 +24,12 @@ constexpr unsigned int samplingBatchSize = 10000;
  *
  * For observed hit fraction q, the binomial tail at candidate probability p
  * is bounded by exp(-total D(q||p)), where D is Bernoulli relative entropy.
- * Test q/(1+e) and q/(1-e) for relative error e, skipping the upper endpoint
+ * Test q/(1+e) and q/(1-e) for relative error e = 0.02, skipping the upper endpoint
  * when it reaches one. Zero hits cannot establish relative precision.
  *
  * At batch k each tail gets risk alpha/(2 k (k+1)). Summing over all checks
  * bounds the probability of ever declaring convergence outside the target
- * by alpha per estimate. Excludes caps, legacy stopping and connectivity.
+ * by alpha = 0.05 per estimate. Excludes caps, legacy stopping and connectivity.
  *
  * @see W. Hoeffding (1963), Probability Inequalities for Sums of Bounded
  * Random Variables, Theorem 1, Eq. (2.1), https://doi.org/10.1080/01621459.1963.10500830

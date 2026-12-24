@@ -1,3 +1,6 @@
+/** @file
+ * @brief Chain and neighbor statistics.
+ */
 #include "Histograms.h"
 #include "sizehistPrint.h"
 

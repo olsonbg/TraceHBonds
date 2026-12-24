@@ -12,6 +12,7 @@
 #include "WorkerThreads.h"
 #include "cpu.h"
 
+/// Process-wide verbosity set before worker startup.
 extern bool THB_VERBOSE;
 /*
 #ifdef PTHREADS
@@ -44,12 +45,11 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
                               std::vector<struct thbAtom *> *acceptors,
                               struct HydrogenBondMatching *match);
 /**
- * \anchor HBfunctions
- * \name Find all hydrogen bonds
+ * Find hydrogen bonds using the strict thresholds in @ref geometry.
  *
  * Calculate from an immutable frame snapshot for both readers.
  *
- * \todo Why is TrjIdx a double?
+ * TrjIdx holds a zero-based integer frame ID despite its double type.
  *
  * \param[out] hb         Vector of all hydrogen bonds
  * \param[in]  cell       Dimension of periodic cell
@@ -60,8 +60,8 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
  * \param[in]  Coordinates  Frame indexed by thbAtom::snapshotIndex
  * \param[in]  SaveMemory   Skip donor-acceptor distance when history is omitted
  * \param[in]  TrjIdx       Trajectory index to operate on (Frame number)
- * \param[in]  rCutoff      Maximum distance to consider for hydrogen bonding
- * \param[in]  angleCutoff  Minimum angle to consider for hydrogen bonding
+ * \param[in]  rCutoff      H–A cutoff in angstroms
+ * \param[in]  angleCutoff  D–H–A threshold in degrees
  * \param[in]  periodicAngles Use minimum-image vectors from H for the angle
  *
  */

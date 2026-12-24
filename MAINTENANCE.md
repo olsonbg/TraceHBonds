@@ -18,6 +18,11 @@ Check Boost.Iostreams, Threads and optional BZip2, LibLZMA and ZLIB discovery
 in the configure output and effective compiler flags. Linux pthread builds
 are the reference. The serial fallback and Windows cross-build are unverified.
 When Doxygen is detected, the optional docs target builds API documentation.
+Maintain the shared [main page](docs/include/mainpage.dox) for HTML and
+LaTeX. The historical README.md.html snapshot is unused. Keep file comments
+on implementations referenced by call graphs. Run the [documentation
+checks](TESTING.md#m12-api-documentation) in a fresh directory so stale
+files cannot mask missing pages.
 
 Before handing off, inspect Git status, staged and unstaged diffs and new
 files. Check Markdown links and anchors, run applicable regression checks

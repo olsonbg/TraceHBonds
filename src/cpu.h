@@ -8,7 +8,10 @@
 #define _cpu_h
 
 /**
- * Determine the number of CPUs.
+ * Select the worker count. Linux uses the first positive value of
+ * SLURM_CPUS_PER_TASK and SLURM_CPUS_ON_NODE, then tries the affinity
+ * mask and online CPU count, falling back to one. Keep these inputs
+ * stable during the lifetime of WorkerPool.
  *
  * \returns Number of CPUs.
  */

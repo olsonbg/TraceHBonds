@@ -14,7 +14,7 @@
 #include "lzma.h"
 #endif
 
-// Check decoder completion after a reader reaches apparent EOF.
+/// Return true for EOF without a bad stream. XZ also requires decoder completion.
 bool completeInputStream(boost::iostreams::filtering_istream &in);
 
 /**

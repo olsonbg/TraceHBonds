@@ -22,7 +22,8 @@
  *
  * \param[in]     in      boost filtering_stream previously setup for file
  * \param[in,out] atom    atom vector containing description of all atoms
- * \param[in,out] atom    vector containing description of all molecule
+ * @param[out] molecule   Molecules assembled from MDF rows
+ * @param[in] filename    Input name for line diagnostics
  *
  * \return \c TRUE on success, \c FALSE otherwise
  */
@@ -37,9 +38,10 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
  *
  * \param[in]     filename   Name of file to open
  * \param[in,out] atom       vector containing description of all atoms
- * \param[in,out] atom       vector containing description of all molecule
+ * @param[out] molecules  Molecules from ReadMdf()
+ * @param[out] bonds      Topology bonds between atoms
  *
- * \return \c TRUE on success, \c FALSE othewise
+ * \return \c TRUE on success, \c FALSE otherwise
  */
 bool ConnectionsMDF(const char *filename,
                     std::vector<struct thbAtom *> *atom,
@@ -48,7 +50,7 @@ bool ConnectionsMDF(const char *filename,
 /**
  * CAR/ARC
  *   - calls openfile()
-     - Loops over all frames
+ *   - Loops over all frames
  *      - calls ReadCar() to get next frame
  *      - Queue a frame snapshot for HBs. Retain atom history separately
  *        when postprocessing needs it.
@@ -60,10 +62,12 @@ bool ConnectionsMDF(const char *filename,
  *                            bond
  * \param[in]  acceptors      Vector containing all atoms that may act as
  *                            hydrogen bond acceptors
- * \param[in]  rCutoff        Maximum distance for hydrogen bonding
- * \param[in]  angleCutoff    Minimum angle for hydrogen bonding
+ * \param[in]  rCutoff        H–A cutoff in angstroms
+ * \param[in]  angleCutoff    D–H–A threshold in degrees
  * \param[in]  SaveMemory     Bool stating memory saving routines can be used
  * \param[in]  flags          Forward the angle policy to each frame worker
+ * @return False for open, decoding, empty trajectory or frame errors.
+ * Earlier complete frames remain queued. See @ref pipeline.
  */
 bool PositionsCAR(const char *filename,
                   std::vector<struct thbAtom *> *atom,

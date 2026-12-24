@@ -86,6 +86,7 @@ class lzma_input_filter : public boost::iostreams::input_filter {
 		}
 
 	public:
+		/// True after the decoder reports LZMA_STREAM_END.
 		bool complete() const { return streamEnd; }
 
 		/**

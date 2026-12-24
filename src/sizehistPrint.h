@@ -3,6 +3,7 @@
  * \brief Printout data and information
  */
 #ifndef _sizehistPrint_h
+/// Marker defined by the size histogram output header.
 #define sizehistPrint_h
 #include <iomanip>
 #include "TraceHBonds.h"

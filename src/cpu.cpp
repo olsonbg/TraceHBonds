@@ -1,3 +1,6 @@
+/** @file
+ * @brief Worker count selection for the host.
+ */
 #include "cpu.h"
 
 #ifdef _WIN32
@@ -8,6 +11,7 @@
 #include <unistd.h>
 #endif
 
+/// Return the Linux worker count using the priority documented by NumberOfCPUs().
 unsigned int get_slurm_cores() {
 	// Check SLURM environment variables
 	if (const char* env_cpus_per_task = std::getenv("SLURM_CPUS_PER_TASK")) {

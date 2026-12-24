@@ -1,3 +1,6 @@
+/** @file
+ * @brief LAMMPS topology and frame validation.
+ */
 #include "FreeVolumeProfile.h"
 #include <vector>
 #include <cmath>
@@ -33,6 +36,7 @@ static bool readSection(std::istream &in, int &line, Parse parse)
 	return true;
 }
 
+/// Return the first matching mass record or null when the type is missing.
 struct AtomTypes *ReadLAMMPSAtomTypeWithID(std::vector<struct AtomTypes *> *atomtype,
                                  unsigned int ID) {
 
@@ -55,6 +59,7 @@ thbAtom *LammpsAtomIndex::find(unsigned int id) const
 	return it == byID.end() ? nullptr : it->second;
 }
 
+/// Attach each bond to the molecule of its first atom. Return false if that molecule is missing.
 bool ReadLAMMPSBondsToMolecule(std::vector<thbBond *> *bonds, const DataLines &source) {
 
 	DEBUG_MSG("Starting ReadLAMMPSBondsToMolecule()");
@@ -75,6 +80,7 @@ bool ReadLAMMPSBondsToMolecule(std::vector<thbBond *> *bonds, const DataLines &s
     return(true);
 }
 
+/// Resolve inclusive atom ID ranges and return false on an unknown ID.
 bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
                      std::vector<struct thbMolecule  *> *molecules,
                      std::vector<struct MoleculeDefs *> *moldefs, const char *filename) {
@@ -108,6 +114,7 @@ bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
 	return(true);
 }
 
+/// Resolve atom types and bond endpoints. Return false and report the source line on a missing reference.
 bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
                        const LammpsAtomIndex &index,
                        std::vector<struct thbBond      *> *bonds,

@@ -1,19 +1,17 @@
 # TraceHBonds handoff
 
-All milestones through [M11](TESTING.md#m11-final-regression-and-checkpoint)
-are complete. The verified local signed tag `post-roadmap-baseline`
-points to tested commit `6956135f502d2e8e1af63e7e281d64c54fabc032`.
-The evidence is on `test/m11-final-regression` with logs under
-`build/m11-work`. M11 documentation awaits local integration. Nothing was pushed.
-[M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization) follows the checkpoint.
+Local `master` includes M11 at `9de18ff`. The verified local signed tag
+`post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
+[M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization) is complete
+on `docs/m12-doxygen`. No later milestone is scheduled. Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review the M11 documentation branch and obtain approval
-to merge it into local `master` before starting M12.
+**Next action** — Obtain approval to integrate `docs/m12-doxygen`
+into local `master`.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -42,6 +40,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M12** — [API documentation](TESTING.md#m12-api-documentation) passed
+the HTML and LaTeX checks with zero Doxygen warnings. The PDF built with
+layout and repeated label warnings. C++ tokens matched M11. See
+`build/m12-work/validated/docs` and `build/m12-work/regression`.
 
 **M11** — At one and four workers, both angle policies matched D4out and
 BigTest references, including lifetimes. All 86 reader cases agreed with

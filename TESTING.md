@@ -1742,6 +1742,121 @@ retry (after2). Release and profiling builds each matched all 48 seeded
 FV06 JSON outputs. Archive, CLI, radii, probe, sampling, LAMMPS snapshot
 and small-stack checks passed. No unrestricted timing run was performed.
 
+## R12 sampling density and connectivity
+
+**Recommendation.** Keep the whole-cell stopping rule unchanged. Evaluate FFV
+precision and connectivity separately. If grouping matters, specify a
+physical feature size and check a density series for the material and probe.
+Do not treat the FFV stop or a universal draw count as evidence that
+pockets have been resolved. Any future whole-cell replacement must retain
+a command-line choice for the legacy rule and its independent sample cap.
+
+### What changed as sampling increased
+
+Two PIB frames and seeds 2, 11 and 29 give six comparisons per radius.
+From 3.2 to 6.4 million draws the largest absolute FFV change was under
+0.019 percentage points across all 18 comparisons. Every comparison
+showed both newly discovered groups and mergers. Values below are ranges.
+Density is the retained site count per Å³ at 6.4 million draws. Group
+decrease and newly connected pairs are measured over the doubling.
+
+| Probe radius (Å) | Density | Groups at 6.4M | Group decrease | Old pairs newly connected | Largest group share at 6.4M |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.60 | 4.87–4.91 | 101–116 | 22.1–35.4% | 0.11–0.22% | 99.92–99.95% |
+| 0.75 | 2.89–2.95 | 113–137 | 16.5–32.3% | 0.32–1.58% | 99.67–99.79% |
+| 0.90 | 1.60–1.65 | 155–200 | 8.9–22.9% | 4.14–7.56% | 96.94–97.59% |
+
+Even with nearly every site in one group, many small groups were
+unresolved. At 0.75 Å, seed 2, frame 1 the counts went from 145 to 113
+as mergers removed 52 groups and 20 new groups appeared. Extending the
+same stream to the default 10 million draw cap removed another 29 and
+added 15, leaving 99. Across both seed 2 frames the extension from 6.4M
+to 10M connected 0.080–0.127% of old pairs at 0.75 Å and 2.20–2.45% at
+0.90 Å. These are fixed-budget observations, independent of the production
+stopping decision. No integration timings or group volumes were measured.
+
+### How to interpret the measurements
+
+The graph connects sampled accessible centers at periodic distances up
+to and including twice the probe radius. Connectivity here means membership
+in this graph. It does not establish a physically traversable path or a
+channel winding around the periodic cell.
+
+Each checkpoint includes every earlier site. Old components can merge,
+never split. Let G be the previous group count and S the number of current
+groups containing at least one old site. The reported merge count is G − S,
+the number of groups lost through mergers. A new group contains no old
+sites. The first row counts all groups as new.
+
+To isolate connectivity changes from new sampling, consider only pairs of
+old sites. Sum m(m−1)/2 over groups, where m counts old sites in a group.
+Subtract the previous sum and divide by the number of all old pairs.
+This gives the fraction of old pairs newly connected. Large groups dominate
+this measure, so also examine mergers, new groups and singleton counts.
+A synthetic control joins two pairs with a tangent bridge and adds an
+island. Group count stays at two while four of six old pairs become
+connected. One pair crosses a periodic face.
+
+### Choosing a density for further validation
+
+For independent uniform draws, a specific accessible region of volume v
+in a cell of volume V is missed with probability (1 − v/V)^N. Thus a
+starting budget for 95% probability of one or more hits in this one
+region is ceil(log(0.05)/log(1 − v/V)). A spherical region of radius
+0.2 Å requires 89,396 draws in a 10 Å cube and 715,177 in a 20 Å cube,
+about 89.4 draws per Å³ in either case. This example concerns attempted
+draws. Retained site density is smaller by the observed FFV factor.
+
+A single hit cannot guarantee recovery of a bridge or of every pocket.
+Compare successive doublings across seeds using preselected tolerances for
+the observables of interest. For bulk connectivity track old pairs and
+largest-group share. For small pockets track new groups and mergers as
+well. Check further doublings before accepting any apparent plateau.
+The two PIB frames do not support a general threshold across materials,
+cell sizes or probe radii. The sphere example is an analytic illustration.
+
+### Reproduction
+
+Use the GCC/libstdc++ Release archive from the R10 build, unchanged in
+75224a4, and the external PIB fixture. Run from the repository root.
+
+```bash
+set -e
+b=build/r10-doc/release
+out=$(mktemp -d build/connectivity.XXXXXX)
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$b" \
+  tests/cell_connectivity.cpp "$b/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lboost_random -lboost_regex -lbz2 -llzma -lz -o "$out/observe"
+for r in 0.6 0.75 0.9; do
+  for seed in 2 11 29; do
+    python3 -B tests/check_connectivity.py "$out/observe" "$out/$r-$seed-1" "$r" "$seed" 1
+  done
+  limit=10000000
+  if [ "$r" = 0.6 ]; then limit=6400000; fi
+  python3 -B tests/check_connectivity.py "$out/observe" "$out/$r-2-4" "$r" 2 4 "$limit"
+  for i in 1 2; do
+    head -8 "$out/$r-2-4/frame-$i" | cmp - "$out/$r-2-1/frame-$i"
+  done
+done
+```
+
+The test executable reuses the frame reader and spatial index. It
+replaces the frame calculation only in the test translation unit,
+using fixed seeds and recording groups before volume integration. It
+stores connected components with union by size to avoid storing every
+edge at high density. The index for the full sample limits each query to
+earlier sites. Each frame uses the same seed for paired comparisons.
+Repeated prefixes and frames within a seed are correlated.
+
+All 18 series passed the 80k production DFS membership check. Seed 2
+four-worker repeats additionally checked membership at 800k for each
+radius and reproduced every one-worker row through 6.4M byte for byte.
+The 0.75 Å seed 2 frame 1 site counts, largest groups and group counts
+also matched R11 at 800k and 1.6M. See build/r12 for per-frame tables,
+low.log, mid.log, high.log, cap-0.75 and cap-0.9. The first driver used
+a power-of-two test for the doubling schedule. The final driver advances
+the next checkpoint by doubling it and adds the 800k membership check.
+
 ## R10 integration stopping
 
 For a fixed group and integration box of volume B, a uniform point hits

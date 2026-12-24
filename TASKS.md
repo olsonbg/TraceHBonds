@@ -226,6 +226,12 @@ each FreeVolume correction separately. Preserve legacy behavior.
   [R11 findings](TESTING.md#r11-whole-cell-ffv-stopping) support keeping
   the current default pending validation of grouping density. Any change
   must retain an explicit FreeVolume CLI choice for legacy cell stopping.
+- [x] R12 — Investigate how sampling density affects periodic free-site
+  connectivity across seeds and probe sizes. Track both mergers and new
+  groups and compare old-site connectivity against production grouping.
+  [R12 results](TESTING.md#r12-sampling-density-and-connectivity) show
+  continued changes at the default cap. Keep cell stopping unchanged.
+  Preserve an explicit legacy CLI choice for any future replacement.
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
   with boundary-crossing and interior controls. Quantify changes to

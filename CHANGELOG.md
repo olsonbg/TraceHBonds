@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- [R12](TESTING.md#r12-sampling-density-and-connectivity) measured changes
+  in free-site connectivity across three probe sizes. No production change.
+
 - [R11](TESTING.md#r11-whole-cell-ffv-stopping) compared whole-cell FFV
   stopping rules and measured how sampling density changes PIB grouping.
   Production behavior and command-line options are unchanged.

@@ -2074,3 +2074,89 @@ Results in build/fv07.jViWut at one and four workers:
   runs check compatibility only. Pocket resolution remains open for FV08.
 - Archive, CLI, mapping, LAMMPS snapshots, both grouping stack sizes,
   R09 grid and bounds replays and R10 integration trials passed.
+
+## FV08 pocket sampling
+
+**Finding.** Only the 0.60 Å probe met both bulk tolerances across the
+final two doublings. For that probe the sampled graph's bulk metrics
+were stable over the tested range starting at 9.64 attempted draws/Å³.
+Every doubling in that range still added and merged pockets for every
+probe. Do not use this density as a general pocket stopping threshold.
+In FV09 report pocket resolution as unverified for these cases, even
+after FFV convergence.
+
+Each row covers 24 transitions (two doublings, two volumes, three seeds
+and two frames). The first two metrics are maxima. The last two are
+ranges relative to the previous group count.
+
+| Probe (Å) | Old pairs newly connected | Largest share change (percentage points) | Groups lost to mergers | New groups |
+| --- | ---: | ---: | ---: | ---: |
+| 0.60 | 0.48% | 0.24 | 39.4–55.9% | 13.6–30.4% |
+| 0.75 | 2.32% | 1.17 | 32.9–45.9% | 7.9–19.7% |
+| 0.90 | 20.41% | 11.86 | 25.2–39.0% | 8.9–19.3% |
+
+### Detection and connectivity
+
+Use a sphere of radius 0.60 Å in accessible **probe-center space** as a
+specific detection target, independent of the probe radius. This is a
+study choice, not a measured minimum pore size. For one such sphere the
+[R12 miss formula](#r12-sampling-density-and-connectivity) gives 95% or
+greater detection at 549,340 draws in the 165,913 Å³ PIB cell and 1,098,681
+in the doubled cell. Both require about 3.31 attempted draws/Å³. That
+calculation assumes the whole sphere is accessible. It cannot guarantee
+a hit in every pocket or a bridge between pockets.
+
+Use two PIB frames, seeds 47, 73 and 101 and the same radii as R12.
+Double the periodic cell along x without stretching the material. Draw
+independently across the enlarged box and fold only atom queries back
+into the original. Group in the enlarged box. Match attempted draws per
+Å³ by doubling the budget as well, up to 6.4M and 12.8M respectively.
+The latter exceeds the default cap for this experiment. Retained sites
+per Å³ depend on FFV. Frames, cell sizes and prefixes sharing a seed are
+paired observations, not independent trials.
+
+Screen the final two doublings (9.64 → 19.29 → 38.57 attempted draws/Å³)
+against the following exploratory tolerances chosen before analysis.
+Require every seed and frame at both volumes to pass both steps.
+
+- **Bulk connectivity**. At most 1% of previously sampled pairs become
+  connected and the largest component's share of sites changes by at most
+  0.5 percentage points in either direction.
+- **Pocket turnover**. Groups lost to mergers and newly discovered groups
+  each number at most 5% of the previous group count. Track them separately
+  since they can cancel in the net change.
+
+These are sensitivity checks on the sampled graph. They do not measure
+physical transport, bound volume errors or supply a statistical stopping
+rule. Only PIB has a supplied radius map. Replication controls volume at
+fixed microstructure and cannot establish transfer to a different material.
+
+### Reproduce the PIB comparison
+
+Use a Release archive built from FV07 or FV08 and Python 3.10+ without
+assertion suppression. Run from the project root with the PIB fixture.
+
+```bash
+set -e
+b=build/fv07.jViWut/release
+out=$(mktemp -d build/fv08.XXXXXX)
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$b" \
+  tests/cell_connectivity.cpp "$b/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lboost_random -lboost_regex -lbz2 -llzma -lz -o "$out/observe"
+python3 -B tests/check_pocket_density.py "$out/observe" "$out/runs"
+python3 -B tests/check_pocket_density.py --report "$out/runs"
+```
+
+The driver runs up to three processes concurrently. Each four-worker
+process handles two frames. The observer compares the complete partition
+against production DFS at 80k and 800k draws. As in R12, it skips volume
+integration. Use the report command to recheck saved tables without
+repeating the sampling runs.
+
+The recorded run in build/fv08.RLL0AC passed all 36 frame series and
+the synthetic bridge control. One-worker repeats at 0.75 Å and seed 47
+matched the four-worker tables byte for byte in both cells. A separate
+80k control (control/) matched a folded cell against two explicit atom
+copies, retaining 77,685 sites each. The original 0.75 Å seed 2 run
+(reference/) matched both archived R12 tables. See final-report.log for
+the aggregate checks. No production code or sample limits changed.

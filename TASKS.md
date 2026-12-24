@@ -252,11 +252,14 @@ unchanged. Implement the two parts of FV07 separately for review.
     for repeated checks, rare or zero hits, error rates and sample caps.
     Preserve `--max-samples` and R10 group integration. Explain that FFV
     precision alone cannot establish pocket connectivity.
-- [ ] FV08 — Establish pocket sampling requirements by material and probe
+- [x] FV08 — Establish pocket sampling requirements by material and probe
   radius. Extend the [R12 density series](TESTING.md#r12-sampling-density-and-connectivity)
   across seeds and cell sizes. Define the feature size to resolve, measure
   new pockets, mergers and connectivity of previously sampled sites, and
   report where a density or stability criterion is supported by the data.
+  [PIB results](TESTING.md#fv08-pocket-sampling) support bulk stability
+  only at 0.60 Å under the study tolerances. No tested probe resolved
+  pocket turnover. Keep this distinction in FV09.
 - [ ] FV09 — Combine the validated stopping requirements and choose defaults.
   Apply pocket sampling requirements only with `--analyze-pockets`. Distinguish
   FFV convergence, pocket resolution and sample exhaustion in reports.

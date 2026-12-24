@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [FV08](TESTING.md#fv08-pocket-sampling) compared PIB pocket connectivity
+  at two cell volumes and three probe radii. Small pockets continued to
+  appear and merge even when bulk connectivity stabilized. No CLI change.
+
 - [FV07](TESTING.md#fv07-cell-sampling) changes FreeVolume to report
   whole-cell FFV only by default. Add `--analyze-pockets` for pocket
   volumes and per-frame JSON. Optional `--cell-stopping confidence` checks

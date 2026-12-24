@@ -114,18 +114,25 @@ void freeVolume(std::vector<thbAtom *> *atoms, const std::vector<Point> &coordin
                 Point cell, unsigned frame, FreeVolumeOptions options)
 {
     std::mt19937 gen(std::stoul(std::getenv("TEST_SEED")));
-    std::uniform_real_distribution<> x(0, cell.x()), y(0, cell.y()), z(0, cell.z());
+    // FV08 tiles the same periodic material along x. Draw independently
+    // across the full box, folding only atom queries into the original cell.
+    const bool tiled = std::getenv("TEST_DOUBLE_X") != nullptr;
+    Point box(cell.x() * (tiled ? 2 : 1), cell.y(), cell.z());
+    std::uniform_real_distribution<> x(0, box.x()), y(0, box.y()), z(0, box.z());
     const auto &cutoff = options.radii->cutoffSquared;
     PeriodicGrid grid(cell, coordinates, atoms->size(), options.radii->maxCutoff,
                       binCap(atoms->size()));
     std::vector<Point> sites;
     std::map<unsigned, Index> prefixes;
-    unsigned next = 200000;
+    unsigned next = tiled ? 400000 : 200000;
     for (unsigned i = 1; i <= options.maxSamples; ++i) {
         Point p(x(gen), y(gen), z(gen));
-        if (!grid.visitUntil(p, atoms->size(), [&](Index j) {
+        Point query = p;
+        if (tiled && p.x() >= cell.x())
+            query = Point(p.x() - cell.x(), p.y(), p.z());
+        if (!grid.visitUntil(query, atoms->size(), [&](Index j) {
                 Point atom = coordinates.at(j);
-                return atom.minimumImage(p, cell).magnitudeSquared() < cutoff.at(j);
+                return atom.minimumImage(query, cell).magnitudeSquared() < cutoff.at(j);
             }))
             sites.push_back(p);
         if (i == 80000 || i == next || i == options.maxSamples)
@@ -135,7 +142,7 @@ void freeVolume(std::vector<thbAtom *> *atoms, const std::vector<Point> &coordin
     }
     std::ofstream out("frame-" + std::to_string(frame + 1));
     out.exceptions(std::ios::failbit | std::ios::badbit);
-    measure(cell, options.probeRadius, sites, prefixes, out);
+    measure(box, options.probeRadius, sites, prefixes, out);
 }
 
 int main(int argc, char **argv)

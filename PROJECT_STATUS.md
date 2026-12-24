@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes both documentation branches at 985bb78.
-FV07 is on `feature/fv07-pocket-analysis` pending local merge approval.
+Local `master` includes FV07 at 28121b6.
+FV08 is on `test/fv08-pocket-density` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,14 +9,17 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV07 into local master.
-After integration, [FV08](TASKS.md#freevolume-sampling-and-pocket-analysis)
-investigates pocket sampling requirements. FV09, R07 and R08 follow.
+**Next action** — Obtain approval to merge FV08 into local master.
+After integration, [FV09](TASKS.md#freevolume-sampling-and-pocket-analysis)
+will review sampling defaults and reporting. R07 and R08 follow.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
+- FV08 found bulk stability only for the 0.60 Å probe in the PIB study.
+  Every radius still showed mergers and new pockets. Keep pocket resolution
+  unverified unless separately validated. No universal density was established.
 - FV07 reports FFV on stdout. Add `--analyze-pockets` for grouping and JSON.
   Keep legacy cell stopping as the default pending FV08 and FV09. Optional
   `--cell-stopping confidence` targets FFV precision alone.
@@ -33,6 +36,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV08** — [Density checks](TESTING.md#fv08-pocket-sampling) in
+build/fv08.RLL0AC cover two PIB frames, three seeds, three radii and
+two periodic volumes. No production changes.
 
 **FV07** — [Cell and pocket checks](TESTING.md#fv07-cell-sampling) passed
 in build/fv07.jViWut. Seeded pocket JSON matched the baseline. The R11

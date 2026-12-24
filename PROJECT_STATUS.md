@@ -8,9 +8,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start [R07](TASKS.md#correctness-priorities-after-fv06)
-on periodic hydrogen-bond angles when requested. R08 follows, then
-[FV07–FV09](TASKS.md#freevolume-sampling-and-pocket-analysis-after-r08).
+**Next action** — Start [FV07](TASKS.md#freevolume-sampling-and-pocket-analysis)
+with opt-in pocket analysis when requested. Continue with FV08 and FV09,
+then [R07 and R08](TASKS.md#reliability-investigations-after-fv09).
 
 Preserve legacy behavior and overlap between reading and calculation.
 

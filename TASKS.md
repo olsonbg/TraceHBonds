@@ -232,16 +232,8 @@ each FreeVolume correction separately. Preserve legacy behavior.
   [R12 results](TESTING.md#r12-sampling-density-and-connectivity) show
   continued changes at the default cap. Keep cell stopping unchanged.
   Preserve an explicit legacy CLI choice for any future replacement.
-- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
-  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
-  with boundary-crossing and interior controls. Quantify changes to
-  candidates, bonds after duplicate removal and lifetime results.
-- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
-  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
-  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
-  assignments and compare results with retained mode at one and four workers.
 
-## FreeVolume sampling and pocket analysis after R08
+## FreeVolume sampling and pocket analysis
 
 These changes apply only to dedicated FreeVolume. Keep TraceHBondsLegacy
 unchanged. Implement the two parts of FV07 separately for review.
@@ -271,6 +263,17 @@ unchanged. Implement the two parts of FV07 separately for review.
   Compare accuracy, connectivity, runtime and memory with FV07 before
   changing defaults. Keep explicit legacy cell stopping available and
   document behavior where pocket resolution remains unvalidated.
+
+## Reliability investigations after FV09
+
+- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
+  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
+  with boundary-crossing and interior controls. Quantify changes to
+  candidates, bonds after duplicate removal and lifetime results.
+- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
+  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
+  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
+  assignments and compare results with retained mode at one and four workers.
 
 ## Decisions and deferred work
 

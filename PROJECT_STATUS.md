@@ -20,11 +20,15 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — [R19](TASKS.md#r19-lammps-data-file-molecule-ids), then
-  [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity).
-  R20 adds `--molecules-from-bonds` for fixed membership by connectivity.
-  In R19, TraceHBonds and FreeVolume would accept `--use-molecule-ids` to read
-  fixed membership from the LAMMPS data file. Handling ID zero remains open.
+- **Next** — [R19](TASKS.md#r19-lammps-data-file-molecule-ids) will expose
+  a reusable atom ID to molecule ID mapping in TraceCore for molecule files
+  and `--use-molecule-ids`. Handling ID zero remains open.
+  [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity)
+  will add `--molecules-from-bonds` using the same interface.
+- [MolAssign MA01 through MA06](TASKS.md#molassign) follow R20 in order.
+  Start with map export independent of trajectory processing, then rewrite
+  and extract LAMMPS data and trajectories. PDF and PCF calculations remain
+  in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.

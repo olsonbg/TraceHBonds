@@ -1,8 +1,8 @@
 # Executable split roadmap
 
-**In progress** — [M11 final regression and checkpoint](#m11-final-regression-and-checkpoint).
-[M12 Doxygen documentation audit and modernization](#m12-doxygen-documentation-audit-and-modernization) follows M11.
-All earlier milestones are complete. R18 merged into local `master` at `7e6cd20`.
+**Next milestone** — [M12 Doxygen documentation audit and modernization](#m12-doxygen-documentation-audit-and-modernization).
+[M11](#m11-final-regression-and-checkpoint) is complete. Its documentation
+awaits approval for integration into local `master`.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
 affected [baseline checks](TESTING.md) on TraceHBonds after each change.
@@ -357,7 +357,7 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 
 ## M11 Final regression and checkpoint
 
-- [ ] M11 — Validate a specific local `master` commit and preserve it as a
+- [x] M11 — Validate a specific local `master` commit and preserve it as a
   reproducible checkpoint before new development.
   1. Record the clean commit ID and verified remote revision. Review the
      unpublished commits and cumulative diff for unintended changes.
@@ -380,8 +380,8 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
      tag locally. Verify its signature and confirm it points to that commit.
 
 [Regression and timing](TESTING.md#m11-final-regression-and-checkpoint)
-passed on `6956135f502d2e8e1af63e7e281d64c54fabc032`. Step 6 remains
-open for separate tag approval, creation and verification.
+passed on `6956135f502d2e8e1af63e7e281d64c54fabc032`. The approved local
+tag `post-roadmap-baseline` passed signature and target verification.
 Publication, branch deletion and build cleanup are outside M11.
 
 ## M12 Doxygen documentation audit and modernization

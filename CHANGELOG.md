@@ -4,8 +4,8 @@
 
 - [M11 regression](TESTING.md#m11-final-regression-and-checkpoint)
   verified both angle policies, reader failures and seeded FreeVolume
-  results at one and four workers on `6956135`. The checkpoint tag
-  awaits approval.
+  results at one and four workers on `6956135`. The verified signed
+  local tag `post-roadmap-baseline` preserves that commit.
 
 - [R18](TESTING.md#r18-reader-exit-status) makes TraceHBonds exit 1
   on topology or trajectory failure. Valid zero-bond runs still exit 0.

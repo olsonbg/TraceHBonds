@@ -3125,6 +3125,12 @@ artifacts surfaced. The cumulative whitespace check reports a tab at
 src/freeVolume.cpp:899 from 9a7aedc. The check from 2fb1d1a passed.
 Only the roadmap and handoff changed since R18 (7e6cd20).
 
+The approved signed annotated local tag `post-roadmap-baseline` has
+object ID `f111c4aa6c73ae0f3782402c55b3af9c18856481`.
+`git verify-tag post-roadmap-baseline` returned 0 with a good signature
+and a warning about unknown signer trust. The tag directly targets the
+tested commit above. Check with `git rev-parse 'post-roadmap-baseline^{commit}'`.
+
 Local evidence is under `build/m11-work`. See revisions, history, stat,
 hashes.log, config.log and build.log. The M01 binary and all ten input
 checksums passed. The Release build used GCC 16.2.1, the default dialect,

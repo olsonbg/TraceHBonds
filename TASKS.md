@@ -522,7 +522,24 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Unscheduled work and open decisions include the following.
+### R19 LAMMPS data file molecule IDs
+
+- [ ] R19 — Unscheduled. Let TraceHBonds and FreeVolume use the molecule
+  ID in the second column of the LAMMPS data file's `Atoms # full` section.
+  1. Require exactly one of `--use-molecule-ids` and `--molecules FILE` for
+     LAMMPS input. Keep the file option for datasets that use residue IDs
+     in that column. Preserve CAR/ARC and TraceHBondsLegacy behavior.
+  2. Build fixed molecule membership before dispatch. Group atoms by ID
+     even when rows are shuffled, atom IDs are interleaved or molecule IDs
+     have gaps. Preserve the original IDs and reuse existing bond assignment.
+     The trajectory's `mol` column does not determine membership.
+  3. Decide and document how to handle ID zero. Report invalid IDs with the
+     data filename and line number. Update both help screens and the README.
+  4. Compare both tools against equivalent molecule files with one and four
+     workers. Test interleaved membership, sparse IDs, zero, malformed IDs,
+     conflicting or missing options and differing trajectory IDs.
+
+### Other unscheduled work and open decisions
 
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.
 - Verify Windows builds, serial fallback and visual rendering.

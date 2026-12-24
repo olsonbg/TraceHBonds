@@ -20,6 +20,9 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
+- [R19](TASKS.md#r19-lammps-data-file-molecule-ids) is unscheduled.
+  TraceHBonds and FreeVolume would accept `--use-molecule-ids` to read
+  fixed membership from the LAMMPS data file. Handling ID zero remains open.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.

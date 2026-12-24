@@ -1,18 +1,19 @@
 # TraceHBonds handoff
 
-R01 is complete on `fix/freevolume-segfault`. Local `master` includes the
-split at signed tag `post-split-baseline` (d3253a6). The original remote
-tips were verified over HTTPS after SSH authentication failed. Nothing
-was pushed. The R01 fix is pending review and merge.
+R02 is complete on `fix/missing-hydrogen-bond` and awaits review.
+Local `master` includes R01 at 0e55a95, after the signed split checkpoint
+`post-split-baseline` (d3253a6). Remote master was checked via HTTPS.
+Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review R01 for local merge into `master`. Then branch
-`fix/missing-hydrogen-bond` from updated master for [R02](TASKS.md#reliability-investigations).
-Lifetime indexing (R03) and concurrent coordinate access (R04) follow before FV01.
+**Next action** — Review R02 for local merge into `master`. Then start
+[R03](TASKS.md#reliability-investigations) on its own branch to check
+frame-zero lifetime indexing. R04 still covers retained coordinates in
+LAMMPS and the broader concurrency audit.
 
 The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
 covers probe radius, mandatory atom radii for FreeVolume only, profiling
@@ -34,6 +35,13 @@ and overlap of reading and calculation. The executable split is complete.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R02** — ThreadSanitizer confirmed overlapping reads and reallocation.
+A controlled pause reproduced the exact M10 missing bond. ARC jobs now
+use frame snapshots. The two-frame check, archive and 86 CLI checks passed.
+All full ARC comparisons matched. See [R02 evidence](TESTING.md#r02-arc-frame-snapshots)
+and build/r02. Queue backlog can increase memory use. The separate
+minimumImageDistance finding is recorded in TASKS.md.
 
 **R01** — GDB confirmed recursive stack exhaustion on the PIB input with
 a reduced worker stack and on a dense replay with the normal 8 MiB stack.
@@ -144,6 +152,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R02 isolated CAR/ARC workers from retained coordinate vector growth.
 
 - R01 replaced recursive free-site grouping after reproducing stack overflow.
 

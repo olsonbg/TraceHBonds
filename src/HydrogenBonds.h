@@ -53,15 +53,9 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
 /**@{*/
 /**
  * \anchor SaveMemory
- * SaveMemory version of routine to find all hydrogen bonds
+ * Calculate from an immutable frame snapshot. CAR/ARC always uses
+ * this overload. LAMMPS uses it only for temporary coordinates.
  *
- * If neither NEIGHBOR_HIST or SIZE_HIST are specified, we can save some memory
- * by storing the atom coordinates only as long as we need them, otherwise, use
- * \ref standard HBs function.
- *
- * This function is called as a thread, put in the Queue by PositionsCAR().
- *
- * \todo Add links to NEIGHBOR_HIST and SIZE_HIST
  * \todo Why is TrjIdx a double?
  *
  * \param[out] hb         Vector of all hydrogen bonds
@@ -70,7 +64,8 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
  *                        hydrogen bonding
  * \param[in]  acceptors  Vector of all atoms that may act as hydrogen bond
  *                        acceptors
- * \param[in]  Coordinates  X
+ * \param[in]  Coordinates  Frame in atom ID order
+ * \param[in]  SaveMemory   Skip donor-acceptor distance when history is omitted
  * \param[in]  TrjIdx       Trajectory index to operate on (Frame number)
  * \param[in]  rCutoff      Maximum distance to consider for hydrogen bonding
  * \param[in]  angleCutoff  Minimum angle to consider for hydrogen bonding
@@ -80,7 +75,7 @@ void HBs( std::vector<struct HydrogenBond *> *hb,
           Point cell,
           std::vector<struct thbAtom *>*hydrogens,
           std::vector<struct thbAtom *>*acceptors,
-          std::vector<Point> *Coordinates,
+          const std::vector<Point> *Coordinates, bool SaveMemory,
           double TrjIdx,
           double rCutoff, double angleCutoff);
 /**
@@ -88,7 +83,7 @@ void HBs( std::vector<struct HydrogenBond *> *hb,
  *
  * Standard version of routine to find all hydrogen bonds
  *
- * This function is called as a thread, put in the Queue by PositionsCAR().
+ * Used for retained LAMMPS coordinates.
  *
  * \todo Add links to NEIGHBOR_HIST and SIZE_HIST
  * \todo Why is TrjIdx a double?

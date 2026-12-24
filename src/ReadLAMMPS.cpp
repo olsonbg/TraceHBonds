@@ -714,6 +714,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		if ( SaveMemory ) {
 			wd.coordinates = new std::vector<Point>;
 			wd.coordinates->reserve(atom->size());
+			wd.saveMemory = SaveMemory;
 			wd.jobtype = THREAD_JOB_HBS2;
 		} else {
 			wd.coordinates = NULL;

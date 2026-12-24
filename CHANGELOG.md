@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed a [CAR/ARC coordinate race](TESTING.md#r02-arc-frame-snapshots)
+  that could lose hydrogen bonds during concurrent reading and analysis.
+  Each outstanding frame now has a private coordinate snapshot.
+
 - Fixed worker stack overflow in free-volume grouping for FreeVolume and
   TraceHBondsLegacy. Iterative depth-first traversal preserves site order.
   See the [R01 regression checks](TESTING.md#r01-grouping-stack-overflow).

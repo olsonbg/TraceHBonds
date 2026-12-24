@@ -100,9 +100,11 @@ uncertainty for each issue. A successful retry alone cannot close a finding.
   and validate both frames of JSON after any fix.
   [R01 evidence](TESTING.md#r01-grouping-stack-overflow) confirms stack
   exhaustion in reproduction runs. M10 has no historical backtraces.
-- [ ] R02 — Trace the missing frame-zero hydrogen bond in the four-worker
+- [x] R02 — Trace the missing frame-zero hydrogen bond in the four-worker
   ARC run. Compare candidates and final bonds against one worker using
   identity, length, angle and multiplicity, allowing reordered rows.
+  [R02 results](TESTING.md#r02-arc-frame-snapshots) reproduce the loss
+  and verify the CAR/ARC fix. Keep the broader LAMMPS audit in R04.
 - [ ] R03 — Check LifetimeThread indexing with fewer bonds in frame zero
   than in later frames. Verify lifetime results against a small known
   trajectory, including out-of-order frame completion.
@@ -164,6 +166,10 @@ Both dedicated CLIs share input and verbosity options. Reject incompatible
 options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
+
+Review Point::minimumImageDistance separately. The R02 fixture shows
+a donor-acceptor distance of 2 for coordinates 1 and 4 in a box of side 20.
+Check downstream use and numerical impact before changing the formula.
 
 Track separately temporary LAMMPS ID indexing, unused free-volume HB allocations,
 reader error propagation, non-pthread support, CAR free-volume support and

@@ -384,16 +384,16 @@ bool PositionsCAR(const char *filename,
 		while ( 1 ) {
 
 			struct worker_data_s wd;
-			if ( SaveMemory ) {
-				wd.coordinates = new std::vector<Point>;
-				wd.coordinates->reserve(atom->size());
-			} else {
-				wd.coordinates = NULL;
-			}
+			// Workers must not read atom->p while the reader appends later
+			// frames. collectFrames releases this snapshot after HBs finishes.
+			wd.coordinates = new std::vector<Point>;
+			wd.coordinates->reserve(atom->size());
+			wd.saveMemory = SaveMemory;
+			wd.jobtype = THREAD_JOB_HBS2;
 
 			/** Read CAR, or next frame of ARC. */
 			if ( !ReadCar(&CARin, atom, Cell, wd.coordinates, SaveMemory) ) {
-				if ( SaveMemory ) { delete wd.coordinates; }
+				delete wd.coordinates;
 				break;
 			}
 
@@ -404,12 +404,6 @@ bool PositionsCAR(const char *filename,
 				timer = time(NULL);
 			}
 
-			if ( SaveMemory ) {
-				wd.jobtype = THREAD_JOB_HBS2;
-
-			} else {
-				wd.jobtype = THREAD_JOB_HBS;
-			}
 			wd.jobnum = Cell->frames;
 			wd.num_threads = NumberOfCPUs();
 			wd.cell = Cell->p.back();
@@ -516,10 +510,9 @@ bool ReadCar(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 				// ifp.close();
 				return(false);
 			}
-			if ( SaveMemory )
-				Coordinates->push_back( Point(x, y, z) );
-			else
-				atom->at(atomNum)->p.push_back( Point(x,y,z) );
+			Coordinates->emplace_back(x, y, z);
+			if ( !SaveMemory )
+				atom->at(atomNum)->p.push_back(Coordinates->back());
 
 			// Update atomNum counter.
 			atomNum++;

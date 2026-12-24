@@ -21,7 +21,9 @@ untracked user work. Check outstanding approvals before acting.
   and defaults when editing shared code in TraceCore.
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. Both calculations use retained coordinates.
-  Only some hydrogen-bond modes use temporary frame vectors.
+  CAR/ARC workers always use a private frame snapshot. Keep retained atom
+  history separate for postprocessing and release snapshots in collectFrames.
+  LAMMPS uses snapshots only in temporary hydrogen-bond modes.
 - Queue frames as they load so analysis overlaps trajectory I/O. Workers
   may finish out of order. Use chronological frame IDs for lifetime analysis.
 - Preserve one definition of each queue and THB_VERBOSE per process. Keep

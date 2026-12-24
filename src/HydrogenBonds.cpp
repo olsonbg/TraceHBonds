@@ -94,12 +94,12 @@ std::vector<struct thbAtom *>ConnectedAtoms( struct thbAtom *atom )
 	return(c);
 }
 
-// Savemem version.
+// Frame snapshot for CAR/ARC and temporary LAMMPS jobs.
 void HBs( HBVec *hb,
           Point cell,
           std::vector<struct thbAtom *>*hydrogens,
           std::vector<struct thbAtom *>*acceptors,
-          std::vector<Point> *Coordinates,
+          const std::vector<Point> *Coordinates, bool SaveMemory,
           double TrjIdx,
           double rCutoff, double angleCutoff)
 {
@@ -158,7 +158,8 @@ void HBs( HBVec *hb,
 					NewHB->acceptor = *it_a;
 					NewHB->donor    = donors.at(0);
 					NewHB->TrajIdx  = TrjIdx;
-					// NewHB->acceptorDonorDistance=D.minimumImageDistance(A,cell);
+					if (!SaveMemory)
+						NewHB->acceptorDonorDistance=D.minimumImageDistance(A,cell);
 
 					hb->push_back(NewHB);
 				}

@@ -87,7 +87,7 @@ void *MyThread::run()
 				     wd.cell,
 				     wd.hydrogens,
 				     wd.acceptors,
-				     wd.coordinates,
+				     wd.coordinates, wd.saveMemory,
 				     wd.TrjIdx,
 				     wd.rCutoff,
 				     wd.angleCutoff );

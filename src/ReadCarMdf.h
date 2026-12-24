@@ -70,8 +70,8 @@ bool ConnectionsMDF(const char *filename,
  *   - calls openfile()
      - Loops over all frames
  *      - calls ReadCar() to get next frame
- *      - For this frame, makes puts the \ref SaveMemory HBs function in Queue,
- *        otherwise the \ref standard HBs function is queued.
+ *      - Queue a frame snapshot for HBs. Retain atom history separately
+ *        when postprocessing needs it.
  *
  * \param[in] filename        Name of CAR/ARC file
  * \param[out] atom           atom vector containing description of all atoms

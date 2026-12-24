@@ -783,3 +783,72 @@ appeared. Logs and JSON are in `build/r01/pib1` and `build/r01/pib4`.
 
 These are independent random draws. One run per worker count cannot
 establish statistical equivalence or rule out unrelated crashes.
+
+## R02 ARC frame snapshots
+
+### Diagnosis
+
+Using the first four frames of the M10 ARC and its matching MDF, the
+four-worker legacy CLI at 0e55a95 produced 12 ThreadSanitizer reports.
+ReadCar (ReadCarMdf.cpp:522) appended to retained vectors and freed old
+storage while HBs (HydrogenBonds.cpp:193,204,218) read hydrogen, acceptor
+and donor coordinates. The patched run had zero reports and 1,989 bonds.
+Both used Release with CMAKE_CXX_FLAGS_RELEASE set to
+`-O1 -g -DNDEBUG -fno-lto -fsanitize=thread -fno-omit-frame-pointer`.
+The first attempt lacked a plain MDF beside the plain ARC and exited
+zero without processing data. After expanding the MDF, the usable runs
+were build/r02/race-before2 and race-after.
+
+In isolated diagnostic copies, pause the frame-zero worker between
+obtaining the O2073 reference and copying its value for H949. Let the
+reader load the next frame before resuming. The old reference changed
+from (43.6041, 30.5087, 6.58821) to (48.7853, 24.2789, 3.32946).
+Only O444–H949 to Molecule3 O2073 vanished, length 1.85724 and angle
+109.818. Candidate and final totals fell from 2,184 and 1,989 to 2,183
+and 1,988. With snapshots the reference stayed stable and both sets
+matched the one-worker control. This reproduces the M10 discrepancy.
+The precise scheduling of the original failure was not recorded.
+
+### Regression
+
+The test queues two frames and changes only retained history before
+workers start. It checks frame identity, geometry and both storage modes.
+It failed on 0e55a95 and passed on the fix at one and four workers.
+From the root with a fresh Linux pthread Release build in `$build`:
+
+```bash
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$build" tests/arc_snapshot.cpp   "$build/src/libTraceCore.a" -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$build/check-arc-snapshot"
+for n in 1 4; do
+  SLURM_CPUS_PER_TASK=$n timeout 15 "$build/check-arc-snapshot" tests/arc_snapshot.arc || exit 1
+done
+```
+
+An initial assertion assumed a donor-acceptor distance of 3. The existing
+Point::minimumImageDistance measures from the donor to the displacement
+vector, giving 2 in this example. This test checks preservation of the
+existing formula. Its scientific accuracy needs separate review. The
+hydrogen-acceptor cutoff uses the squared displacement directly.
+
+### Full validation
+
+Local artifacts are under build/r02. Diagnostic copies logged frame,
+donor, hydrogen, acceptor, length, angle and donor-acceptor distance
+immediately before and after RemoveDuplicates. Sorting complete rows
+including hexadecimal floating-point values preserved multiplicity.
+The original one-worker full-ref and patched four-worker full-after
+matched exactly for 558,920 candidates and 510,452 final bonds.
+The same comparison passed for sample-ref and sample-after under the
+controlled pause. The instrumentation is absent from production builds.
+
+The fresh Release build passed archive and 86 CLI checks. With the M10
+ARC arguments, tests/check_arc.py matched both diagnostic runs and three
+uninstrumented runs (dedicated1, dedicated4, legacy4) against
+build/baseline/arc1-0 across all 1,007 tables per run. Frame completion
+order and chain indices were allowed to vary. No timing claim is made.
+
+PositionsCAR queues each frame immediately. A snapshot costs one Point
+per atom per outstanding job in retained modes until collectFrames frees
+it. A single worker can queue the entire trajectory before processing.
+Peak memory was not measured. LAMMPS temporary jobs now pass their
+existing SaveMemory setting explicitly. Retained LAMMPS paths were not
+changed or checked for races here.

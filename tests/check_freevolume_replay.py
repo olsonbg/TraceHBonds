@@ -12,6 +12,7 @@ work.mkdir()
 
 def distance(a, b, cell):
     # Enumerate the 27 images independently of Point::minimumImage.
+    b = [x % side for x, side in zip(b, cell)]
     return min(math.dist(a, [x + shift * side for x, shift, side in zip(b, image, cell)])
                for image in itertools.product((-1, 0, 1), repeat=3))
 
@@ -71,6 +72,17 @@ def run(name, cell, radius, atoms, draws, groups, integration=()):
             assert tuple(map(float, next(trace).split())) == point, (name, gid, i)
             assert group["locations"][i] == [round(x, 4) for x in point]
     assert next(trace, None) is None
+    # When built with profiling, check work as well as the overlap result.
+    for line in (directory / "log").read_text().splitlines():
+        if line.startswith("FV_PROFILE "):
+            counters = dict(item.split("=") for item in line.split()[1:])
+            checks = int(counters["atom_checks"])
+            assert checks <= len(atoms) * len(draws), name
+            if name.startswith("cutoff-") or name == "mixed":
+                # All bins are adjacent, with one atom and no duplicate visits.
+                assert checks == len(draws), name
+            if name == "lattice":
+                assert checks < len(atoms) * len(free), name
     print(name, "passed")
 
 
@@ -100,3 +112,26 @@ for radius in (0.25, 0.5):
 for radius, groups in [(0.25, [[0], [1, 2]]), (0.75, [[1, 2]])]:
     run(f"probe-{radius}", (8, 8, 8), radius, [(0.5, (4, 4, 4))],
         [(5, 4, 4), (0.125, 0.125, 0.125), (7.875, 7.875, 7.875)], groups)
+
+# Neighboring cells in all directions, including coordinate wrapping at a
+# face. For each lattice site, sample just inside and exactly at its cutoff.
+# Keep sites far enough apart that each free point forms a singleton.
+atoms = []
+draws = []
+for i, xyz in enumerate(itertools.product((0, 4, 8, 12), repeat=3)):
+    r = (0.25, 0.5, 0.75)[i % 3]
+    atoms.append((r, xyz))
+    direction = 1 if i % 2 else -1
+    for delta in (r + 0.375, r + 0.5):
+        point = list(xyz)
+        axis = i % 3
+        point[axis] = (point[axis] + direction * delta) % 16
+        draws.append(tuple(point))
+run("lattice", (16,) * 3, 0.5, atoms, draws, [[i] for i in range(1, len(draws), 2)])
+run("outside", (12,) * 3, 0.5, [(0.5, (-0.25, 12, 12.25))],
+    [(0, 0, 0), (0.75, 0, 0.25), (11.75, 11.75, 0.25)], [[1]])
+run("sparse", (1e6,) * 3, 0.25, [(0.25, origin)],
+    [(999999.75, 0, 0), (500000, 500000, 500000)], [[1]])
+# Coordinates multiple images away must still use the original overlap rule.
+run("unwrapped", (12,) * 3, 0.5, [(0.5, (36, -24, 48))],
+    [origin, (11.75, 0, 0), (1, 0, 0)], [[2]])

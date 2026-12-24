@@ -1,4 +1,4 @@
-"""Linux PIB benchmark. Supply ordinary and instrumented Release builds and a fresh directory."""
+"""Linux PIB benchmark for ordinary and instrumented Release builds."""
 import json
 import math
 import os
@@ -7,15 +7,19 @@ import subprocess
 import sys
 import time
 
-ordinary, profile, work = (Path(arg).resolve() for arg in sys.argv[1:])
+if len(sys.argv) not in (4, 5):
+    sys.exit("Usage: profile_freevolume.py ORDINARY PROFILE NEW_DIRECTORY [REFERENCE]")
+ordinary, profile, work = (Path(arg).resolve() for arg in sys.argv[1:4])
+builds = {"ordinary": ordinary, "profile": profile}
+if len(sys.argv) == 5:
+    builds = {"reference": Path(sys.argv[4]).resolve(), **builds}
 root = Path(__file__).resolve().parents[1]
 pib = root / "datafiles/PIB"
 limit = 20000
 work.mkdir()
 
 
-def run(build, workers, trial):
-    label = "profile" if build == profile else "ordinary"
+def run(label, build, workers, trial):
     directory = work / f"{workers}-{trial}-{label}"
     directory.mkdir()
     args = [build / "src/FreeVolume", "--verbose", "--max-samples", str(limit),
@@ -56,7 +60,8 @@ def run(build, workers, trial):
             assert int(row["capped_groups"]) == sum("sampling" in g for g in groups)
             assert int(row["largest"]) == max((g["count"] for g in groups), default=0)
             assert int(row["pair_checks"]) == sites * (sites - 1)
-            assert sites * 18772 + limit - sites <= int(row["atom_checks"]) <= limit * 18772
+            # A blocked point needs at least one check. Empty neighborhoods need none.
+            assert limit - sites <= int(row["atom_checks"]) <= limit * 18772
             draws = int(row["integration_samples"])
             assert draws % 10000 == 0 and 10000 * len(integrated) <= draws <= limit * len(integrated)
             assert draws <= int(row["site_checks"]) <= limit * sum(integrated)
@@ -72,5 +77,5 @@ def run(build, workers, trial):
 
 for count in (1, 4):
     for index in range(6):  # Exclude warm-up trial zero from summaries.
-        for binary in (ordinary, profile):
-            run(binary, count, index)
+        for name, binary in builds.items():
+            run(name, binary, count, index)

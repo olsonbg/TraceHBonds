@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- FreeVolume now searches nearby atoms through a [periodic grid](TESTING.md#fv04-periodic-atom-grid)
+  for each frame. The overlap cutoff, sampling sequence and legacy search
+  remain unchanged.
+
 - Added [deterministic FreeVolume replay](TESTING.md#fv03-deterministic-freevolume-replay)
   for checking overlap decisions, group order and volumes before grid changes.
 

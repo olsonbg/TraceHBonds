@@ -1,8 +1,8 @@
 # TraceHBonds handoff
 
-FV03 replay is complete on `test/freevolume-replay` and awaits local
-merge approval. Local `master` includes the approved FV02 fast-forward
-to 3a8a826. Remote master was checked at 7362d68 during FV02 integration.
+FV04 is complete on `perf/freevolume-atom-grid` and awaits local
+merge approval. Local `master` includes the approved FV03 fast-forward
+to a2732bb. Remote master was checked at 7362d68 during FV03 integration.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -10,9 +10,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review FV03 and obtain approval before merging locally.
-Then start [FV04](TASKS.md#free-volume-follow-up-after-m10) on a fresh branch
-to index atoms per frame and compare against the exhaustive replay.
+**Next action** — Review FV04 and obtain approval before merging locally.
+Then start [FV05](TASKS.md#free-volume-follow-up-after-m10) on a fresh branch
+to index free sites while preserving DFS order.
 Periodic angles and temporary LAMMPS ID indexing remain separate investigations.
 
 The executable split is complete. Preserve legacy behavior and overlap
@@ -34,11 +34,16 @@ of reading and calculation.
 
 ## Validation
 
+**FV04** — [Bounded PIB measurements](TESTING.md#fv04-measurements)
+show 3.41× and 2.23× median speedups at one and four workers. All 11
+replays, 48 seeded outputs and both seeded PIB frames matched FV03.
+See build/fv04 for tests and timings. The above-bound volume issue
+persists. No unrestricted convergence benchmark was run.
+
 **FV03** — [Deterministic replay](TESTING.md#fv03-deterministic-freevolume-replay)
 passed seven cases and detected the intentional cutoff change in a test
 copy. See build/fv03 for traces, negative controls and Release checks.
-All 48 seeded outputs matched FV02. Tiny cells are covered with the current
-exhaustive search. Actual grid behavior remains to be tested in FV04.
+All 48 seeded outputs matched FV02. FV04 extended the original tiny-cell cases to the grid.
 
 **FV02** — Atom sampling consumed about 95% of summed stage time in
 [bounded PIB runs](TESTING.md#fv02-measurements). The benchmark and
@@ -203,6 +208,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV04 indexed nearby atoms in a private grid for each FreeVolume frame.
 
 - FV03 added explicit point replay and full-precision group checks.
 

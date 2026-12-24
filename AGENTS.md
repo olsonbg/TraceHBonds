@@ -64,6 +64,9 @@ untracked user work. Check outstanding approvals before acting.
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
+- Run the [grid replay](TESTING.md#fv04-periodic-atom-grid) for spatial
+  search changes. Keep the atom index private to its snapshot, wrap each
+  neighboring bin once and preserve the strict minimum-image cutoff.
 - Preserve free-site DFS order. `groupBox` uses consecutive points.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.

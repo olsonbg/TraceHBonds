@@ -1324,3 +1324,90 @@ The ordinary Release archive, CLI comparisons, mapping, snapshot,
 grouping (normal and 128 KiB stacks) and sampling checks passed. All 48
 seeded JSON files matched FV02. The FreeVolume executable differed only
 in its build ID and compile time. Its .text section matched byte for byte.
+
+## FV04 periodic atom grid
+
+Use the FV03 ordinary Release and standalone replay binaries as the
+exhaustive reference. Keep the FV03 point fixtures unchanged. Run the
+expanded suite with both drivers from the repository root. Set reference
+to the FV03 build directory containing replay and release.
+
+```bash
+reference=build/fv03
+out=$(mktemp -d build/grid.XXXXXX) || exit 1
+c++ -O3 -march=native -flto=auto -Isrc -DTHB_REPLAY_FREEVOLUME \
+  -DTHB_PROFILE_FREEVOLUME tests/freevolume_replay.cpp src/freeVolume.cpp \
+  src/Point.cpp -o "$out/replay"
+python3 -B tests/check_freevolume_replay.py "$reference/replay" "$out/ref"
+python3 -B tests/check_freevolume_replay.py "$out/replay" "$out/grid"
+diff -r --exclude=log "$out/ref" "$out/grid"
+```
+
+Only the grid driver in this comparison prints timing rows, so compare
+all inputs, full-precision traces and JSON while excluding log files.
+The added fixtures cover a 64-atom lattice, coordinates outside the cell,
+a very sparse box and a multi-image fallback. Profile counters check for
+duplicate visits in tiny grids and reduced work on the lattice.
+
+Build ordinary and profiling binaries in a fresh base directory as in
+[FV02](#fv02-freevolume-profiling). Replace the FV02 benchmark command with the following.
+Supply the FV03 Release directory as the optional fourth argument to
+include an ordinary reference in each benchmark round.
+
+```bash
+python3 -B tests/profile_freevolume.py "$base/release" "$base/profile" \
+  "$base/runs" "$reference/release" > "$base/results.jsonl"
+```
+
+Keep seed overrides outside timing runs. For numerical comparison use
+the [test seed shim](#fv01-probe-radius) on the two-frame PIB command
+with the example mapping and --max-samples 20000. Compare both output
+files with cmp against FV03 at one worker, running the grid with one and
+four workers. Repeat the [sampling regression](#freevolume-sampling-limits).
+
+### FV04 measurements
+
+Linux, i5-8400, GCC 16.2.1, Release. Same PIB mapping checksum and
+0.75 Å probe as FV02. Each round ran FV03, grid and profiled grid in
+sequence. Exclude only the six warm-ups. Medians (minimum–maximum)
+cover five trials per case in build/fv04/results.jsonl.
+
+| Build | Workers | Wall s | CPU s | Peak KiB |
+|---|---:|---:|---:|---:|
+| FV03 | 1 | 6.236 (6.065–6.288) | 6.197 (5.998–6.218) | 22,036 (22,008–22,128) |
+| Grid | 1 | 1.831 (1.762–1.893) | 1.810 (1.746–1.871) | 22,412 (22,384–22,484) |
+| Profiled grid | 1 | 1.895 (1.785–1.964) | 1.884 (1.757–1.948) | 22,612 (22,424–22,652) |
+| FV03 | 4 | 3.793 (3.706–3.960) | 5.985 (5.888–6.144) | 22,136 (22,020–22,232) |
+| Grid | 4 | 1.701 (1.670–1.841) | 1.798 (1.756–1.960) | 22,584 (22,388–22,660) |
+| Profiled grid | 4 | 1.714 (1.682–1.869) | 1.802 (1.759–1.969) | 22,524 (22,408–22,600) |
+
+Ordinary median wall time improved by 3.41× at one worker and 2.23×
+at four. The median peak RSS increase was 376 and 448 KiB respectively.
+Only two frames can overlap. Profiled grid sampling, including construction,
+took 0.0100 and 0.0105 summed seconds per 40,000 draws. Median atom checks
+fell from about 377 million in FV02 to 222,006 and 221,630. Independent
+timing runs use different random draws. Grouping took 0.0706 and 0.0693 s,
+integration 0.1566 and 0.1556 s. These three stages exclude reading,
+topology setup and output.
+
+All 60 measured frames reached the 20,000-draw cap. Integrated groups
+hit the cap in 1,781/1,790 reference, 1,824/1,839 grid and 1,766/1,780
+profiled estimates. The existing above-bound warning appeared 40, 65
+and 56 times respectively, including four groups across all builds that
+met the convergence criterion. Keep this investigation separate. These
+results measure a fixed budget and do not establish time to convergence.
+
+### FV04 validation
+
+All 11 exhaustive and grid traces and JSON outputs matched byte for byte.
+The mixed and two-bin cases used one atom check per draw. An additional
+local stress run (build/fv04/stress.py, seed 444) matched 1,024 individual
+decisions and JSON outputs across 128 boxes with varied scales and radii.
+Both Release builds passed the archive, CLI, mapping, LAMMPS snapshot,
+grouping and sampling checks. The ordinary build also passed baseline
+CLI comparisons. See build/fv04/checks.log.
+
+All 48 seeded outputs per build matched FV03. With the test shim, both
+real PIB frames also matched FV03 byte for byte at one and four workers
+(1,489 and 1,553 hits). All three seeded runs reported the same three
+above-bound warnings. No unrestricted convergence trial was run.

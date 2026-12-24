@@ -480,6 +480,114 @@ void groupFreeVolume(Point Cell,
 
 
 
+namespace {
+// One index per frame. Store snapshot indices so positions and their
+// type-dependent cutoffs stay paired without copying either array.
+class AtomGrid
+{
+	struct Axis
+	{
+		double length;
+		size_t bins;
+
+		Axis(double side, double cutoff, size_t cap) : length(side), bins(1)
+		{
+			if (!(side > 0 && std::isfinite(side) && cutoff > 0))
+				return;
+			// A wider bin is safe. Leave room for rounding at bin boundaries
+			// when a search can skip bins on this axis.
+			double ratio = side / cutoff;
+			if (ratio >= 4)
+				ratio = side / (cutoff + 16 * std::numeric_limits<double>::epsilon() * side);
+			bins = static_cast<size_t>(std::max(1.0, std::min(ratio, double(cap))));
+		}
+
+		size_t index(double value) const
+		{
+			if (bins == 1)
+				return 0;
+			if (value < 0)
+				value += length;
+			if (value >= length)
+				value -= length;
+			return std::min(bins - 1, static_cast<size_t>(value / length * bins));
+		}
+
+		// Visit the central bin first. With two bins both neighbors coincide.
+		size_t neighbors(double value, size_t *ids) const
+		{
+			ids[0] = index(value);
+			ids[1] = ids[0] == 0 ? bins - 1 : ids[0] - 1;
+			ids[2] = ids[0] + 1 == bins ? 0 : ids[0] + 1;
+			return std::min(size_t(3), bins);
+		}
+
+		bool supported(double value) const
+		{
+			return value >= -length && value < 2 * length;
+		}
+	};
+
+	const size_t count;
+	Axis x, y, z;
+	std::vector<size_t> head, next;
+
+	size_t bin(size_t i, size_t j, size_t k) const
+	{
+		return (i * y.bins + j) * z.bins + k;
+	}
+
+public:
+	AtomGrid(Point cell, const std::vector<Point> &positions, size_t atoms,
+	         double cutoff, size_t cap)
+	    : count(atoms), x(cell.x(), cutoff, cap), y(cell.y(), cutoff, cap),
+	      z(cell.z(), cutoff, cap)
+	{
+		if (cutoff == 0)
+			return; // Legacy retains the exhaustive scan.
+		head.assign(x.bins * y.bins * z.bins, count);
+		next.resize(count);
+		for (size_t i = count; i-- > 0;)
+		{
+			Point p = positions.at(i);
+			if (!x.supported(p.x()) || !y.supported(p.y()) || !z.supported(p.z()))
+			{
+				// Far-unwrapped coordinates can lose precision during reduction.
+				head.clear();
+				return;
+			}
+			auto &first = head[bin(x.index(p.x()), y.index(p.y()), z.index(p.z()))];
+			next[i] = first;
+			first = i;
+		}
+	}
+
+	template<class Overlaps>
+	bool occupied(Point point, Overlaps overlaps) const
+	{
+		if (head.empty())
+		{
+			for (size_t i = 0; i < count; ++i)
+				if (overlaps(i))
+					return true;
+			return false;
+		}
+
+		size_t xs[3], ys[3], zs[3];
+		const auto nx = x.neighbors(point.x(), xs);
+		const auto ny = y.neighbors(point.y(), ys);
+		const auto nz = z.neighbors(point.z(), zs);
+		for (size_t i = 0; i < nx; ++i)
+			for (size_t j = 0; j < ny; ++j)
+				for (size_t k = 0; k < nz; ++k)
+					for (size_t a = head[bin(xs[i], ys[j], zs[k])]; a != count; a = next[a])
+						if (overlaps(a))
+							return true;
+		return false;
+	}
+};
+} // namespace
+
 // Calculate fractional free volume.
 // Monte Carlo Integration (close to it, at least)
 void freeVolume(std::vector<thbAtom *> *atom,
@@ -514,6 +622,10 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	bool goodEnough = false;
 	
 	const auto &cutoffSquared = options.radii->cutoffSquared;
+	// Bound storage for sparse boxes and very small radii to O(atoms).
+	const size_t cap = std::max(16.0, std::ceil(std::cbrt(2.0 * atom->size())));
+	const AtomGrid grid(Cell, coordinates, atom->size(),
+	                    options.maxSamples ? options.radii->maxCutoff : 0, cap);
 	std::vector<Point>freeVolumeCoord;
 
 	while ( !goodEnough ) {
@@ -525,23 +637,14 @@ void freeVolume(std::vector<thbAtom *> *atom,
 #else
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
 #endif
-		bool occupiedSite = false;
-		for (size_t index = 0; index < atom->size(); ++index)
-		{
+		const bool occupiedSite = grid.occupied(rXYZ, [&](size_t index) {
 #ifdef THB_PROFILE_FREEVOLUME
 			++sampling.checks;
 #endif
 			Point position = coordinates.at(index);
 			const double dSquared = position.minimumImage(rXYZ, Cell).magnitudeSquared();
-			if (dSquared < cutoffSquared.at(index))
-			{
-				occupiedSite = true;
-				// Found an atom with a specific distance,
-				// so this site is considered occupied. Break out of
-				// this loop since it is not a free volume site.
-				break;
-			}
-		}
+			return dSquared < cutoffSquared.at(index);
+		});
 #ifdef THB_REPLAY_FREEVOLUME
 		replay::check(occupiedSite);
 #endif

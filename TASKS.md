@@ -167,9 +167,11 @@ crashes separately and retain failing cases in regression reports.
   Require matching decisions, locations, group IDs, membership and volumes.
   [Seven exact-point cases](TESTING.md#fv03-deterministic-freevolume-replay)
   passed against the exhaustive implementation.
-- [ ] FV04 — Index atoms per frame in a periodic grid sized from the largest
+- [x] FV04 — Index atoms per frame in a periodic grid sized from the largest
   used atom radius plus the probe (AtomRadii::maxCutoff). Wrap neighbor indices, avoid
   duplicate cells and retain the existing minimum-image overlap test.
+  [FV04 measurements](TESTING.md#fv04-measurements) show a bounded PIB
+  speedup with exact replay and seeded matches.
 - [ ] FV05 — Index free sites with the two-probe-radius cutoff. Visit each
   unordered pair once and preserve traversal order where observable.
 - [ ] FV06 — If profiling warrants it, index sites in the integration box

@@ -71,6 +71,9 @@ untracked user work. Check outstanding approvals before acting.
 - Preserve the filename and one-based file line in reader diagnostics.
   Also retain frame and frame line for trajectories. Run the
   [reader location checks](TESTING.md#r17-reader-errors) for reader changes.
+- Preserve [reader exit status](TESTING.md#r18-reader-exit-status).
+  Dedicated tools exit 1 on input failure. Valid zero-bond runs exit 0
+  without a list. Keep legacy exit behavior separate.
 - For lifetime changes, run the [six-frame test](TESTING.md#r03-lifetime-indexing)
   with one and four workers. It covers frame zero finishing last and an
   empty first frame.

@@ -35,7 +35,7 @@ def check(name, key, data, expected):
         run = subprocess.run(args, cwd=folder, timeout=15, stdout=out, stderr=err,
                              env=dict(os.environ, SLURM_CPUS_PER_TASK="4"))
     stderr = (folder / "stderr").read_text()
-    assert run.returncode >= 0 and expected.format(path=path) in stderr, (name, stderr)
+    assert run.returncode == 1 and expected.format(path=path) in stderr, (name, stderr)
     assert not list(folder.glob("hb*")), name
 
 

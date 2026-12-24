@@ -336,5 +336,5 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
 	                   options.flags, options.volume, radii);
 
-	return mode == CommandLineMode::FreeVolume ? status : EXIT_SUCCESS;
+	return mode == CommandLineMode::Combined ? EXIT_SUCCESS : status;
 }

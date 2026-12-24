@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R16 at a2c2824.
-R17 is on `fix/r17-reader-errors` pending local merge approval.
+Local `master` includes R17 at b0da762.
+R18 is on `fix/r18-reader-status` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R17 into local master.
-Next consider [dedicated CLI status](TESTING.md#proposed-reader-contract).
-Preserve successful zero-bond runs. Decide legacy status separately.
+**Next action** — Obtain approval to merge R18 into local master.
+TraceHBondsLegacy still ignores coordinator failures. Any change to
+that compatibility policy needs a separate decision.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +37,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R18** — [Reader status](TESTING.md#r18-reader-exit-status) passed the
+86-case matrix on Release and diagnostic builds. All 40 dedicated input
+failures exited 1. Zero-bond controls exited 0 without lists. All eight
+successful bond lists matched R17. See build/r18-work/final.
 
 **R17** — [Reader errors](TESTING.md#r17-reader-errors) passed 160 new
 checks and the R13 matrix. All invalid FreeVolume runs failed as intended.

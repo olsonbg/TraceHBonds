@@ -73,8 +73,7 @@ for workers in (1, 4):
                 capture_output=True, text=True)
             (folder / "log").write_text(result.stdout + result.stderr)
             if case == "unknown":
-                # RunCommandLine propagates doArcFile status only for FreeVolume.
-                assert result.returncode == (1 if binary == "FreeVolume" else 0), folder
+                assert result.returncode == 1, folder
                 assert "Unknown LAMMPS atom ID 4000000000" in result.stderr, folder
                 assert not list(folder.glob("HBonds*.dat")), folder
             else:

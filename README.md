@@ -97,10 +97,12 @@ to the wrong atoms or abort, even with sorted one-based IDs. Rerun those
 analyses with a corrected build. Both hydrogen-bond tools now match
 coordinates by atom ID regardless of dump order.
 
-**Check trajectory diagnostics.** Both hydrogen-bond tools suppress bond
-tables on trajectory reader failure, but can still exit zero. Check stdout
-and stderr and verify the expected frame count. A bond list can omit frames
-with no bonds, so its last row alone cannot establish completeness.
+**Check input status.** TraceHBonds and FreeVolume exit 1 on topology
+or trajectory failure. TraceHBonds exits 0 for a valid run with zero bonds,
+prints `No hydrogen bonds found.` and writes no bond list. Neither
+hydrogen-bond tool writes partial bond tables on reader failure.
+TraceHBondsLegacy can still exit 0 on input failure. Check stderr and
+the expected frame count. A list can omit frames with no bonds.
 
 Trajectory errors retain the frame number and line within that frame.
 Use the final file line to locate the problem in the decompressed text.
@@ -236,8 +238,7 @@ For groups of three or more sites, FreeVolume places overlapping spheres
 across periodic boundaries before estimating their combined volume.
 This [correction](TESTING.md#r09-periodic-placement) can change group
 estimates and convergence status for the same sampled sites.
-Repeated runs vary and can overwrite earlier files. The program may print
-`No hydrogen bonds found.` after producing the files. Check the JSON directly.
+Repeated runs vary and can overwrite earlier files. Check the JSON directly.
 CAR/ARC input does not dispatch free-volume jobs.
 
 ### Known limitations

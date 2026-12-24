@@ -45,8 +45,8 @@ def check(path, workers, mode, success, reports):
         run = subprocess.run(args, cwd=folder, timeout=15, stdout=out, stderr=err,
                              env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)))
     stdout, stderr = ((folder / name).read_text() for name in ("stdout", "stderr"))
-    # Only dedicated FreeVolume currently propagates the coordinator's status.
-    assert run.returncode == int(volume and not success), folder
+    assert run.returncode == int(not success), folder
+    assert "No hydrogen bonds found." not in stdout, folder
     if success:
         assert "Error reading" not in stderr, folder
     else:

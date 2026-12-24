@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [R18](TESTING.md#r18-reader-exit-status) makes TraceHBonds exit 1
+  on topology or trajectory failure. Valid zero-bond runs still exit 0.
+  Reader failures and free-volume jobs no longer print the no-bonds
+  message. TraceHBondsLegacy keeps its exit codes.
+
 - [R17](TESTING.md#r17-reader-errors) rejects empty trajectories,
   malformed LAMMPS frames and incomplete compressed streams. Retained
   LAMMPS jobs now validate each atom ID before updating history.

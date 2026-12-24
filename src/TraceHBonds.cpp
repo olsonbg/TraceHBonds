@@ -364,7 +364,8 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 	}
 
 	// Legacy mixed CAR/ARC runs never dispatch free-volume jobs.
-	if (fileTrj && (flags & Flags::FREEVOLUME))
+	const bool volumeJobs = fileTrj && (flags & Flags::FREEVOLUME);
+	if (volumeJobs)
 	{
 		if (!radii.prepare(topology.atom, volume.probeRadius))
 		{
@@ -392,7 +393,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 #endif
 	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume);
 	const bool readerOK = collectFrames(hb);
-	if (!readerOK && (flags & Flags::FREEVOLUME) && Cell->frames)
+	if (!readerOK && volumeJobs && Cell->frames)
 		std::cerr << "Trajectory read failed. Free-volume results are partial ("
 		          << Cell->frames << " completed frames).\n";
 #ifdef THB_PROFILE_FREEVOLUME
@@ -407,11 +408,10 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 #endif //PTHREADS
 
 	// Free-volume jobs write their own output and leave hb empty.
-	const bool empty = hb.empty();
-	if ( empty )
-		BRIEF_MSG("No hydrogen bonds found.");
-	else if (readerOK)
+	if (readerOK && !hb.empty())
 		postprocessHydrogenBonds(hb, Cell, topology.molecules, ofPrefix, ofSuffix, NumBins, flags);
+	else if (readerOK && !volumeJobs)
+		BRIEF_MSG("No hydrogen bonds found.");
 
 	//Cleanup
 	delete Cell;
@@ -420,7 +420,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 	DeleteVectorPointers( topology.atom ); topology.atom.clear();
 	DeleteVectorPointers( hb ); hb.clear();
 
-	return !readerOK || (empty && !(flags & Flags::FREEVOLUME)) ? 1 : 0;
+	return readerOK ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*

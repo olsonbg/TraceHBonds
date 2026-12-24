@@ -1,4 +1,4 @@
-"""R13 observation matrix. Use a fresh directory and disable core dumps."""
+"""R18 exit and output assertions for the R13 matrix. Use a fresh directory and disable core dumps."""
 import csv
 import lzma
 import os
@@ -7,9 +7,10 @@ import re
 import subprocess
 import sys
 
-if len(sys.argv) != 4:
-    sys.exit("Usage: audit_reader_status.py BUILD CHECK_LAMMPS_IDS_DIRECTORY NEW_DIRECTORY")
-build, ids, work = (Path(arg).resolve() for arg in sys.argv[1:])
+traced = sys.argv[-1] == "--trace"
+if len(sys.argv) != 4 + int(traced):
+    sys.exit("Usage: audit_reader_status.py BUILD CHECK_LAMMPS_IDS_DIRECTORY NEW_DIRECTORY [--trace]")
+build, ids, work = (Path(arg).resolve() for arg in sys.argv[1:4])
 work.mkdir()
 source = Path(__file__).resolve().parents[1] / "datafiles/KnownGoodResults/data"
 base = source / "D4out-NPT331-singleframe"
@@ -67,6 +68,34 @@ def run(binary, workers, kind, case, path):
     if binary == "FreeVolume":
         output = stdout.count("Free-volume found")
     trace = [line for line in stderr.splitlines() if line.startswith("R13 ")]
+    success = case in ("normal", "zero")
+    volume = binary == "FreeVolume"
+    frames = (2 if kind == "lammps" else 1) if success else int(case.endswith("-later"))
+    assert status == int(not success and binary != "TraceHBondsLegacy"), folder
+    assert stdout.count("No hydrogen bonds found.") == int(case == "zero"), folder
+    assert "No hydrogen bonds found." not in stderr, folder
+    if not success:
+        target = data if kind == "lammps" and case == "missing-topology" else path
+        if kind == "arc" and case == "missing-topology":
+            target = path.with_suffix(".mdf")
+        assert str(target) in stderr, folder
+    if volume:
+        assert output == frames, folder
+        assert ("results are partial" in stderr) == (not success and frames > 0), folder
+    elif case == "normal":
+        assert output == (1 if kind == "lammps" else 649 if binary == "TraceHBonds" else 496), folder
+    else:
+        assert not list(folder.glob("hb*")), folder
+    if traced:
+        # Reader completion carries the published count. Frame jobs can finish in any order.
+        expected = [f"R13 coordinator={int(not success)}"]
+        if case != "missing-topology":
+            reader = 11 if kind == "lammps" else 6
+            job = 12 if volume else 1
+            expected += [f"R13 pop type={reader} index={frames} ok={int(success)}",
+                         f"R13 drained frames={frames} expected={frames} ok={int(success)}"]
+            expected += [f"R13 pop type={job} index={i} ok=1" for i in range(frames)]
+        assert sorted(trace) == sorted(expected), (folder, trace)
     messages = [line for line in (stdout + "\n" + stderr).splitlines()
                 if re.search(r"Error|Unknown|No hydrogen|out_of_range", line)]
     return [kind, case, binary, workers, status, output, " | ".join(messages), " | ".join(trace)]

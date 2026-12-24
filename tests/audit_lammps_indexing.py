@@ -53,8 +53,7 @@ def run(folder, binary, workers, mode, diagnostic=None):
     (out / "stdout").write_text(result.stdout)
     (out / "stderr").write_text(result.stderr)
     if diagnostic:
-        # R17 preserves hydrogen-bond CLI status. Reject crashes and partial output.
-        if (result.returncode not in (0, 1) or diagnostic not in result.stderr
+        if (result.returncode != int(binary == "TraceHBonds") or diagnostic not in result.stderr
                 or any(out.glob("hb*.dat"))):
             sys.exit(f"Unexpected reader failure behavior in {out}")
         return

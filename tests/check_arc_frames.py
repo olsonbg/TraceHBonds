@@ -36,10 +36,10 @@ def check(path, frame, binary, workers, retained):
     if retained:
         args.append("--sizehist")
     with (folder / "stdout").open("w") as out, (folder / "stderr").open("w") as err:
-        subprocess.run(args, cwd=folder, env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
-                       stdout=out, stderr=err, timeout=10, check=True)
-    # R16 preserves CLI status. Reader failure must suppress postprocessing.
-    if (f"Error reading {path}, frame {frame}," not in (folder / "stderr").read_text()
+        result = subprocess.run(args, cwd=folder, env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
+                                stdout=out, stderr=err, timeout=10)
+    if (result.returncode != int(binary == "TraceHBonds")
+            or f"Error reading {path}, frame {frame}," not in (folder / "stderr").read_text()
             or f"SaveMemory: {int(not retained)}" not in (folder / "stdout").read_text()
             or list(folder.glob("hb*"))):
         sys.exit(f"Unexpected diagnostic, memory mode or output in {folder}")

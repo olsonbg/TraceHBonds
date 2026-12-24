@@ -79,9 +79,10 @@ batch size must update the checkpoint number and the tests together.
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.
   Check stderr, stdout and the expected file set. All three entry points call
-  RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp). FreeVolume
-  propagates topology and radius validation errors. TraceHBonds and
-  TraceHBondsLegacy retain the original coordinator exit behavior.
+  RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp). Both dedicated
+  tools propagate input failures. TraceHBondsLegacy still ignores the
+  coordinator exit status. For valid zero-bond runs expect exit 0 and no
+  list. See the [status regression](TESTING.md#r18-reader-exit-status).
 - For unexpected worker counts inspect SLURM_CPUS_PER_TASK, then
   SLURM_CPUS_ON_NODE and Linux affinity. The reader uses the worker pool.
   If completion stalls, compare frames declared with jobs returned.

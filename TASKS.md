@@ -346,6 +346,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   Distinguish complete LAMMPS frames, clean EOF and errors. Reject empty
   inputs, check compressed streams and flag partial free-volume results.
   Report filenames and one-based file lines while preserving frame context.
+- [x] R18 — [Propagate dedicated CLI reader status](TESTING.md#r18-reader-exit-status).
+  Preserve successful zero-bond runs and legacy exit codes. Check messages,
+  queue completion and output suppression with one and four workers.
 
 ## Decisions and deferred work
 

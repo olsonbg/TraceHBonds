@@ -3074,3 +3074,37 @@ the issue. All three controls and nine truncation retries passed. Local
 evidence and earlier failures are under build/r17-work, including retry,
 audit/results.tsv, traced/results.tsv, checks.log, big.log and pib1/pib4.
 Existing compiler warnings remain.
+
+## R18 reader exit status
+
+RunCommandLine now forwards doArcFile status for both dedicated tools.
+TraceHBondsLegacy still returns success after the coordinator call.
+A successful hydrogen-bond calculation with no bonds prints the no-bonds
+message once on stdout, writes no list and returns 0. A failed reader
+suppresses postprocessing and the message. Only LAMMPS can dispatch
+free-volume jobs, even when legacy CAR/ARC options include --freevolume.
+
+Use the [R17 procedure](#r17-reader-errors) with fresh directories.
+The reader audit now asserts the exit code, diagnostic stream, report
+count and list behavior for each case. Repeat the [R16 checks](#r16-cararc-frame-validation)
+and [CLI comparisons](#m10-final-validation). For a build instrumented as
+in [R13](#r13-reader-status), append --trace to the audit command. This
+checks the reader count, each completed frame ID independent of order,
+the drain counters and coordinator result. Do not pass --trace to a
+regular build.
+
+All 86 cases passed on Release and diagnostic builds at one and four
+workers. All 18 controls exited 0. The 28 invalid TraceHBonds and 12
+invalid FreeVolume cases exited 1. The 28 invalid legacy cases retained
+exit 0. Neither hydrogen-bond tool wrote partial lists. All eight normal
+lists matched R17 after sorting rows with duplicates preserved. Both
+builds agreed on statuses and counts. The 18 location tests, 160 R17
+reader cases, 160 malformed CAR/ARC cases, indexing audit, snapshots,
+archive and CLI checks passed.
+BigTest and radius and sampling checks passed during development.
+
+Local logs are in build/r18-work. An early location check preceded its
+fixture and a relink interrupted the first ARC suite. The first CLI
+comparison exposed a legacy mixed ARC message change. After correcting
+dispatch detection, the CLI comparison and both mixed later-error checks
+passed. See final for reruns, including audit and traced results.tsv.

@@ -89,7 +89,7 @@ if __name__ == "__main__":
         if before != after or set(after["files"]) != files or policy not in after["stdout"].splitlines():
             sys.exit(f"Calculation output or coordinate storage differs for {mode}")
 
-    # main currently ignores the coordinator's return value on these paths.
+    # Only the combined CLI retains the original exit status on input failures.
     early_returns = [
         ["--verbose", *source, *hb, "-r", "0", "--list", "-p", "empty"],
         ["--verbose", "-i", "missing.arc", *hb, "--list"],
@@ -108,6 +108,10 @@ if __name__ == "__main__":
         # Pre-R14 builds used the same raw-angle reference for both tools.
         hb_reference = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else reference
         dedicated = Path(sys.argv[3]).resolve()
+        for args, expected in zip(early_returns[:2], (0, 1)):
+            result = run(dedicated, args, expected)
+            if result["files"] or (b"No hydrogen bonds found." in result["stdout"]) != (expected == 0):
+                sys.exit(f"Unexpected dedicated early return for {args}")
         for arg in ("-h", "--help"):
             result = run(dedicated, [arg], 1)
             help_text = result["stderr"]

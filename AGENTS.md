@@ -64,6 +64,9 @@ untracked user work. Check outstanding approvals before acting.
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
+- For integration stopping changes run the [R10 trials](TESTING.md#r10-integration-stopping).
+  Preserve the error budget across repeated checks. Keep frame search and
+  legacy stopping separate from dedicated group integration.
 - Run the [grid replay](TESTING.md#fv04-periodic-atom-grid) for spatial
   search changes. Keep periodic grids private to each frame and visit each
   wrapped bin once. Atom overlap uses a strict cutoff. Site grouping

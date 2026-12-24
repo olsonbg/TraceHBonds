@@ -39,19 +39,20 @@ def geometry(sites):
     return box, p
 
 
-def replay(binary, work, name, sites, box, batches, draws=None):
+def replay(binary, work, name, sites, box, batches, draws=None, *, capped=None, limit=20000):
     directory = work / name
     directory.mkdir()
     # Three free draws, then blocked draws at the only atom. Integration
     # points are a sphere center and an empty corner inside the actual box.
-    fixture = [f"{SIDE} {SIDE} {SIDE} {R} 20000 1", "1 0 0 0"]
+    fixture = [f"{SIDE} {SIDE} {SIDE} {R} {limit} 1", "1 0 0 0"]
     fixture.extend(f"A {x} {y} {z}" for x, y, z in sites)
-    fixture.extend(["A 0 0 0"] * 19997)
+    fixture.extend(["A 0 0 0"] * (limit - 3))
     if draws is None:
         x, y, z = sites[0]
-        for hits in batches:
+        for index, hits in enumerate(batches):
             fixture.extend([f"I {x} {y} {z}"] * hits)
-            fixture.extend([f"I {x} {y + 0.7} {z - 0.7}"] * (10000 - hits))
+            size = min(10000, limit - index * 10000)
+            fixture.extend([f"I {x} {y + 0.7} {z - 0.7}"] * (size - hits))
     else:
         fixture.extend(f"I {x} {y} {z}" for x, y, z in draws)
     text = "\n".join(fixture) + "\n"
@@ -60,20 +61,22 @@ def replay(binary, work, name, sites, box, batches, draws=None):
         subprocess.run([binary], cwd=directory, input=text, text=True, check=True,
                        timeout=15, stdout=log, stderr=subprocess.STDOUT)
     if draws is not None:
-        trace = (directory / "trace").read_text().splitlines()[20000:]
+        trace = (directory / "trace").read_text().splitlines()[limit:]
         for i, point in enumerate(draws):
             hit = any(math.hypot(*(math.remainder(a-b, SIDE) for a, b in zip(point, site))) < R
                       for site in sites)
             assert int(trace[i]) == hit, (name, i)
     result, = json.loads((directory / "fv-FreeVolume1.json").read_text())
     group, = result["freevolume"]
-    expected = box * sum(batches) / (10000 * len(batches))
+    samples = min(limit, 10000 * len(batches))
+    expected = box * sum(batches) / samples
     assert group["locations"] == [[round(v, 4) for v in p] for p in sites]
     assert group["volume"] == float(format(expected, ".6g"))
-    capped = len(batches) == 2 and batches[0] != batches[1]
+    if capped is None:  # Historical successive-estimate rule
+        capped = len(batches) == 2 and batches[0] != batches[1]
     assert ("sampling" in group) == capped
     if capped:
-        assert group["sampling"] == dict(samples=20000, hits=sum(batches), converged=False)
+        assert group["sampling"] == dict(samples=limit, hits=sum(batches), converged=False)
     assert ("Maximum Possible" in (directory / "log").read_text()) == (expected > BOUND)
     print(name, group["volume"], "capped" if capped else "converged")
     return group["volume"]
@@ -109,7 +112,9 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--fv02-runs", type=Path)
-    parser.add_argument("--pre-r09", action="store_true", help="expect historical split placement")
+    version = parser.add_mutually_exclusive_group()
+    version.add_argument("--r09", action="store_true", help="expect historical stopping")
+    version.add_argument("--pre-r09", action="store_true", help="expect historical split placement")
     args = parser.parse_args()
     args.work.mkdir()
     print(f"bound={BOUND:.8f}")
@@ -127,11 +132,24 @@ def main():
         # Place identical hit fractions in each box. The hit count is
         # chosen from the analytic union and is independent of production.
         hits = round(10000 * q)
-        for name, batches in [("equal", [hits, hits]), ("unequal", [hits - 1, hits + 1]),
-                              ("initial", [100])]:
-            original = replay(args.binary.resolve(), args.work, name, SITES, compact, batches)
+        capped = None if args.r09 else True
+        cases = [("equal", [hits, hits]), ("unequal", [hits - 1, hits + 1]),
+                 ("initial", [100] if args.r09 else [100, hits])]
+        if not args.r09:
+            cases.extend([("zero", [0, 0]), ("rare", [1, 1])])
+            # At this fraction the bound first passes at look nine.
+            replay(args.binary.resolve(), args.work, "repeated", SITES, compact,
+                   [hits] * 9, capped=False, limit=100000)
+            replay(args.binary.resolve(), args.work, "partial", SITES, compact,
+                   [0, 1], capped=True, limit=10001)
+            replay(args.binary.resolve(), args.work, "early", SITES, compact,
+                   [10000], capped=False)
+            replay(args.binary.resolve(), args.work, "at-limit", SITES, compact,
+                   [10000], capped=False, limit=10000)
+        for name, batches in cases:
+            original = replay(args.binary.resolve(), args.work, name, SITES, compact, batches, capped=capped)
             translated = replay(args.binary.resolve(), args.work, name + "-translated",
-                                shifted, compact, batches)
+                                shifted, compact, batches, capped=capped)
             assert original == translated
         # Also exercise the full box with independent uniform points. Derive
         # the hit count from the compact centers, then check both traces
@@ -143,9 +161,9 @@ def main():
         batches = [sum(hits[:10000]), sum(hits[10000:])]
         wrapped = [(x - 5, y, z) for x, y, z in draws]
         original = replay(args.binary.resolve(), args.work, "uniform", SITES, compact,
-                          batches, wrapped)
+                          batches, wrapped, capped=capped)
         translated = replay(args.binary.resolve(), args.work, "uniform-translated", shifted,
-                            compact, batches, draws)
+                            compact, batches, draws, capped=capped)
         assert original == translated
         return
 

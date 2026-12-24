@@ -133,6 +133,14 @@ FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
     --atom-radii PIB.radii --probe-radius 0.5 --max-samples 50000
 ```
 
+For each integrated group, FreeVolume checks uncertainty every 10,000
+draws. It targets 2% relative error in the group's volume. Assuming
+independent uniform draws, the probability of declaring convergence
+outside that target is at most 5% across all checks for that group.
+This [accuracy target](TESTING.md#r10-integration-stopping) excludes
+capped estimates, the frame's free-site search and totals across groups.
+Groups occupying little of their integration box may require many draws.
+
 If an estimate reaches the limit before convergence, FreeVolume warns on
 stderr and saves the estimate. The affected frame or group has a `sampling`
 object with `samples`, `hits` and `converged: false`. Check both levels even

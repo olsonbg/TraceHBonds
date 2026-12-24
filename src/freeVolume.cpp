@@ -15,6 +15,7 @@
 #include <memory>
 #include <algorithm>
 #include "freeVolume.h"
+#include "IntegrationStopping.h"
 #include "OutputFormat.h"
 #include "MessageDefines.h"
 
@@ -115,6 +116,14 @@ struct Sampling
 	unsigned int batch(unsigned int limit) const
 	{
 		return limit ? std::min(10000u, limit - total) : 10000u;
+	}
+
+	bool integrationFinished(unsigned int count, unsigned int limit)
+	{
+		total += count;
+		const bool converged = count == 10000 && freevolume::integrationConverged(hits, total);
+		capped = total == limit && !converged;
+		return converged || capped;
 	}
 
 	bool finished(unsigned int count, unsigned int limit, double &previous, double tolerance)
@@ -361,7 +370,8 @@ double MonteCarloIntegration(Point Min,
 		if (occupiedSite)
 			sampling.hits++;
 	}
-	goodEnough = sampling.finished(throwsPerCheck, limit, volumePrevious, 0.0001);
+	goodEnough = limit ? sampling.integrationFinished(throwsPerCheck, limit)
+	                   : sampling.finished(throwsPerCheck, limit, volumePrevious, 0.0001);
 	}
 	return sampling.fraction();
 }

@@ -204,12 +204,14 @@ each FreeVolume correction separately. Preserve legacy behavior.
   and four workers. Keep sampling and stopping rules unchanged.
   [R09 checks](TESTING.md#r09-periodic-placement) confirm translation
   invariance on the R06 fixture and matching seeded worker results.
-- [ ] R10 — Replace the FreeVolume integration stopping rule with a
+- [x] R10 — Replace the FreeVolume integration stopping rule with a
   statistically justified uncertainty criterion. Document the accuracy
   target and account for repeated checks. Test the R06 first-batch and
   equal-batch cases, rare hits, zero hits and sample caps. Validate error
   rates and draw counts against known volumes over independent trials.
   Compare with R09 at one and four workers using the same geometry.
+  [R10 validation](TESTING.md#r10-integration-stopping) covers 40,000
+  independent simulations, deterministic replays and seeded PIB comparisons.
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
   with boundary-crossing and interior controls. Quantify changes to

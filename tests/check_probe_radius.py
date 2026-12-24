@@ -115,7 +115,14 @@ for workers in (1, 4):
     default = run(workers, "default", 0.75, [])
     explicit = run(workers, "explicit", 0.75, ["--probe-radius", "0.75"])
     legacy = run(workers, "legacy", 0.75, ["--freevolume"])
-    assert explicit == legacy == default
+    assert explicit == default
+    assert legacy[0] == default[0]
+    # Frame two integrates four sites. Only its stopping rule differs.
+    old, = json.loads(legacy[1])
+    new, = json.loads(default[1])
+    assert old["freevolume"][0].pop("volume") == 2.00443
+    assert new["freevolume"][0].pop("volume") == 1.99914
+    assert old == new
     for r in (0.001, 0.5, 1.123456789):
         run(workers, str(r), r, [f"--probe-radius={r}"])
     run(workers, "partial", 0.75, [], limit=10001)

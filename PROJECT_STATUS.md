@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-R09 is complete on `fix/freevolume-periodic-placement` pending local
-merge approval. Local `master` includes the approved roadmap at 1e614c8.
+R10 is complete on `fix/freevolume-integration-stopping` pending local
+merge approval. Local `master` includes the approved R09 at 434f1fd.
 Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R09 locally before starting
-[R10](TASKS.md#correctness-priorities-after-fv06). Use R09 geometry as
-the reference for integration stopping tests. R07 and R08 follow.
+**Next action** — Obtain approval to merge R10 locally before starting
+[R07](TASKS.md#correctness-priorities-after-fv06) on periodic hydrogen-bond
+angles. R08 follows.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -30,6 +30,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R10** — [Stopping checks](TESTING.md#r10-integration-stopping) passed.
+Dedicated group integration targets 2% relative error with 5% total
+false convergence risk per group. At 80,000 draws 776 of 1,102 groups
+remained capped including the R09 warning. Worker outputs matched.
+See build/r10 for logs. No unrestricted benchmark was run.
 
 **R09** — [Placement checks](TESTING.md#r09-periodic-placement) passed
 17 geometry cases and eight R06 replays. Seeded PIB results matched

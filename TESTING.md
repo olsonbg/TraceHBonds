@@ -1101,10 +1101,10 @@ python3 -B tests/check_probe_radius.py build/limits/release build/limits/replay-
 ```
 
 The dedicated executable has a finite default above the recorded R04 PIB
-frame counts. It keeps the 10,000-draw convergence checkpoints and original
-tolerances. A partial final batch contributes to the estimate without a
-new convergence check. After a zero fraction the next batch establishes
-a new comparison value. Frame and group counters are independent.
+frame counts. It keeps the 10,000-draw checkpoints. See [R10](#r10-integration-stopping)
+for the group criterion. A partial final batch contributes to the estimate
+without a new convergence check. In the frame search, after a zero fraction
+the next batch establishes a new comparison value. Frame and group counters are independent.
 The upper CLI bound follows the signed site indices used for grouping.
 The cap does not guarantee a given precision or a wall-clock limit.
 
@@ -1700,6 +1700,9 @@ python3 -B tests/check_freevolume_replay.py "$out/replay" "$out/grid"
 python3 -B tests/check_volume_bounds.py "$out/replay" "$out/bounds"
 ```
 
+For a historical R09 driver add `--r09` to the bounds command. Current
+drivers use the [R10 expectations](#r10-integration-stopping) by default.
+
 The 17 replays check individual integration decisions against a direct
 27-image search. Cases include a branch across two faces, a winding ring
 and corner crossings. Twelve existing cases matched the previous traces
@@ -1738,3 +1741,74 @@ gap and failed seam draw 10 (after). Choosing the widest gap passed the
 retry (after2). Release and profiling builds each matched all 48 seeded
 FV06 JSON outputs. Archive, CLI, radii, probe, sampling, LAMMPS snapshot
 and small-stack checks passed. No unrestricted timing run was performed.
+
+## R10 integration stopping
+
+For a fixed group and integration box of volume B, a uniform point hits
+the union with probability p = V/B. With independent draws the hit count
+is binomial. The estimate is B times the cumulative hit fraction q.
+We chose a 2% relative target as a practical precision goal for group
+volumes. For the R06 example this allows about 0.084 Å³ and usually
+takes nine batches. A tighter target increases the draw cost.
+
+At complete batch k (n = 10,000k), assign each tail probability
+1/(40k(k+1)). The two tails sum over all k to 0.05 by telescoping.
+For a fixed candidate probability p, applying Markov's inequality to
+exp(t hits) gives the tail bound (1-p+p exp(t))^n exp(-tnq), with t
+positive for the upper tail and negative for the lower. Minimizing at
+exp(t) = q(1-p)/(p(1-q)) gives exp(-nD), where
+
+    D = q log(q/p) + (1-q) log((1-q)/(1-p)).
+
+Exclude p when nD reaches log(40k(k+1)). D increases away from q on
+either side. Testing q/1.02 and q/0.98 therefore excludes all probabilities
+for which the relative error exceeds 2%. Skip the upper endpoint when
+it reaches one. For all hits the second log term contributes zero.
+Zero hits cannot certify relative precision. A union bound covers every
+look without assuming independent checkpoints. The 5% bound concerns
+the chance of ever declaring an inaccurate estimate converged for one
+fixed group. It gives no conditional guarantee among runs that converge,
+nor a simultaneous guarantee for all groups. It excludes geometry errors,
+output rounding, capped results and uncertainty in the free-site search.
+
+Run the [R09 commands](#r09-periodic-placement) with current sources, then
+
+```sh
+c++ -O3 -march=native -flto=auto -Isrc tests/integration_stopping.cpp -o "$out/trials"
+"$out/trials"
+```
+
+All 17 geometry cases and 16 bounds cases passed. The initial 100 hits
+and two equal 3,263-hit batches no longer trigger early convergence.
+Nine such equal batches pass. Tests include zero and rare hits, partial
+caps, all hits and convergence exactly at the cap. The historical R06
+and R09 drivers passed with --pre-r09 and --r09 respectively.
+
+The standalone test samples independent binomial batch counts directly
+using seed 910. Each row uses 10,000 trials. Errors exceed 2% of the true
+volume. The sphere has unit radius. Mean draws have a 5% regression tolerance.
+
+| Geometry | Cap | Mean draws | Capped | Errors among converged | Errors among capped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sphere in box of volume 8 | 1,000,000 | 30,126 | 0 | 3 | 0 |
+| R06 compact union | 1,000,000 | 90,000 | 0 | 0 | 0 |
+| Sphere in box of volume 64 | 2,000,000 | 942,784 | 0 | 0 | 0 |
+| Sphere in box of volume 4096 | 80,000 | 80,000 | 10,000 | 0 | 8,661 |
+
+Repeat the seeded two-frame PIB procedure from R09 at one and four workers.
+JSON matched byte for byte across worker counts. Frame fields, locations,
+group order and analytic volumes matched R09. At 20,000 draws capped groups
+rose from 177 to 178 of 178. At 80,000 they fell from 918 to 776 of 1,102.
+Frame 2 group 775 still exceeded the bound at the cap. Profiled integration
+draws fell from 84.56 to 82.96 million. One single-worker run per version
+gave summed integration times of 3.79 and 3.88 seconds respectively.
+These are spot checks only. No unrestricted benchmark was run.
+
+Release and profiling builds passed archive, CLI, mapping, probe, sampling,
+snapshot and stack checks. The initial probe comparison expected identical
+legacy and dedicated four-site volumes. With seed 2, legacy still used
+70,000 draws (2.00443 Å³), while FreeVolume used 40,000 (1.99914 Å³).
+The regression checks both values and equality of all other fields.
+The first local PIB comparison script used an incorrect reference path.
+See build/r10/compare2.py for the retry, checks.log and final-checks.log
+for regression attempts, final-bounds, final-trials.log and prof-* for results.

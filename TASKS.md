@@ -210,17 +210,6 @@ each FreeVolume correction separately. Preserve legacy behavior.
   equal-batch cases, rare hits, zero hits and sample caps. Validate error
   rates and draw counts against known volumes over independent trials.
   Compare with R09 at one and four workers using the same geometry.
-- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
-  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
-  with boundary-crossing and interior controls. Quantify changes to
-  candidates, bonds after duplicate removal and lifetime results.
-- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
-  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
-  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
-  assignments and compare results with retained mode at one and four workers.
-
-## Unscheduled investigations
-
 - [ ] R11 — Investigate when to stop sampling whole-cell fractional free
   volume (FFV) in FreeVolume. Compare the current 0.001% relative change
   test in `freeVolume()` with an uncertainty criterion that accounts for
@@ -232,6 +221,14 @@ each FreeVolume correction separately. Preserve legacy behavior.
   integration fixed. Recommend whether grouping needs a minimum sampling
   density even after FFV converges. Record findings before proposing any
   implementation. Keep production and legacy behavior unchanged.
+- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
+  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
+  with boundary-crossing and interior controls. Quantify changes to
+  candidates, bonds after duplicate removal and lifetime results.
+- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
+  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
+  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
+  assignments and compare results with retained mode at one and four workers.
 
 ## Decisions and deferred work
 

@@ -1,7 +1,8 @@
 # TraceHBonds handoff
 
-R09 is complete on `fix/freevolume-periodic-placement` pending local
-merge approval. Local `master` includes the approved roadmap at 1e614c8.
+Local `master` includes R09 at 434f1fd. R10 is complete on
+`fix/freevolume-integration-stopping` at 4574920. The R11 schedule is on
+`docs/cell-ffv-investigation`. Both branches await local merge approval.
 Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,17 +10,16 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R09 locally before starting
-[R10](TASKS.md#correctness-priorities-after-fv06). Use R09 geometry as
-the reference for integration stopping tests. R07 and R08 follow.
+**Next action** — Obtain approval to merge R10 and the roadmap locally
+before starting [R11](TASKS.md#correctness-priorities-after-fv06).
+R07 and R08 follow in that order.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- [R11](TASKS.md#unscheduled-investigations) is an unscheduled investigation
-  of whole-cell FFV stopping and the sampling density needed for grouping.
-  It is separate from R10 group integration. R07 and R08 retain priority.
+- R11 investigates whole-cell FFV stopping and the sampling density needed
+  for grouping. Keep R10 group integration fixed during the investigation.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.

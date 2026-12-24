@@ -1327,6 +1327,9 @@ in its build ID and compile time. Its .text section matched byte for byte.
 
 ## FV04 periodic atom grid
 
+For current builds use the [R09 replay procedure](#r09-periodic-placement).
+Historical drivers require the replay expectations from their revision.
+
 Use the FV03 ordinary Release and standalone replay binaries as the
 exhaustive reference. Keep the FV03 point fixtures unchanged. Run the
 expanded suite with both drivers from the repository root. Set reference
@@ -1606,10 +1609,10 @@ original FV02 measured runs. Omit it for a self-contained test.
 
 ```bash
 python3 -B tests/check_volume_bounds.py "$out/replay" "$out/bounds" \
-  --fv02-runs build/fv02/runs
+  --pre-r09 --fv02-runs build/fv02/runs
 ```
 
-This characterizes current behavior. A future geometry or stopping-rule
+This characterizes the pre-R09 driver. A future geometry or stopping-rule
 fix should revisit the expected results. No production code changed.
 
 ### Geometry of frame 2, group 267
@@ -1683,3 +1686,55 @@ Separately test consistent image placement along actual overlap edges,
 including branched and cell-spanning groups, before changing groupBox.
 Evaluate the initial comparison and uncertainty-based stopping separately.
 Clamping estimates would hide the placement error.
+
+## R09 periodic placement
+
+From the repository root with build/ present, run
+
+```sh
+out=$(mktemp -d build/placement.XXXXXX) || exit 1
+c++ -O3 -march=native -flto=auto -Isrc -DTHB_REPLAY_FREEVOLUME \
+  -DTHB_PROFILE_FREEVOLUME tests/freevolume_replay.cpp src/freeVolume.cpp \
+  src/Point.cpp -o "$out/replay"
+python3 -B tests/check_freevolume_replay.py "$out/replay" "$out/grid"
+python3 -B tests/check_volume_bounds.py "$out/replay" "$out/bounds"
+```
+
+The 17 replays check individual integration decisions against a direct
+27-image search. Cases include a branch across two faces, a winding ring
+and corner crossings. Twelve existing cases matched the previous traces
+and JSON byte for byte. The seam case now uses a compact 16 Å³ box.
+Four cases are new.
+
+The eight bounds checks use FV02 frame 2 group 267 and a copy shifted
+5 Å along x. Both boxes measure 12.82289036 Å³. The old split box measured
+304.12907452 Å³. The analytic periodic union is 4.18412130 Å³. With the
+same 20,000 uniform draws (seed 909), both placements gave identical hit
+decisions, 6,510 hits and 4.17385 Å³ at the cap. Prescribed batches of
+3,263 + 3,263 and 3,262 + 3,264 hits both gave 4.18411 Å³, converged and
+capped respectively. A first batch with 100 hits still stops early.
+R10 covers that stopping rule.
+
+Repeat the FV04 seeded two-frame PIB comparison with one and four
+workers at both budgets. Against FV06, check frame fields, occupancy,
+site coordinates and group membership separately from volume estimates.
+Within R09, worker counts produced byte-identical output at each budget.
+
+| Budget | Integrated groups | Changed records | Capped before → after | Above bound before → after |
+| --- | ---: | ---: | ---: | ---: |
+| 20,000 | 178 | 8 | 177 → 177 | 3 → 0 |
+| 80,000 | 1,102 | 108 | 920 → 918 | 5 → 1 |
+
+All changed records spanned over half a side on at least one axis.
+At 80,000 draws, 20 convergence statuses changed. The remaining warning
+was unchanged in interior frame 2 group 775, capped at 19,887 hits with
+5.33425 Å³ against 5.30144 Å³. No estimates were clamped.
+
+See build/r09/final-grid, uniform, final-historical, final-checks.log,
+final-seed.log, final-large.log and compare.py. All five historical cases
+passed on the R06 driver. The corrected driver failed the old split-box
+expectation as intended (old.log). The first gap selection chose a tangent
+gap and failed seam draw 10 (after). Choosing the widest gap passed the
+retry (after2). Release and profiling builds each matched all 48 seeded
+FV06 JSON outputs. Archive, CLI, radii, probe, sampling, LAMMPS snapshot
+and small-stack checks passed. No unrestricted timing run was performed.

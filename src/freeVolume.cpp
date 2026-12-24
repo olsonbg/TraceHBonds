@@ -374,40 +374,124 @@ inline double volTwoSpheres(double volOne,
 	return 2.0*volOne - (M_PI/12.0)*(4.0*r + d)*pow(2.0*r - d, 2);
 }
 
+namespace {
+// Project the spheres onto one cell axis. A cut between disjoint intervals
+// keeps every overlap intact, independent of DFS order or branching.
+struct GroupAxis
+{
+	double length, radius, low, high;
+	double cut;
+	bool full = false;
+
+	GroupAxis(double side, double r, const std::vector<Point> &sites, double (Point::*coord)())
+	    : length(side), radius(r), cut(std::numeric_limits<double>::infinity())
+	{
+		std::vector<double> positions;
+		positions.reserve(sites.size());
+		for (Point p : sites)
+			positions.push_back((p.*coord)());
+		const auto bounds = std::minmax_element(positions.begin(), positions.end());
+		low = *bounds.first - r;
+		high = *bounds.second + r;
+		if (high - low < side)
+			return;
+
+		// A tangent pair also leaves a diameter-wide gap. Prefer the
+		// widest gap so a chain of tangent sites gets the tightest box.
+		std::sort(positions.begin(), positions.end());
+		size_t split = 1;
+		for (size_t i = 2; i < positions.size(); ++i)
+			if (positions[i] - positions[i-1] > positions[split] - positions[split-1])
+				split = i;
+		if (positions[split] - positions[split-1] >= 2*r)
+		{
+			cut = positions[split];
+			low = cut - side - r;
+			high = positions[split-1] + r;
+			return;
+		}
+
+		// No gap, including for a cycle winding around the cell. Integrate
+		// one period and include the images reaching across either face.
+		full = true;
+		low = 0;
+		high = side;
+	}
+
+	size_t images(double value, double *out) const
+	{
+		if (!full)
+		{
+			out[0] = value >= cut ? value - length : value;
+			return 1;
+		}
+		size_t n = 0;
+		out[n++] = value;
+		if (value < radius)
+			out[n++] = value + length;
+		if (length - value < radius)
+			out[n++] = value - length;
+		return n;
+	}
+};
+} // namespace
+
 double groupBox(Point Cell,
                 double rProbe,
                 std::vector<Point> group, unsigned int limit, Sampling &sampling)
 {
 	std::vector<Point> groupMinImage;
 
-	// Make sure each member of group is a minimum image distance away.
-	groupMinImage.push_back(group.at(0));
-
-	for(unsigned int i=1; i < group.size(); i++)
+	Point Min, Max;
+	if (limit)
 	{
-		Point prevPoint=group.at(i-1);
-		Point thisPoint=group.at(i);
-		groupMinImage.push_back(prevPoint + prevPoint.minimumImage(thisPoint, Cell));
+		GroupAxis x(Cell.x(), rProbe, group, &Point::x);
+		GroupAxis y(Cell.y(), rProbe, group, &Point::y);
+		GroupAxis z(Cell.z(), rProbe, group, &Point::z);
+		Min = Point(x.low, y.low, z.low);
+		Max = Point(x.high, y.high, z.high);
+		for (Point p : group)
+		{
+			double xs[3], ys[3], zs[3];
+			const size_t nx = x.images(p.x(), xs);
+			const size_t ny = y.images(p.y(), ys);
+			const size_t nz = z.images(p.z(), zs);
+			for (size_t i = 0; i < nx; ++i)
+				for (size_t j = 0; j < ny; ++j)
+					for (size_t k = 0; k < nz; ++k)
+						groupMinImage.emplace_back(xs[i], ys[j], zs[k]);
+		}
 	}
-
-	// Find minimum and maximum x, y, and z.
-	Point Min = groupMinImage.at(0);
-	Point Max = groupMinImage.at(0);
-	for(auto g: groupMinImage)
+	else
 	{
-		if (g.x() < Min.x()) Min = Point(g.x(),   Min.y(), Min.z());
-		if (g.y() < Min.y()) Min = Point(Min.x(),   g.y(), Min.z());
-		if (g.z() < Min.z()) Min = Point(Min.x(), Min.y(),   g.z());
+		// Preserve the original predecessor-based placement for legacy.
+		groupMinImage.push_back(group.at(0));
 
-		if (g.x() > Max.x()) Max = Point(g.x(),   Max.y(), Max.z());
-		if (g.y() > Max.y()) Max = Point(Max.x(),   g.y(), Max.z());
-		if (g.z() > Max.z()) Max = Point(Max.x(), Max.y(),   g.z());
+		for(unsigned int i=1; i < group.size(); i++)
+		{
+			Point prevPoint=group.at(i-1);
+			Point thisPoint=group.at(i);
+			groupMinImage.push_back(prevPoint + prevPoint.minimumImage(thisPoint, Cell));
+		}
+
+		// Find minimum and maximum x, y, and z.
+		Min = groupMinImage.at(0);
+		Max = groupMinImage.at(0);
+		for(auto g: groupMinImage)
+		{
+			if (g.x() < Min.x()) Min = Point(g.x(),   Min.y(), Min.z());
+			if (g.y() < Min.y()) Min = Point(Min.x(),   g.y(), Min.z());
+			if (g.z() < Min.z()) Min = Point(Min.x(), Min.y(),   g.z());
+
+			if (g.x() > Max.x()) Max = Point(g.x(),   Max.y(), Max.z());
+			if (g.y() > Max.y()) Max = Point(Max.x(),   g.y(), Max.z());
+			if (g.z() > Max.z()) Max = Point(Max.x(), Max.y(),   g.z());
+		}
+
+		// Account for size of spheres on Min and Max values
+		Min = Min - Point(rProbe, rProbe, rProbe);
+		Max = Max + Point(rProbe, rProbe, rProbe);
 	}
-
-	// Account for size of spheres on Min and Max values
-	Min = Min - Point(rProbe, rProbe, rProbe);
-	Max = Max + Point(rProbe, rProbe, rProbe);
-
 
 	// Now do Monte Carlo Integration of Box from Min to Max with sites in
 	// group.
@@ -457,7 +541,7 @@ void groupVolume(Point Cell,
 }
 
 
-// Keep the recursive DFS visit order: groupBox uses consecutive points.
+// Keep DFS order for output and the legacy predecessor-based groupBox.
 // Store each suspended neighbor scan on the heap, off the worker stack.
 static void collectGroup(unsigned int start,
                          std::vector<unsigned char> &visited,

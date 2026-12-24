@@ -47,13 +47,25 @@ neighbors before appending later ones in index order. This preserves
 the first visits of the exhaustive DFS and the inputs to groupBox.
 
 [FV06 integration](TESTING.md#fv06-integration-grid) uses a nonperiodic
-IntegrationGrid for dedicated groups of at least 16 sites with normal
+IntegrationGrid for at least 16 placed centers in dedicated groups with normal
 squared probe radii. Smaller groups and legacy use the direct scan.
 Each axis uses the box span divided by the probe diameter, rounded down
 with at least one bin and capped at the ceiling of the cube root of
 eight times the site count. Each sphere goes into every bin intersecting
 its Cartesian bounds in site order. A draw searches just its own bin
 and tests squared distance strictly below the squared probe radius.
+
+[R09 placement](TESTING.md#r09-periodic-placement) handles each axis
+independently in groupBox for dedicated Monte Carlo groups. If the
+padded bounds fit within one period, keep the compact interval. Otherwise
+look for the widest gap between sorted coordinates. A gap at least one
+diameter wide permits a cut with no lost overlap. If none exists, sample
+one full period and include neighboring images that reach into the box.
+Combine the axis choices at edges and corners. The ordinary distance test
+stops at the first hit, so extra images cannot multiply the hit count.
+Keep the original sites for JSON and the volume bound. Preserve the
+legacy predecessor rule. Use the current replay commands in R09 when
+checking new work against a historical binary.
 
 ## Troubleshooting
 

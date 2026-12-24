@@ -1,10 +1,11 @@
-"""Characterize FV02 frame 2, group 267 using the standalone replay driver."""
+"""Verify periodic placement for FV02 frame 2, group 267, or replay the pre-R09 defect."""
 import argparse
 from collections import Counter
 from itertools import combinations
 import json
 import math
 from pathlib import Path
+import random
 import subprocess
 
 # Rounded values from the saved JSON. No original random sequence was saved.
@@ -38,7 +39,7 @@ def geometry(sites):
     return box, p
 
 
-def replay(binary, work, name, sites, box, batches):
+def replay(binary, work, name, sites, box, batches, draws=None):
     directory = work / name
     directory.mkdir()
     # Three free draws, then blocked draws at the only atom. Integration
@@ -46,15 +47,24 @@ def replay(binary, work, name, sites, box, batches):
     fixture = [f"{SIDE} {SIDE} {SIDE} {R} 20000 1", "1 0 0 0"]
     fixture.extend(f"A {x} {y} {z}" for x, y, z in sites)
     fixture.extend(["A 0 0 0"] * 19997)
-    x, y, z = sites[0]
-    for hits in batches:
-        fixture.extend([f"I {x} {y} {z}"] * hits)
-        fixture.extend([f"I {x} {y + 0.7} {z - 0.7}"] * (10000 - hits))
-    draws = "\n".join(fixture) + "\n"
-    (directory / "input").write_text(draws)
+    if draws is None:
+        x, y, z = sites[0]
+        for hits in batches:
+            fixture.extend([f"I {x} {y} {z}"] * hits)
+            fixture.extend([f"I {x} {y + 0.7} {z - 0.7}"] * (10000 - hits))
+    else:
+        fixture.extend(f"I {x} {y} {z}" for x, y, z in draws)
+    text = "\n".join(fixture) + "\n"
+    (directory / "input").write_text(text)
     with (directory / "log").open("w") as log:
-        subprocess.run([binary], cwd=directory, input=draws, text=True, check=True,
+        subprocess.run([binary], cwd=directory, input=text, text=True, check=True,
                        timeout=15, stdout=log, stderr=subprocess.STDOUT)
+    if draws is not None:
+        trace = (directory / "trace").read_text().splitlines()[20000:]
+        for i, point in enumerate(draws):
+            hit = any(math.hypot(*(math.remainder(a-b, SIDE) for a, b in zip(point, site))) < R
+                      for site in sites)
+            assert int(trace[i]) == hit, (name, i)
     result, = json.loads((directory / "fv-FreeVolume1.json").read_text())
     group, = result["freevolume"]
     expected = box * sum(batches) / (10000 * len(batches))
@@ -99,15 +109,46 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--fv02-runs", type=Path)
+    parser.add_argument("--pre-r09", action="store_true", help="expect historical split placement")
     args = parser.parse_args()
     args.work.mkdir()
     print(f"bound={BOUND:.8f}")
+    print("Historical split and compact reference geometry")
     box, p = geometry(SITES)
     # Translate all sites together across the seam without changing the
     # periodic geometry. All three centers now belong to one compact image.
     shifted = [((x + 5) % SIDE, y, z) for x, y, z in SITES]
     compact, q = geometry(shifted)
     assert compact * q < box * p < BOUND
+    assert math.isclose(compact * q, 4.18412130, abs_tol=1e-8)
+    if args.fv02_runs:
+        survey(args.fv02_runs)
+    if not args.pre_r09:
+        # Place identical hit fractions in each box. The hit count is
+        # chosen from the analytic union and is independent of production.
+        hits = round(10000 * q)
+        for name, batches in [("equal", [hits, hits]), ("unequal", [hits - 1, hits + 1]),
+                              ("initial", [100])]:
+            original = replay(args.binary.resolve(), args.work, name, SITES, compact, batches)
+            translated = replay(args.binary.resolve(), args.work, name + "-translated",
+                                shifted, compact, batches)
+            assert original == translated
+        # Also exercise the full box with independent uniform points. Derive
+        # the hit count from the compact centers, then check both traces
+        # against periodic distances to the original sites.
+        rng = random.Random(909)
+        bounds = [(min(axis) - R, max(axis) + R) for axis in zip(*shifted)]
+        draws = [tuple(rng.uniform(a, b) for a, b in bounds) for _ in range(20000)]
+        hits = [any(math.dist(point, site) < R for site in shifted) for point in draws]
+        batches = [sum(hits[:10000]), sum(hits[10000:])]
+        wrapped = [(x - 5, y, z) for x, y, z in draws]
+        original = replay(args.binary.resolve(), args.work, "uniform", SITES, compact,
+                          batches, wrapped)
+        translated = replay(args.binary.resolve(), args.work, "uniform-translated", shifted,
+                            compact, batches, draws)
+        assert original == translated
+        return
+
     # Binomial probability for independent uniform draws in the split box.
     # At 20k, passing the relative change test at 208 hits requires 208 more.
     def probability(n, k):
@@ -130,8 +171,6 @@ def main():
     example_box, _ = geometry(example)
     volume = replay(args.binary.resolve(), args.work, "rounding", example, example_box, [208, 208])
     assert volume == 6.3262
-    if args.fv02_runs:
-        survey(args.fv02_runs)
 
 
 if __name__ == "__main__":

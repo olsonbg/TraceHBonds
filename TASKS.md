@@ -196,12 +196,14 @@ each FreeVolume correction separately. Preserve legacy behavior.
   sampling variability explains the excess.
   [R06 evidence](TESTING.md#r06-freevolume-volume-bounds) separates lost
   periodic overlap from sampling variation and early stopping.
-- [ ] R09 — Correct periodic placement during FreeVolume group integration.
+- [x] R09 — Correct periodic placement during FreeVolume group integration.
   Verify that translating the R06 three-site group across a cell boundary
   preserves its overlaps and the analytic union volume of about 4.18412 Å³.
   Test branched and cell-spanning groups, including cycles that wrap around
   the cell. Check interior controls and compare seeded PIB results at one
   and four workers. Keep sampling and stopping rules unchanged.
+  [R09 checks](TESTING.md#r09-periodic-placement) confirm translation
+  invariance on the R06 fixture and matching seeded worker results.
 - [ ] R10 — Replace the FreeVolume integration stopping rule with a
   statistically justified uncertainty criterion. Document the accuracy
   target and account for repeated checks. Test the R06 first-batch and

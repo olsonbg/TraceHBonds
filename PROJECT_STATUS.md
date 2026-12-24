@@ -1,6 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes the approved R06 fast-forward to 9d6867f.
+R09 is complete on `fix/freevolume-periodic-placement` pending local
+merge approval. Local `master` includes the approved roadmap at 1e614c8.
 Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -8,10 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start [R09](TASKS.md#correctness-priorities-after-fv06)
-with the R06 translation case. Correct periodic placement before changing
-the integration stopping rule in R10. Then investigate periodic hydrogen-bond
-angles in R07 and temporary LAMMPS atom ID indexing in R08.
+**Next action** — Obtain approval to merge R09 locally before starting
+[R10](TASKS.md#correctness-priorities-after-fv06). Use R09 geometry as
+the reference for integration stopping tests. R07 and R08 follow.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -30,6 +30,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R09** — [Placement checks](TESTING.md#r09-periodic-placement) passed
+17 geometry cases and eight R06 replays. Seeded PIB results matched
+across one and four workers. One capped interior estimate still exceeded
+the bound at 80,000 samples. Early stopping remains unchanged for R10.
+See build/r09 for logs and comparisons.
 
 **R06** — [Volume bound checks](TESTING.md#r06-freevolume-volume-bounds)
 show that groupBox loses an overlap for FV02 frame 2, group 267.
@@ -226,6 +232,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R09 corrected dedicated FreeVolume placement before Monte Carlo integration.
 
 - R06 investigated FreeVolume estimates above the sphere-volume sum.
 

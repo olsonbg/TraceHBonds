@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Corrected [periodic placement](TESTING.md#r09-periodic-placement) for
+  FreeVolume integration, including branches and groups winding around
+  the cell. Sampling rules and TraceHBondsLegacy behavior are unchanged.
+
 - Added [FreeVolume bound checks](TESTING.md#r06-freevolume-volume-bounds)
   that reproduce a converged estimate above the theoretical maximum
   and isolate a periodic placement error. Calculations are unchanged.

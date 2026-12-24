@@ -17,7 +17,7 @@ def distance(a, b, cell):
                for image in itertools.product((-1, 0, 1), repeat=3))
 
 
-def run(name, cell, radius, atoms, draws, groups, integration=(), images=None):
+def run(name, cell, radius, atoms, draws, groups, integration=(), box=None):
     directory = work / name
     directory.mkdir()
     lines = [(*cell, radius, len(draws), len(atoms))]
@@ -54,15 +54,15 @@ def run(name, cell, radius, atoms, draws, groups, integration=(), images=None):
             cap = radius - d / 2
             volume = 2 * sphere - 2 * math.pi * cap**2 * (radius - cap / 3)
         elif len(points) > 2:
-            centers = images or points
             assert gid == 0 and len(integration) == len(draws)
             hits = 0
             for i, point in enumerate(integration):
-                hit = any(math.dist(point, site) < radius for site in centers)
+                hit = any(distance(point, site, cell) < radius for site in points)
                 assert int(next(trace)) == hit, (name, "integration", i)
                 hits += hit
             assert group["sampling"]["hits"] == hits
-            box = math.prod(max(axis) - min(axis) + 2 * radius for axis in zip(*centers))
+            if box is None:
+                box = math.prod(max(axis) - min(axis) + 2 * radius for axis in zip(*points))
             volume = box * (hits / len(integration))
         actual_id, actual_volume, count = next(trace).split()
         assert int(actual_id) == group["id"] == gid
@@ -144,9 +144,31 @@ run("diagonal", (40,) * 3, 0.5, [(0.5, (25,) * 3)], chain, [list(range(32))],
     [(x, 0, 0) for x in (math.nextafter(0.5, 0), 0.5, math.nextafter(0.5, 1), 15)]
     + chain[4:18] + [(15, 1, i) for i in range(14)])
 
-# groupBox chooses each image relative to the previous ORIGINAL site.
-# Only the second site moves. A draw near x=0 must not wrap to x=20.
+# Tangent spheres tile a segment across the seam. Preserve the overlap
+# test at x=0 and exclude both exact tangencies at x=0.5.
 seam = [(x, 1, 1) for x in [19, *range(15)]]
 run("seam", (20,) * 3, 0.5, [(0.5, (10, 10, 10))], seam, [list(range(16))],
-    [(x, 1, 1) for x in (0, 0.5, 1, 2, 3, 4, 8, 12, 14, 14.5, 15, 18, 19, 19.5, 20, 20.5)],
-    [seam[0], (20, 1, 1), *seam[2:]])
+    [(x, 1, 1) for x in (0, 0.5, 1, 2, 3, 4, 8, 12, 14, 14.5, -1, -0.5, 0, 1, 2, 3)],
+    box=16)
+
+# DFS backtracks between leaves that are not neighbors. Two axes need
+# independent image shifts. The four sphere centers span 0.875 per axis.
+branch = [(0.25, 0.25, 5), (9.375, 0.25, 5), (0.25, 9.375, 5), (0.25, 0.25, 5.875)]
+run("branch", (10,) * 3, 0.5, [(0.5, origin)], branch, [[0, 1, 2, 3]],
+    [(-0.625, 0.25, 5), (0.25, -0.625, 5), (-0.625, -0.625, 5), branch[-1]],
+    box=1.875**3)
+
+# A winding cycle has no x gap. Test a hit from the opposite face and
+# a miss at exact radius, both through the integration grid.
+ring = [(0.75*i, 2, 2) for i in range(16)]
+run("ring", (12, 8, 8), 0.5, [(0.5, origin)], ring, [list(range(16))],
+    [(11.875, 2, 2), (0, 2.5, 2), (11.875, 2.49, 2)] + ring[:13], box=12)
+
+# Both short axes require a full period. Only a diagonal image covers
+# the first draw. This three-site group uses the direct scan.
+corner = [(0.125, 0.125, 3), (0.875, 0.125, 3), (0.125, 0.875, 3)]
+run("corner", (1.5, 1.5, 8), 0.5, [(0.5, origin)], corner, [[0, 1, 2]],
+    [(1.4375, 1.4375, 3), (0.875, 0.875, 3), corner[0]], box=1.5**2)
+run("opposite-corner", (1.5, 1.5, 8), 0.5, [(0.5, origin)],
+    [(1.5-x, 1.5-y, z) for x, y, z in corner], [[0, 1, 2]],
+    [(0.0625, 0.0625, 3), (0.625, 0.625, 3), (1.375, 1.375, 3)], box=1.5**2)

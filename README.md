@@ -154,6 +154,10 @@ Neither legacy nor TraceHBonds accepts `--atom-radii`.
 FreeVolume writes one JSON file
 per frame, starting with `fv-FreeVolume1.json`, containing cell dimensions,
 probe size, fractional free volume and grouped sample locations and volumes.
+For groups of three or more sites, FreeVolume places overlapping spheres
+across periodic boundaries before estimating their combined volume.
+This [correction](TESTING.md#r09-periodic-placement) can change group
+estimates and convergence status for the same sampled sites.
 Repeated runs vary and can overwrite earlier files. The program may print
 `No hydrogen bonds found.` after producing the files. Check the JSON directly.
 CAR/ARC input does not dispatch free-volume jobs.

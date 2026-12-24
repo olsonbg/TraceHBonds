@@ -69,10 +69,11 @@ untracked user work. Check outstanding approvals before acting.
   wrapped bin once. Atom overlap uses a strict cutoff. Site grouping
   includes equality at twice the probe radius. Check each candidate pair
   once and traverse neighbors in ascending site order.
-- [Integration](TESTING.md#fv06-integration-grid) uses ordinary distances
-  after groupBox selects images. Keep the index private to each group.
-  Preserve strict sphere membership and the small-group direct scan.
-- Preserve free-site DFS order. `groupBox` uses consecutive points.
+- [Periodic placement](TESTING.md#r09-periodic-placement) in dedicated
+  FreeVolume must preserve overlaps under translation and count each
+  point once, including winding groups. Keep ordinary distances and
+  strict sphere membership after placement. Keep the index group-local.
+- Preserve free-site DFS order for output and legacy groupBox placement.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.
 - Retain failed attempts and partial outputs even when retries pass.

@@ -1,16 +1,18 @@
 # TraceHBonds handoff
 
-All scheduled [milestones](TASKS.md) are complete. Local `master`
-fast-forwarded to `7e6cd20` for R18, including R17 at `b0da762`.
-Nothing was pushed.
+All milestones through R18 are complete. Local `master` includes R18 at
+`7e6cd20` and the roadmap update at `eee3c04`. Nothing was pushed.
+[M11 final regression and checkpoint](TASKS.md#m11-final-regression-and-checkpoint)
+is scheduled and has not started.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Choose a new objective before starting another milestone.
-The [deferred items](TASKS.md#decisions-and-deferred-work) are unscheduled.
+**Next action** — After the M11 plan is merged, record the local `master`
+commit to test and review the unpublished changes. The proposed
+`post-roadmap-baseline` tag requires separate approval after validation.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

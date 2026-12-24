@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Complete.** All scheduled milestones are finished. R18 merged into
-local `master` at `7e6cd20`. No further milestone is scheduled.
+**Next milestone** — [M11 final regression and checkpoint](#m11-final-regression-and-checkpoint).
+All earlier milestones are complete. R18 merged into local `master` at `7e6cd20`.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
 affected [baseline checks](TESTING.md) on TraceHBonds after each change.
@@ -353,6 +353,32 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   Both dedicated tools exit 1 on input failure. Only successful zero-bond
   runs print the no-bonds message. Verified legacy exit codes, queue
   completion and output suppression with one and four workers.
+
+## M11 Final regression and checkpoint
+
+- [ ] M11 — Validate a specific local `master` commit and preserve it as a
+  reproducible checkpoint before new development.
+  1. Record the clean commit ID and verified remote revision. Review the
+     unpublished commits and cumulative diff for unintended changes.
+  2. Make a fresh Linux Release build. Check TraceCore linkage and all three
+     CLIs using the [M10 procedure](TESTING.md#m10-final-validation) and
+     [R18 reader expectations](TESTING.md#r18-reader-exit-status).
+  3. With one and four workers, compare full ARC and LAMMPS hydrogen-bond
+     outputs against the appropriate [angle references](TESTING.md#r14-periodic-hydrogen-bond-angles).
+     Check bond identities, multiplicities, lengths, angles and lifetimes.
+     Verify frame snapshots and failure handling.
+  4. Check FreeVolume radius mapping, probe limits, both cell stopping rules
+     and opt-in pocket JSON. Use [seeded replay](TESTING.md#fv03-deterministic-freevolume-replay)
+     for numerical comparisons. Time both calculations separately with
+     regular builds and record worker counts, variability and exclusions.
+  5. Record results, reference revisions, logs, failures and skips in
+     TESTING.md and refresh the handoff. Investigate unexplained differences
+     before tagging. Revalidate any fixes on the revised candidate.
+  6. Present the results and exact tested commit for separate tag approval.
+     Once approved, create the GPG-signed annotated `post-roadmap-baseline`
+     tag locally. Verify its signature and confirm it points to that commit.
+
+Publication, branch deletion and build cleanup are outside M11.
 
 ## Decisions and deferred work
 

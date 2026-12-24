@@ -30,7 +30,9 @@ class lzma_input_filter : public boost::iostreams::input_filter {
 		// lzma_ret retcode;
 		size_t out_size;
 		size_t out_curr;
-		bool lzma_done;
+		bool lzma_done; // No more compressed input.
+		bool failed = false;
+		bool streamEnd = false; // Decoder verified the complete stream.
 
 
 		template<typename Source> bool getraw(Source &src)
@@ -65,136 +67,27 @@ class lzma_input_filter : public boost::iostreams::input_filter {
 		}
 		template<typename Source> bool decompress(Source &src)
 		{
-			lzma_action action = LZMA_RUN;
-
-			getraw(src);
-
-			if ( lzma_done ) { action = LZMA_FINISH; }
-
-			// std::cout << "strm.avail_in : " << strm.avail_in  <<  inbuf[0] << "\n";
-			// std::cout << "strm.avail_out: " << strm.avail_out << outbuf[0] << "\n";
-
-			lzma_ret retcode = lzma_code(&strm, action);
-
-			// std::cout << "strm.avail_in : " << strm.avail_in  <<  inbuf[0] << "\n";
-			// std::cout << "strm.avail_out: " << strm.avail_out << outbuf[0] << "\n";
-
-			if ( strm.avail_in == 0 && strm.avail_out == sizeof(outbuf) )
-				return false;
-
-			if (strm.avail_out < sizeof(outbuf) || retcode == LZMA_STREAM_END) {
-			// if ( strm.avail_out < sizeof(outbuf) ) {
-				out_curr = 0;
+			// Exhausting input is not enough. LZMA_FINISH must reach
+			// STREAM_END, even when the last call produces no output.
+			while (!streamEnd && !failed) {
+				getraw(src);
+				const auto result = lzma_code(&strm, lzma_done ? LZMA_FINISH : LZMA_RUN);
+				if (result != LZMA_OK && result != LZMA_STREAM_END) {
+					failed = true;
+					std::cerr << "Decoder error: XZ error code " << result << "\n";
+					return false;
+				}
+				streamEnd = result == LZMA_STREAM_END;
 				out_size = sizeof(outbuf) - strm.avail_out;
-
-				// FILE *outfile = fopen("asd.out","w");
-				// fwrite(outbuf, 1, out_size, outfile);
-				// fclose(outfile);
-
-				// std::string aa((char *)outbuf, out_size);
-				// std::cout << ">" << aa << "]\n";
-				// exit(1);
-
-				return true;
-			}
-
-			std::cout << "done? " << lzma_done;
-			if (retcode == LZMA_OK) {
-			std::cout << "Why am I here?\n"; }
-			//     size_t write_size = sizeof(outbuf) - strm->avail_out;
-
-			//     if (fwrite(outbuf, 1, write_size, outfile)
-			//             != write_size) {
-			//         fprintf(stderr, "Write error: %s\n",
-			//                 strerror(errno));
-			//         return false;
-			//     }
-
-			//     strm->next_out = outbuf;
-			//     strm->avail_out = sizeof(outbuf);
-
-			if (retcode != LZMA_OK) {
-				// Once everything has been decoded successfully, the
-				// return value of lzma_code() will be LZMA_STREAM_END.
-				//
-				// It is important to check for LZMA_STREAM_END. Do not
-				// assume that getting ret != LZMA_OK would mean that
-				// everything has gone well or that when you aren't
-				// getting more output it must have successfully
-				// decoded everything.
-				if (retcode == LZMA_STREAM_END)
-				{
+				if (out_size)
 					return true;
-				}
-				// It's not LZMA_OK nor LZMA_STREAM_END,
-				// so it must be an error code. See lzma/base.h
-				// (src/liblzma/api/lzma/base.h in the source package
-				// or e.g. /usr/include/lzma/base.h depending on the
-				// install prefix) for the list and documentation of
-				// possible values. Many values listen in lzma_ret
-				// enumeration aren't possible in this example, but
-				// can be made possible by enabling memory usage limit
-				// or adding flags to the decoder initialization.
-				const char *msg;
-				switch (retcode) {
-					case LZMA_MEM_ERROR:
-						msg = "Memory allocation failed";
-						break;
-
-					case LZMA_FORMAT_ERROR:
-						// .xz magic bytes weren't found.
-						msg = "The input is not in the .xz format";
-						break;
-
-					case LZMA_OPTIONS_ERROR:
-						// For example, the headers specify a filter
-						// that isn't supported by this liblzma
-						// version (or it hasn't been enabled when
-						// building liblzma, but no-one sane does
-						// that unless building liblzma for an
-						// embedded system). Upgrading to a newer
-						// liblzma might help.
-						//
-						// Note that it is unlikely that the file has
-						// accidentally became corrupt if you get this
-						// error. The integrity of the .xz headers is
-						// always verified with a CRC32, so
-						// unintentionally corrupt files can be
-						// distinguished from unsupported files.
-						msg = "Unsupported compression options";
-						break;
-
-					case LZMA_DATA_ERROR:
-						msg = "Compressed file is corrupt";
-						break;
-
-					case LZMA_BUF_ERROR:
-						// Typically this error means that a valid
-						// file has got truncated, but it might also
-						// be a damaged part in the file that makes
-						// the decoder think the file is truncated.
-						// If you prefer, you can use the same error
-						// message for this as for LZMA_DATA_ERROR.
-						msg = "Compressed file is truncated or "
-							"otherwise corrupt";
-						break;
-
-					default:
-						// This is most likely LZMA_PROG_ERROR.
-						msg = "Unknown error, possibly a bug";
-						break;
-				}
-
-				fprintf(stderr, "Decoder error: "
-				        "%s (error code %u)\n",
-				        msg, retcode);
-				return false;
 			}
-
-			return true;
+			return false;
 		}
 
 	public:
+		bool complete() const { return streamEnd; }
+
 		/**
 		 * input_filter for boost iostream
 		 */
@@ -255,13 +148,12 @@ class lzma_input_filter : public boost::iostreams::input_filter {
 		{
 			if ( out_curr == out_size )
 			{
+				out_curr = out_size = 0;
 				strm.next_out = outbuf;
 				strm.avail_out = sizeof(outbuf);
 
 				if ( !decompress(src) )
 					return EOF;
-
-				out_curr = 0;
 			}
 
 			return outbuf[out_curr++];

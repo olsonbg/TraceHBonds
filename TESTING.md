@@ -3002,3 +3002,62 @@ recomputed lifetime rows with tests/check_lifetimes.py (use --periodic
 for TraceHBonds). Archive, CLI, LAMMPS snapshot, ID and radius checks
 passed. See build/r16-work for audit/results.tsv, traced/results.tsv,
 periodic.log, raw.log and checks.log. Existing build warnings remain.
+
+## R17 reader errors
+
+ReadLAMMPSFrame now distinguishes a complete frame, EOF between frames
+and failure. ReadLAMMPSPositions appends history from the validated
+topology-ordered snapshot when needed. Reject malformed or missing
+headers, invalid bounds, count mismatches, unknown or repeated IDs and
+incomplete coordinates before committing a frame. Keep extra atom columns
+after the supported coordinate fields. The supported dump format requires
+the four headers in order. Arbitrary extra header sections are not parsed.
+
+Both readers reject empty trajectories. ReadCar also checks for an
+unfinished frame header at EOF. completeTrajectoryStream checks stream
+state and requires the XZ filter to reach LZMA_STREAM_END. An incomplete
+compressed trailer can be detected after complete frames have run.
+doArcFile warns about partial free-volume results after the queue drains.
+This change does not validate topology file contents or change the CLI
+dispatch policy. In particular the no-bonds message can still be misleading.
+
+Use a fresh Linux Release build in B, a new output directory R and the
+[R15 procedure](#r15-lammps-snapshot-indexing) to build lammps_snapshot
+and generate the ids fixture. Disable core dumps for malformed inputs.
+
+```bash
+ulimit -c 0
+python3 -B tests/check_reader_errors.py "$B" "$R/ids" "$R/errors-all"
+python3 -B tests/audit_reader_status.py "$B" "$R/ids" "$R/audit"
+python3 -B tests/audit_lammps_indexing.py "$B" "$R/lammps_snapshot" "$R/index"
+```
+
+The 160 new checks passed at one and four workers. They cover empty
+inputs, malformed first and later headers, final rows without a newline,
+valid and truncated gzip, bzip2 and XZ dumps, and an incomplete XZ ARC.
+The indexing audit passed 36 valid comparisons, 16 queue probes and 64
+malformed CLI checks across temporary and retained modes. The [R16
+checks](#r16-cararc-frame-validation), both snapshot tests, archive, CLI,
+ID, atom radius and probe sampling regressions passed.
+
+All 86 R13 cases agreed on Release and diagnostic builds. All 18 controls
+succeeded. All 68 invalid cases reached the coordinator as failures with
+no partial bond lists, stalls or aborts. All 12 invalid FreeVolume runs
+exited 1, including four bad timesteps previously treated as EOF. All 56
+invalid hydrogen-bond runs still exited 0. The traces showed exactly one
+job drained for a bad second frame and none for a bad first frame.
+
+TraceHBonds matched the R14 one-worker D4out reference at one and four
+workers across all 1,007 files (665,235 bonds). All 500 lifetime rows
+also matched independent recomputation in each run. See periodic.log.
+BigTest matched the R14 retained references at both worker counts and in
+both memory modes (4,793 TraceHBonds and 4,539 legacy bonds). Seeded PIB
+matched R15 for all 501 frames at both worker counts with a 10,000-sample
+cap. These capped results check reproducibility only.
+
+An initial XZ filter edit crashed twice on repeated reads after truncated
+input. Resetting both output indices and stopping on decoder error fixed
+the issue. All three controls and nine truncation retries passed. Local
+evidence and earlier failures are under build/r17-work, including retry,
+audit/results.tsv, traced/results.tsv, checks.log, big.log and pib1/pib4.
+Existing compiler warnings remain.

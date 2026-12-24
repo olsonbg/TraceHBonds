@@ -101,30 +101,6 @@ struct MoleculeDefs
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                        std::vector<struct MoleculeDefs *> *moldefs);
 
-// All snapshots use topology order, either copied from history or filled directly.
-enum class FrameStorage { History, TopologyOrder };
-
-/**
- * \brief Read atom coordinates from a frame of a LAMMPS trajectory file.
- */
-bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                                const LammpsAtomIndex &index,
-                                std::vector<Point> *Coordinates,
-                                FrameStorage storage,
-                                class Point CellDimensions,
-                                class Point Offset,
-                                unsigned int N,
-                                unsigned int *lineno);
-
-/**
- * \brief Read the next frame from the LAMMPS trajectory file.
- */
-bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                          const LammpsAtomIndex &index,
-                          struct PBC *Cell,
-                          std::vector<Point> *Coordinates,
-                          FrameStorage storage);
-
 /**
  * \brief Read all coordinates and Cell sizes from the LAMMPS trajectory file.
  */

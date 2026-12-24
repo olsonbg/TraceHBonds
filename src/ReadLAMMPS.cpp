@@ -1,5 +1,8 @@
 #include "FreeVolumeProfile.h"
 #include <vector>
+#include <cmath>
+#include <sstream>
+#include <limits>
 #include <time.h>
 #include "MessageDefines.h"
 #include "deleteVectorPointers.h"
@@ -440,220 +443,109 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
 static thread_local fvprofile::Clock::duration lookupTime, storeTime;
 #endif
 
-bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                                const LammpsAtomIndex &index,
-                                std::vector<Point> *Coordinates,
-                                FrameStorage storage,
-                                class Point CellDimensions,
-                                class Point Offset,
-                                unsigned int N,
-                                unsigned int *lineno) {
+namespace {
+enum class FrameResult { Frame, End, Error };
 
-	char line[GETLINE_BUF+1];
-	unsigned int n;
-	unsigned int ID;
-	double x, y, z;
-	Point theOffset = Offset;
-
-	bool isScaled = false;
-
-	// If CellDimensions is not all zeros, then we must be reading a file
-	// with scaled coordinates. Also, use a 0,0,0 offset when reading
-	// scaled coordinates.
-	if ( (CellDimensions.x() != 0.0) &&
-	     (CellDimensions.y() != 0.0) &&
-	     (CellDimensions.z() != 0.0) )
-	{
-		isScaled = true;
-		theOffset = Point(0,0,0);
-	}
-
-	const bool direct = storage == FrameStorage::TopologyOrder;
-	if (direct && N != Coordinates->size()) {
-		std::cerr << "LAMMPS frame atom count does not match topology\n";
-		return false;
-	}
-	// With N distinct known IDs every slot is written exactly once.
-	std::vector<unsigned char> seen(direct ? N : 0);
-	for (unsigned int i=0; i < N && (direct || !in->eof()); ++i)
-	{
-		in->getline(line,GETLINE_BUF);
-		if (direct && !*in) {
-			std::cerr << "Incomplete LAMMPS coordinate row for atom " << i + 1 << "\n";
+// The frame stays private until all topology slots have been filled once.
+FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const LammpsAtomIndex &index,
+                            std::vector<Point> &coordinates, Point &box,
+                            const char *path, unsigned int frame)
+{
+	std::string line;
+	unsigned int lineno = 0;
+	auto error = [&](const std::string &reason) {
+		std::cerr << "Error reading " << path << ", frame " << frame
+		          << ", frame line " << lineno << ": " << reason << "\n";
+		return FrameResult::Error;
+	};
+	auto next = [&]() {
+		++lineno;
+		if (!std::getline(in, line))
 			return false;
+		line.erase(line.find_last_not_of(" \t\r") + 1);
+		return true;
+	};
+	do {
+		if (!next()) {
+			if (!completeTrajectoryStream(in))
+				return error("input stream failure or incomplete compressed data");
+			if (frame == 1)
+				return error("empty LAMMPS trajectory");
+			return FrameResult::End;
 		}
-		(*lineno)++;
+	} while (line.empty());
 
-		n = sscanf(line, "%u %*u %lf %lf %lf", &ID, &x, &y, &z);
-		if (n != 4)
-		{
-			std::cerr << "Error on line " << *lineno << ". Expected at least 5 numbers.\n";
-			return(false);
-		}
+	auto integer = [&](long long &value) {
+		std::istringstream input(line);
+		char extra;
+		return (input >> value) && !(input >> extra);
+	};
+	long long timestep, count;
+	if (line != "ITEM: TIMESTEP" || !next() || !integer(timestep))
+		return error("expected ITEM: TIMESTEP and an integer");
+	if (!next() || line != "ITEM: NUMBER OF ATOMS" || !next() || !integer(count))
+		return error("expected ITEM: NUMBER OF ATOMS and an integer");
+	if (count <= 0 || static_cast<unsigned long long>(count) != coordinates.size())
+		return error("LAMMPS frame atom count does not match topology");
 
-		// Convert to real coordinate by multiplying by the cell dimensions.
-		if ( isScaled ) {
-			x = x*CellDimensions.x();
-			y = y*CellDimensions.y();
-			z = z*CellDimensions.z();
-		}
+	auto header = [&](const std::string &prefix) {
+		return line == prefix || line.compare(0, prefix.size() + 1, prefix + " ") == 0;
+	};
+	if (!next() || !header("ITEM: BOX BOUNDS"))
+		return error("expected ITEM: BOX BOUNDS");
+	double lo[3], hi[3];
+	for (int axis = 0; axis < 3; ++axis) {
+		if (!next() || sscanf(line.c_str(), "%lf %lf", &lo[axis], &hi[axis]) != 2 ||
+		    !std::isfinite(hi[axis] - lo[axis]) || hi[axis] <= lo[axis])
+			return error("invalid LAMMPS box bounds");
+	}
+	const Point offset(lo[0], lo[1], lo[2]);
+	box = Point(hi[0], hi[1], hi[2]) - offset;
+	if (!next())
+		return error("missing ITEM: ATOMS");
+	const bool scaled = header("ITEM: ATOMS id mol xs ys zs");
+	if (!scaled && !header("ITEM: ATOMS id mol x y z"))
+		return error("expected ITEM: ATOMS id mol x y z or id mol xs ys zs");
+
+	std::vector<unsigned char> seen(coordinates.size());
+	for (size_t i = 0; i < coordinates.size(); ++i) {
+		if (!next())
+			return error("Incomplete LAMMPS coordinate row for atom " + std::to_string(i + 1));
+		unsigned long long id;
+		double x, y, z;
+		int end = 0;
+		if (sscanf(line.c_str(), "%llu %*u %lf %lf %lf%n", &id, &x, &y, &z, &end) != 4 ||
+		    (line[end] && line[end] != ' ' && line[end] != '\t') ||
+		    id > std::numeric_limits<unsigned int>::max())
+			return error("invalid LAMMPS coordinate row");
+		Point position = scaled ? Point(x*box.x(), y*box.y(), z*box.z())
+		                        : Point(x, y, z) - offset;
+		if (!std::isfinite(position.x()) || !std::isfinite(position.y()) ||
+		    !std::isfinite(position.z()))
+			return error("nonfinite LAMMPS coordinate");
 
 #ifdef THB_PROFILE_FREEVOLUME
 		const auto start = fvprofile::Clock::now();
 #endif
-		auto *target = index.find(ID);
-		if (!target) {
-			std::cerr << "Unknown LAMMPS atom ID " << ID << " in trajectory\n";
-			return false;
-		}
+		auto *target = index.find(id);
+		if (!target)
+			return error("Unknown LAMMPS atom ID " + std::to_string(id) + " in trajectory");
 #ifdef THB_PROFILE_FREEVOLUME
 		const auto found = fvprofile::Clock::now();
 		lookupTime += found - start;
 #endif
-		if (direct) {
-			const auto slot = target->snapshotIndex;
-			if (seen[slot]) {
-				std::cerr << "Duplicate LAMMPS atom ID " << ID << " in trajectory\n";
-				return false;
-			}
-			seen[slot] = 1;
-			(*Coordinates)[slot] = Point(x,y,z) - theOffset;
-		} else {
-			target->p.push_back(Point(x,y,z) - theOffset);
-		}
+		const auto slot = target->snapshotIndex;
+		if (seen[slot])
+			return error("Duplicate LAMMPS atom ID " + std::to_string(id) + " in trajectory");
+		seen[slot] = 1;
+		coordinates[slot] = position;
 #ifdef THB_PROFILE_FREEVOLUME
 		storeTime += fvprofile::Clock::now() - found;
 #endif
 	}
-
-	return(true);
+	return FrameResult::Frame;
 }
-bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                          const LammpsAtomIndex &index,
-                          struct PBC *Cell,
-                          std::vector<Point> *Coordinates,
-                          FrameStorage storage) {
-
-	char line[GETLINE_BUF+1];
-	int n; // To check number of assigned values in sscanf
-	double Xmin, Xmax;
-	double Ymin, Ymax;
-	double Zmin, Zmax;
-	class Point PointOffset;
-	unsigned int lineno = 0;
-	unsigned int NumberOfAtoms = 0;
-	unsigned int timestep = 0;
-
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); lineno++;
-	// Make sure line is null terminated.
-	line[GETLINE_BUF]='\0';
-
-
-	while ( ! in->eof() )
-	{
-		if( !strncmp(line, "ITEM: TIMESTEP", 14) ) {
-			in->getline(line,GETLINE_BUF); lineno++;
-			// Make sure line is null terminated.
-			line[GETLINE_BUF]='\0';
-			n = sscanf(line, "%u", &timestep);
-			if (n != 1)
-			{
-				std::cerr << "Error on line " << lineno
-				          << ". Expected 1 number.";
-				return(false);
-			}
-		}
-		else if( !strncmp(line, "ITEM: NUMBER OF ATOMS", 21) ) {
-			in->getline(line,GETLINE_BUF); lineno++;
-			// Make sure line is null terminated.
-			line[GETLINE_BUF]='\0';
-			n = sscanf(line, "%u", &NumberOfAtoms);
-			if (n != 1)
-			{
-				std::cerr << "Error on line " << lineno
-				          << ". Expected 1 number.";
-				return(false);
-			}
-		}
-		else if( !strncmp(line, "ITEM: BOX BOUNDS", 16) ) {
-			in->getline(line,GETLINE_BUF); lineno++;
-			// Make sure line is null terminated.
-			line[GETLINE_BUF]='\0';
-			n = sscanf(line, "%lf %lf", &Xmin, &Xmax);
-			if (n != 2)
-			{
-				std::cerr << "Error on line " << lineno
-				          << ". Expected 2 numbers.";
-				return(false);
-			}
-
-			in->getline(line,GETLINE_BUF); lineno++;
-			// Make sure line is null terminated.
-			line[GETLINE_BUF]='\0';
-			n = sscanf(line, "%lf %lf", &Ymin, &Ymax);
-			if (n != 2)
-			{
-				std::cerr << "Error on line " << lineno
-				          << ". Expected 2 numbers.";
-				return(false);
-			}
-
-			in->getline(line,GETLINE_BUF); lineno++;
-			// Make sure line is null terminated.
-			line[GETLINE_BUF]='\0';
-			n = sscanf(line, "%lf %lf", &Zmin, &Zmax);
-			if (n != 2)
-			{
-				std::cerr << "Error on line " << lineno
-				          << ". Expected 2 numbers.\n";
-				return(false);
-			}
-
-			// This will be subtracted from all coordinates.
-			PointOffset = Point(Xmin, Ymin, Zmin);
-
-			// Shift PBC box to start at origin.
-			Cell->p.push_back(Point(Xmax,Ymax,Zmax) - PointOffset);
-			Cell->angles.push_back(Point(90.0, 90.0, 90.0));
-			Cell->frames++;
-
-		} else if (!strncmp(line, "ITEM: ATOMS", 11)) {
-
-			if (!strncmp(line, "ITEM: ATOMS id mol x y z", 24)) {
-				return(ReadLAMMPSFrameCoordinates(in,
-				                                  index,
-				                                  Coordinates,
-				                                  storage,
-				                                  Point(0,0,0),
-				                                  PointOffset,
-				                                  NumberOfAtoms,
-				                                  &lineno));
-			} else if (!strncmp(line, "ITEM: ATOMS id mol xs ys zs", 27)) {
-				return(ReadLAMMPSFrameCoordinates(in,
-				                                  index,
-				                                  Coordinates,
-				                                  storage,
-				                                  Cell->p.back(),
-				                                  PointOffset,
-				                                  NumberOfAtoms,
-				                                  &lineno));
-			} else {
-				std::cerr << "Error on line " << lineno
-				          << ". Expected to start with either 'ITEM: ATOMS id mol x y z', or 'ITEM:ATOMS id mol xs ys zs'.\n";
-				return(false);
-			}
-		}
-
-		in->getline(line,GETLINE_BUF); lineno++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
-	}
-
-	// Nothing left to read in this file, so signal done with a return false.
-	return(false);
 }
-
 
 bool ReadLAMMPSConnections( char *fileData,
                             char *fileMols,
@@ -746,8 +638,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 	// Temporary hydrogen-bond jobs and dedicated FreeVolume need no history.
 	// Resolve external IDs to stable topology slots before publishing each frame.
 	const bool dedicatedVolume = (flags & Flags::FREEVOLUME) && volume.maxSamples;
-	const bool direct = SaveMemory || dedicatedVolume;
-	const auto storage = direct ? FrameStorage::TopologyOrder : FrameStorage::History;
+	const bool retain = !SaveMemory && !dedicatedVolume;
 	for (unsigned int i = 0; i < atom->size(); ++i)
 		atom->at(i)->snapshotIndex = i;
 
@@ -761,10 +652,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 #ifdef THB_PROFILE_FREEVOLUME
 		const auto allocation = fvprofile::Clock::now();
 #endif
-		if (direct)
-			wd.coordinates->resize(atom->size());
-		else
-			wd.coordinates->reserve(atom->size());
+		wd.coordinates->resize(atom->size());
 		wd.saveMemory = SaveMemory;
 		wd.jobtype = (flags & Flags::FREEVOLUME) ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
 
@@ -772,29 +660,25 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		lookupTime = storeTime = fvprofile::Clock::duration::zero();
 		const auto start = fvprofile::Clock::now();
 #endif
-		const auto queued = Cell->frames;
-		if (!ReadLAMMPSFrame(&inTrj, index, Cell, wd.coordinates, storage)) {
+		Point box;
+		const auto result = ReadLAMMPSFrame(inTrj, index, *wd.coordinates, box,
+		                                    fileTrj, Cell->frames + 1);
+		if (result != FrameResult::Frame) {
 			delete wd.coordinates;
-			// A rejected ID follows the box header. Only count jobs actually
-			// published, so collection can drain earlier frames and finish.
-			if (Cell->frames != queued) {
-				Cell->frames = queued;
-				Cell->p.resize(queued);
-				Cell->angles.resize(queued);
+			if (result == FrameResult::Error)
 				return false;
-			}
 			break;
 		}
 
 #ifdef THB_PROFILE_FREEVOLUME
 		const auto loaded = fvprofile::Clock::now();
 #endif
-		// Only the reader may access growing history. The frame reader
-		// has already resolved dump IDs, so copy in topology order.
-		if (storage == FrameStorage::History) {
+		if (retain)
 			for (auto *a : *atom)
-				wd.coordinates->push_back(a->p.at(Cell->frames - 1));
-		}
+				a->p.push_back((*wd.coordinates)[a->snapshotIndex]);
+		Cell->p.push_back(box);
+		Cell->angles.emplace_back(90.0, 90.0, 90.0);
+		++Cell->frames;
 
 #ifdef THB_PROFILE_FREEVOLUME
 		if (dedicatedVolume)

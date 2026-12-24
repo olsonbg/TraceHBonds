@@ -342,6 +342,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 - [x] R16 — [Validate CAR/ARC frames before publication](TESTING.md#r16-cararc-frame-validation).
   Drain earlier jobs and suppress incomplete output in both hydrogen-bond
   tools. Preserve the CLI status policy and asynchronous processing.
+- [x] R17 — [Propagate trajectory reader errors](TESTING.md#r17-reader-errors).
+  Distinguish complete LAMMPS frames, clean EOF and errors. Reject empty
+  inputs, check compressed streams and flag partial free-volume results.
 
 ## Decisions and deferred work
 

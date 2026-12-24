@@ -103,6 +103,9 @@ static int inspect(const char *path, bool temporary, int count, char **ids, unsi
     if (ok != (frames == 2) || cell.frames != frames ||
         cell.p.size() != frames || cell.angles.size() != frames)
         return 1;
+    for (auto *atom : atoms)
+        if (atom->p.size() != (temporary ? 0u : frames))
+            return 1;
     // With no workers, the marker must immediately follow all complete jobs.
     worker_data_s marker{};
     marker.jobtype = THREAD_JOB_EXIT;
@@ -113,8 +116,6 @@ static int inspect(const char *path, bool temporary, int count, char **ids, unsi
             job.saveMemory != temporary || job.coordinates->size() != atoms.size())
             return 1;
         for (auto *atom : atoms) {
-            if (atom->p.size() != (temporary ? 0u : cell.frames))
-                return 1;
             const auto slot = atom->snapshotIndex;
             std::cout << f << ' ' << atom->ID << ' ' << slot << ' ';
             if (slot < job.coordinates->size())
@@ -131,8 +132,8 @@ static int inspect(const char *path, bool temporary, int count, char **ids, unsi
 
 int main(int argc, char **argv)
 {
-    if (argc >= 5 && std::string(argv[1]) == "reject")
-        return inspect(argv[3], true, argc - 4, argv + 4, std::stoul(argv[2]));
+    if (argc >= 5 && (std::string(argv[1]) == "reject" || std::string(argv[1]) == "reject-retained"))
+        return inspect(argv[3], std::string(argv[1]) == "reject", argc - 4, argv + 4, std::stoul(argv[2]));
     if (argc >= 4 && (std::string(argv[1]) == "temporary" || std::string(argv[1]) == "retained"))
         return inspect(argv[2], std::string(argv[1]) == "temporary", argc - 3, argv + 3);
     if (argc != 2 || !check(argv[1], true, true) || !check(argv[1], true, false) ||

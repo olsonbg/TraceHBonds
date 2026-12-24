@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R13 at f05c546.
-R16 is on `fix/r16-arc-frames` pending local merge approval.
+Local `master` includes R16 at a2c2824.
+R17 is on `fix/r17-reader-errors` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R16 into local master.
-Next consider [distinguishing input errors from EOF](TESTING.md#proposed-reader-contract)
-in LAMMPS and handling empty trajectories. Decide CLI status changes separately.
+**Next action** — Obtain approval to merge R17 into local master.
+Next consider [dedicated CLI status](TESTING.md#proposed-reader-contract).
+Preserve successful zero-bond runs. Decide legacy status separately.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +37,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R17** — [Reader errors](TESTING.md#r17-reader-errors) passed 160 new
+checks and the R13 matrix. All invalid FreeVolume runs failed as intended.
+Both hydrogen-bond CLIs still exit zero on reader errors. D4out, BigTest
+and seeded PIB matched references. See build/r17-work for evidence,
+including two early XZ crashes fixed before final validation.
 
 **R16** — [CAR/ARC validation](TESTING.md#r16-cararc-frame-validation)
 passed 160 malformed cases and both snapshot checks. All 86 reader cases

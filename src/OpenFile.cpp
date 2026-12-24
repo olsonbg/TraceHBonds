@@ -51,3 +51,14 @@ bool openfile( const char *filename,
 	in->push(*ifp);
 	return(true);
 }
+
+bool completeTrajectoryStream(boost::iostreams::filtering_istream &in)
+{
+	if (in.bad() || !in.eof())
+		return false;
+#ifdef USE_LZMA
+	if (auto *xz = in.component<lzma_input_filter>(0))
+		return xz->complete();
+#endif
+	return true;
+}

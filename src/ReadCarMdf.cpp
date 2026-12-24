@@ -364,12 +364,12 @@ namespace {
 enum class CarResult { Frame, End, Error };
 
 // Parse into private storage. A box header alone does not promise a worker job.
-CarResult ReadCar(std::istream &in, size_t expected, std::vector<Point> &coordinates,
+CarResult ReadCar(boost::iostreams::filtering_istream &in, size_t expected, std::vector<Point> &coordinates,
                   Point &box, Point &angles, const char *filename, unsigned int frame)
 {
 	std::string line;
 	unsigned int lineno = 0;
-	bool haveBox = false, previousEnd = false;
+	bool started = false, haveBox = false, previousEnd = false;
 	auto error = [&](const char *reason) {
 		std::cerr << "Error reading " << filename << ", frame " << frame
 		          << ", frame line " << lineno << ": " << reason << "\n";
@@ -393,9 +393,13 @@ CarResult ReadCar(std::istream &in, size_t expected, std::vector<Point> &coordin
 			continue;
 		}
 		previousEnd = false;
-		if (line[0] == '!' || line.find("Materials Studio Generated CAR File") == 0 ||
+		if (line.find("!DATE") == 0 || line.find("Materials Studio Generated CAR File") == 0 ||
 		    line.find("Configurations") == 0 || line.find("PBC=ON") == 0 ||
-		    line.find("PBC=OFF") == 0)
+		    line.find("PBC=OFF") == 0) {
+			started = true;
+			continue;
+		}
+		if (line[0] == '!')
 			continue;
 
 		double x, y, z;
@@ -424,10 +428,14 @@ CarResult ReadCar(std::istream &in, size_t expected, std::vector<Point> &coordin
 			return error("invalid atom coordinates");
 		coordinates.emplace_back(x, y, z);
 	}
-	if (in.bad() || !in.eof())
-		return error("input stream failure");
+	if (!completeTrajectoryStream(in))
+		return error("input stream failure or incomplete compressed data");
 	if (haveBox)
 		return error("missing double end at EOF");
+	if (started)
+		return error("missing periodic box at EOF");
+	if (frame == 1)
+		return error("empty CAR/ARC trajectory");
 	return CarResult::End;
 }
 }

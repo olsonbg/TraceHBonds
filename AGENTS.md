@@ -32,6 +32,10 @@ untracked user work. Check outstanding approvals before acting.
   Reuse LammpsAtomIndex for direct and retained rows, including shuffled
   dumps. Keep the index alive through reader completion and run
   the [ID checks](TESTING.md#fv11-lammps-atom-lookup) when changing lookup.
+  Validate a complete topology-ordered snapshot before updating history
+  or cell metadata. Distinguish a frame, clean EOF and failure. Check
+  compressed stream completion and reject empty trajectories. Run the
+  [reader checks](TESTING.md#r17-reader-errors) for trajectory changes.
   Only the reader accesses growing history.
   Release snapshots in collectFrames and use history after both barriers.
 - For CAR/ARC, validate the box, exact MDF atom count and double end

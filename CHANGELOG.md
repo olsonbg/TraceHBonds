@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [R17](TESTING.md#r17-reader-errors) rejects empty trajectories,
+  malformed LAMMPS frames and incomplete compressed streams. Retained
+  LAMMPS jobs now validate each atom ID before updating history.
+  FreeVolume reports failure and warns about partial results when prior
+  frames completed. The hydrogen-bond CLI exit policy remains unchanged.
+
 - [R16](TESTING.md#r16-cararc-frame-validation) fixes hangs and aborts
   caused by incomplete CAR/ARC frames in both hydrogen-bond tools.
   The tools drain earlier jobs and suppress partial bond tables on reader

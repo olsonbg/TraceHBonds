@@ -53,7 +53,7 @@ def run(folder, binary, workers, mode, diagnostic=None):
     (out / "stdout").write_text(result.stdout)
     (out / "stderr").write_text(result.stderr)
     if diagnostic:
-        # R13 will investigate CLI status. Reject crashes and partial output.
+        # R17 preserves hydrogen-bond CLI status. Reject crashes and partial output.
         if (result.returncode not in (0, 1) or diagnostic not in result.stderr
                 or any(out.glob("hb*.dat"))):
             sys.exit(f"Unexpected reader failure behavior in {out}")
@@ -114,12 +114,14 @@ for error, (bad, diagnostic) in errors.items():
         folder = work / f"{error}-{complete}"
         fixture(folder, ids, order)
         (folder / "dump").write_text(first * complete + bad)
-        result = subprocess.run([probe, "reject", str(complete), folder / "dump",
-                                 *map(str, reversed(ids))], capture_output=True, text=True, timeout=15)
-        (folder / "probe.log").write_text(result.stdout + result.stderr)
-        if result.returncode or diagnostic not in result.stderr:
-            sys.exit(f"Failed queue or frame metadata check in {folder}")
-        for binary in ("TraceHBonds", "TraceHBondsLegacy"):
-            for workers in (1, 4):
-                run(folder, binary, workers, "temporary", diagnostic)
+        for mode in ("temporary", "retained"):
+            command = "reject" if mode == "temporary" else "reject-retained"
+            result = subprocess.run([probe, command, str(complete), folder / "dump",
+                                     *map(str, reversed(ids))], capture_output=True, text=True, timeout=15)
+            (folder / f"probe-{mode}.log").write_text(result.stdout + result.stderr)
+            if result.returncode or diagnostic not in result.stderr:
+                sys.exit(f"Failed {mode} queue or frame metadata check in {folder}")
+            for binary in ("TraceHBonds", "TraceHBondsLegacy"):
+                for workers in (1, 4):
+                    run(folder, binary, workers, mode, diagnostic)
 print("Malformed first and second frames rejected without publishing incomplete jobs")

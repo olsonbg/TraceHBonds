@@ -388,6 +388,9 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 #endif
 	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume);
 	const bool readerOK = collectFrames(hb);
+	if (!readerOK && (flags & Flags::FREEVOLUME) && Cell->frames)
+		std::cerr << "Trajectory read failed. Free-volume results are partial ("
+		          << Cell->frames << " completed frames).\n";
 #ifdef THB_PROFILE_FREEVOLUME
 	if ((flags & Flags::FREEVOLUME) && volume.maxSamples)
 		std::fprintf(stderr, "\nFV_POOL workers=%u topology_s=%.9f window_s=%.9f\n",

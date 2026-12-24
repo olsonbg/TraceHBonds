@@ -97,13 +97,17 @@ to the wrong atoms or abort, even with sorted one-based IDs. Rerun those
 analyses with a corrected build. Both hydrogen-bond tools now match
 coordinates by atom ID regardless of dump order.
 
-**Check trajectory inputs and diagnostics.** All three tools can return
-success after some reader errors. Check both stdout and stderr, and verify
-that the expected frames were processed. A bond list can omit frames with
-no bonds, so its last row alone cannot establish completeness. Both
-hydrogen-bond tools now [reject incomplete CAR/ARC frames](TESTING.md#r16-cararc-frame-validation)
-and suppress bond tables on reader failure. Their exit status can still
-be zero. See the [reader audit](TESTING.md#r13-reader-status).
+**Check trajectory diagnostics.** Both hydrogen-bond tools suppress bond
+tables on trajectory reader failure, but can still exit zero. Check stdout
+and stderr and verify the expected frame count. A bond list can omit frames
+with no bonds, so its last row alone cannot establish completeness.
+
+The [trajectory readers](TESTING.md#r17-reader-errors) require at least
+one complete frame. For LAMMPS, supply TIMESTEP, NUMBER OF ATOMS, BOX
+BOUNDS and ATOMS in order for every frame. Each topology ID must appear
+exactly once. A malformed later frame can leave free-volume results for
+earlier frames on disk or stdout. FreeVolume returns failure and warns
+that those results are partial.
 
 ## Free volume
 

@@ -1,9 +1,10 @@
 # Executable split roadmap
 
-**Roadmap complete** through [M18](#m18-controlled-publication-and-github-release).
+**Release roadmap complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
+**Next** — [R19](#r19-lammps-data-file-molecule-ids), then [R20](#r20-automatic-molecule-identification-from-bond-connectivity).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -515,20 +516,16 @@ The approved atomic push published master at `ad73fc5` and `v3.0.0`.
 Hosted CI passed at `822b417`. The [source-only release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0)
 was published and [verified](TESTING.md#m18-release-verification).
 
-## Decisions and deferred work
-
-Both dedicated CLIs share input and verbosity options. Reject incompatible
-options with a nonzero exit and direct users to the appropriate executable.
-Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
-a shared implementation change is necessary.
+## Scheduled molecule assignment work
 
 ### R19 LAMMPS data file molecule IDs
 
-- [ ] R19 — Unscheduled. Let TraceHBonds and FreeVolume use the molecule
+- [ ] R19 — Let TraceHBonds and FreeVolume use the molecule
   ID in the second column of the LAMMPS data file's `Atoms # full` section.
   1. Require exactly one of `--use-molecule-ids` and `--molecules FILE` for
      LAMMPS input. Keep the file option for datasets that use residue IDs
-     in that column. Preserve CAR/ARC and TraceHBondsLegacy behavior.
+     in that column. Share the assignment interface with R20.
+     Preserve CAR/ARC and TraceHBondsLegacy behavior.
   2. Build fixed molecule membership before dispatch. Group atoms by ID
      even when rows are shuffled, atom IDs are interleaved or molecule IDs
      have gaps. Preserve the original IDs and reuse existing bond assignment.
@@ -539,7 +536,32 @@ a shared implementation change is necessary.
      workers. Test interleaved membership, sparse IDs, zero, malformed IDs,
      conflicting or missing options and differing trajectory IDs.
 
-### Other unscheduled work and open decisions
+### R20 Automatic molecule identification from bond connectivity
+
+- [ ] R20 — Immediately after R19, add `--molecules-from-bonds` to
+  TraceHBonds and FreeVolume as a third mutually exclusive LAMMPS option.
+  Keep selection explicit and preserve TraceHBondsLegacy behavior.
+  1. Before dispatch, use iterative depth-first search over `thbAtom::ConnectedAtom`
+     to assign one molecule per connected component of the data file's
+     `Bonds` section. Keep membership fixed across frames. Ignore molecule
+     IDs and calculated hydrogen bonds when determining connectivity.
+  2. Number components by increasing minimum atom ID, independent of input
+     order. Give each isolated atom its own molecule. Warn if no bonds exist.
+  3. Test shuffled rows, interleaved IDs, rings, branches, crosslinks,
+     isolated atoms, bondless input and conflicting options. Compare both
+     tools with equivalent explicit assignments at one and four workers.
+  4. Document all three choices in both help screens and the README.
+     Explain that crosslinks join components and changing connectivity
+     during the trajectory is unsupported.
+
+## Decisions and deferred work
+
+Both dedicated CLIs share input and verbosity options. Reject incompatible
+options with a nonzero exit and direct users to the appropriate executable.
+Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
+a shared implementation change is necessary.
+
+Unscheduled work and open decisions include the following.
 
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.
 - Verify Windows builds, serial fallback and visual rendering.

@@ -12,7 +12,7 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Roadmap complete.** [M18 verification](TESTING.md#m18-release-verification)
+**Release roadmap complete.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
 after the manual dependency fix. No publication steps remain.
 
@@ -20,8 +20,10 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- [R19](TASKS.md#r19-lammps-data-file-molecule-ids) is unscheduled.
-  TraceHBonds and FreeVolume would accept `--use-molecule-ids` to read
+- **Next** — [R19](TASKS.md#r19-lammps-data-file-molecule-ids), then
+  [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity).
+  R20 adds `--molecules-from-bonds` for fixed membership by connectivity.
+  In R19, TraceHBonds and FreeVolume would accept `--use-molecule-ids` to read
   fixed membership from the LAMMPS data file. Handling ID zero remains open.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still

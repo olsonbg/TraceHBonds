@@ -161,6 +161,8 @@ struct worker_data_s
 	 */
 	//**@{*/
 	const char *filename;
+	const LammpsAtomIndex *lammpsIndex = nullptr;
+	bool readerOK = true;
 	std::vector<struct thbAtom *> *atom;
 	struct PBC *Cell;
 	std::vector<Point> *coordinates;

@@ -281,9 +281,10 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   worker idle time. Record elapsed time, throughput and peak memory for
   a repeatable baseline with profiling disabled. See the
   [FV10 results](TESTING.md#fv10-results) for the eight-frame PIB measurements.
-- [ ] FV11 — Replace repeated linear LAMMPS atom searches with an ID lookup
+- [x] FV11 — Replace repeated linear LAMMPS atom searches with an ID lookup
   built once per topology. Measure reader throughput. Test sparse IDs and
   shuffled rows with both calculations using the [R04 checks](TESTING.md#r04-lammps-frame-snapshots).
+  See [FV11 results](TESTING.md#fv11-results) for timing and memory.
 - [ ] FV12 — Avoid retaining coordinate history in dedicated FreeVolume.
   Fill private snapshots directly in topology order using the FV11 lookup.
   Verify cutoff alignment, snapshot lifetime and peak memory on a long

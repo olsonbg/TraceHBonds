@@ -25,7 +25,10 @@ untracked user work. Check outstanding approvals before acting.
   distinct from chain analysis. Both calculations use retained coordinates.
   CAR/ARC and LAMMPS workers use private frame snapshots. Set snapshotIndex
   before queuing jobs. Retained LAMMPS snapshots follow topology order,
-  even for shuffled dump rows. Only the reader accesses growing history.
+  even for shuffled dump rows. Reuse the topology's LammpsAtomIndex for
+  retained rows. Keep the index alive through reader completion and run
+  the [ID checks](TESTING.md#fv11-lammps-atom-lookup) when changing lookup.
+  Only the reader accesses growing history.
   Release snapshots in collectFrames and use history after both barriers.
 - Queue frames as they load so analysis overlaps trajectory I/O. Workers
   may finish out of order. Use chronological frame IDs for lifetime analysis.

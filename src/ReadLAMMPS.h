@@ -21,6 +21,7 @@
 #ifndef _ReadLAMMPS_h
 #define _ReadLAMMPS_h
 #include <vector>
+#include <unordered_map>
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/iostreams/device/file.hpp>
 #include <boost/iostreams/copy.hpp>
@@ -31,6 +32,16 @@
 #ifdef USE_LZMA
 #include "lzma.h"
 #endif
+
+// Borrow atoms from the topology. IDs need not be dense or in dump order.
+class LammpsAtomIndex
+{
+	std::unordered_map<unsigned int, thbAtom *> byID;
+public:
+	LammpsAtomIndex() = default;
+	explicit LammpsAtomIndex(const std::vector<thbAtom *> &atoms);
+	thbAtom *find(unsigned int id) const;
+};
 
 /**
  * \brief Atom types read from LAMMPS data file
@@ -94,7 +105,7 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
  * \brief Read atom coordinates from a frame of a LAMMPS trajectory file.
  */
 bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                                std::vector<struct thbAtom   *> *atom,
+                                const LammpsAtomIndex &index,
                                 std::vector<Point> *Coordinates,
                                 bool SaveMemory,
                                 class Point CellDimensions,
@@ -106,7 +117,7 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
  * \brief Read the next frame from the LAMMPS trajectory file.
  */
 bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                          std::vector<struct thbAtom   *> *atom,
+                          const LammpsAtomIndex &index,
                           struct PBC *Cell,
                           std::vector<Point> *Coordinates,
                           bool SaveMemory);
@@ -116,6 +127,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
  */
 bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *atom,
+                         const LammpsAtomIndex &index,
                          struct PBC *Cell,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
@@ -131,7 +143,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                     std::vector<struct thbAtom     *> *atom,
                     std::vector<struct thbBond     *> *bonds,
-                    std::vector<struct MoleculeDefs *> moldefs );
+                    LammpsAtomIndex &index);
 
 /**
  * \brief Read LAMMPS data file and molecule definitions file.
@@ -139,6 +151,7 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 bool ReadLAMMPSConnections(char *fileData,
                            char *fileMols,
                            std::vector<struct thbAtom     *> *atom,
+                         LammpsAtomIndex &index,
                            std::vector<struct thbMolecule *> *molecules,
                            std::vector<struct thbBond     *> *bonds );
 

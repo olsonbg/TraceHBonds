@@ -122,7 +122,8 @@ void *MyThread::run()
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_POSITIONS_LAMMPS:
-				ReadLAMMPSPositions( wd.filename, wd.atom, wd.Cell,
+				wd.readerOK = ReadLAMMPSPositions(
+				                     wd.filename, wd.atom, *wd.lammpsIndex, wd.Cell,
 				                     wd.hydrogens, wd.acceptors,
 				                     wd.rCutoff, wd.angleCutoff,
 				                     wd.saveMemory, wd.flags, wd.volume);

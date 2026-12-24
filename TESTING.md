@@ -2290,3 +2290,45 @@ ID searches consumed about 92% of reader time in both profiles. Plain
 input took 0.129 and 0.126 s in the input column. This short local test
 supports prioritizing FV11. It does not predict NFS or full-trajectory
 scaling. FV15 covers those comparisons.
+
+## FV11 LAMMPS atom lookup
+
+Build as in [FV10](#fv10-whole-cell-profiling) with FV10 (d347a5e)
+as the reference. Repeat the [R04 snapshot checks](#r04-lammps-frame-snapshots)
+and run the dedicated executables on the same shuffled, sparse fixture.
+
+```bash
+python3 -B tests/check_lammps_ids.py "$base/release" "$base/ids"
+```
+
+The topology owns a single hash table of borrowed atom pointers. Bond
+endpoints, molecule ranges and retained trajectory rows use it. Temporary
+coordinates still follow dump order pending R08. The test checks the
+hydrogen-bond identities and both free-volume frame reports. In a second
+dump an unknown ID in frame two must stop publication, drain frame one
+and report the ID. FreeVolume propagates reader failure. TraceHBonds
+suppresses incomplete tables but RunCommandLine still returns success.
+The first test attempt in build/fv11.3fEFIC/ids expected both exit codes
+to be 1. The corrected check in ids2 covers the existing CLI difference.
+
+### FV11 results
+
+Eight local PIB frames on the FV10 host, build/fv11.3fEFIC/run.log.
+All 12 ordinary unseeded runs contributed to the medians. Exclude the
+12 seeded checks as in FV10. Both rules matched FV10 by frame at one
+and four workers, including hits, draws, printed FFV and stop status.
+
+| Rule | Workers | FV10 s | FV11 s | FV11 frames/s | Peak KiB | Draws |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy | 1 | 4.878 | 1.682 | 4.755 | 28516 | 6200000 |
+| Legacy | 4 | 3.450 | 0.527 | 15.180 | 28972 | 6200000 |
+| Confidence | 1 | 5.384 | 1.670 | 4.790 | 28608 | 6230000 |
+| Confidence | 4 | 3.654 | 0.588 | 13.606 | 29292 | 6250000 |
+
+Four-worker seeded gzip profiles show reader throughput rising from
+3.00 to 44.12 frames/s for legacy and 3.17 to 44.08 for confidence.
+Lookup time fell from 2.459 to 0.0074 s and 2.313 to 0.0078 s respectively,
+including timer overhead. Topology setup fell from about 0.82 to 0.032 s.
+Peak RSS medians rose by 808–1,792 KiB. Timings use separate FV10 and
+FV11 runs with independent random draws. Repeat on longer trajectories
+and NFS before generalizing the speedups.

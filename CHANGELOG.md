@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [FV11](TESTING.md#fv11-lammps-atom-lookup) reuses one atom ID index
+  for LAMMPS bonds, molecules and retained frames in both calculations.
+  Unknown retained IDs stop reading after previously queued frames.
+  FreeVolume now reports failure for a failed trajectory open or a
+  rejected frame after its box header.
+
 - [FV10](TESTING.md#fv10-whole-cell-profiling) adds whole-cell timing
   records to profiling builds and a repeatable PIB benchmark. Ordinary
   builds retain both stopping rules and the existing output.

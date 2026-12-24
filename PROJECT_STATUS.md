@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes the whole-cell roadmap at c0920f7.
-FV10 is on `perf/fv10-cell-profile` pending local merge approval.
+Local `master` includes FV10 at d347a5e.
+FV11 is on `perf/fv11-lammps-id-lookup` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,10 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV10 into local master.
-Then start [FV11](TASKS.md#whole-cell-freevolume-performance) from
-updated master. Reuse the baseline to measure LAMMPS ID lookup changes.
+**Next action** — Obtain approval to merge FV11 into local master.
+Then start [FV12](TASKS.md#whole-cell-freevolume-performance) from
+updated master. Use the topology index to fill dedicated FreeVolume
+snapshots directly. Preserve the legacy path and defer temporary indexing to R08.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +38,13 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV11** — [PIB results](TESTING.md#fv11-results) in build/fv11.3fEFIC/run.log.
+Both rules matched FV10. BigTest matched all nine files and 4,539 bonds
+with one and four workers (big.log). Archive, CLI, sparse ID, snapshot,
+mapping, sampling and grid checks passed (checks.log). TraceHBonds still
+returns success after reader errors. The first ID test assumed otherwise.
+Existing compiler warnings remain. Full-trajectory and NFS checks await FV15.
 
 **FV10** — [Eight-frame PIB baseline](TESTING.md#fv10-results) in
 build/fv10.ivHKeE/run.log. Both seeded rules matched FV09. ID searches

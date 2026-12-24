@@ -36,6 +36,7 @@ namespace {
 // Reader and frame jobs borrow these vectors from doArcFile.
 struct Topology
 {
+	LammpsAtomIndex lammpsIndex;
 	std::vector<struct thbAtom     *> atom;
 	std::vector<struct thbMolecule *> molecules;
 	std::vector<struct thbBond     *> bonds;
@@ -53,7 +54,8 @@ bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
 		if ( !ConnectionsMDF( ifilename, &topology.atom, &topology.molecules, &topology.bonds ) ) {
 			return false; }
 	} else {
-		if ( !ReadLAMMPSConnections( ifilename, fileMols, &topology.atom, &topology.molecules, &topology.bonds ) ) {
+		if ( !ReadLAMMPSConnections( ifilename, fileMols, &topology.atom,
+		                             topology.lammpsIndex, &topology.molecules, &topology.bonds ) ) {
 			VERBOSE_MSG("Failed reading connections from LAMMPS file.");
 			return false; }
 	}
@@ -84,6 +86,7 @@ void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTr
 	else {
 		wd.jobtype     = THREAD_JOB_POSITIONS_LAMMPS;
 		wd.filename    = fileTrj;
+		wd.lammpsIndex = &topology.lammpsIndex;
 	}
 
 	wd.jobnum      = 1;
@@ -102,8 +105,9 @@ void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTr
 }
 
 // The reader reports the frame count. Frame results can arrive before that report.
-void collectFrames(HBVec &hb)
+bool collectFrames(HBVec &hb)
 {
+	bool readerOK = true;
 	unsigned int NumFramesInTrajectory = 0;
 	unsigned int FramesProcessed=0;
 	time_t timer = time(NULL);
@@ -146,6 +150,7 @@ void collectFrames(HBVec &hb)
 		if ( (wdOut.jobtype == THREAD_JOB_POSITIONS_CAR) ||
 		     (wdOut.jobtype == THREAD_JOB_POSITIONS_LAMMPS) )
 		{
+			readerOK = wdOut.readerOK;
 			NumFramesInTrajectory = wdOut.TrjIdx;
 			if ( FramesProcessed == NumFramesInTrajectory )
 				break;
@@ -162,6 +167,7 @@ void collectFrames(HBVec &hb)
 			 break;
 	}
 	VERBOSE_MSG("");
+	return readerOK;
 }
 #endif
 
@@ -381,7 +387,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 	const auto dispatch = fvprofile::Clock::now();
 #endif
 	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume);
-	collectFrames(hb);
+	const bool readerOK = collectFrames(hb);
 #ifdef THB_PROFILE_FREEVOLUME
 	if ((flags & Flags::FREEVOLUME) && volume.maxSamples)
 		std::fprintf(stderr, "\nFV_POOL workers=%u topology_s=%.9f window_s=%.9f\n",
@@ -390,13 +396,14 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 #endif
 #else
 	PositionsCAR( ifilename, &topology.atom, Cell, SaveMemory );
+	const bool readerOK = true;
 #endif //PTHREADS
 
 	// Free-volume jobs write their own output and leave hb empty.
 	const bool empty = hb.empty();
 	if ( empty )
 		BRIEF_MSG("No hydrogen bonds found.");
-	else
+	else if (readerOK)
 		postprocessHydrogenBonds(hb, Cell, topology.molecules, ofPrefix, ofSuffix, NumBins, flags);
 
 	//Cleanup
@@ -406,7 +413,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 	DeleteVectorPointers( topology.atom ); topology.atom.clear();
 	DeleteVectorPointers( hb ); hb.clear();
 
-	return empty && !(flags & Flags::FREEVOLUME) ? 1 : 0;
+	return !readerOK || (empty && !(flags & Flags::FREEVOLUME)) ? 1 : 0;
 }
 
 /*

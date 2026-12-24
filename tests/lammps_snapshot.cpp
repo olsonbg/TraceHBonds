@@ -21,7 +21,11 @@ static bool check(const char *path, bool volume)
     FreeVolumeOptions settings;
     settings.probeRadius = 1.25;
     settings.maxSamples = 12345;
-    if (!ReadLAMMPSPositions(path, &atoms, &cell, &hydrogens, &acceptors,
+    const LammpsAtomIndex index(atoms);
+    if (index.find(51) != &acceptor || index.find(29) != &hydrogen ||
+        index.find(11) != &donor || index.find(12) != nullptr)
+        return false;
+    if (!ReadLAMMPSPositions(path, &atoms, index, &cell, &hydrogens, &acceptors,
                              2.5, 90, false, flags, settings) || cell.frames != 2)
         return false;
     if (acceptor.p.size() != 2 || acceptor.p[0].x() != 4 || acceptor.p[1].x() != 7)

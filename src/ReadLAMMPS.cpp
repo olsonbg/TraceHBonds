@@ -164,21 +164,17 @@ struct AtomTypes *ReadLAMMPSAtomTypeWithID(std::vector<struct AtomTypes *> *atom
 	return(NULL);
 }
 
-struct thbAtom *ReadLAMMPSAtomWithID(std::vector<struct thbAtom *> *atom,
-                                     unsigned int ID) {
+LammpsAtomIndex::LammpsAtomIndex(const std::vector<thbAtom *> &atoms)
+{
+	byID.reserve(atoms.size());
+	for (auto *atom : atoms)
+		byID.emplace(atom->ID, atom); // Preserve the first match of the old search.
+}
 
-	// Use find_if with a lambda function to find where ->ID == ID.
-	auto it = std::find_if(std::begin(*atom),
-	                       std::end(*atom),
-	                       [ID](struct thbAtom *a) { return a->ID == ID; });
-
-	if (it != std::end(*atom))
-	{
-		// std::cout << "f: " << (*it)->ID << " - " << ID << "\n";
-		return(*it);
-	}
-
-	return(NULL);
+thbAtom *LammpsAtomIndex::find(unsigned int id) const
+{
+	const auto it = byID.find(id);
+	return it == byID.end() ? nullptr : it->second;
 }
 
 bool ReadLAMMPSBondsToMolecule(std::vector<struct thbBond      *> *bonds) {
@@ -200,7 +196,7 @@ bool ReadLAMMPSBondsToMolecule(std::vector<struct thbBond      *> *bonds) {
     return(true);
 }
 
-bool ReadLAMMPSAssignMolecules(std::vector<struct thbAtom      *> *atom,
+bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
                      std::vector<struct thbMolecule  *> *molecules,
                      std::vector<struct MoleculeDefs *> *moldefs ) {
 
@@ -216,7 +212,7 @@ bool ReadLAMMPSAssignMolecules(std::vector<struct thbAtom      *> *atom,
 
 		for(unsigned int i=(*it)->atomFirst; i <= (*it)->atomLast; ++i)
 		{
-			A = ReadLAMMPSAtomWithID(atom, i);
+			A = index.find(i);
 			if ( A == NULL ) {
 				std::cerr << "Error, could not find atom with ID = " << i << " when assigning molecules!\n";
 				return(false);
@@ -233,6 +229,7 @@ bool ReadLAMMPSAssignMolecules(std::vector<struct thbAtom      *> *atom,
 }
 
 bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
+                       const LammpsAtomIndex &index,
                        std::vector<struct thbBond      *> *bonds,
                        std::vector<struct AtomTypes    *> *atomtype) {
 
@@ -245,8 +242,8 @@ bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
 	}
 
 	for(auto it = std::begin(*bonds); it < std::end(*bonds); ++it) {
-		struct thbAtom *A = ReadLAMMPSAtomWithID(atom,(*it)->A_ID);
-		struct thbAtom *B = ReadLAMMPSAtomWithID(atom,(*it)->B_ID);
+		struct thbAtom *A = index.find((*it)->A_ID);
+		struct thbAtom *B = index.find((*it)->B_ID);
 
 		(*it)->A = A;
 		(*it)->B = B;
@@ -305,7 +302,8 @@ bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
 
 bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                     std::vector<struct thbAtom      *> *atom,
-                    std::vector<struct thbBond      *> *bonds) {
+                    std::vector<struct thbBond      *> *bonds,
+                    LammpsAtomIndex &index) {
 
 	char line[GETLINE_BUF+1];
 	int n; // To check number of assigned values in sscanf
@@ -381,7 +379,8 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 
 	DEBUG_MSG("Read " << lineno-1 << " lines.");
 
-	if ( !ReadLAMMPSProcessData( atom, bonds, &atomtype)) {
+	index = LammpsAtomIndex(*atom);
+	if ( !ReadLAMMPSProcessData( atom, index, bonds, &atomtype)) {
 		std::cerr << "Error: Can not process LAMMPS data.\n";
 		DeleteVectorPointers( atomtype ); atomtype.clear();
 		return(false);
@@ -442,7 +441,7 @@ static thread_local fvprofile::Clock::duration lookupTime, appendTime;
 #endif
 
 bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                                std::vector<struct thbAtom   *> *atom,
+                                const LammpsAtomIndex &index,
                                 std::vector<Point> *Coordinates,
                                 bool SaveMemory,
                                 class Point CellDimensions,
@@ -496,7 +495,11 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 #ifdef THB_PROFILE_FREEVOLUME
 			const auto start = fvprofile::Clock::now();
 #endif
-			auto *target = ReadLAMMPSAtomWithID(atom, ID);
+			auto *target = index.find(ID);
+			if (!target) {
+				std::cerr << "Unknown LAMMPS atom ID " << ID << " in trajectory\n";
+				return false;
+			}
 #ifdef THB_PROFILE_FREEVOLUME
 			const auto found = fvprofile::Clock::now();
 			lookupTime += found - start;
@@ -511,7 +514,7 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 	return(true);
 }
 bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                          std::vector<struct thbAtom   *> *atom,
+                          const LammpsAtomIndex &index,
                           struct PBC *Cell,
                           std::vector<Point> *Coordinates,
                           bool SaveMemory) {
@@ -604,7 +607,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 
 			if (!strncmp(line, "ITEM: ATOMS id mol x y z", 24)) {
 				return(ReadLAMMPSFrameCoordinates(in,
-				                                  atom,
+				                                  index,
 				                                  Coordinates,
 				                                  SaveMemory,
 				                                  Point(0,0,0),
@@ -613,7 +616,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 				                                  &lineno));
 			} else if (!strncmp(line, "ITEM: ATOMS id mol xs ys zs", 27)) {
 				return(ReadLAMMPSFrameCoordinates(in,
-				                                  atom,
+				                                  index,
 				                                  Coordinates,
 				                                  SaveMemory,
 				                                  Cell->p.back(),
@@ -640,6 +643,7 @@ bool ReadLAMMPSFrame(boost::iostreams::filtering_stream<boost::iostreams::input>
 bool ReadLAMMPSConnections( char *fileData,
                             char *fileMols,
                             std::vector<struct thbAtom     *> *atom,
+                            LammpsAtomIndex &index,
                             std::vector<struct thbMolecule *> *molecules,
                             std::vector<struct thbBond     *> *bonds ) {
 
@@ -676,7 +680,7 @@ bool ReadLAMMPSConnections( char *fileData,
 	} else {
 		VERBOSE_MSG("Reading LAMMPS data file from " << fileData);
 
-		if ( !ReadLAMMPSData(&inData, atom, bonds) ) {
+		if ( !ReadLAMMPSData(&inData, atom, bonds, index) ) {
 			ifpData.close();
 			// Do not need moldefs anymore.
 			DeleteVectorPointers( moldefs ); moldefs.clear();
@@ -685,7 +689,7 @@ bool ReadLAMMPSConnections( char *fileData,
 
 		ifpData.close();
 
-		if ( !ReadLAMMPSAssignMolecules(atom, molecules, &moldefs ) ) {
+		if ( !ReadLAMMPSAssignMolecules(index, molecules, &moldefs ) ) {
 			DeleteVectorPointers( moldefs ); moldefs.clear();
 			return(false);
 		}
@@ -707,6 +711,7 @@ bool ReadLAMMPSConnections( char *fileData,
 
 bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *atom,
+                         const LammpsAtomIndex &index,
                          struct PBC *Cell,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
@@ -743,8 +748,17 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		lookupTime = appendTime = fvprofile::Clock::duration::zero();
 		const auto start = fvprofile::Clock::now();
 #endif
-		if (!ReadLAMMPSFrame(&inTrj, atom, Cell, wd.coordinates, SaveMemory)) {
+		const auto queued = Cell->frames;
+		if (!ReadLAMMPSFrame(&inTrj, index, Cell, wd.coordinates, SaveMemory)) {
 			delete wd.coordinates;
+			// A rejected ID follows the box header. Only count jobs actually
+			// published, so collection can drain earlier frames and finish.
+			if (Cell->frames != queued) {
+				Cell->frames = queued;
+				Cell->p.resize(queued);
+				Cell->angles.resize(queued);
+				return false;
+			}
 			break;
 		}
 

@@ -41,6 +41,9 @@ untracked user work. Check outstanding approvals before acting.
   `python3 -B tests/check_arc.py REFERENCE_DIRECTORY CANDIDATE_DIRECTORY`
   with Python 3.10+ and a one-worker reference. Compare bond identities,
   lengths and angles together, preserving duplicates across reordered rows.
+- Preserve free-site DFS order. `groupBox` uses consecutive points.
+  Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
+  when changing grouping.
 - Retain failed attempts and partial outputs even when retries pass.
   Report exclusions from timing summaries.
 
@@ -50,15 +53,15 @@ untracked user work. Check outstanding approvals before acting.
   Start each independently reviewable objective from up-to-date `master`
   on a short-lived branch named `fix/`, `feature/`, `refactor/`, `test/`
   or `perf/` followed by a descriptive slug. Track unrelated fixes separately.
-- Sign every new commit. Wait for the signing key update and verify signing
-  before the next commit. If signing fails, stop and report the error.
+- Sign every new commit and verify the signature. If signing fails,
+  stop and report the error.
   Never bypass signing or fall back to an unsigned commit.
 - Before merging, verify remote state, review the full change against
   `master` and run the relevant checks. Merge completed work into `master`
   preserving individual commits. Start the next branch from updated `master`.
-- Use annotated tags for significant checkpoints. Retain `pre-split-baseline`
-  and tag the merged split as `post-split-baseline` before starting R01 on
-  `fix/freevolume-segfault`. Treat release approval separately from merging.
+- Use annotated tags for significant checkpoints. Retain both
+  `pre-split-baseline` and `post-split-baseline`. Treat release approval
+  separately from merging.
 
 ## Milestone workflow
 

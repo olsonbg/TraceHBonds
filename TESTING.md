@@ -710,3 +710,76 @@ and output logs. From that directory, `python3 -B report.py` recomputes
 the tables and prints FAILED and MISMATCH findings. Inspect those lines
 even on a zero exit. Earlier M02–M08 build artifacts were removed after
 M09. Their reports remain historical. The M01 and M09 directories remain.
+
+## R01 grouping stack overflow
+
+The original grouping traversal used one C++ call per active DFS site.
+The new `collectGroup` keeps the site and next neighbor index for each
+active call in a local vector. This preserves the order used by `groupBox`
+without requiring a larger worker stack. Neighbor construction, random
+sampling, integration and thread settings are unchanged. FreeVolume and
+TraceHBondsLegacy both use this routine in TraceCore.
+
+### Reproduction
+
+The Linux diagnostic build used `post-split-baseline` (d3253a6), Release
+flags plus `-g` and GDB. Source line numbers refer to the tagged version.
+Logs and replay helpers are local under `build/r01/`.
+
+- A 4,096-site chain passed with the default stack. At 128 KiB the
+  original failed in `groupRecursion` with the stack pointer at the lower
+  stack boundary and a fault address eight bytes below it (`chain.log`).
+- The original one-worker FreeVolume on the two-frame PIB gzip input
+  with a 512 KiB stack failed with 5,164 nested calls. GDB showed
+  `MyThread::run` calling `freeVolume`, then `groupFreeVolume` and
+  `groupRecursion` (lines 256 and 264, `pib-debug/trace.log`).
+- Replaying all 115,964 rounded frame-one locations from M10 ref/pib1-1
+  succeeded on an 8 MiB worker stack. For a denser stress case, concatenate
+  that frame and dedicated/pib1-4 frame one in JSON group order, shuffle
+  with Python `random.Random(1)` and take the first 165,000 sites. Use a
+  cubic cell of side 54.94909159268694 and radius 0.75. The same stack
+  overflowed at 87,331 nested calls (`dense/trace.log`).
+
+These reproduce stack exhaustion. The three M10 crashes lack backtraces
+and the original random samples, so their exact causes remain unverified.
+
+### Regression checks
+
+For a fresh Linux Release build, set `build` to its directory and run
+from the repository root. Apply the reduced stack only in a subshell.
+
+```bash
+c++ -O3 -march=native -flto=auto -Isrc tests/freevolume_groups.cpp \
+  "$build/src/libTraceCore.a" -pthread -lboost_iostreams -lbz2 -llzma -lz \
+  -o "$build/check-groups"
+"$build/check-groups"
+(ulimit -c 0 && ulimit -s 128 && "$build/check-groups")
+```
+
+Both stack sizes passed on the patched Release build, including empty
+input, periodic neighbors, a cycle, an exact cutoff, an isolated site
+and the deep chain. The archive check and all 86 CLI cases passed.
+
+For the dense replay, the original with a 32 MiB stack and the patched
+build with the normal 8 MiB stack each produced 201 groups. Serializing
+group sizes and every ordered coordinate in hexadecimal floating point
+gave byte-identical files (`cmp` on `dense/debug.txt` and
+`dense/release.txt`). This checks grouping on the same input independently
+of random sampling. The increased stack was only for the reference.
+
+The two patched FreeVolume runs on the M10 PIB gzip fixture ran concurrently
+for correctness only. Both exited zero with empty stderr. The M10 JSON
+validator checked both frames, including cell, radius, coordinates, group
+counts, finite nonnegative volumes and fractions against logged hits.
+The existing empty-bond diagnostic remained. No Maximum Possible warnings
+appeared. Logs and JSON are in `build/r01/pib1` and `build/r01/pib4`.
+
+| Workers | Frame | Hits / throws | Groups | Largest | Fraction |
+|---|---|---|---|---|---|
+| 1 | 1 | 119528 / 1590000 | 225 | 117784 | 0.0751748 |
+| 1 | 2 | 41274 / 540000 | 495 | 37931 | 0.0764333 |
+| 4 | 1 | 115237 / 1530000 | 220 | 113600 | 0.0753183 |
+| 4 | 2 | 53158 / 700000 | 382 | 49756 | 0.0759400 |
+
+These are independent random draws. One run per worker count cannot
+establish statistical equivalence or rule out unrelated crashes.

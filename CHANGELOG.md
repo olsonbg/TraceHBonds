@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed worker stack overflow in free-volume grouping for FreeVolume and
+  TraceHBondsLegacy. Iterative depth-first traversal preserves site order.
+  See the [R01 regression checks](TESTING.md#r01-grouping-stack-overflow).
+
 - Completed [split validation](TESTING.md#m10-final-validation) and added
   [ARC output comparison](tests/check_arc.py). Documented intermittent
   free-volume crashes, a missing bond and lifetime indexing limitations.

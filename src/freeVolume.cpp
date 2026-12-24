@@ -248,20 +248,39 @@ void groupVolume(Point Cell,
 }
 
 
-void groupRecursion(int v,
-                    bool *visited,
-                    std::vector<std::vector<unsigned int>> *n,
-                    std::vector<unsigned int> *g
-                    )
+// Keep the recursive DFS visit order: groupBox uses consecutive points.
+// Store each suspended neighbor scan on the heap, off the worker stack.
+static void collectGroup(unsigned int start,
+                         std::vector<unsigned char> &visited,
+                         const std::vector<std::vector<unsigned int>> &neighbors,
+                         std::vector<unsigned int> &group)
 {
-	visited[v] = true;
-	// Save this element
-	g->push_back(v);
+	struct Scan {
+		unsigned int site;
+		std::size_t next;
+	};
+	std::vector<Scan> stack;
+	visited[start] = true;
+	group.push_back(start);
+	stack.push_back({start, 0});
 
-	for(auto i = std::begin(n->at(v)); i < std::end(n->at(v)); ++i)
+	while (!stack.empty())
 	{
-		if (!visited[*i])
-			groupRecursion(*i, visited, n, g);
+		Scan &scan = stack.back();
+		const auto &adjacent = neighbors[scan.site];
+		if (scan.next == adjacent.size())
+		{
+			stack.pop_back();
+			continue;
+		}
+
+		const unsigned int site = adjacent[scan.next++];
+		if (!visited[site])
+		{
+			visited[site] = true;
+			group.push_back(site);
+			stack.push_back({site, 0});
+		}
 	}
 }
 
@@ -295,10 +314,7 @@ void groupFreeVolume(Point Cell,
 		}
 	}
 
-	bool *visited = new bool[fv->size()];
-
-	for(unsigned int v=0; v<fv->size(); v++)
-		visited[v] = false;
+	std::vector<unsigned char> visited(fv->size(), false);
 
 	// Find groups
 	for(unsigned int v=0; v<fv->size(); v++)
@@ -307,7 +323,7 @@ void groupFreeVolume(Point Cell,
 		{
 			std::vector<unsigned int> g;
 
-			groupRecursion(v, visited, &neighbors, &g);
+			collectGroup(v, visited, neighbors, g);
 
 			// Add to all element in g group as points class from fv.
 			std::vector<Point>group;
@@ -318,7 +334,6 @@ void groupFreeVolume(Point Cell,
 			groups->push_back(group);
 		}
 	}
-	delete[] visited;
 }
 
 

@@ -95,9 +95,11 @@ Start these milestones in order, one at a time, before FV01. Preserve
 overlap between reading and analysis. Record evidence and any remaining
 uncertainty for each issue. A successful retry alone cannot close a finding.
 
-- [ ] R01 — Investigate the intermittent PIB free-volume SIGSEGV. Capture
+- [x] R01 — Investigate the intermittent PIB free-volume SIGSEGV. Capture
   a failing stack trace and grouping depth. Check one and four workers
   and validate both frames of JSON after any fix.
+  [R01 evidence](TESTING.md#r01-grouping-stack-overflow) confirms stack
+  exhaustion in reproduction runs. M10 has no historical backtraces.
 - [ ] R02 — Trace the missing frame-zero hydrogen bond in the four-worker
   ARC run. Compare candidates and final bonds against one worker using
   identity, length, angle and multiplicity, allowing reordered rows.

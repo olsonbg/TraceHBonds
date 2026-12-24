@@ -1,14 +1,18 @@
 # TraceHBonds handoff
 
-M10 validation is complete with open findings on `refactor/split-calculations`. TraceHBonds (main.cpp),
+R01 is complete on `fix/freevolume-segfault`. Local `master` includes the
+split at signed tag `post-split-baseline` (d3253a6). The original remote
+tips were verified over HTTPS after SSH authentication failed. Nothing
+was pushed. The R01 fix is pending review and merge.
+
+TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start [R01](TASKS.md#reliability-investigations) by
-capturing a failing PIB stack trace and grouping depth. Next investigate
-the missing bond (R02), lifetime indexing (R03) and concurrent coordinate
-access (R04), in that order, before FV01.
+**Next action** — Review R01 for local merge into `master`. Then branch
+`fix/missing-hydrogen-bond` from updated master for [R02](TASKS.md#reliability-investigations).
+Lifetime indexing (R03) and concurrent coordinate access (R04) follow before FV01.
 
 The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
 covers probe radius, mandatory atom radii for FreeVolume only, profiling
@@ -30,6 +34,14 @@ and overlap of reading and calculation. The executable split is complete.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R01** — GDB confirmed recursive stack exhaustion on the PIB input with
+a reduced worker stack and on a dense replay with the normal 8 MiB stack.
+The shared traversal in src/freeVolume.cpp now stores pending scans in a
+vector. Ordered replay matched exactly. The archive, 86 CLI cases,
+tests/freevolume_groups.cpp and four PIB JSON outputs passed. See
+[checks and limitations](TESTING.md#r01-grouping-stack-overflow) and
+build/r01. The historical crashes cannot be individually attributed.
 
 **M10 automated results** — Source d19d8dc passed linkage, 86 CLI and
 51 focused cases. Of 76 benchmark attempts including four supplements,
@@ -132,6 +144,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R01 replaced recursive free-site grouping after reproducing stack overflow.
 
 - M10 completed repeated comparisons and documented unresolved failures.
 - M09 renamed the combined CLI to TraceHBondsLegacy and added the dedicated TraceHBonds.

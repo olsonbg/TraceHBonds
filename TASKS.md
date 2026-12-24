@@ -4,8 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [R20](#r20-automatic-molecule-identification-from-bond-connectivity)
-after approval, then proceed with [MA01 through MA06](#molassign).
+**Next** — Integrate [MA01](#ma01-standalone-utility-and-molecule-map)
+after approval, then proceed with [MA02](#ma02-rewrite-data-file-molecule-ids).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -564,7 +564,7 @@ was published and [verified](TESTING.md#m18-release-verification).
      Explain that crosslinks join components and changing connectivity
      during the trajectory is unsupported.
 
-[R20 verification](TESTING.md#r20-bond-connectivity) passed on the feature branch.
+[R20 verification](TESTING.md#r20-bond-connectivity) passed. Local `master` includes R20 at `f4a7348`.
 
 ## MolAssign
 
@@ -573,12 +573,14 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
 
 ### MA01 Standalone utility and molecule map
 
-- [ ] MA01 — Add MolAssign to CMake as a separate executable linked to
+- [x] MA01 — Add MolAssign to CMake as a separate executable linked to
   TraceCore. Accept all three R20 assignment methods. With a data file
   alone as topology input, export a deterministic two-column map via
   `--output-map FILE` with header `# AtomID MoleculeID`. Verify one row per
   atom in ascending atom ID order with sparse and shuffled IDs. Document
   reuse by external PDF and PCF programs without copying trajectories.
+
+[MA01 verification](TESTING.md#ma01-molassign-map-export) passed on the feature branch.
 
 ### MA02 Rewrite data file molecule IDs
 

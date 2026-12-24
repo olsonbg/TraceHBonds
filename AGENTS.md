@@ -29,7 +29,10 @@ untracked user work. Check outstanding approvals before acting.
   bond rows. Keep [R20](TESTING.md#r20-bond-connectivity) iterative.
   Traverse `thbAtom::ConnectedAtom` and number components from 1 by
   minimum atom ID. Never use calculated hydrogen bonds for membership.
-- For the planned [MolAssign](TASKS.md#molassign) utility, reuse that map.
+- Keep [MolAssign](src/molAssignMain.cpp) linked to TraceCore. Export
+  the topology map by original atom ID without analysis workers. Require
+  fresh output paths. Run [MA01 checks](TESTING.md#ma01-molassign-map-export).
+  For planned [rewrites](TASKS.md#molassign), reuse that map.
   Stream rewrites by original atom ID and preserve untouched fields verbatim.
   The analysis reader converts coordinates and discards extra columns.
 - Keep new free-volume options and requirements scoped to FreeVolume.
@@ -180,7 +183,7 @@ untracked user work. Check outstanding approvals before acting.
 
 ## Git workflow and safety
 
-Keep both tools, TraceHBondsLegacy and TraceCore in one repository.
+Keep all four executables and TraceCore in one repository.
 Development, integration and publication require separate authorization.
 Sandbox permissions may still apply to allowed operations.
 

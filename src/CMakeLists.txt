@@ -35,6 +35,8 @@ ADD_EXECUTABLE(TraceHBondsLegacy legacyMain.cpp)
 TARGET_LINK_LIBRARIES(TraceHBondsLegacy PRIVATE TraceCore)
 ADD_EXECUTABLE(FreeVolume freeVolumeMain.cpp)
 TARGET_LINK_LIBRARIES(FreeVolume PRIVATE TraceCore)
+ADD_EXECUTABLE(MolAssign molAssignMain.cpp)
+TARGET_LINK_LIBRARIES(MolAssign PRIVATE TraceCore)
 
 # Propagate the library dependencies to each executable.
 FIND_PACKAGE( Boost REQUIRED COMPONENTS iostreams REQUIRED )

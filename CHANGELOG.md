@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added [MolAssign](README.md#molassign) to export an ordered atom-to-molecule
+  map from a LAMMPS data file with any of the three assignment methods.
+  No trajectory is required.
+
 - TraceHBonds and FreeVolume can infer fixed molecule membership from
   LAMMPS data file bonds with `--molecules-from-bonds`. Crosslinks join
   groups and isolated atoms form separate molecules.

@@ -11,7 +11,9 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
 `TraceHBondsLegacy` retains the original combined command line.
-All three executables and TraceCore share version **3.0.0**. Run any
+The development branch also includes [MolAssign](#molassign) for
+exporting LAMMPS molecule assignments. It is absent from the published
+3.0.0 release. All four executables use the configured project version. Run any
 executable with `--version` alone to print its name and version to stdout
 and exit successfully without input files.
 
@@ -25,6 +27,7 @@ Developers can start with the [project handoff](PROJECT_STATUS.md),
   * [Migrating from 2.2](#migrating-from-22)
   * [Usage](#usage)
       * [Free volume](#free-volume)
+      * [MolAssign](#molassign)
   * [Input](#input)
       * [Discover](#discover)
       * [LAMMPS](#lammps)
@@ -53,6 +56,7 @@ make
 src/TraceHBonds --help
 src/FreeVolume --help
 src/TraceHBondsLegacy --help
+src/MolAssign --help
 ```
 
 For API documentation, install Doxygen, Graphviz and a TeX toolchain
@@ -62,7 +66,7 @@ before configuring. From the build directory, run
 make docs
 ```
 
-Open `docs/html/index.html` for the three command lines, frame ownership,
+Open `docs/html/index.html` for the four command lines, frame ownership,
 hydrogen-bond geometry and free-volume sampling. LaTeX sources are in
 `docs/latex`. See [documentation checks](TESTING.md#m12-api-documentation)
 for PDF generation and link validation.
@@ -155,6 +159,36 @@ BOUNDS and ATOMS in order for every frame. Each topology ID must appear
 exactly once. A malformed later frame can leave free-volume results for
 earlier frames on disk or stdout. FreeVolume returns failure and warns
 that those results are partial.
+
+## MolAssign
+
+Export a fixed molecule map directly from a LAMMPS full-style data file.
+Use exactly one [molecule source](#molecule). These examples write
+separate files so you can compare the assignments.
+
+```bash
+MolAssign -i system.data --molecules-from-bonds --output-map bonds.map
+MolAssign -i system.data --use-molecule-ids --output-map ids.map
+MolAssign -i system.data -m ranges.txt --output-map ranges.map
+```
+
+The output path must be new. MolAssign reads no trajectory and starts
+no analysis workers. Each original atom ID appears once, in ascending
+numeric order. For example, a file with two molecules might contain
+
+```text
+# AtomID MoleculeID
+11 1
+29 1
+51 2
+```
+
+For pair distribution (PDF) or pair correlation (PCF) analysis, load the
+map once into your analysis program, keyed by atom ID. Look up both IDs
+for each pair in the original trajectory. Equal molecule IDs identify
+intramolecular pairs and different IDs identify intermolecular pairs.
+This works with shuffled dump rows and avoids copying the trajectory.
+Use a map from the same topology with unchanged atom IDs and connectivity.
 
 ## Free volume
 
@@ -377,8 +411,8 @@ other atom attribute may follow.
 
 ### <a name="molecule"></a>LAMMPS molecule assignment
 
-For LAMMPS input, choose exactly one source in TraceHBonds or FreeVolume.
-Membership stays fixed across frames. The trajectory still needs its
+For LAMMPS input, choose exactly one source in TraceHBonds, FreeVolume or MolAssign.
+Membership stays fixed across frames. For trajectory analysis the dump needs its
 `mol` column, but its values do not affect membership.
 
 - Use `--use-molecule-ids` when the second field of each `Atoms # full`

@@ -1,9 +1,9 @@
 /**
-@mainpage TraceCore and the three command lines
+@mainpage TraceCore and the four command lines
 
 Run any executable with `--version` alone to print its name and version without reading data.
 
-Each executable calls @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
+Each analysis executable calls @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
 the parser policy and the calculations available through @ref ::doArcFile "doArcFile()".
 
 - @ref main.cpp "TraceHBonds" requires a hydrogen-bond analysis mode.
@@ -15,7 +15,11 @@ the parser policy and the calculations available through @ref ::doArcFile "doArc
   With LAMMPS input, `--freevolume` selects uncapped sampling with built-in
   PIB radii and grouping. CAR/ARC dispatches hydrogen-bond jobs only.
 
-For LAMMPS, TraceHBonds and FreeVolume require one of `--molecules FILE`,
+@ref molAssignMain.cpp "MolAssign" calls @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
+directly without starting workers. Its `--output-map FILE` writes one
+atom ID and molecule ID per row in ascending atom ID order.
+
+For LAMMPS, TraceHBonds, FreeVolume and MolAssign require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. The ID option reads
 the second field of `Atoms # full` and gives each zero-ID atom a separate
 molecule. The bond option numbers connected components by minimum atom ID

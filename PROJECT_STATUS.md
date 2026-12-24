@@ -10,6 +10,8 @@ TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
+[MolAssign](src/molAssignMain.cpp) links TraceCore and calls
+ReadLAMMPSConnections directly without starting analysis workers.
 
 **Release roadmap complete.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
@@ -19,9 +21,12 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/r20-molecules-from-bonds`
-  into local `master` and begin [MA01](TASKS.md#ma01-standalone-utility-and-molecule-map).
-  Local `master` includes R19 at `1096d67`. No push is authorized.
+- **Next** — Obtain approval to merge `feature/ma01-molassign-map`
+  into local `master` and begin [MA02](TASKS.md#ma02-rewrite-data-file-molecule-ids).
+  Local `master` includes R20 at `f4a7348`. No push is authorized.
+- [MA01](README.md#molassign) supports `--output-map FILE` with any
+  of the three topology sources. It writes a new file in ascending atom
+  ID order. Data and trajectory rewrites remain scheduled separately.
 - [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity)
   adds `--molecules-from-bonds`. Iterative traversal of the original
   topology numbers components by minimum atom ID, starting at 1.
@@ -30,10 +35,9 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [MolAssign MA01 through MA06](TASKS.md#molassign) follow R20 in order.
-  Start with map export independent of trajectory processing, then rewrite
-  and extract LAMMPS data and trajectories. PDF and PCF calculations remain
-  in the separate analysis project.
+- [MA02 through MA06](TASKS.md#molassign) cover rewriting and extracting
+  LAMMPS data and trajectories, then regression and performance checks.
+  PDF and PCF calculations remain in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.
@@ -58,6 +62,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**MA01** — [Map export checks](TESTING.md#ma01-molassign-map-export)
+passed, including all three sources, input protection, Linux CI and
+comparisons with R20 on PIB and BigTest. See `build/work/ma01/`.
 
 **R20** — [Connectivity tests](TESTING.md#r20-bond-connectivity) passed
 for all three sources, both dedicated tools and one and four workers.

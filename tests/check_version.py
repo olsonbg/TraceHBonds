@@ -13,7 +13,7 @@ for field, value in zip(("MAJOR", "MINOR", "PATCH"), version.split("."), strict=
     if f"#define TraceHBonds_VERSION_{field} {value}" not in header:
         sys.exit(f"Incorrect {field} in TraceHBondsConfig.h")
 
-for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume"):
+for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume", "MolAssign"):
     binary = build / "src" / name
     banner = f"{name} Version {version}"
     with tempfile.TemporaryDirectory(dir=build) as work:
@@ -32,7 +32,7 @@ for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume"):
                     sys.exit(f"Unexpected version response: {result}")
             else:
                 help_text, other = result.stderr, result.stdout
-                if name == "FreeVolume":
+                if name in ("FreeVolume", "MolAssign"):
                     help_text, other = result.stdout, result.stderr
                 if (result.returncode != 1 or other or
                         Path(help_text.lstrip().split("\n", 1)[0]).name != banner or

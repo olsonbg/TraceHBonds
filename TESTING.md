@@ -3640,3 +3640,24 @@ matched Large-molecules.txt exactly. PIB 4000000-final.data had 26
 components of 722 atoms. Its molecules.txt assigns all 18,772 atoms to
 one molecule. Retain the explicit file to reproduce that grouping.
 The driver logs are under `build/work/r20/{BigTest,PIB}/{file,bonds}/`.
+
+## MA01 MolAssign map export
+
+Run the [Linux CI commands](#m16-linux-ci) with a fresh Release directory
+under `build/work/ma01/`. After R19 and R20 generate topology fixtures,
+`tests/check_molassign.py` runs the standalone executable without a
+trajectory. Compare the entire map, including the header and numeric row
+order, for all three sources and reversed atom and bond rows. Also check
+zero IDs, sparse IDs, conflicting options, malformed topology, existing
+files, a symlink to an input and a missing output directory.
+
+Local Release CI passed (`build/work/ma01/ci.log`). All four executables
+passed the help, version and archive linkage checks. Workflow YAML parsed
+locally. Doxygen checks covered 170 HTML pages and 462 LaTeX reference
+targets. The PDF manual built with 253 pages (`docs.log` and `pdf.log`).
+
+For PIB and BigTest, export maps using both the existing ranges and
+`--molecules-from-bonds`. After replacing the R20 driver's `MAP ` prefixes
+with a single `# AtomID MoleculeID` header, each corresponding file matched
+byte for byte (18,772 and 46,008 atoms respectively). Local results are in
+`build/work/ma01/{PIB,BigTest}/{file,bonds}/atoms.map`.

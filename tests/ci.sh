@@ -20,6 +20,7 @@ for unit in arc_snapshot lammps_snapshot lifetime minimum_image_distance angle_c
         -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/$unit"
 done
 python3 -B tests/check_molecule_ids.py "$build" "$run"
+python3 -B tests/check_molassign.py "$build" "$run"
 for workers in 1 4; do
     SLURM_CPUS_PER_TASK=$workers timeout 30 "$run/arc_snapshot" tests/arc_snapshot.arc
     SLURM_CPUS_PER_TASK=$workers timeout 30 "$run/lammps_snapshot" tests/lammps_snapshot.dump

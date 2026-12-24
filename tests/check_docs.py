@@ -49,7 +49,7 @@ for path, page in pages.items():
             errors.append(f"{path.name} missing anchor {link}")
 
 # A title page alone can succeed even if an include or a declaration disappeared.
-for stem in ("index", "main_8cpp", "legacyMain_8cpp", "freeVolumeMain_8cpp",
+for stem in ("index", "main_8cpp", "legacyMain_8cpp", "freeVolumeMain_8cpp", "molAssignMain_8cpp",
              "CommandLine_8h", "structAtomRadii", "structFreeVolumeOptions",
              "classWorkerPool", "structworker__data__s", "namespacefreevolume"):
     for path in (html / (stem + ".html"), latex / (stem + ".tex")):

@@ -16,6 +16,18 @@ untracked user work. Check outstanding approvals before acting.
   dispatch through RunCommandLine(), doArcFile(), both trajectory readers
   and MyThread::run(). LAMMPS dispatches both calculations.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
+- LAMMPS currently requires `--molecules FILE`. ReadLAMMPSData stores
+  the second `Atoms # full` field in `ResidueNum` because some inputs use
+  residue IDs there. The trajectory reader skips `mol`. Keep the choice
+  of molecule source explicit.
+- For [R19 and R20](TASKS.md#scheduled-molecule-assignment-work), build
+  the fixed atom ID to molecule ID map in TraceCore from topology alone.
+  Test it without starting workers or reading a trajectory. Reuse
+  `thbAtom::ConnectedAtom` for bond connectivity. Verify that shuffling
+  atom and bond rows leaves the mapping unchanged.
+- For the planned [MolAssign](TASKS.md#molassign) utility, reuse that map.
+  Stream rewrites by original atom ID and preserve untouched fields verbatim.
+  The analysis reader converts coordinates and discards extra columns.
 - Keep new free-volume options and requirements scoped to FreeVolume.
   Change TraceHBondsLegacy only when necessary. Preserve its combined CLI
   and defaults when editing shared code in TraceCore. Require an explicit
@@ -158,6 +170,9 @@ untracked user work. Check outstanding approvals before acting.
   `cmake --build "$B" --target docs` and `python3 -B tests/check_docs.py "$B"`
   with `B` set to that directory. Use matching `latex` and `dvips` on PATH.
   Inspect the build log even on success because formula rendering can fail.
+- On Ubuntu 24.04 with `--no-install-recommends`, include
+  `texlive-plain-generic` and check `kpsewhich listofitems.sty` before
+  building the [PDF manual](TESTING.md#m18-ubuntu-manual-dependency).
 
 ## Git workflow and safety
 

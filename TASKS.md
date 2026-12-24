@@ -1,9 +1,12 @@
 # Executable split roadmap
 
-**Roadmap complete** through [M18](#m18-controlled-publication-and-github-release).
+**Release roadmap complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
+**Next** — [R19](#r19-lammps-data-file-molecule-ids), then
+[R20](#r20-automatic-molecule-identification-from-bond-connectivity),
+followed by [MA01 through MA06](#molassign).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -514,6 +517,104 @@ Authenticated SSH reads succeeded. Write access remains untested.
 The approved atomic push published master at `ad73fc5` and `v3.0.0`.
 Hosted CI passed at `822b417`. The [source-only release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0)
 was published and [verified](TESTING.md#m18-release-verification).
+
+## Scheduled molecule assignment work
+
+### R19 LAMMPS data file molecule IDs
+
+- [ ] R19 — Let TraceHBonds and FreeVolume use the molecule
+  ID in the second column of the LAMMPS data file's `Atoms # full` section.
+  1. Require exactly one of `--use-molecule-ids` and `--molecules FILE` for
+     LAMMPS input. Keep the file option for datasets that use residue IDs
+     in that column. Implement both sources in TraceCore behind one
+     interface that returns a numeric molecule ID for each original atom ID.
+     Test the mapping from topology alone, without a trajectory, analysis
+     settings or worker startup. Let both tools consume the same mapping.
+     Preserve CAR/ARC and TraceHBondsLegacy behavior.
+  2. Build fixed molecule membership before dispatch. Group atoms by ID
+     even when rows are shuffled, atom IDs are interleaved or molecule IDs
+     have gaps. Preserve the original IDs and reuse existing bond assignment.
+     The trajectory's `mol` column does not determine membership.
+  3. Decide and document how to handle ID zero. Report invalid IDs with the
+     data filename and line number. Update both help screens and the README.
+  4. Compare both tools against equivalent molecule files with one and four
+     workers. Test interleaved membership, sparse IDs, zero, malformed IDs,
+     conflicting or missing options and differing trajectory IDs.
+
+### R20 Automatic molecule identification from bond connectivity
+
+- [ ] R20 — Immediately after R19, add `--molecules-from-bonds` to
+  TraceHBonds and FreeVolume as a third mutually exclusive LAMMPS option.
+  Keep selection explicit and preserve TraceHBondsLegacy behavior.
+  1. Before dispatch, use iterative depth-first search over `thbAtom::ConnectedAtom`
+     to assign one molecule per connected component of the data file's
+     `Bonds` section. Keep membership fixed across frames. Ignore molecule
+     IDs and calculated hydrogen bonds when determining connectivity.
+  2. Number components by increasing minimum atom ID, independent of input
+     order. Give each isolated atom its own molecule. Warn if no bonds exist.
+  3. Return the R19 mapping from TraceCore so MolAssign can reuse the
+     traversal. Verify identical mappings for equivalent inputs using all
+     three sources and consistent numbering after reordering atoms and bonds.
+  4. Test shuffled rows, interleaved IDs, rings, branches, crosslinks,
+     isolated atoms, bondless input and conflicting options. Compare both
+     tools with equivalent explicit assignments at one and four workers.
+  5. Document all three choices in both help screens and the README.
+     Explain that crosslinks join components and changing connectivity
+     during the trajectory is unsupported.
+
+## MolAssign
+
+Schedule MA01 through MA06 in order after R20. Use fixed membership and
+original atom IDs throughout. Write separate outputs and leave inputs intact.
+
+### MA01 Standalone utility and molecule map
+
+- [ ] MA01 — Add MolAssign to CMake as a separate executable linked to
+  TraceCore. Accept all three R20 assignment methods. With a data file
+  alone as topology input, export a deterministic two-column map via
+  `--output-map FILE` with header `# AtomID MoleculeID`. Verify one row per
+  atom in ascending atom ID order with sparse and shuffled IDs. Document
+  reuse by external PDF and PCF programs without copying trajectories.
+
+### MA02 Rewrite data file molecule IDs
+
+- [ ] MA02 — Add `--output-data FILE`. Replace only the molecule field in
+  `Atoms # full` rows. Compare every other byte, including whitespace,
+  comments, charges, coordinates, image flags and unrelated sections.
+  Read the result back with R19 and verify the exported mapping.
+
+### MA03 Rewrite trajectory molecule IDs
+
+- [ ] MA03 — Add `--output-trajectory FILE`. Stream text dumps, locating
+  `id` and `mol` by header name and matching rows by atom ID in each frame.
+  Preserve all other fields, precision, row order, box bounds and timesteps.
+  Test combined data and dump output, shuffled rows, extra columns and
+  truncated frames. Diagnose missing columns and unknown, duplicate or
+  missing atoms with filename, line and frame. Fail on incomplete output.
+
+### MA04 Extract selected molecules from trajectories
+
+- [ ] MA04 — Support single IDs, lists and ranges with `--select-molecule`.
+  Filter each frame, update its atom count and preserve original atom IDs
+  and frame metadata. Test changing row order and reject invalid selections.
+  Compare retained rows with the corresponding MA03 output.
+
+### MA05 Extract selected molecules from data files
+
+- [ ] MA05 — Apply the same selection to data files. Update counts and
+  filter atoms, velocities, bonds, angles, dihedrals and impropers. Preserve
+  required type definitions and coefficients. Reject unsupported sections
+  that could leave dangling references. Verify all references, load a
+  supported subset in LAMMPS and check IDs against the MA04 trajectory.
+
+### MA06 Regression checks, performance and documentation
+
+- [ ] MA06 — Run end-to-end tests for all assignment sources, rewrites and
+  selections. Check input integrity, failure diagnostics and supported
+  compression formats. Compare wall time, throughput and peak memory on
+  short and long trajectories with the same topology. Confirm memory use
+  stays bounded as frame count grows. Repeat affected TraceCore regressions.
+  Document commands, limitations and results in help, README and TESTING.
 
 ## Decisions and deferred work
 

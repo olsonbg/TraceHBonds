@@ -24,20 +24,27 @@ files. Check Markdown links and anchors, run applicable regression checks
 and record skipped checks in [project status](PROJECT_STATUS.md).
 
 For FreeVolume performance work, follow the [FV02 benchmark](TESTING.md#fv02-freevolume-profiling).
-Keep THB_PROFILE_FREEVOLUME confined to a separate build. Revisit the
-ordered-pair count when replacing the exhaustive grouping loop.
+Keep THB_PROFILE_FREEVOLUME confined to a separate build.
 Run [FV03 replay](TESTING.md#fv03-deterministic-freevolume-replay) before
 and after changing either search or integration. Keep the replay macro
 out of regular and timing builds.
 
 The [FV04 grid](TESTING.md#fv04-periodic-atom-grid) belongs to one frame.
-AtomGrid stores snapshot indices and applies the original minimum-image
+PeriodicGrid stores snapshot indices and applies the original minimum-image
 test to each candidate. Each bin spans at least the largest used cutoff
 unless the whole axis fits in a single bin. A conservative rounding margin
 and a cap on bins per axis may widen bins. The cap keeps storage proportional
 to atom count even in sparse boxes. Near-boundary atoms wrap for indexing
 only. Coordinates outside [−L, 2L) on any axis trigger an exhaustive frame
 scan to avoid reducing distant images inconsistently. Legacy always scans.
+
+[FV05 grouping](TESTING.md#fv05-site-grid) builds a separate PeriodicGrid
+over free sites with a cutoff of twice the probe radius. The bin cap
+uses the number of sites. Each site checks only earlier indices and
+includes exact cutoff matches. If the squared cutoff is outside the
+normal floating-point range, check every unordered pair. Sort earlier
+neighbors before appending later ones in index order. This preserves
+the first visits of the exhaustive DFS and the inputs to groupBox.
 
 ## Troubleshooting
 

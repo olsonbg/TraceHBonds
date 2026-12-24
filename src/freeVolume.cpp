@@ -426,64 +426,9 @@ static void collectGroup(unsigned int start,
 	}
 }
 
-// Group free-volume sites that are closer than rProbe apart.
-void groupFreeVolume(Point Cell,
-                     double rProbe,
-                     std::vector<Point> *fv,
-                     std::vector<std::vector<Point>> *groups)
-{
-	// Create neighbor lists (pairs that are within 2*rProbe distance)
-	// In graph theory this is called an undirected adjacency list
-	std::vector<std::vector<unsigned int>> neighbors(fv->size());
-
-	double dSquared;
-	for(auto fvIt1 = std::begin(*fv) ; fvIt1 < std::end(*fv); ++fvIt1)
-	{
-		int a=fvIt1-std::begin(*fv);
-		for(auto fvIt2 = std::begin(*fv) ; fvIt2 < std::end(*fv); ++fvIt2)
-		{
-			// Do not include self in group
-			if (fvIt1 == fvIt2)
-				continue;
-
-			dSquared=(*fvIt1).minimumImage(*fvIt2, Cell).magnitudeSquared();
-			if ( dSquared <= 2*rProbe*2*rProbe )
-			{
-				int b=fvIt2-std::begin(*fv);
-				neighbors.at(a).push_back(b);
-				neighbors.at(b).push_back(a);
-			}
-		}
-	}
-
-	std::vector<unsigned char> visited(fv->size(), false);
-
-	// Find groups
-	for(unsigned int v=0; v<fv->size(); v++)
-	{
-		if (visited[v] == false)
-		{
-			std::vector<unsigned int> g;
-
-			collectGroup(v, visited, neighbors, g);
-
-			// Add to all element in g group as points class from fv.
-			std::vector<Point>group;
-			for(unsigned int r: g)
-				group.push_back(fv->at(r));
-
-			// Add to groups for returning to calling function
-			groups->push_back(group);
-		}
-	}
-}
-
-
-
 namespace {
-// One index per frame. Store snapshot indices so positions and their
-// type-dependent cutoffs stay paired without copying either array.
-class AtomGrid
+// Frame-local index into either the atom snapshot or the sampled sites.
+class PeriodicGrid
 {
 	struct Axis
 	{
@@ -538,13 +483,13 @@ class AtomGrid
 	}
 
 public:
-	AtomGrid(Point cell, const std::vector<Point> &positions, size_t atoms,
-	         double cutoff, size_t cap)
-	    : count(atoms), x(cell.x(), cutoff, cap), y(cell.y(), cutoff, cap),
+	PeriodicGrid(Point cell, const std::vector<Point> &positions, size_t points,
+	             double cutoff, size_t cap)
+	    : count(points), x(cell.x(), cutoff, cap), y(cell.y(), cutoff, cap),
 	      z(cell.z(), cutoff, cap)
 	{
 		if (cutoff == 0)
-			return; // Legacy retains the exhaustive scan.
+			return; // Explicit exhaustive scan.
 		head.assign(x.bins * y.bins * z.bins, count);
 		next.resize(count);
 		for (size_t i = count; i-- > 0;)
@@ -562,13 +507,15 @@ public:
 		}
 	}
 
-	template<class Overlaps>
-	bool occupied(Point point, Overlaps overlaps) const
+	// Inserting in reverse gives ascending indices within each bin.
+	// Stop at end to restrict a site query to earlier sites.
+	template<class Visit>
+	bool visitUntil(Point point, size_t end, Visit visit) const
 	{
 		if (head.empty())
 		{
-			for (size_t i = 0; i < count; ++i)
-				if (overlaps(i))
+			for (size_t i = 0; i < end; ++i)
+				if (visit(i))
 					return true;
 			return false;
 		}
@@ -580,13 +527,106 @@ public:
 		for (size_t i = 0; i < nx; ++i)
 			for (size_t j = 0; j < ny; ++j)
 				for (size_t k = 0; k < nz; ++k)
-					for (size_t a = head[bin(xs[i], ys[j], zs[k])]; a != count; a = next[a])
-						if (overlaps(a))
+					for (size_t a = head[bin(xs[i], ys[j], zs[k])]; a < end; a = next[a])
+						if (visit(a))
 							return true;
 		return false;
 	}
 };
+
+// Bound storage for sparse boxes and very small radii to O(points).
+size_t binCap(size_t points)
+{
+	return std::max(16.0, std::ceil(std::cbrt(2.0 * points)));
+}
+
+using Neighbors = std::vector<std::vector<unsigned int>>;
+
+void legacyNeighbors(Point Cell, double rProbe, std::vector<Point> *fv, Neighbors &neighbors)
+{
+	double dSquared;
+	for(auto fvIt1 = std::begin(*fv) ; fvIt1 < std::end(*fv); ++fvIt1)
+	{
+		int a=fvIt1-std::begin(*fv);
+		for(auto fvIt2 = std::begin(*fv) ; fvIt2 < std::end(*fv); ++fvIt2)
+		{
+			// Do not include self in group
+			if (fvIt1 == fvIt2)
+				continue;
+
+			dSquared=(*fvIt1).minimumImage(*fvIt2, Cell).magnitudeSquared();
+			if ( dSquared <= 2*rProbe*2*rProbe )
+			{
+				int b=fvIt2-std::begin(*fv);
+				neighbors.at(a).push_back(b);
+				neighbors.at(b).push_back(a);
+			}
+		}
+	}
+}
+
+unsigned long long siteNeighbors(Point cell, double probe, std::vector<Point> &sites,
+                                 Neighbors &neighbors)
+{
+	if (sites.size() < 2)
+		return 0;
+	// The inclusive comparison can accept distances beyond the geometric
+	// radius if the squared cutoff underflows or overflows. Scan all pairs then.
+	const double squared = 2 * probe * 2 * probe;
+	const double cutoff = std::isnormal(squared) ? 2 * probe : 0;
+	const PeriodicGrid grid(cell, sites, sites.size(), cutoff, binCap(sites.size()));
+	unsigned long long checks = 0;
+	for (size_t a = 1; a < sites.size(); ++a)
+	{
+		grid.visitUntil(sites[a], a, [&](size_t b) {
+			++checks;
+			if (sites[b].minimumImage(sites[a], cell).magnitudeSquared() <= squared)
+			{
+				neighbors[a].push_back(b);
+				neighbors[b].push_back(a);
+			}
+			return false;
+		});
+		// The original scan first encountered neighbors in site-index order.
+		// Sort the lower indices now. Later iterations append higher ones in order.
+		std::sort(neighbors[a].begin(), neighbors[a].end());
+	}
+	return checks;
+}
 } // namespace
+
+unsigned long long groupFreeVolume(Point Cell, double rProbe, std::vector<Point> *fv,
+                                   std::vector<std::vector<Point>> *groups, bool indexed)
+{
+	Neighbors neighbors(fv->size());
+	unsigned long long checks = 0;
+	if (indexed)
+		checks = siteNeighbors(Cell, rProbe, *fv, neighbors);
+	else
+		legacyNeighbors(Cell, rProbe, fv, neighbors);
+
+	std::vector<unsigned char> visited(fv->size(), false);
+
+	// Find groups
+	for(unsigned int v=0; v<fv->size(); v++)
+	{
+		if (visited[v] == false)
+		{
+			std::vector<unsigned int> g;
+
+			collectGroup(v, visited, neighbors, g);
+
+			// Add to all element in g group as points class from fv.
+			std::vector<Point>group;
+			for(unsigned int r: g)
+				group.push_back(fv->at(r));
+
+			// Add to groups for returning to calling function
+			groups->push_back(group);
+		}
+	}
+	return checks;
+}
 
 // Calculate fractional free volume.
 // Monte Carlo Integration (close to it, at least)
@@ -622,10 +662,8 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	bool goodEnough = false;
 	
 	const auto &cutoffSquared = options.radii->cutoffSquared;
-	// Bound storage for sparse boxes and very small radii to O(atoms).
-	const size_t cap = std::max(16.0, std::ceil(std::cbrt(2.0 * atom->size())));
-	const AtomGrid grid(Cell, coordinates, atom->size(),
-	                    options.maxSamples ? options.radii->maxCutoff : 0, cap);
+	const PeriodicGrid grid(Cell, coordinates, atom->size(),
+	                        options.maxSamples ? options.radii->maxCutoff : 0, binCap(atom->size()));
 	std::vector<Point>freeVolumeCoord;
 
 	while ( !goodEnough ) {
@@ -637,7 +675,7 @@ void freeVolume(std::vector<thbAtom *> *atom,
 #else
 		Point rXYZ(disX(gen), disY(gen), disZ(gen));
 #endif
-		const bool occupiedSite = grid.occupied(rXYZ, [&](size_t index) {
+		const bool occupiedSite = grid.visitUntil(rXYZ, atom->size(), [&](size_t index) {
 #ifdef THB_PROFILE_FREEVOLUME
 			++sampling.checks;
 #endif
@@ -673,7 +711,11 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	const auto grouping = Clock::now();
 #endif
 	std::vector<std::vector<Point>> groups;
-	groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups);
+	const auto pairChecks = groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups,
+	                                        options.maxSamples != 0);
+#ifndef THB_PROFILE_FREEVOLUME
+	(void)pairChecks;
+#endif
 
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto grouped = Clock::now();
@@ -695,14 +737,13 @@ void freeVolume(std::vector<thbAtom *> *atom,
 			checks += groupSampling[i].checks;
 			capped += groupSampling[i].capped;
 		}
-		// The exhaustive grouping loop visits both orders and skips self.
 		const std::uint64_t sites = freeVolumeCoord.size();
 		using Seconds = std::chrono::duration<double>;
 		std::ostringstream row;
 		row << "FV_PROFILE frame=" << TrjIdx + 1
 		    << " samples=" << sampling.total << " capped=" << sampling.capped
 		    << " atom_checks=" << sampling.checks << " sites=" << sites
-		    << " pair_checks=" << (sites ? sites * (sites - 1) : 0)
+		    << " pair_checks=" << pairChecks
 		    << " largest=" << largest << " integration_samples=" << draws
 		    << " site_checks=" << checks << " capped_groups=" << capped
 		    << " sampling_s=" << Seconds(sampled - start).count()

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- FreeVolume uses a [periodic site grid](TESTING.md#fv05-site-grid)
+  to check each nearby pair once while preserving group traversal order.
+  TraceHBondsLegacy retains its exhaustive search.
+
 - FreeVolume now searches nearby atoms through a [periodic grid](TESTING.md#fv04-periodic-atom-grid)
   for each frame. The overlap cutoff, sampling sequence and legacy search
   remain unchanged.

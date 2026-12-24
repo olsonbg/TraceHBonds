@@ -59,7 +59,7 @@ def run(label, build, workers, trial):
             assert int(row["capped"]) == ("sampling" in data)
             assert int(row["capped_groups"]) == sum("sampling" in g for g in groups)
             assert int(row["largest"]) == max((g["count"] for g in groups), default=0)
-            assert int(row["pair_checks"]) == sites * (sites - 1)
+            assert 0 <= int(row["pair_checks"]) <= sites * (sites - 1) // 2
             # A blocked point needs at least one check. Empty neighborhoods need none.
             assert limit - sites <= int(row["atom_checks"]) <= limit * 18772
             draws = int(row["integration_samples"])

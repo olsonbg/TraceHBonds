@@ -30,6 +30,10 @@ struct FreeVolumeOptions
 	unsigned int maxSamples = 0;
 };
 
+// Returns the number of candidate pairs checked by the indexed search.
+unsigned long long groupFreeVolume(Point cell, double probe, std::vector<Point> *sites,
+                                   std::vector<std::vector<Point>> *groups, bool indexed);
+
 /**
  * The snapshot follows topology order and remains valid for this job.
  */

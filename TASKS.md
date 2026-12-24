@@ -172,8 +172,10 @@ crashes separately and retain failing cases in regression reports.
   duplicate cells and retain the existing minimum-image overlap test.
   [FV04 measurements](TESTING.md#fv04-measurements) show a bounded PIB
   speedup with exact replay and seeded matches.
-- [ ] FV05 — Index free sites with the two-probe-radius cutoff. Visit each
+- [x] FV05 — Index free sites with the two-probe-radius cutoff. Visit each
   unordered pair once and preserve traversal order where observable.
+  [FV05 measurements](TESTING.md#fv05-measurements) show faster grouping
+  with exact replay and seeded matches at both tested probe sizes.
 - [ ] FV06 — If profiling warrants it, index sites in the integration box
   using its existing distance convention. Repeat replay and end-to-end
   benchmarks at one and four workers for each optimization. Keep changes

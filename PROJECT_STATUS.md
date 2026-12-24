@@ -1,8 +1,8 @@
 # TraceHBonds handoff
 
-FV04 is complete on `perf/freevolume-atom-grid` and awaits local
-merge approval. Local `master` includes the approved FV03 fast-forward
-to a2732bb. Remote master was checked at 7362d68 during FV03 integration.
+FV05 is on `perf/freevolume-site-grid` and awaits local merge approval.
+Local `master` includes the approved FV04 fast-forward to 93d342b.
+Remote master was checked at 7362d68 during FV04 integration.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -10,9 +10,10 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review FV04 and obtain approval before merging locally.
-Then start [FV05](TASKS.md#free-volume-follow-up-after-m10) on a fresh branch
-to index free sites while preserving DFS order.
+**Next action** — Review FV05 and obtain approval before merging locally.
+Then evaluate [FV06](TASKS.md#free-volume-follow-up-after-m10) on a fresh
+branch. Preserve the integration box distance convention and require
+matching results and measured gains before keeping an index.
 Periodic angles and temporary LAMMPS ID indexing remain separate investigations.
 
 The executable split is complete. Preserve legacy behavior and overlap
@@ -33,6 +34,13 @@ of reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV05** — [Bounded PIB measurements](TESTING.md#fv05-measurements)
+show about 54× faster grouping at 0.75 Å with little end-to-end change.
+At 0.25 Å median wall time fell 39% and 27% at one and four workers.
+All 11 replays, 48 seeded outputs per build and seeded PIB frames at
+both radii matched FV04. See build/fv05 for logs. Above-bound warnings
+persist. No unrestricted convergence trial was run.
 
 **FV04** — [Bounded PIB measurements](TESTING.md#fv04-measurements)
 show 3.41× and 2.23× median speedups at one and four workers. All 11
@@ -208,6 +216,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV05 indexed free sites and preserved the original DFS order.
 
 - FV04 indexed nearby atoms in a private grid for each FreeVolume frame.
 

@@ -1211,9 +1211,9 @@ ru_maxrss for peak resident memory in KiB.
 
 Atom and integration site counts include the successful check before
 each early exit. Integration draws and checks cover Monte Carlo groups
-only. For the current exhaustive grouping loop, pair checks equal
-N × (N − 1) for N free sites per frame. Replace that formula when the
-loop changes in FV05. Largest group is the maximum across both frames.
+only. Through FV04, pair checks equaled N × (N − 1) for N free sites
+per frame. [FV05](#fv05-site-grid) counts candidate pairs directly.
+Largest group is the maximum across both frames.
 Ordinary builds omit this instrumentation. The profiling build emits
 no profile records for legacy runs.
 
@@ -1411,3 +1411,78 @@ All 48 seeded outputs per build matched FV03. With the test shim, both
 real PIB frames also matched FV03 byte for byte at one and four workers
 (1,489 and 1,553 hits). All three seeded runs reported the same three
 above-bound warnings. No unrestricted convergence trial was run.
+
+## FV05 site grid
+
+Repeat the [FV04 procedure](#fv04-periodic-atom-grid) with the FV04
+replay driver and ordinary Release build as references. For both new
+builds, run the [grouping checks](#r01-grouping-stack-overflow) with
+normal and 128 KiB stacks. Compare all groups and their site order with
+the exhaustive search in the same binary. The 96 deterministic boxes
+vary aspect ratio and probe radius. Each must skip at least one pair.
+Tiny grids must check exactly N × (N − 1) / 2 pairs, even with coincident
+points. Extreme squared cutoffs must preserve the exhaustive comparison.
+
+All grouping cases passed, including the 4,096-site chain. All 11 replay
+inputs, full-precision traces and JSON files matched FV04 byte for byte.
+The 64-site lattice required five distance tests, down from 4,032.
+Both builds passed archive, CLI, mapping, sampling and LAMMPS snapshot
+checks. The ordinary build also passed the baseline CLI comparisons.
+All 48 seeded JSON files per build matched FV04. Both seeded PIB frames
+matched the one-worker FV04 run at one and four workers. See
+build/fv05/checks.log and build/fv05/fixed.log.
+
+### FV05 measurements
+
+Same machine, Release settings, mapping, two PIB frames, 0.75 Å probe
+and 20,000-draw budget as FV04. Each round ran FV04, FV05 and profiled
+FV05 with independent draws. Medians (minimum–maximum) cover five
+trials per case from build/fv05/results.jsonl. Only the six warm-ups
+were excluded.
+
+| Build | Workers | Wall s | CPU s | Peak KiB |
+|---|---:|---:|---:|---:|
+| FV04 | 1 | 1.905 (1.764–2.070) | 1.886 (1.747–2.052) | 22,468 (22,360–22,536) |
+| FV05 | 1 | 1.843 (1.651–2.005) | 1.824 (1.648–1.986) | 22,528 (22,360–22,552) |
+| Profiled FV05 | 1 | 1.882 (1.709–2.011) | 1.868 (1.690–1.992) | 22,600 (22,400–22,680) |
+| FV04 | 4 | 1.751 (1.713–1.828) | 1.838 (1.824–1.921) | 22,376 (22,332–22,596) |
+| FV05 | 4 | 1.759 (1.607–1.799) | 1.849 (1.668–1.863) | 22,484 (22,312–22,492) |
+| Profiled FV05 | 4 | 1.808 (1.770–1.816) | 1.866 (1.838–1.880) | 22,428 (22,288–22,688) |
+
+The ordinary median fell 3.3% with one worker and rose 0.4% with four.
+Both ranges overlap. Only two frames can overlap and the full run includes
+input and setup. Compared with the previous FV04 profiles, summed grouping
+time fell from 70.6 to 1.28 ms and from 69.3 to 1.30 ms. Median candidate
+counts were 16,660 and 16,479 across both frames. Integration took 164
+and 159 ms, the largest of the three measured calculation stages.
+
+Of 60 measured frames, 59 reported the cap. One FV04 frame converged
+at 20,000 draws. Integrated groups reported the cap in 1,796/1,810 FV04,
+1,817/1,834 FV05 and 1,828/1,838 profiled estimates. The existing
+above-bound warning appeared 39, 48 and 46 times respectively, including
+one converged group. These fixed budgets do not measure time to convergence.
+
+### Smaller probe
+
+To stress grouping, repeat the same benchmark in a fresh directory
+with --probe-radius 0.25. In a copy of tests/profile_freevolume.py,
+set root to the repository root, add that option to the FreeVolume
+arguments and change the expected probe size to 0.25. Both seeded PIB
+frames again matched FV04 at one and four workers. The following
+medians and ranges use build/fv05/small.jsonl with the same five
+measured runs per case and six warm-ups excluded.
+
+| Build | Workers | Wall s | CPU s | Peak KiB |
+|---|---:|---:|---:|---:|
+| FV04 | 1 | 2.897 (2.804–3.073) | 2.853 (2.784–3.053) | 23,064 (22,932–23,188) |
+| FV05 | 1 | 1.759 (1.560–1.827) | 1.723 (1.542–1.801) | 23,080 (22,980–23,160) |
+| Profiled FV05 | 1 | 1.712 (1.546–1.874) | 1.682 (1.508–1.853) | 23,240 (23,096–23,324) |
+| FV04 | 4 | 2.344 (2.245–2.442) | 2.941 (2.834–3.061) | 23,876 (23,780–24,040) |
+| FV05 | 4 | 1.706 (1.589–1.837) | 1.712 (1.591–1.853) | 23,288 (23,184–23,372) |
+| Profiled FV05 | 4 | 1.632 (1.538–1.770) | 1.628 (1.550–1.780) | 23,360 (23,352–23,588) |
+
+Median wall time fell 39.3% at one worker and 27.2% at four. Profiled
+runs had about 12,800 free sites across two frames and spent about
+5.1 ms grouping. Of 60 measured frames, 59 reported the cap. Integrated
+groups reached the cap in 113/114 FV04, 105/106 FV05 and 101/101 profiled
+estimates. Above-bound warnings numbered 3, 4 and 6 respectively.

@@ -65,8 +65,10 @@ untracked user work. Check outstanding approvals before acting.
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
 - Run the [grid replay](TESTING.md#fv04-periodic-atom-grid) for spatial
-  search changes. Keep the atom index private to its snapshot, wrap each
-  neighboring bin once and preserve the strict minimum-image cutoff.
+  search changes. Keep both grids private to each frame and visit each
+  wrapped bin once. Atom overlap uses a strict cutoff. Site grouping
+  includes equality at twice the probe radius. Check each candidate pair
+  once and traverse neighbors in ascending site order.
 - Preserve free-site DFS order. `groupBox` uses consecutive points.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.

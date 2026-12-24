@@ -823,11 +823,9 @@ for n in 1 4; do
 done
 ```
 
-An initial assertion assumed a donor-acceptor distance of 3. The existing
-Point::minimumImageDistance measures from the donor to the displacement
-vector, giving 2 in this example. This test checks preservation of the
-existing formula. Its scientific accuracy needs separate review. The
-hydrogen-acceptor cutoff uses the squared displacement directly.
+At R02 the donor-acceptor distance was 2 for coordinates 1 and 4.
+R05 corrected the formula and changed the fixture to require 3.
+The hydrogen-acceptor cutoff uses the squared displacement directly.
 
 ### Full validation
 
@@ -852,3 +850,46 @@ it. A single worker can queue the entire trajectory before processing.
 Peak memory was not measured. LAMMPS temporary jobs now pass their
 existing SaveMemory setting explicitly. Retained LAMMPS paths were not
 changed or checked for races here.
+
+## R05 minimum-image distance
+
+From the repository root with `build` set to a fresh Release build directory,
+run the geometry check and repeat the R02 snapshot check above.
+
+```bash
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$build" \
+  tests/minimum_image_distance.cpp "$build/src/libTraceCore.a" \
+  -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$build/check-distance"
+"$build/check-distance"
+```
+
+All ten cases failed against R02 and passed with R05, including noncubic
+cells, reversed arguments, translations and the D4out-NPT331 frame-zero
+O444–O2073 pair (74.3698 before, 2.79365 after). Point::minimumImage
+already returns a displacement. Measuring its magnitude fixes the stored
+distance. ListOfHBonds::donorAcceptorDistances has no CLI caller.
+FreeVolume uses minimumImage directly. No PIB trajectory was rerun.
+
+The Release build in build/r05/release passed the archive, 86 CLI and
+one- and four-worker snapshot checks. With M10 ARC arguments, dedicated1
+and legacy4 each reported 558,920 candidates and 510,452 final bonds.
+Both passed tests/check_arc.py against build/baseline/arc1-0. All 1,007
+dedicated1 data files also matched build/r02/dedicated1 byte for byte.
+
+### Separate angle finding
+
+Both searches in src/HydrogenBonds.cpp wrap H–A for the distance cutoff
+but call Point::angle with raw coordinates. A manual frame-zero check used
+build/r02/sample.arc and sample.mdf, identifying atoms by residue and name
+because names repeat. For each h1o hydrogen, exclude its MDF donor and
+retain o2h or o1= acceptors with minimum-image H–A distance below 2.5.
+Of 718 pairs, 541 passed the raw angle threshold (>90 degrees). Sorted
+donor, hydrogen and acceptor names with multiplicities matched the R02
+full-ref/candidates diagnostic, with angles within 3e-13 degrees.
+
+Wrapping both vectors from H independently in the 48.53050 cell admitted
+717 pairs, adding 176 and losing none. Among the original 541, 60 angles
+changed by more than 1e-6 degrees, including O444–H949–O2073 (109.82 to
+160.10 degrees). This estimate covers one frame before duplicate removal.
+R05 leaves angles unchanged. Final bond counts and lifetime effects of
+changing angles remain untested.

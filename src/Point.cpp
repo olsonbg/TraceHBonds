@@ -52,7 +52,7 @@ Point Point::minimumImage( Point v, Point c ) {
 
 // Minimum Image distance. c is the size of the periodic cell.
 double Point::minimumImageDistance( Point v, Point c) {
-	return distance( minimumImage(v,c) ); }
+	return minimumImage(v,c).magnitude(); }
 
 // dot product
 double Point::dot(Point v) {

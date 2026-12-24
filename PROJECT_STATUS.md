@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-R02 is complete on `fix/missing-hydrogen-bond` and awaits review.
-Local `master` includes R01 at 0e55a95, after the signed split checkpoint
+R05 is complete on `fix/minimum-image-distance` and awaits review.
+Local `master` includes R02 at 084076c, after the signed split checkpoint
 `post-split-baseline` (d3253a6). Remote master was checked via HTTPS.
 Nothing was pushed.
 
@@ -10,7 +10,7 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review R02 for local merge into `master`. Then start
+**Next action** — Review R05 for local merge into `master`. Then start
 [R03](TASKS.md#reliability-investigations) on its own branch to check
 frame-zero lifetime indexing. R04 still covers retained coordinates in
 LAMMPS and the broader concurrency audit.
@@ -36,12 +36,18 @@ and overlap of reading and calculation. The executable split is complete.
 
 ## Validation
 
+**R05** — All ten distance cases failed before the fix and passed after.
+The ARC snapshot checks passed with one and four workers. Both full runs
+matched the baseline, and archive and 86 CLI checks passed. An independent
+frame-zero calculation found that periodic angles would add 176 candidates
+before duplicate removal. Angle handling remains unchanged and is tracked
+separately. See [R05 evidence](TESTING.md#r05-minimum-image-distance) and build/r05.
+
 **R02** — ThreadSanitizer confirmed overlapping reads and reallocation.
 A controlled pause reproduced the exact M10 missing bond. ARC jobs now
 use frame snapshots. The two-frame check, archive and 86 CLI checks passed.
 All full ARC comparisons matched. See [R02 evidence](TESTING.md#r02-arc-frame-snapshots)
-and build/r02. Queue backlog can increase memory use. The separate
-minimumImageDistance finding is recorded in TASKS.md.
+and build/r02. Queue backlog can increase memory use.
 
 **R01** — GDB confirmed recursive stack exhaustion on the PIB input with
 a reduced worker stack and on a dense replay with the normal 8 MiB stack.
@@ -152,6 +158,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R05 corrected retained donor–acceptor distances in TraceCore.
 
 - R02 isolated CAR/ARC workers from retained coordinate vector growth.
 

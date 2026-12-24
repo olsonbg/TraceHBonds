@@ -30,10 +30,8 @@ static bool check(const char *path, bool saveMemory)
         std::swap(acceptor.p[0], acceptor.p[1]);
     }
 
-    // Match the existing retained-path formula. This test isolates snapshot
-    // ownership from the separate accuracy question in minimumImageDistance.
-    const double distance = saveMemory ? 0 :
-        Point(1, 0, 0).minimumImageDistance(Point(4, 0, 0), cell.p[0]);
+    // Donor x=1 and acceptor x=4. Temporary jobs omit this distance.
+    const double distance = saveMemory ? 0 : 3;
     WorkerPool pool(0);
     bool seen[2] = {};
     bool ok = true;

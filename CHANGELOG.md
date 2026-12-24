@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Corrected the stored donor–acceptor distance in TraceCore to use the
+  length of the nearest periodic displacement. Bond selection and CLI
+  tables are unchanged. See [R05 checks](TESTING.md#r05-minimum-image-distance).
+
 - Fixed a [CAR/ARC coordinate race](TESTING.md#r02-arc-frame-snapshots)
   that could lose hydrogen bonds during concurrent reading and analysis.
   Each outstanding frame now has a private coordinate snapshot.

@@ -105,6 +105,9 @@ uncertainty for each issue. A successful retry alone cannot close a finding.
   identity, length, angle and multiplicity, allowing reordered rows.
   [R02 results](TESTING.md#r02-arc-frame-snapshots) reproduce the loss
   and verify the CAR/ARC fix. Keep the broader LAMMPS audit in R04.
+- [x] R05 — Correct Point::minimumImageDistance following the R02 finding,
+  ahead of R03 by request. Verify periodic geometry, stored distances and
+  full ARC outputs. See [R05 evidence](TESTING.md#r05-minimum-image-distance).
 - [ ] R03 — Check LifetimeThread indexing with fewer bonds in frame zero
   than in later frames. Verify lifetime results against a small known
   trajectory, including out-of-order frame completion.
@@ -167,9 +170,10 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Review Point::minimumImageDistance separately. The R02 fixture shows
-a donor-acceptor distance of 2 for coordinates 1 and 4 in a box of side 20.
-Check downstream use and numerical impact before changing the formula.
+Review periodic donor–hydrogen–acceptor angles separately. Both search
+paths use raw coordinates for angles. The [frame-zero check](TESTING.md#r05-minimum-image-distance)
+found changes to candidate selection. Test boundary cases and quantify
+effects after duplicate removal and on lifetime results before changing it.
 
 Track separately temporary LAMMPS ID indexing, unused free-volume HB allocations,
 reader error propagation, non-pthread support, CAR free-volume support and

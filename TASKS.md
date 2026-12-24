@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Next milestone** — [M18 Controlled publication and GitHub release](#m18-controlled-publication-and-github-release).
+**Roadmap complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
@@ -499,7 +499,7 @@ Authenticated SSH reads succeeded. Write access remains untested.
 
 ## M18 Controlled publication and GitHub release
 
-- [ ] M18 — Review M14–M17 evidence and refresh the audit through the final
+- [x] M18 — Review M14–M17 evidence and refresh the audit through the final
   local `master`. Scheduling this milestone grants no publication approval.
   1. Recheck remote refs and authentication. Obtain approval for a dry run
      targeting only `master` and `v3.0.0`. Review the proposed updates.
@@ -512,8 +512,8 @@ Authenticated SSH reads succeeded. Write access remains untested.
      Verify the release page and source downloads and record the release URL.
 
 The approved atomic push published master at `ad73fc5` and `v3.0.0`.
-The [Ubuntu manual fix](TESTING.md#m18-ubuntu-manual-dependency) passed
-in a clean container. Hosted verification and release approval remain open.
+Hosted CI passed at `822b417`. The [source-only release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0)
+was published and [verified](TESTING.md#m18-release-verification).
 
 ## Decisions and deferred work
 

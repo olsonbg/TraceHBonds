@@ -1,6 +1,6 @@
 # TraceHBonds handoff
 
-GitHub received [M17](TESTING.md#m17-clean-tagged-build) at `ad73fc5` on `master`.
+[TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) was published on 24 December 2026. GitHub master is at `822b417`.
 The application and its build configuration still match the tested commit.
 The published signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
@@ -12,9 +12,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Verify hosted CI after approval to merge and push the
-[manual dependency fix](TESTING.md#m18-ubuntu-manual-dependency).
-Keep the published tag unchanged. The GitHub release needs separate approval.
+**Roadmap complete.** [M18 verification](TESTING.md#m18-release-verification)
+confirmed the release notes and both source archives. Hosted CI passed
+after the manual dependency fix. No publication steps remain.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

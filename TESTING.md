@@ -3559,3 +3559,18 @@ checks. The PDF had 251 pages. The local Gentoo run also passed with
 Doxygen 1.16.1 and a 253-page PDF. Logs are in `build/m18-manual`.
 The container test covered documentation only. Confirm the full hosted
 workflow before publishing the release.
+
+## M18 release verification
+
+The [hosted workflow](https://github.com/olsonbg/TraceHBonds/actions/runs/51661605910)
+passed at `822b417`, including the PDF manual. The CI fix left the signed
+tag object `74e9e06966c3b83cca59692685072c24d05dde77` unchanged.
+
+[TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0)
+was published on 24 December 2026 at 20:40:19 UTC. The public page returned
+HTTP 200. The release body matched RELEASE_NOTES.md. GitHub confirmed a
+published release with no prerelease flag or uploaded assets. Both the
+[ZIP](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.0.0.zip)
+and [tar.gz](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.0.0.tar.gz)
+contained the same 134 files as the signed tag at `74ed28b`. Every file
+matched its Git blob byte for byte.

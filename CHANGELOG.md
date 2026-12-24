@@ -12,11 +12,11 @@
   Actions. Pushes and pull requests build all three tools, run standalone
   regressions and check the generated API manuals.
 
-- Audited outgoing history and prepared [draft release notes](RELEASE_NOTES.md).
+- Audited outgoing history and prepared [release notes](RELEASE_NOTES.md).
   These documentation updates follow the signed tag and leave the
   executables unchanged.
 
-## 3.0.0
+## [3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) — 2026-12-24
 
 The signed tag `v3.0.0` identifies `74ed28b`. The handoff in the tag
 predates the [completed release checks](TESTING.md#m13-version-and-release-preparation).

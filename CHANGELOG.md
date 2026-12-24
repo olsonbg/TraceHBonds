@@ -4,7 +4,8 @@
 
 - FreeVolume now checks [group integration uncertainty](TESTING.md#r10-integration-stopping)
   after each full batch. Matching successive estimates alone no longer
-  establish convergence. Frame search and legacy behavior are unchanged.
+  establish convergence. The code names the accuracy and confidence targets
+  and documents the Chernoff bound. Frame search and legacy behavior are unchanged.
 
 - Corrected [periodic placement](TESTING.md#r09-periodic-placement) for
   FreeVolume integration, including branches and groups winding around

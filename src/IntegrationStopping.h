@@ -3,14 +3,39 @@
 #include <cmath>
 
 namespace freevolume {
-// Called only after complete 10,000-draw batches. Spend 0.05 / (k*(k+1))
-// at look k, split between the two binomial Chernoff tails. See TESTING.md.
+
+constexpr unsigned int samplingBatchSize = 10000;
+
+/**
+ * @brief Test the binomial Chernoff bound for one fixed FreeVolume group.
+ * @param hits Cumulative draws inside the union of probe spheres.
+ * @param total Cumulative independent uniform draws in the integration box.
+ * @pre Call after each complete batch, with total positive and hits <= total.
+ * @return True when the relative error target is supported by both tails.
+ *
+ * For observed hit fraction q, the binomial tail at candidate probability p
+ * is bounded by exp(-total D(q||p)), where D is Bernoulli relative entropy.
+ * Test q/(1+e) and q/(1-e) for relative error e, skipping the upper endpoint
+ * when it reaches one. Zero hits cannot establish relative precision.
+ *
+ * At batch k each tail gets risk alpha/(2 k (k+1)). Summing over all checks
+ * bounds the probability of ever declaring convergence outside the target
+ * by alpha per group. This excludes capped estimates and frame sampling.
+ *
+ * @see W. Hoeffding (1963), Probability Inequalities for Sums of Bounded
+ * Random Variables, Theorem 1, Eq. (2.1), https://doi.org/10.1080/01621459.1963.10500830
+ * @see TESTING.md for the repeated-check derivation and validation.
+ */
 inline bool integrationConverged(unsigned int hits, unsigned int total)
 {
 	if (!hits)
 		return false;
-	const double k = total / 10000.0;
-	const double threshold = std::log(40 * k * (k + 1));
+	constexpr double relativeError = 0.02;
+	constexpr double confidencePercent = 95.0;
+	constexpr double alpha = (100.0 - confidencePercent) / 100.0;
+	constexpr double inverseTailRisk = 2.0 / alpha;
+	const double k = static_cast<double>(total) / samplingBatchSize;
+	const double threshold = std::log(inverseTailRisk * k * (k + 1));
 	const double observed = static_cast<double>(hits) / total;
 	const auto excluded = [&](double p) {
 		// n times the Bernoulli relative entropy D(observed || p).
@@ -19,9 +44,7 @@ inline bool integrationConverged(unsigned int hits, unsigned int total)
 			evidence += (total - hits) * std::log((1 - observed) / (1 - p));
 		return evidence >= threshold;
 	};
-	// Exclude true probabilities for which the observed volume would
-	// differ from the true volume by more than 2% of the true volume.
-	return excluded(observed / 1.02) &&
-	       (observed >= 0.98 || excluded(observed / 0.98));
+	return excluded(observed / (1 + relativeError)) &&
+	       (observed >= 1 - relativeError || excluded(observed / (1 - relativeError)));
 }
 }

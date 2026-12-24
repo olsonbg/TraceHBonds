@@ -1751,8 +1751,16 @@ We chose a 2% relative target as a practical precision goal for group
 volumes. For the R06 example this allows about 0.084 Å³ and usually
 takes nine batches. A tighter target increases the draw cost.
 
-At complete batch k (n = 10,000k), assign each tail probability
-1/(40k(k+1)). The two tails sum over all k to 0.05 by telescoping.
+The fixed-sample binomial Chernoff bound follows from W. Hoeffding,
+[Probability Inequalities for Sums of Bounded Random Variables](https://doi.org/10.1080/01621459.1963.10500830)
+(1963), Theorem 1, equation (2.1). Apply the same bound to misses for
+the lower tail. FreeVolume allocates the risk across checks as follows.
+
+In `src/IntegrationStopping.h`, `confidencePercent` sets the per-group
+risk alpha = (100 − confidencePercent)/100. At complete batch k
+(n = 10,000k), assign each tail probability alpha/(2k(k+1)).
+At 95% confidence this gives 1/(40k(k+1)). The two tails sum over
+all k to 0.05 by telescoping.
 For a fixed candidate probability p, applying Markov's inequality to
 exp(t hits) gives the tail bound (1-p+p exp(t))^n exp(-tnq), with t
 positive for the upper tail and negative for the lower. Minimizing at
@@ -1812,3 +1820,8 @@ The regression checks both values and equality of all other fields.
 The first local PIB comparison script used an incorrect reference path.
 See build/r10/compare2.py for the retry, checks.log and final-checks.log
 for regression attempts, final-bounds, final-trials.log and prof-* for results.
+
+After naming the parameters, the 40,000-trial summary, 48 sampling JSON
+files and all 33 replay traces and JSON files matched 4574920 byte for
+byte. Seven hit counts at every supported full checkpoint gave 1,503,236
+matching decisions. See build/r10-doc for the comparison and Doxygen output.

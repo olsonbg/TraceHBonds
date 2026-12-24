@@ -115,13 +115,15 @@ struct Sampling
 
 	unsigned int batch(unsigned int limit) const
 	{
-		return limit ? std::min(10000u, limit - total) : 10000u;
+		const auto size = freevolume::samplingBatchSize;
+		return limit ? std::min(size, limit - total) : size;
 	}
 
 	bool integrationFinished(unsigned int count, unsigned int limit)
 	{
 		total += count;
-		const bool converged = count == 10000 && freevolume::integrationConverged(hits, total);
+		const bool converged = count == freevolume::samplingBatchSize &&
+		                       freevolume::integrationConverged(hits, total);
 		capped = total == limit && !converged;
 		return converged || capped;
 	}
@@ -131,7 +133,7 @@ struct Sampling
 		total += count;
 		const double current = fraction();
 		// A partial final batch is not a regular convergence checkpoint.
-		const bool converged = count == 10000 && previous > 0 &&
+		const bool converged = count == freevolume::samplingBatchSize && previous > 0 &&
 		                       std::fabs((current - previous) / previous) < tolerance;
 		previous = current;
 		capped = limit && total == limit && !converged;

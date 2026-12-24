@@ -36,6 +36,8 @@ Dedicated group integration targets 2% relative error with 5% total
 false convergence risk per group. At 80,000 draws 776 of 1,102 groups
 remained capped including the R09 warning. Worker outputs matched.
 See build/r10 for logs. No unrestricted benchmark was run.
+The documented Chernoff parameters reproduced the original R10 trial
+summary and replay outputs. See build/r10-doc for the comparison.
 
 **R09** — [Placement checks](TESTING.md#r09-periodic-placement) passed
 17 geometry cases and eight R06 replays. Seeded PIB results matched

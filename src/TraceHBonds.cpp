@@ -71,7 +71,8 @@ bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
 
 #ifdef PTHREADS
 void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTrj,
-                    double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags)
+                    double rCutoff, double angleCutoff, bool SaveMemory,
+                    unsigned int flags, double probeRadius)
 {
 	struct worker_data_s wd;
 
@@ -94,6 +95,7 @@ void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTr
 	wd.angleCutoff = angleCutoff;
 	wd.saveMemory  = SaveMemory;
 	wd.flags       = flags;
+	wd.probeRadius = probeRadius;
 
 	inQueue.push(wd);
 }
@@ -322,7 +324,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
               char *ofPrefix, char *ofSuffix,
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
-              int NumBins, unsigned int flags)
+              int NumBins, unsigned int flags, double probeRadius)
 {
 	HBVec hb;
 	Topology topology;
@@ -355,7 +357,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 
 	// Get Atom positions and cell dimensions for each frame.
 #ifdef PTHREADS
-	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags);
+	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, probeRadius);
 	collectFrames(hb);
 #else
 	PositionsCAR( ifilename, &topology.atom, Cell, SaveMemory );

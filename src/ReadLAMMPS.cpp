@@ -692,7 +692,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
                          double rCutoff, double angleCutoff, bool SaveMemory,
-                         unsigned int flags) {
+                         unsigned int flags, double probeRadius) {
 
 	// Open LAMMPS trajectory file
 	std::ifstream ifpTrj;
@@ -756,6 +756,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		wd.TrjIdx = Cell->frames - 1;
 		wd.rCutoff = rCutoff;
 		wd.angleCutoff = angleCutoff;
+		wd.probeRadius = probeRadius;
 
 		inQueue.push(wd);
 	}

@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-R04 is complete on `fix/lammps-coordinate-race` and awaits review.
-Local `master` includes R03 and the agent guide update at 6975281, after the signed split checkpoint
+FV01 is complete on `feature/freevolume-probe-radius` and awaits review.
+Local `master` includes R04 at 4d7fa4f, after the signed split checkpoint
 `post-split-baseline` (d3253a6). Remote master was checked via HTTPS.
 Nothing was pushed.
 
@@ -10,13 +10,13 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review R04 for local merge into `master`. Then start
-[FV01](TASKS.md#free-volume-follow-up-after-m10) on a new branch for the
-dedicated FreeVolume probe radius option. Periodic angles and temporary
+**Next action** — Review FV01 for local merge into `master`. Then start
+[FV01b](TASKS.md#free-volume-follow-up-after-m10) on a new branch for the
+required FreeVolume atom-radius file. Periodic angles and temporary
 LAMMPS ID indexing remain separate investigations.
 
 The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
-covers probe radius, mandatory atom radii for FreeVolume only, profiling
+covers mandatory atom radii for FreeVolume only, profiling
 and spatial grids. These are planned changes. Preserve legacy behavior
 and overlap of reading and calculation. The executable split is complete.
 
@@ -35,6 +35,12 @@ and overlap of reading and calculation. The executable split is complete.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV01** — FreeVolume accepts `--probe-radius R` in angstroms. The default
+remains 0.75 Å. Release archive, parser, snapshot and fixed-seed two-frame
+checks passed. Default JSON matched R04 byte for byte. See [FV01 checks](TESTING.md#fv01-probe-radius)
+and build/fv01 for the tiny-volume rounding finding and replay limits.
+The sampler can fail to converge at zero hits. Neither issue was changed.
 
 **R04** — ThreadSanitizer confirmed reader reallocation races in both
 retained LAMMPS calculations. Frame jobs now own private snapshots.
@@ -172,6 +178,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV01 passed the probe radius by value through reader and frame jobs.
 
 - R04 isolated LAMMPS frame workers from growing coordinate history.
 

@@ -126,13 +126,14 @@ These are separate changes outside the executable split. Preserve streaming
 frame processing, worker counts and production sampling. Investigate the PIB
 crashes separately and retain failing cases in regression reports.
 
-- [ ] FV01 — Add `FreeVolume --probe-radius R` (proposed spelling). Document
+- [x] FV01 — Add `FreeVolume --probe-radius R`. Document
   radius in angstroms and preserve 0.75 Å when omitted. Reject missing,
   malformed, nonfinite and nonpositive values before starting workers.
   Pass the radius per job through occupancy, grouping, integration and JSON
   `probe.size`. Keep TraceHBondsLegacy compatible and reject this option in
   TraceHBonds. Test omitted versus explicit default and at least two other
   radii with known geometry at one and four workers.
+  [FV01 checks](TESTING.md#fv01-probe-radius) passed.
 - [ ] FV01b — Require an atom-radius mapping file for the dedicated
   FreeVolume executable. Proposed syntax is `--atom-radii FILE`, with one positive
   integer LAMMPS type ID and one finite positive radius in angstroms per
@@ -178,6 +179,10 @@ Review periodic donor–hydrogen–acceptor angles separately. The shared
 search uses raw coordinates for angles. The [frame-zero check](TESTING.md#r05-minimum-image-distance)
 found changes to candidate selection. Test boundary cases and quantify
 effects after duplicate removal and on lifetime results before changing it.
+
+Investigate zero-hit convergence and JSON rounding of small group volumes
+separately. See [FV01 evidence](TESTING.md#fv01-probe-radius). Decide on
+stopping rules and output compatibility before changing either.
 
 Track separately temporary LAMMPS ID indexing,
 reader error propagation, non-pthread support, CAR free-volume support and

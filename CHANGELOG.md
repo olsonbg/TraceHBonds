@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added `FreeVolume --probe-radius R` in angstroms. Omitting it preserves
+  the 0.75 Å default. TraceHBonds and TraceHBondsLegacy keep their existing
+  options. See [FV01 checks](TESTING.md#fv01-probe-radius).
+
 - Fixed concurrent access to LAMMPS coordinates in TraceHBonds, FreeVolume
   and TraceHBondsLegacy. Workers now use private snapshots while the reader
   loads later frames. See [R04 checks](TESTING.md#r04-lammps-frame-snapshots).

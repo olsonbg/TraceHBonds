@@ -119,7 +119,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
                          double rCutoff, double angleCutoff, bool SaveMemory,
-                         unsigned int flags);
+                         unsigned int flags, double probeRadius);
 
 /**
  * \brief Read LAMMPS data file.

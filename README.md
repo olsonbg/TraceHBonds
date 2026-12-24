@@ -98,13 +98,18 @@ FreeVolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory
 and an optional `--freevolume`. It rejects hydrogen-bond options, including
 output prefixes and suffixes.
 
+Use `--probe-radius R` to set a finite positive radius in angstroms, for
+example `--probe-radius 0.5`. The default is 0.75 Å. The same radius
+determines atom exclusion, site grouping and group volumes. Each output
+records it in `probe.size`. Only FreeVolume accepts this option.
+
 **Migrating scripts** — Replace `TraceHBonds --freevolume` with `FreeVolume`
 and keep the three input options. To preserve the original parser, including
 mixed options, change only the executable name to `TraceHBondsLegacy` and
 keep `--freevolume`. The dedicated `TraceHBonds` rejects that option.
 
 [The current implementation](src/freeVolume.cpp) uses fixed PIB radii of
-1.02975 Å for type 1 and 1.4908 Å for types 2–5, with a 0.75 Å probe radius.
+1.02975 Å for type 1 and 1.4908 Å for types 2–5, independent of the probe radius.
 Verify that mapping before interpreting results. It writes one JSON file
 per frame, starting with `fv-FreeVolume1.json`, containing cell dimensions,
 probe size, fractional free volume and grouped sample locations and volumes.
@@ -113,6 +118,11 @@ Repeated runs vary and can overwrite earlier files. The program may print
 CAR/ARC input does not dispatch free-volume jobs.
 
 ### Known limitations
+
+If no probe fits, the sampler can run indefinitely because its convergence
+test uses relative change from the previous hit fraction. Very small probes
+can produce group volumes that round to zero in JSON after the first group.
+See the [radius regression](TESTING.md#fv01-probe-radius).
 
 Check both exit status and output files. In [repeated tests](TESTING.md#m10-final-validation),
 three free-volume runs crashed with only the first frame saved, including

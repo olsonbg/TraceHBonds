@@ -123,6 +123,7 @@ struct worker_data_s
 	unsigned int TrjIdx;
 	double rCutoff;
 	double angleCutoff;
+	double probeRadius = 0.0;
 	//**@}*/
 
 	/** \name

@@ -1,4 +1,6 @@
 #include <fstream>
+#include <iomanip>
+#include <limits>
 #include <sstream>
 #include <random>
 #include <algorithm>
@@ -40,7 +42,8 @@ void saveFreeVolume(Point Cell,
 		    << "    },";
 
 		out << "\n    \"probe\": {\n"
-		    << "           \"size\": " << probeSize << "},";
+		    << "           \"size\": " << std::setprecision(std::numeric_limits<double>::max_digits10)
+		    << probeSize << std::setprecision(6) << "},";
 
 		out << "\n    \"fractional free volume\": "
 		    << fractionalFreeVolume << ",\n";
@@ -343,7 +346,7 @@ void groupFreeVolume(Point Cell,
 void freeVolume(std::vector<thbAtom *> *atom,
                 const std::vector<Point> &coordinates,
                 Point Cell,
-                unsigned int TrjIdx)
+                unsigned int TrjIdx, double rProbe)
 {
 	// Will be used to obtain a seed for the random number engine
 	std::random_device rd;
@@ -375,9 +378,6 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	                           2.9816/2.0,
 	                           2.9816/2.0,
 	                          };
-
-	// Radius of free-volume probe.
-	double rProbe = 0.75;
 
 	// Distance from particle center, plus probe radius, that is considered
 	// occupied.

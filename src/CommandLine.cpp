@@ -1,8 +1,12 @@
+#include <cerrno>
+#include <cmath>
 #include <cstdlib>
 #include <getopt.h>
 #include "CommandLine.h"
 #include "help.h"
 #include "WorkerThreads.h"
+
+static constexpr int ProbeRadiusOption = 256;
 
 static void FreeVolumeHelp()
 {
@@ -10,6 +14,7 @@ static void FreeVolumeHelp()
 	             "  -i, --input FILE        LAMMPS data file\n"
 	             "  -m, --molecules FILE    Molecule definitions\n"
 	             "  -t, --trajectory FILE   LAMMPS trajectory\n"
+	             "      --probe-radius R    Positive probe radius in angstroms (default 0.75)\n"
 	             "      --freevolume        Optional (already enabled)\n"
 	             "      --verbose           Show progress\n"
 	             "      --brief             Disable verbose output\n"
@@ -23,7 +28,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
+	return c == ProbeRadiusOption || c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
 
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
@@ -59,6 +64,9 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{"hydrogen",    required_argument, 0, 'H'},
 		{"acceptor",    required_argument, 0, 'A'},
 		{"help",        no_argument,       0, 'h'},
+		// Keep the other parsers' option names and abbreviations unchanged.
+		{mode == CommandLineMode::FreeVolume ? "probe-radius" : nullptr,
+		 required_argument, nullptr, ProbeRadiusOption},
 		{0, 0, 0, 0}
 	};
 
@@ -104,6 +112,20 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
 				break;
+			case ProbeRadiusOption:
+			{
+				char *end;
+				errno = 0;
+				double radius = std::strtod(optarg, &end);
+				if (errno == ERANGE || end == optarg || *end != '\0' ||
+				    !std::isfinite(radius) || radius <= 0)
+				{
+					std::cerr << "--probe-radius requires a finite positive radius in angstroms.\n";
+					return EXIT_FAILURE;
+				}
+				options.probeRadius = radius;
+				break;
+			}
 			case 'i':
 				options.fileData = optarg;
 				break;
@@ -253,7 +275,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	          options.ofPrefix, options.ofSuffix,
 	          &options.match,
 	          options.rCutoff, options.angleCutoff,
-	          options.NumBins, options.flags);
+	          options.NumBins, options.flags, options.probeRadius);
 
 	return(0);
 }

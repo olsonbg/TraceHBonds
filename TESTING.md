@@ -1033,3 +1033,47 @@ or claim of statistical equivalence is made.
 | pib4 | 2 | 43657 / 570000 | 435 | 39465 | 0.0765912 |
 | pib1-resume | 1 | 90231 / 1200000 | 266 | 88322 | 0.0751925 |
 | pib1-resume | 2 | 129107 / 1690000 | 227 | 126897 | 0.0763947 |
+
+## FV01 probe radius
+
+Build all three Release targets. Run the [M10 archive and CLI checks](#m10-final-validation)
+against this build and the [LAMMPS snapshot check](#r04-lammps-frame-snapshots).
+The latter now checks the radius on both queued frames. Use a fresh output
+directory for each replay.
+
+```bash
+python3 -B tests/check_probe_radius.py build/fv01/release build/fv01/replay3
+```
+
+The [test](tests/check_probe_radius.py) uses Linux and libstdc++.
+It compiles a small shared object and sets LD_PRELOAD only for test
+children to return seed 2 from random_device. Production engines,
+distributions, convergence tests and threading remain unchanged.
+Different standard library implementations can produce different points.
+
+A single type 1 atom sits at the origin. For each radius R, the two cubic
+cell sides are (1.02975 + R) divided by 0.844 and 0.835 respectively.
+With these points each batch of 10,000 yields one and two hits respectively.
+Two batches suffice. The test checks minimum-image exclusion, fractions,
+probe metadata, isolated sites, the two-sphere formula and bounds on
+four-site integration. Compare JSON bytes only under identical sampling.
+
+### Results
+
+The fresh GCC 16 Release build passed the archive and existing CLI checks,
+14 invalid or missing radius cases, both other parsers' rejection and help
+checks, and both LAMMPS snapshot checks. The replay in build/fv01/replay2
+passed at one and four workers with omitted radius, explicit 0.75, legacy
+--freevolume, 0.001, 0.5 and 1.123456789 Å. All 24 outputs matched across
+worker counts in pairwise comparisons. Default JSON also matched explicit
+0.75, legacy and the R04 FreeVolume binary byte for byte. Full PIB sampling
+and timings were outside this focused test.
+
+The initial replay remains in build/fv01/replay. Its 0.001 Å assertion
+failed because OFmt leaves fixed four-place formatting active after the
+first group's coordinates. Subsequent singleton volumes round to zero.
+The revised check accounts for output precision and verifies both totals
+against the sphere formula using the single-worker log. Concurrent console
+lines can interleave. Separately, inspection found that zero hits leave
+the sampler dividing by zero on the next relative-change check. No
+zero-hit run was attempted. Both limitations remain open.

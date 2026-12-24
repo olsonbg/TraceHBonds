@@ -121,11 +121,11 @@ void *MyThread::run()
 				ReadLAMMPSPositions( wd.filename, wd.atom, wd.Cell,
 				                     wd.hydrogens, wd.acceptors,
 				                     wd.rCutoff, wd.angleCutoff,
-				                     wd.saveMemory, wd.flags);
+				                     wd.saveMemory, wd.flags, wd.probeRadius);
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_FREEVOLUME:
-				freeVolume( wd.atom, *wd.coordinates, wd.cell, wd.TrjIdx );
+				freeVolume( wd.atom, *wd.coordinates, wd.cell, wd.TrjIdx, wd.probeRadius );
 				break;
 			case THREAD_JOB_FAILURE:
 				break;

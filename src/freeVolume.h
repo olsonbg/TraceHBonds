@@ -16,6 +16,6 @@
 void freeVolume( std::vector<thbAtom *> *atom,
                  const std::vector<Point> &coordinates,
                  Point cell,
-                 unsigned int TrjIdx);
+                 unsigned int TrjIdx, double rProbe);
 
 #endif // _freevolume_h

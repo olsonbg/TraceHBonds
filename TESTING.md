@@ -903,8 +903,8 @@ Wrapping both vectors from H independently in the 48.53050 cell admitted
 717 pairs, adding 176 and losing none. Among the original 541, 60 angles
 changed by more than 1e-6 degrees, including O444–H949–O2073 (109.82 to
 160.10 degrees). This estimate covers one frame before duplicate removal.
-R05 leaves angles unchanged. Final bond counts and lifetime effects of
-changing angles remain untested.
+R05 leaves angles unchanged. [R07](#r07-periodic-angles) follows the
+effect through duplicate removal and lifetime analysis.
 
 ## R03 lifetime indexing
 
@@ -2546,3 +2546,98 @@ stdout with empty stderr. Invalid invocations retain diagnostics on
 stderr. The CLI check verifies 76-column wrapping, long and short option
 labels at eight spaces and descriptions at sixteen including continuation
 lines. It requires a separate entry for `--analyze-pockets`.
+
+## R07 periodic angles
+
+At 1d63cb8, HBs in src/HydrogenBonds.cpp screens H–A distance with
+Point::minimumImage but calls H.angle(A,D) with raw coordinates.
+Translating just one atom by a box length can reverse the angle test.
+For the experiment, reuse the H→A minimum-image displacement and take
+the H→D minimum image independently. Evaluate Point::angle at the origin
+with these two vectors. Link this instrumented HBs ahead of TraceCore
+only for the trial. Both trajectory readers use this search via MyThread::run.
+
+Seven controls passed in retained and temporary modes for both formulas.
+The interior angle stayed 135°. Wrapping A, D or both recovered 135°
+angles rejected by the raw calculation. A z crossing reversed a raw
+180° to 0°. Exactly 90° and exactly 2.5 Å remained excluded.
+
+### D4out-NPT331 results
+
+Counts refer to occurrences within frames. Added and lost compare the
+periodic trial to the original, preserving multiplicity.
+
+| Stage | Raw | Periodic | Added | Lost |
+| --- | ---: | ---: | ---: | ---: |
+| Frame 0 candidates | 541 | 717 | 176 | 0 |
+| Frame 0 retained | 496 | 649 | 164 | 11 |
+| All candidates | 558,920 | 737,447 | 178,843 | 316 |
+| All retained | 510,452 | 665,235 | 162,639 | 7,856 |
+
+Of 718 distance-qualified pairs in frame zero, 60 passed both angle
+tests with a change above 1e-6 degrees, reproducing R05. Across 1,000
+frames those counts were 739,504 and 60,089. RemoveDuplicatesThread
+prioritizes shorter bonds under acceptor and then hydrogen capacity
+limits. New candidates can therefore displace existing bonds. Final
+membership changed in every frame. The maximum count rose from 534 to 689.
+
+LifetimeThread tracks H–A pairs selected in frame zero. The population
+itself changed, so these differences cannot be attributed solely to
+survival. Both columns start at 1. All 499 subsequent rows changed.
+
+| Lag (frames) | Continuous raw | Continuous periodic | Intermittent raw | Intermittent periodic |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 0.93718 | 0.947048 | 0.93718 | 0.947048 |
+| 10 | 0.700696 | 0.713905 | 0.897395 | 0.904938 |
+| 100 | 0.314437 | 0.285272 | 0.860568 | 0.863553 |
+| 499 | 0.0957392 | 0.0712524 | 0.782834 | 0.780963 |
+
+Both formulas matched across one and four workers on all 1,007 data
+files under check_arc.py. Sorted candidate diagnostics matched exactly.
+Independent bond histories reproduced both 500-row lifetime tables.
+The trial also passed the R05 distance checks and R02 ARC snapshot checks
+at one and four workers.
+See build/r07.gYXGkv/{raw,periodic}{1,4} and controls.log.
+
+Recommend a separate dedicated TraceHBonds correction with legacy
+compatibility and reader-specific tests. Only orthorhombic controls and
+one full ARC trajectory were studied. This does not validate triclinic
+cells, half-box ties, degenerate vectors or real LAMMPS trajectories.
+
+### Reproduction
+
+Use Bash, Python 3.10+ and a Release build with pthreads and compression
+as in build/fv16.0hGF2c/release. Run from the repository root.
+
+```bash
+set -e
+B=$(realpath build/fv16.0hGF2c/release)
+D=$(mktemp -d "$PWD/build/r07.XXXXXX")
+arc=$(realpath datafiles/KnownGoodResults/data/D4out-NPT331.arc.xz)
+python3 -B tests/periodic_angles.py >"$D/periodic.cpp"
+compile_r07() {
+  c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$B" "$@" \
+    "$B/src/libTraceCore.a" -pthread -lboost_iostreams -lbz2 -llzma -lz
+}
+compile_r07 -o "$D/periodic" "$D/periodic.cpp" "$B/src/CMakeFiles/TraceHBonds.dir/main.cpp.o"
+for mode in raw periodic; do
+  bin=$B/src/TraceHBonds
+  extra=()
+  if [[ $mode == periodic ]]; then
+    bin=$D/periodic
+    extra=("$D/periodic.cpp")
+  fi
+  compile_r07 -o "$D/control-$mode" tests/angle_controls.cpp "${extra[@]}"
+  "$D/control-$mode" "$mode"
+  for n in 1 4; do
+    mkdir "$D/$mode$n"
+    (cd "$D/$mode$n"
+     SLURM_CPUS_PER_TASK=$n "$bin" --verbose -i "$arc" -p HBonds -s .dat \
+       -r 2.5 -a 90 -H h1o -A o2h -A o1= --all >stdout.log 2>stderr.log)
+  done
+  python3 -B tests/check_arc.py "$D/${mode}1" "$D/${mode}4"
+done
+for n in 1 4; do LC_ALL=C sort "$D/periodic$n/stderr.log" >"$D/ordered$n"; done
+cmp "$D/ordered1" "$D/ordered4"
+python3 -B tests/check_periodic_angles.py "$D/raw1" "$D/periodic1"
+```

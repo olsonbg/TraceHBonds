@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 
-def calculate(directory):
+def calculate(directory, expected_counts=(496, 534, 510452)):
     # The D4out fixture identifies atoms by molecule and atom name.
     presence = {}
     counts = [0] * 1000
@@ -34,7 +34,7 @@ def calculate(directory):
             continuous[lag] += surviving.bit_count()
             intermittent[lag] += present.bit_count()
 
-    if (counts[0], max(counts), sum(counts)) != (496, 534, 510452):
+    if (counts[0], max(counts), sum(counts)) != expected_counts:
         sys.exit(f"{directory}: unexpected D4out bond counts")
     return [f"{lag}\t{c/continuous[0]:.6g}\t{i/intermittent[0]:.6g}"
             for lag, (c, i) in enumerate(zip(continuous, intermittent))]

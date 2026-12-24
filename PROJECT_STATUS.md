@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV15 and the FV16 plan at 4dfd9b0.
-FV16 is on `refactor/fv16-shared-help` pending local merge approval.
+Local `master` includes FV16 at 1d63cb8.
+R07 is on `experiment/r07-periodic-angles` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,10 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV16 into local master.
-Then start [R07](TASKS.md#reliability-investigations-after-fv16) to
-investigate periodic donor–hydrogen–acceptor angles. R08 and R13 follow.
+**Next action** — Obtain approval to merge R07 into local master.
+Decide whether to schedule a dedicated TraceHBonds angle correction
+before [R08 and R13](TASKS.md#reliability-investigations-after-fv16).
+Keep TraceHBondsLegacy on raw angles for reproducibility.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +38,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R07** — [Periodic angle experiment](TESTING.md#r07-periodic-angles)
+in build/r07.gYXGkv. Both formulas matched across one and four workers.
+Wrapping both vectors from H changed final bonds in all 1,000 D4out
+frames and 499 lifetime rows. No production changes.
 
 **FV16** — [Shared help](TESTING.md#fv16-shared-help) in src/help.cpp.
 FreeVolume keeps stdout and uses the shared formatting helpers. The

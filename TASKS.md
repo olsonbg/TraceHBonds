@@ -326,10 +326,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 
 ## Reliability investigations after FV16
 
-- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
-  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
-  with boundary-crossing and interior controls. Quantify changes to
-  candidates, bonds after duplicate removal and lifetime results.
+- [x] R07 — [Investigated periodic donor–hydrogen–acceptor angles](TESTING.md#r07-periodic-angles).
+  The experimental change affected every D4out frame. Production still uses
+  raw coordinates for angles. A correction requires a separate decision.
 - [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
   [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
   with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate

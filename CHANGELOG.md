@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [R07](TESTING.md#r07-periodic-angles) found that using periodic angles
+  increased the D4out bond count by 30.3% and changed all nonzero lifetime
+  lags. This experiment leaves executable behavior unchanged.
+
 - [FV16](TESTING.md#fv16-shared-help) gives FreeVolume the same wrapping
   and indentation as the other tools. Its help now lists
   `--analyze-pockets` separately and explains when JSON files are written.

@@ -17,6 +17,9 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
+- [R11](TASKS.md#unscheduled-investigations) is an unscheduled investigation
+  of whole-cell FFV stopping and the sampling density needed for grouping.
+  It is separate from R10 group integration. R07 and R08 retain priority.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.

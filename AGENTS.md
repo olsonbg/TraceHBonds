@@ -21,9 +21,10 @@ untracked user work. Check outstanding approvals before acting.
   and defaults when editing shared code in TraceCore.
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. Both calculations use retained coordinates.
-  CAR/ARC workers always use a private frame snapshot. Keep retained atom
-  history separate for postprocessing and release snapshots in collectFrames.
-  LAMMPS uses snapshots only in temporary hydrogen-bond modes.
+  CAR/ARC and LAMMPS workers use private frame snapshots. Set snapshotIndex
+  before queuing jobs. Retained LAMMPS snapshots follow topology order,
+  even for shuffled dump rows. Only the reader accesses growing history.
+  Release snapshots in collectFrames and use history after both barriers.
 - Queue frames as they load so analysis overlaps trajectory I/O. Workers
   may finish out of order. Use chronological frame IDs for lifetime analysis.
   Size lifetime tables and bound worker reads by the hydrogen–acceptor
@@ -55,6 +56,9 @@ untracked user work. Check outstanding approvals before acting.
   periodic distance. Run the [geometry checks](TESTING.md#r05-minimum-image-distance)
   and [ARC snapshot test](TESTING.md#r02-arc-frame-snapshots) when changing
   this calculation. CLI tables omit the stored donor–acceptor distance.
+- When changing frame ownership, run the [LAMMPS snapshot check](TESTING.md#r04-lammps-frame-snapshots)
+  and [ARC snapshot check](TESTING.md#r02-arc-frame-snapshots) with one and
+  four workers.
 - Preserve free-site DFS order. `groupBox` uses consecutive points.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.

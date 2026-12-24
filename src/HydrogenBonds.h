@@ -47,14 +47,7 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
  * \anchor HBfunctions
  * \name Find all hydrogen bonds
  *
- * One standard version, and another which can save memory for certain user
- * selected options.
- */
-/**@{*/
-/**
- * \anchor SaveMemory
- * Calculate from an immutable frame snapshot. CAR/ARC always uses
- * this overload. LAMMPS uses it only for temporary coordinates.
+ * Calculate from an immutable frame snapshot for both readers.
  *
  * \todo Why is TrjIdx a double?
  *
@@ -64,7 +57,7 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
  *                        hydrogen bonding
  * \param[in]  acceptors  Vector of all atoms that may act as hydrogen bond
  *                        acceptors
- * \param[in]  Coordinates  Frame in atom ID order
+ * \param[in]  Coordinates  Frame indexed by thbAtom::snapshotIndex
  * \param[in]  SaveMemory   Skip donor-acceptor distance when history is omitted
  * \param[in]  TrjIdx       Trajectory index to operate on (Frame number)
  * \param[in]  rCutoff      Maximum distance to consider for hydrogen bonding
@@ -78,32 +71,5 @@ void HBs( std::vector<struct HydrogenBond *> *hb,
           const std::vector<Point> *Coordinates, bool SaveMemory,
           double TrjIdx,
           double rCutoff, double angleCutoff);
-/**
- * \anchor standard
- *
- * Standard version of routine to find all hydrogen bonds
- *
- * Used for retained LAMMPS coordinates.
- *
- * \todo Add links to NEIGHBOR_HIST and SIZE_HIST
- * \todo Why is TrjIdx a double?
- *
- * \param[out] hb           Vector of all hydrogen bonds
- * \param[in]  cell         Dimension of periodic cell
- * \param[in]  hydrogens    Vector of all hydrogens that may participate in
- *                          hydrogen bonding
- * \param[in]  acceptors    Vector of all atoms that may act as hydrogen bond
- *                          acceptors
- * \param[in]  TrjIdx       Trajectory index to operate on (Frame number)
- * \param[in]  rCutoff      Maximum distance to consider for hydrogen bonding
- * \param[in]  angleCutoff  Minimum angle to consider for hydrogen bonding
- *
- */
-void HBs( std::vector<struct HydrogenBond *> *hb,
-          Point cell,
-          std::vector<struct thbAtom *>*hydrogens,
-          std::vector<struct thbAtom *>*acceptors,
-          double TrjIdx, double rCutoff, double angleCutoff);
-/**@}*/
 
 #endif // _HydrogenBonds_h

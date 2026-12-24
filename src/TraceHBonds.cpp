@@ -107,8 +107,7 @@ void collectFrames(HBVec &hb)
 	while ( 1 )
 	{
 		struct worker_data_s wdOut = outQueue.pop();
-		if ( (wdOut.jobtype == THREAD_JOB_HBS2) ||
-		     (wdOut.jobtype == THREAD_JOB_HBS ) )
+		if ( wdOut.jobtype == THREAD_JOB_HBS )
 		{
 			/** \todo Use a more appropriate value than 5000. Need to find
 			 * a way to estimate the number of frames
@@ -125,10 +124,7 @@ void collectFrames(HBVec &hb)
 			wdOut.hb->clear();
 			delete wdOut.hb;
 
-			if ( wdOut.jobtype == THREAD_JOB_HBS2 ) {
-				wdOut.coordinates->clear();
-				delete wdOut.coordinates;
-			}
+			delete wdOut.coordinates;
 			FramesProcessed++;
 
 			// Only show this message if we are done reading all frames.
@@ -153,6 +149,7 @@ void collectFrames(HBVec &hb)
 		}
 		if ( wdOut.jobtype == THREAD_JOB_FREEVOLUME )
 		{
+			delete wdOut.coordinates;
 			FramesProcessed++;
 
 			if ( FramesProcessed == NumFramesInTrajectory )

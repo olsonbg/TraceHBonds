@@ -67,6 +67,7 @@ struct thbAtom
 
 	// These should not change with different frames(snapshots).
 	unsigned int ID;              /**< Unique ID of this atom                */
+	unsigned int snapshotIndex;   /**< Set once before queuing frame jobs   */
 	std::string Type;             /**< Type of atom (E.g., "C", "H", "N")    */
 	std::string Name;             /**< Unique name of atom                   */
 	std::string Residue;          /**< Residue this atom belongs to          */

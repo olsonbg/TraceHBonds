@@ -94,7 +94,7 @@ std::vector<struct thbAtom *>ConnectedAtoms( struct thbAtom *atom )
 	return(c);
 }
 
-// Frame snapshot for CAR/ARC and temporary LAMMPS jobs.
+// Both readers provide a private frame snapshot.
 void HBs( HBVec *hb,
           Point cell,
           std::vector<struct thbAtom *>*hydrogens,
@@ -119,7 +119,7 @@ void HBs( HBVec *hb,
 	for( it_h = hydrogens->begin(); it_h < hydrogens->end(); ++it_h)
 	{
 		// location of the hydrogen of interest.
-		H = Coordinates->at( (*it_h)->ID );
+		H = Coordinates->at( (*it_h)->snapshotIndex );
 
 		for( it_a = acceptors->begin(); it_a < acceptors->end(); ++it_a)
 		{
@@ -130,7 +130,7 @@ void HBs( HBVec *hb,
 				continue;
 
 			// location of the acceptor atom of interest.
-			A = Coordinates->at( (*it_a)->ID );
+			A = Coordinates->at( (*it_a)->snapshotIndex );
 
 			r = H.minimumImage( A, cell );
 			r2 = r.magnitudeSquared();
@@ -144,7 +144,7 @@ void HBs( HBVec *hb,
 				// element zero (0) is the one we want.
 				// D is the location of the donor atom connected to the
 				// Hydrogen.
-				D = Coordinates->at( donors.at(0)->ID );
+				D = Coordinates->at( donors.at(0)->snapshotIndex );
 
 				double angle = H.angle(A,D);
 				if ( angle > angleCutoff )
@@ -167,81 +167,3 @@ void HBs( HBVec *hb,
 		}
 	}
 }
-
-void HBs( HBVec *hb,
-          Point cell,
-          std::vector<struct thbAtom *>*hydrogens,
-          std::vector<struct thbAtom *>*acceptors,
-          double TrjIdx,
-          double rCutoff, double angleCutoff)
-{
-
-	std::vector<struct thbAtom *>::iterator it_h;
-	std::vector<struct thbAtom *>::iterator it_a;
-
-	Point r;
-
-	double rCutoff2 = pow(rCutoff,2.0);
-	double r2;
-
-	// Location of the Hydrogen (H) atom, the Acceptor (A) atom, and the Donor
-	// (D) covalently bonded to the Hydrogen.
-	Point H,A,D;
-
-	for( it_h = hydrogens->begin(); it_h < hydrogens->end(); ++it_h)
-	{
-		// location of the hydrogen of interest.
-		H = (*it_h)->p.at(TrjIdx);
-
-		for( it_a = acceptors->begin(); it_a < acceptors->end(); ++it_a)
-		{
-			// Make sure this acceptor is not covalently bonded to the hydrogen
-			// we are looking at.  The angle check would catch this, but this
-			// will skip a few calculations.
-			if ( Connected(*it_a, *it_h) )
-				continue;
-
-			// location of the acceptor atom of interest.
-			A = (*it_a)->p.at(TrjIdx);
-
-			r = H.minimumImage( A, cell );
-			r2 = r.magnitudeSquared();
-
-			if ( r2 < rCutoff2)
-			{
-				// Distance cutoff is good, now check the angle.
-				std::vector<struct thbAtom *>donors = ConnectedAtoms(*it_h);
-
-				// Only one atom can be bonded to a hydrogen, so we know
-				// element zero (0) is the one we want.
-				// D is the location of the donor atom connected to the
-				// Hydrogen.
-				D = donors.at(0)->p.at(TrjIdx);
-
-				double angle = H.angle(A,D);
-
-				// VERBOSE_MSG("A: " << (*it_a)->Name << " " << A.x() << " " << A.y() << " " << A.z());
-				// VERBOSE_MSG("H: " << (*it_h)->Name << " " << H.x() << " " << H.y() << " " << H.z());
-				// VERBOSE_MSG("D: " << donors.at(0)->Name << " " << D.x() << " " << D.y() << " " << D.z());
-
-				if ( angle > angleCutoff )
-				{
-					struct HydrogenBond *NewHB;
-					NewHB = new struct HydrogenBond;
-
-					NewHB->length   = sqrt(r2);
-					NewHB->angle    = angle;
-					NewHB->hydrogen = *it_h;
-					NewHB->acceptor = *it_a;
-					NewHB->donor    = donors.at(0);
-					NewHB->TrajIdx  = TrjIdx;
-
-					NewHB->acceptorDonorDistance=D.minimumImageDistance(A,cell);
-
-					hb->push_back(NewHB);
-				}
-			}
-		}
-	}
-}
-

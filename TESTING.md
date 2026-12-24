@@ -939,3 +939,97 @@ without deliberately dereferencing past the vector. R03 preserves the
 frame-zero pair definition, moving window, worker jobs and normalization.
 It does not add pairs first seen later. Full trajectory checks covered ARC,
 not LAMMPS or free volume. Keep pre-R03 lifetime results as historical data.
+
+## R04 LAMMPS frame snapshots
+
+### Reproduction and ownership
+
+In a Release build of 6975281, override CMAKE_CXX_FLAGS_RELEASE with
+`-O1 -g -DNDEBUG -fno-lto -fsanitize=thread -fno-omit-frame-pointer`.
+Run the BigTest and PIB commands above with four workers and
+`TSAN_OPTIONS=halt_on_error=1:exitcode=66`. Use separate directories.
+Both original runs exited 66. See build/r04/race-hb and race-fv.
+ReadLAMMPSFrameCoordinates appended to thbAtom::p (ReadLAMMPS.cpp:489).
+BigTest caught reallocation freeing storage read by HBs (HydrogenBonds.cpp:205).
+PIB caught freeVolume reading vector size during reallocation (freeVolume.cpp:415).
+Both have the same cause as R02. Reserving capacity alone leaves the size
+race. These reports do not establish the cause of individual M10 crashes.
+
+The queue mutex publishes each completed snapshot and cell dimensions.
+It cannot protect reads of later changes to the original vectors.
+ReadLAMMPSPositions now copies retained positions in topology order
+after resolving dump IDs. HBs uses snapshotIndex for all three atoms.
+FreeVolume scans positions alongside the same ordered topology. Its jobs
+no longer allocate an unused bond vector. The reader releases unqueued
+snapshots. collectFrames deletes queued snapshots after worker completion.
+Topology and retained history outlive reader and frame jobs. Histogram and
+chain analysis access retained history only after both completion barriers.
+
+Each outstanding retained frame costs one extra Point per atom. A single
+worker may queue the whole trajectory before processing it. Peak memory
+was not measured. Temporary LAMMPS ID indexing is unchanged and remains
+a separate issue.
+
+### Regression procedure
+
+Set `build` to a fresh Release build directory. The test queues two frames
+with sparse IDs, shuffled rows, shifted bounds and scaled coordinates.
+It swaps the retained acceptor positions before inspecting queued free-volume
+inputs and running the hydrogen-bond workers. Only frame zero should bond.
+
+```bash
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$build" \
+  tests/lammps_snapshot.cpp "$build/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lbz2 -llzma -lz -o "$build/check-lammps"
+for n in 1 4; do
+  SLURM_CPUS_PER_TASK=$n timeout 15 "$build/check-lammps" tests/lammps_snapshot.dump || exit 1
+done
+```
+
+Repeat the R02 snapshot check and the M10 CLI and archive checks. For the
+full ARC comparison use the R03 lifetime reference. For BigTest compare
+all nine files against a one-worker reference, using the paired bond rows
+and chain index handling from tests/check_arc.py. Its 1,007-file check is
+specific to ARC. Check both PIB JSON frames as described above.
+
+### R04 evidence
+
+Local artifacts are under build/r04. Release passed the two snapshot tests
+at one and four workers, archive checks and 86 CLI cases. A four-worker
+temporary LAMMPS smoke test (temp-test) with zero-based, ordered dump IDs
+matched R03 list, angle and length files byte for byte. This does not
+validate arbitrary IDs in temporary mode.
+
+BigTest Release runs big1 and big4 matched the R03 one-worker ref across
+4,539 bonds and nine tables. Both four-worker ThreadSanitizer runs
+(tsan-big and tsan-big-resume) matched with empty stderr. The resumed
+run exited zero. The full four-worker arc4-resume matched R03 across
+510,452 bonds and 1,007 tables, including all 500 independently calculated
+lifetime rows. The interrupted arc4 directory was retained without results.
+
+For a bounded PIB check, isolated copies of freeVolume.cpp in replay
+used mt19937 seeded with 12345 plus the zero-based frame index, sampled
+1,000 points per frame and wrote accepted coordinates in hexadecimal
+before grouping. Each linked with its corresponding instrumented archive.
+The one-worker original (replay-ref) and four-worker fix (replay-new)
+exited zero without sanitizer reports. Both files compared byte for byte
+with 65 and 89 accepted points. An earlier diagnostic edit under probe
+also modified the integration loop and failed to compile. The replay
+restricted the edit to freeVolume. Production seeding, convergence and
+grouping are unchanged. Full PIB runs use Release without instrumentation.
+
+The original one-worker PIB process survived the interrupted shell.
+The resumed run wrote to a different directory. All six JSON files
+passed the M10 validator with empty stderr. The resumed run exited zero.
+Exit codes for the original pib1 and pib4 runs were unavailable after
+the interruption. These runs overlapped other tests. No timing comparison
+or claim of statistical equivalence is made.
+
+| Run | Frame | Hits / throws | Groups | Largest | Fraction |
+|---|---|---|---|---|---|
+| pib1 | 1 | 99257 / 1320000 | 247 | 97512 | 0.0751947 |
+| pib1 | 2 | 77109 / 1010000 | 314 | 74911 | 0.0763455 |
+| pib4 | 1 | 33086 / 440000 | 525 | 25411 | 0.0751955 |
+| pib4 | 2 | 43657 / 570000 | 435 | 39465 | 0.0765912 |
+| pib1-resume | 1 | 90231 / 1200000 | 266 | 88322 | 0.0751925 |
+| pib1-resume | 2 | 129107 / 1690000 | 227 | 126897 | 0.0763947 |

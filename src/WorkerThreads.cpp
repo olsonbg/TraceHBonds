@@ -78,15 +78,6 @@ void *MyThread::run()
 				     wd.cell,
 				     wd.hydrogens,
 				     wd.acceptors,
-				     wd.TrjIdx,
-				     wd.rCutoff,
-				     wd.angleCutoff );
-				break;
-			case THREAD_JOB_HBS2:
-				HBs( wd.hb,
-				     wd.cell,
-				     wd.hydrogens,
-				     wd.acceptors,
 				     wd.coordinates, wd.saveMemory,
 				     wd.TrjIdx,
 				     wd.rCutoff,
@@ -134,7 +125,7 @@ void *MyThread::run()
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_FREEVOLUME:
-				freeVolume( wd.atom, wd.cell, wd.TrjIdx );
+				freeVolume( wd.atom, *wd.coordinates, wd.cell, wd.TrjIdx );
 				break;
 			case THREAD_JOB_FAILURE:
 				break;

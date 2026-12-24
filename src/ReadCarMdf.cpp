@@ -378,6 +378,8 @@ bool PositionsCAR(const char *filename,
 		return(false); }
 	else {
 		VERBOSE_MSG("Reading atom coordinates from " << CARfile);
+		for (auto *a : *atom)
+			a->snapshotIndex = a->ID;
 
 		time_t timer = time(NULL);
 
@@ -389,7 +391,7 @@ bool PositionsCAR(const char *filename,
 			wd.coordinates = new std::vector<Point>;
 			wd.coordinates->reserve(atom->size());
 			wd.saveMemory = SaveMemory;
-			wd.jobtype = THREAD_JOB_HBS2;
+			wd.jobtype = THREAD_JOB_HBS;
 
 			/** Read CAR, or next frame of ARC. */
 			if ( !ReadCar(&CARin, atom, Cell, wd.coordinates, SaveMemory) ) {

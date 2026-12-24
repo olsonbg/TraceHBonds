@@ -341,6 +341,7 @@ void groupFreeVolume(Point Cell,
 // Calculate fractional free volume.
 // Monte Carlo Integration (close to it, at least)
 void freeVolume(std::vector<thbAtom *> *atom,
+                const std::vector<Point> &coordinates,
                 Point Cell,
                 unsigned int TrjIdx)
 {
@@ -412,7 +413,8 @@ void freeVolume(std::vector<thbAtom *> *atom,
 		double dSquared;
 		for(auto it = std::begin(*atom) ; it < std::end(*atom); ++it)
 		{
-			dSquared=(*it)->p.at(TrjIdx).minimumImage(rXYZ, Cell).magnitudeSquared();
+			Point position = coordinates.at(it - atom->begin());
+			dSquared = position.minimumImage(rXYZ, Cell).magnitudeSquared();
  
 			// std::cout << "AtomTypeID: " << (*it)->AtomTypeID << '\n';
 			if ( (*it)->AtomTypeID > rOccupiedSquared.size() )

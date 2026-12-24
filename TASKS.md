@@ -113,10 +113,12 @@ uncertainty for each issue. A successful retry alone cannot close a finding.
   trajectory, including out-of-order frame completion.
   [R03 checks](TESTING.md#r03-lifetime-indexing) confirmed extra rows and
   verified the corrected frame-zero bounds and both correlation columns.
-- [ ] R04 — Audit retained-coordinate reads during vector growth in both
+- [x] R04 — Audit retained-coordinate reads during vector growth in both
   calculations. Check synchronization and pointer validity under overlapping
   loading and processing. Record whether a race is confirmed and any
-  connection to R02.
+  connection to R02. [R04 checks](TESTING.md#r04-lammps-frame-snapshots)
+  confirmed the R02 race pattern in both LAMMPS calculations and verified
+  the snapshot fix.
 
 ## Free-volume follow-up after M10
 
@@ -172,12 +174,12 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Review periodic donor–hydrogen–acceptor angles separately. Both search
-paths use raw coordinates for angles. The [frame-zero check](TESTING.md#r05-minimum-image-distance)
+Review periodic donor–hydrogen–acceptor angles separately. The shared
+search uses raw coordinates for angles. The [frame-zero check](TESTING.md#r05-minimum-image-distance)
 found changes to candidate selection. Test boundary cases and quantify
 effects after duplicate removal and on lifetime results before changing it.
 
-Track separately temporary LAMMPS ID indexing, unused free-volume HB allocations,
+Track separately temporary LAMMPS ID indexing,
 reader error propagation, non-pthread support, CAR free-volume support and
 the misleading empty-bond diagnostic. Changes to random seeding or numerical
 parameters require a separate decision.

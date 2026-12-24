@@ -11,9 +11,10 @@
 #include "MolecularData.h"
 
 /**
- * Place holder for now
+ * The snapshot follows topology order and remains valid for this job.
  */
 void freeVolume( std::vector<thbAtom *> *atom,
+                 const std::vector<Point> &coordinates,
                  Point cell,
                  unsigned int TrjIdx);
 

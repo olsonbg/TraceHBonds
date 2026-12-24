@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed concurrent access to LAMMPS coordinates in TraceHBonds, FreeVolume
+  and TraceHBondsLegacy. Workers now use private snapshots while the reader
+  loads later frames. See [R04 checks](TESTING.md#r04-lammps-frame-snapshots).
+
 - Fixed lifetime calculations in TraceHBonds and TraceHBondsLegacy when
   later frames have more bonds than frame zero. This could include spurious
   pairs or read past the bond vector. Recompute affected lifetime tables.

@@ -704,35 +704,32 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 
 	VERBOSE_MSG("Reading atom coordinates from " << fileTrj);
 
+	// Retained snapshots are dense even for sparse or unordered atom IDs.
+	// Preserve the existing temporary-mode indexing convention.
+	for (unsigned int i = 0; i < atom->size(); ++i)
+		atom->at(i)->snapshotIndex = SaveMemory ? atom->at(i)->ID : i;
+
 	time_t timer = time(NULL);
 
 	while ( 1 ) {
 
 		struct worker_data_s wd;
 
-		// Set the job type.
-		if ( SaveMemory ) {
-			wd.coordinates = new std::vector<Point>;
-			wd.coordinates->reserve(atom->size());
-			wd.saveMemory = SaveMemory;
-			wd.jobtype = THREAD_JOB_HBS2;
-		} else {
-			wd.coordinates = NULL;
-			wd.jobtype = THREAD_JOB_HBS;
+		wd.coordinates = new std::vector<Point>;
+		wd.coordinates->reserve(atom->size());
+		wd.saveMemory = SaveMemory;
+		wd.jobtype = (flags & Flags::FREEVOLUME) ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
+
+		if (!ReadLAMMPSFrame(&inTrj, atom, Cell, wd.coordinates, SaveMemory)) {
+			delete wd.coordinates;
+			break;
 		}
 
-		if ( (flags&Flags::FREEVOLUME) )
-			wd.jobtype = THREAD_JOB_FREEVOLUME;
-
-		/** Read next frame */
-		if ( !ReadLAMMPSFrame(&inTrj, atom, Cell, wd.coordinates, SaveMemory) ) {
-			if ( SaveMemory ) { delete wd.coordinates; }
-			// Done reading trajectory file, break out of this while()
-			break;
-			// // Something went wrong reading the frame. Send a FAILURE
-			// // job to start the shutdown procedure for the jobs.
-			// std::cout << "JOB_FAILURE\n\n";
-			// wd.jobtype = THREAD_JOB_FAILURE;
+		// Only the reader may access growing history. The frame reader
+		// has already resolved dump IDs, so copy in topology order.
+		if (!SaveMemory) {
+			for (auto *a : *atom)
+				wd.coordinates->push_back(a->p.at(Cell->frames - 1));
 		}
 
 		// Do not update message more often then once per second.
@@ -742,9 +739,13 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 			timer = time(NULL);
 		}
 
-		if ( (flags&Flags::FREEVOLUME) )
+		if (wd.jobtype == THREAD_JOB_FREEVOLUME) {
 			wd.atom = atom;
-
+			wd.hb = nullptr;
+		} else {
+			wd.hb = new HBVec;
+			wd.hb->reserve(acceptors->size()*2);
+		}
 
 		wd.flags = flags;
 		wd.jobnum = Cell->frames;
@@ -755,13 +756,8 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		wd.TrjIdx = Cell->frames - 1;
 		wd.rCutoff = rCutoff;
 		wd.angleCutoff = angleCutoff;
-		wd.hb = new HBVec;
-		wd.hb->reserve(acceptors->size()*2);
 
 		inQueue.push(wd);
-
-		if (wd.jobtype == THREAD_JOB_FAILURE)
-			break;
 	}
 
 	ifpTrj.close();

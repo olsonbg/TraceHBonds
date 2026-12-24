@@ -51,7 +51,6 @@ const unsigned int THREAD_JOB_TRACE            =  3; /**< TraceThread().        
 const unsigned int THREAD_JOB_CORR             =  4; /**< CorrelationsThread().      */
 const unsigned int THREAD_JOB_LIFETIME         =  5; /**< LifetimeThread().          */
 const unsigned int THREAD_JOB_POSITIONS_CAR    =  6; /**< PositionsCAR().            */
-const unsigned int THREAD_JOB_HBS2             =  7; /**< HBs().                     */
 const unsigned int THREAD_JOB_CORR_TABLE       =  8; /**< CorrelationsTableThread(). */
 const unsigned int THREAD_JOB_SIZEHIST         =  9; /**< makeHistograms().          */
 const unsigned int THREAD_JOB_NEIGHBORHIST     = 10; /**< getNeighbors().            */
@@ -72,7 +71,8 @@ const unsigned int THREAD_JOB_EXIT             = 99; /**< Exit thread.          
  *   - CorrelationsThread()
  *   - LifetimeThread()
  *   - PositionsCAR()
- *   - HBs()
+ *   - ReadLAMMPSPositions()
+ *   - freeVolume()
  *   - CorrelationsTableThread()
  *
  * This list may not be exhaustive.
@@ -156,7 +156,7 @@ struct worker_data_s
 	//**@}*/
 
 	/** \name
-	 * Use for calls to PositionsCAR().
+	 * Reader inputs. Only the frame snapshot is released by collectFrames().
 	 */
 	//**@{*/
 	const char *filename;

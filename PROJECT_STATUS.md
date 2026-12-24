@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-R03 is complete on `fix/lifetime-indexing` and awaits review.
-Local `master` includes R05 at 56fe9a8, after the signed split checkpoint
+R04 is complete on `fix/lammps-coordinate-race` and awaits review.
+Local `master` includes R03 and the agent guide update at 6975281, after the signed split checkpoint
 `post-split-baseline` (d3253a6). Remote master was checked via HTTPS.
 Nothing was pushed.
 
@@ -10,10 +10,10 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review R03 for local merge into `master`. Then start
-[R04](TASKS.md#reliability-investigations) on its own branch to audit
-retained coordinates during overlapping LAMMPS reading and analysis in
-both calculations. Periodic angles remain a separate investigation.
+**Next action** — Review R04 for local merge into `master`. Then start
+[FV01](TASKS.md#free-volume-follow-up-after-m10) on a new branch for the
+dedicated FreeVolume probe radius option. Periodic angles and temporary
+LAMMPS ID indexing remain separate investigations.
 
 The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
 covers probe radius, mandatory atom radii for FreeVolume only, profiling
@@ -35,6 +35,14 @@ and overlap of reading and calculation. The executable split is complete.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R04** — ThreadSanitizer confirmed reader reallocation races in both
+retained LAMMPS calculations. Frame jobs now own private snapshots.
+The corrected BigTest and bounded PIB replay had no sanitizer reports.
+Both snapshot tests, archive, 86 CLI cases, full ARC, BigTest and six
+Release PIB JSON files passed. See [R04 evidence](TESTING.md#r04-lammps-frame-snapshots)
+and build/r04 for interrupted runs and limitations. Snapshot memory
+depends on queue depth. Full PIB sampling was checked in Release only.
 
 **R03** — The old lifetime table included 38 extra rows on D4out-NPT331.
 The six-frame regression, empty-first-frame CLI check, archive and 86 CLI
@@ -164,6 +172,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R04 isolated LAMMPS frame workers from growing coordinate history.
 
 - R03 restricted lifetime tracking to hydrogen–acceptor pairs in frame zero.
 

@@ -303,26 +303,7 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   input where available. Report repeated timings, frames per second,
   peak memory, exclusions and seeded results for both stopping rules.
 
-## Reliability investigations after FV15
-
-- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
-  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
-  with boundary-crossing and interior controls. Quantify changes to
-  candidates, bonds after duplicate removal and lifetime results.
-- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
-  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
-  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
-  assignments and compare results with retained mode at one and four workers.
-- [ ] R13 — Investigate why TraceHBonds reports reader errors but exits
-  successfully. Start with the [unknown ID case](TESTING.md#fv11-lammps-atom-lookup).
-  Trace LAMMPS and CAR/ARC failures through MyThread::run, collectFrames,
-  doArcFile and RunCommandLine. Review the FreeVolume-only status handling
-  in 4b30542. Compare missing files, malformed first and later frames,
-  normal EOF and valid zero-bond runs at one and four workers. Record exit
-  codes, diagnostics, partial files and queue completion. Propose a status
-  contract and regression tests before changing CLI or legacy behavior.
-
-## Unscheduled FreeVolume follow-up
+## FreeVolume help after FV15
 
 - [ ] FV16 — Share help formatting across the three executables.
   1. Capture `-h`, `--help`, unknown options and missing inputs for each
@@ -342,6 +323,25 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
      Run tests/compare_cli.py and compare both hydrogen-bond help outputs
      with their pre-change versions. Preserve exit codes, option scope
      and the absence of worker startup or output files on help paths.
+
+## Reliability investigations after FV16
+
+- [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
+  search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
+  with boundary-crossing and interior controls. Quantify changes to
+  candidates, bonds after duplicate removal and lifetime results.
+- [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
+  [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
+  with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate
+  assignments and compare results with retained mode at one and four workers.
+- [ ] R13 — Investigate why TraceHBonds reports reader errors but exits
+  successfully. Start with the [unknown ID case](TESTING.md#fv11-lammps-atom-lookup).
+  Trace LAMMPS and CAR/ARC failures through MyThread::run, collectFrames,
+  doArcFile and RunCommandLine. Review the FreeVolume-only status handling
+  in 4b30542. Compare missing files, malformed first and later frames,
+  normal EOF and valid zero-bond runs at one and four workers. Record exit
+  codes, diagnostics, partial files and queue completion. Propose a status
+  contract and regression tests before changing CLI or legacy behavior.
 
 ## Decisions and deferred work
 

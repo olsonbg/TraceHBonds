@@ -189,7 +189,8 @@ After reading the topology, FreeVolume lists all missing IDs together
 and exits with an error before reading trajectory frames or writing JSON.
 There is no default file or fallback radius.
 
-FreeVolume accepts `--use-molecule-ids` in place of `-m FILE`. It supports
+FreeVolume accepts `--use-molecule-ids` or `--molecules-from-bonds` in place
+of `-m FILE`. It supports
 `--input`, `--molecules` and `--trajectory`, plus `--verbose`, `--brief`
 and an optional `--freevolume`. It rejects hydrogen-bond options, including
 output prefixes and suffixes.
@@ -309,6 +310,7 @@ command line.
 |[trajectory](#trajectory)      <a name="trajectory-t"></a>  |   t        | string        | no        | The trajectory file generated from _LAMMPS_, required when load _LAMMPS_ data. |
 |[molecules](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | Read LAMMPS molecule assignments from atom ID ranges. |
 |[use-molecule-ids](#molecule) | | flag | no | Use the molecule IDs in the LAMMPS data file. |
+|[molecules-from-bonds](#molecule) | | flag | no | Identify molecules from data file bonds. |
 |outprefix                                                   |   p        | string        | yes       | All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix|
 |outsuffix                                                   |   s        | string        | yes       | All output will have this string as a suffix to the filenames. For example, to save data as 'HBonds1.dat', use `-s .dat` as the suffix|
 |rcutoff                                                     |   r        | real number   | yes       | Set the cutoff length, in angstroms, for the determination of a hydrogen bond (e.g. `-r 2.5`). |
@@ -389,6 +391,13 @@ Membership stays fixed across frames. The trajectory still needs its
   as in some `msi2lmp` files. Each row specifies a molecule ID and an
   inclusive atom ID range. Cover every atom exactly once. Repeat a molecule
   ID on separate rows to join noncontiguous ranges.
+- Use `--molecules-from-bonds` to group atoms connected by any path of
+  bonds in the data file. Crosslinks join components. Each isolated atom
+  forms a separate molecule. If there are no bonds, the program warns
+  and assigns one molecule per atom. Numbering starts at 1 in order of
+  each component's smallest atom ID, regardless of row order. This option
+  ignores molecule IDs and calculated hydrogen bonds. It cannot track
+  changing connectivity during a trajectory.
 
 TraceHBondsLegacy still requires `-m FILE` for LAMMPS. CAR/ARC uses MDF.
 The following range file defines four molecules.

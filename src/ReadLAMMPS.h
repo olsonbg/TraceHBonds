@@ -43,10 +43,11 @@ struct LammpsMoleculeSource {
 	enum Kind {
 		Ranges,       ///< Group ranges by molecule ID.
 		DataIds,      ///< Read molecule IDs from Atoms # full.
+		Bonds,        ///< Number connected components by their smallest atom ID.
 		LegacyRanges  ///< Keep one molecule object per range.
 	};
 	Kind kind = Ranges; ///< Selected policy.
-	const char *file = nullptr; ///< Range file, null for DataIds.
+	const char *file = nullptr; ///< Range file, null for DataIds or Bonds.
 };
 
 /// Borrow atoms from the topology. IDs need not be dense or in dump order.

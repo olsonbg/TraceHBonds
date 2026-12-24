@@ -1,4 +1,5 @@
 """Run after the CI seed shim, sparse fixtures and topology driver are built."""
+from itertools import permutations
 import os
 from pathlib import Path
 import subprocess
@@ -48,6 +49,34 @@ duplicate.write_text(base.replace("51 1 3", "11 1 3"))
 result = execute("duplicate-error", [run / "lammps_molecules", duplicate], status=1)
 assert f"{duplicate}:16: Duplicate atom ID 11" in result.stderr
 
+# A ring with a branch, a separate pair, an isolated atom and a chain.
+# A single crosslink joins the chain to the ring, changing later IDs.
+from_bonds = ["--molecules-from-bonds"]
+edges = [(51, 11), (73, 51), (11, 73), (51, 90), (100, 105), (88, 34)]
+groups = {90: 1, 29: 2, 105: 4, 51: 1, 88: 3, 73: 1, 34: 3, 100: 4, 11: 1}
+for case, links, mapping in [
+    ("ring", edges, groups),
+    ("joined", edges + [(100, 90)], {a: 1 if m == 4 else m for a, m in groups.items()}),
+    ("isolated", [], {a: i for i, a in enumerate(sorted(groups), 1)}),
+]:
+    definitions = work / f"{case}-ranges"
+    definitions.write_text("".join(f"{m} {a} {a}\n" for a, m in mapping.items()))
+    header = prefix.replace("5 atoms", f"{len(mapping)} atoms").replace("2 bonds", f"{len(links)} bonds")
+    rows = [f"{a} {mapping[a]} 1 0 0 0 0\n" for a in groups]
+    pairs = [f"{i} 1 {a} {b}\n" for i, (a, b) in enumerate(links, 1)]
+    for step in (1, -1):
+        path = work / f"{case}{step}"
+        path.write_text(header + "".join(rows[::step]) +
+                        ("\nBonds\n\n" + "".join(pairs[::step]) if pairs else "") + "\n")
+        for mode, extra in [("file", [definitions]), ("data", []), ("bonds", from_bonds)]:
+            result = execute(f"{case}{step}-{mode}", [run / "lammps_molecules", path, *extra])
+            actual = [line for line in result.stdout.splitlines() if line.startswith("MAP ")]
+            assert actual == [f"MAP {a} {mapping[a]}" for a in sorted(mapping)]
+            if not links and mode == "bonds":
+                assert f"{path}: Warning: no bonds found" in result.stderr
+            else:
+                assert not result.stderr, result.stderr
+
 # Dump molecule IDs are all 1. The data file assigns two independent zero IDs.
 data = work / "sparse"
 data.write_text(base.replace("51 1 3", "51 37 3").replace("11 1 1", "11 0 1")
@@ -62,25 +91,36 @@ hb = ["-H", "hydrogen", "-A", "acceptor", "-r", "2.5", "-a", "90",
 for binary, options in [("TraceHBonds", hb),
                         ("FreeVolume", ["--atom-radii", ids / "map", "--max-samples", "10000"])]:
     command = [build / "src" / binary, *options, "-i", data]
-    reference = None
-    for workers in (1, 4):
-        for mode, source in [("file", from_file), ("data", from_data)]:
-            name = f"{binary}-{workers}-{mode}"
-            result = execute(name, [*command, *dump, *source], workers)
-            if binary == "TraceHBonds":
-                output = {p.name: sorted(p.read_text().splitlines())
-                          for p in (work / name).glob("hb*.dat")}
-                assert [row.split() for row in output["hb-list.dat"]] == [
-                    [str(f), "Molecule1", "Atom11", "Molecule2", "Atom29", "Molecule37", "Atom51"]
-                    for f in (0, 1)]
-            else:
-                output = sorted(line for line in result.stdout.splitlines() if line.startswith("Frame "))
-                assert [line.split()[1] for line in output if "Free-volume found" in line] == ["1:", "2:"]
-            if reference is None:
-                reference = output
-            assert output == reference, name
-    for n, args in enumerate([dump, from_data, dump + from_file + from_data,
-                              dump + from_data + from_file]):
+    # The original topology and dump both say 1 for every atom. Only
+    # the 11-29 bond should group atoms, even when a hydrogen bond forms.
+    linked = work / f"{binary}-linked"
+    linked.write_text(base.replace("51 1 3", "51 2 3"))
+    linked_ranges = work / f"{binary}-linked-ranges"
+    linked_ranges.write_text("1 11 11\n1 29 29\n2 51 51\n")
+    for case, hydrogen, acceptor, sources in [
+        ("zero", "Molecule2", "Molecule37", [("file", data, from_file), ("data", data, from_data)]),
+        ("linked", "Molecule1", "Molecule2", [("file", linked, ["-m", linked_ranges]),
+                                             ("data", linked, from_data), ("bonds", ids / "atoms", from_bonds)]),
+    ]:
+        reference = None
+        for workers in (1, 4):
+            for mode, topology, source in sources:
+                name = f"{case}-{binary}-{workers}-{mode}"
+                result = execute(name, [*command[:-1], topology, *dump, *source], workers)
+                if binary == "TraceHBonds":
+                    output = {p.name: sorted(p.read_text().splitlines())
+                              for p in (work / name).glob("hb*.dat")}
+                    assert [row.split() for row in output["hb-list.dat"]] == [
+                        [str(f), "Molecule1", "Atom11", hydrogen, "Atom29", acceptor, "Atom51"]
+                        for f in (0, 1)]
+                else:
+                    output = sorted(line for line in result.stdout.splitlines() if line.startswith("Frame "))
+                    assert [line.split()[1] for line in output if "Free-volume found" in line] == ["1:", "2:"]
+                if reference is None:
+                    reference = output
+                assert output == reference, name
+    conflicts = [dump + a + b for a, b in permutations([from_file, from_data, from_bonds], 2)]
+    for n, args in enumerate([dump, from_data, from_bonds, *conflicts]):
         result = execute(f"{binary}-options{n}", [*command, *args, "--verbose"], status=1)
         assert "exactly one" in result.stderr and "Starting " not in result.stdout
     for n, token in enumerate(["-1", "1.2", "7x", "4294967296", "bad", ""]):
@@ -91,4 +131,6 @@ for binary, options in [("TraceHBonds", hb),
 
 execute("legacy", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,
                    *from_data, *hb], status=1)
+execute("legacy-bonds", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,
+                         *from_bonds, *hb], status=1)
 print("Topology maps, molecule sources, reader errors and one/four-worker comparisons passed")

@@ -100,7 +100,32 @@ bool ReadLAMMPSBondsToMolecule(std::vector<thbBond *> *bonds, const DataLines &s
     return(true);
 }
 
-// Preserve input order for range files. Data IDs use ascending atom order.
+// The ordered map visits each component's minimum atom ID first. Mark atoms
+// when pushing so rings and crosslinks cannot queue the same atom twice.
+static void numberComponents(const LammpsAtomIndex &index, LammpsMoleculeMap &ids)
+{
+	unsigned int component = 0;
+	std::vector<const thbAtom *> pending;
+	for (auto &root : ids) {
+		if (root.second)
+			continue;
+		root.second = ++component;
+		pending.push_back(index.find(root.first));
+		while (!pending.empty()) {
+			const auto *atom = pending.back();
+			pending.pop_back();
+			for (const auto *neighbor : atom->ConnectedAtom) {
+				auto &id = ids.at(neighbor->ID);
+				if (!id) {
+					id = component;
+					pending.push_back(neighbor);
+				}
+			}
+		}
+	}
+}
+
+// Preserve input order for range files. Topology sources use ascending atom order.
 static bool assignMolecules(const std::vector<thbAtom *> &atoms, const LammpsAtomIndex &index,
                             const DataLines &source, LammpsMoleculeSource selection,
                             const std::vector<MoleculeDefs *> &ranges,
@@ -125,7 +150,15 @@ static bool assignMolecules(const std::vector<thbAtom *> &atoms, const LammpsAto
 		group->atoms.push_back(atom);
 		atom->Molecule = group;
 	};
-	if (selection.kind == LammpsMoleculeSource::DataIds) {
+	if (selection.kind == LammpsMoleculeSource::Bonds) {
+		for (auto *atom : atoms)
+			ids.emplace(atom->ID, 0);
+		if (source.bonds.empty())
+			std::cerr << source.filename << ": Warning: no bonds found. Each atom is a separate molecule.\n";
+		numberComponents(index, ids);
+		for (const auto &entry : ids)
+			attach(index.find(entry.first), entry.second, nullptr);
+	} else if (selection.kind == LammpsMoleculeSource::DataIds) {
 		std::set<unsigned int> used;
 		for (auto *atom : atoms) {
 			ids.emplace(atom->ID, atom->ResidueNum);
@@ -564,11 +597,12 @@ bool ReadLAMMPSConnections(const char *fileData, LammpsMoleculeSource selection,
                            LammpsMoleculeMap *membership)
 {
 	const bool fromData = selection.kind == LammpsMoleculeSource::DataIds;
-	if (fromData == (selection.file != nullptr))
+	const bool needsFile = !fromData && selection.kind != LammpsMoleculeSource::Bonds;
+	if (needsFile != (selection.file != nullptr))
 		return false;
 
 	std::vector<MoleculeDefs *> ranges;
-	if (!fromData) {
+	if (needsFile) {
 		std::ifstream file;
 		boost::iostreams::filtering_istream input;
 		if (!openfile(selection.file, &input, &file))

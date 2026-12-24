@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- TraceHBonds and FreeVolume can infer fixed molecule membership from
+  LAMMPS data file bonds with `--molecules-from-bonds`. Crosslinks join
+  groups and isolated atoms form separate molecules.
+
 - TraceHBonds and FreeVolume now accept `--use-molecule-ids` in place of
   `--molecules FILE` for [LAMMPS input](README.md#molecule). Each zero-ID
   atom gets a separate molecule. The dedicated tools combine ranges with

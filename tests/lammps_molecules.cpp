@@ -9,7 +9,9 @@ int main(int argc, char **argv)
 {
 	assert(argc == 2 || argc == 3);
 	LammpsMoleculeSource source;
-	if (argc == 3)
+	if (argc == 3 && std::string(argv[2]) == "--molecules-from-bonds")
+		source.kind = LammpsMoleculeSource::Bonds;
+	else if (argc == 3)
 		source.file = argv[2];
 	else
 		source.kind = LammpsMoleculeSource::DataIds;

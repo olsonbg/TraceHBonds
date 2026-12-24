@@ -19,11 +19,13 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/r19-lammps-molecule-ids`
-  into local `master`. The build convention and molecule roadmap branches
-  are integrated locally at `c3f7fbe`. No push is authorized.
-  [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity)
-  follows integration and adds `--molecules-from-bonds`.
+- **Next** — Obtain approval to merge `feature/r20-molecules-from-bonds`
+  into local `master` and begin [MA01](TASKS.md#ma01-standalone-utility-and-molecule-map).
+  Local `master` includes R19 at `1096d67`. No push is authorized.
+- [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity)
+  adds `--molecules-from-bonds`. Iterative traversal of the original
+  topology numbers components by minimum atom ID, starting at 1.
+  Crosslinks join components. Membership stays fixed across frames.
 - [R19](TASKS.md#r19-lammps-data-file-molecule-ids) exposes a fixed
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
@@ -48,7 +50,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 - Keep the legacy CLI intact, including mixed flags. Dedicated CLIs share
   input and verbosity options and reject conflicting flags with guidance.
   FreeVolume requires -i, -t, --atom-radii FILE and one molecule source
-  (`-m FILE` or `--use-molecule-ids`). Only LAMMPS
+  (`-m FILE`, `--use-molecule-ids` or `--molecules-from-bonds`). Only LAMMPS
   dispatches free volume. It accepts --freevolume and uses fixed output filenames. The
   dedicated TraceHBonds rejects --freevolume and requires an explicit mode.
   See [migration](README.md#free-volume) and [validation](TESTING.md#m10-final-validation).
@@ -56,6 +58,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R20** — [Connectivity tests](TESTING.md#r20-bond-connectivity) passed
+for all three sources, both dedicated tools and one and four workers.
+BigTest matched its range file. PIB has 26 connected components even
+though its range file defines one molecule. See `build/work/r20/`.
 
 **R19** — [Molecule checks](TESTING.md#r19-lammps-molecule-assignment) passed,
 including topology-only maps, both tools at one and four workers, Linux CI,

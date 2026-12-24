@@ -15,9 +15,11 @@ the parser policy and the calculations available through @ref ::doArcFile "doArc
   With LAMMPS input, `--freevolume` selects uncapped sampling with built-in
   PIB radii and grouping. CAR/ARC dispatches hydrogen-bond jobs only.
 
-For LAMMPS, TraceHBonds and FreeVolume require either `--molecules FILE` or
-`--use-molecule-ids`. The latter reads the second field of `Atoms # full`
-and gives each zero-ID atom a separate molecule. TraceHBondsLegacy still
+For LAMMPS, TraceHBonds and FreeVolume require one of `--molecules FILE`,
+`--use-molecule-ids` or `--molecules-from-bonds`. The ID option reads
+the second field of `Atoms # full` and gives each zero-ID atom a separate
+molecule. The bond option numbers connected components by minimum atom ID
+using only the original data file bonds. TraceHBondsLegacy still
 requires the file. @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
 can return the fixed mapping by original atom ID without a trajectory.
 Dump molecule IDs never change membership.

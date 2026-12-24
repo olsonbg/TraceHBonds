@@ -75,17 +75,23 @@ static const char *const moleculeIdsHelp =
 	"Use molecule IDs from Atoms # full instead of -m. Each zero ID gives that atom "
 	"its own molecule. The trajectory mol column is ignored.";
 
+static const char *const moleculeBondsHelp =
+	"Group atoms connected by data file bonds. Crosslinks join groups. "
+	"Isolated atoms form separate molecules. Changing connectivity during "
+	"the trajectory is unsupported.";
+
 void FreeVolumeHelp(unsigned int defaultMaxSamples)
 {
 	auto &out = std::cout;
 	out << "FreeVolume Version " << TraceHBonds_VERSION << "\n\n";
-	HelpIndented("Usage: FreeVolume -i DATA (-m MOLS | --use-molecule-ids) -t DUMP --atom-radii FILE [options]", 0, 76, out);
+	HelpIndented("Usage: FreeVolume -i DATA (-m MOLS | --use-molecule-ids | --molecules-from-bonds) -t DUMP --atom-radii FILE [options]", 0, 76, out);
 	out << "\n";
 	HelpIndented("By default, report fractional free volume (FFV) for each frame without writing JSON.", 8, 76, out);
 	out << "\nRequired inputs\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file.", out);
 	HelpOption("--molecules FILE", "-m FILE", "Molecule definitions by atom ID range.", out);
 	HelpOption("--use-molecule-ids", nullptr, moleculeIdsHelp, out);
+	HelpOption("--molecules-from-bonds", nullptr, moleculeBondsHelp, out);
 	HelpOption("--trajectory FILE", "-t FILE", "LAMMPS trajectory.", out);
 	HelpOption("--atom-radii FILE", nullptr,
 	           "Give one LAMMPS type ID and radius in angstroms per row. "
@@ -127,7 +133,7 @@ void Help(char *name, bool hydrogenOnly)
 	std::string USAGE = name;
 	USAGE += " ";
 	USAGE += hydrogenOnly
-	         ? "-i <file> [-t <trajectory> (-m <molecules> | --use-molecule-ids)] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]"
+	         ? "-i <file> [-t <trajectory> (-m <molecules> | --use-molecule-ids | --molecules-from-bonds)] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]"
 	         : usage;
 	HelpOption(USAGE.c_str(),
 	           NULL,
@@ -150,8 +156,10 @@ void Help(char *name, bool hydrogenOnly)
 	HelpOption(hydrogenOnly ? "--molecules <file>" : "--molecule <file>",
 	           "-m <file>",
 	           "The molecule file used for defining molecules in LAMMPS data file. ");
-	if (hydrogenOnly)
+	if (hydrogenOnly) {
 		HelpOption("--use-molecule-ids", nullptr, moleculeIdsHelp);
+		HelpOption("--molecules-from-bonds", nullptr, moleculeBondsHelp);
+	}
 	HelpOption("--outprefix <prefix>",
 	           "-p <prefix>",
 	           "All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix");

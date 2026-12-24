@@ -3610,3 +3610,33 @@ the two-frame PIB seeded FFV reports and BigTest list, angle and length
 rows matched the reference at one and four workers (`external/`).
 After adding missing API comments, Doxygen generated 169 HTML pages
 and 460 LaTeX reference targets without warnings (`docs2.log`).
+
+## R20 bond connectivity
+
+Repeat the [R19 build and CI commands](#r19-lammps-molecule-assignment)
+under `build/work/r20/`. The topology driver accepts
+`lammps_molecules DATA --molecules-from-bonds`. Compare its `MAP` rows
+with those from `lammps_molecules DATA RANGES` and `lammps_molecules DATA`
+when the file and data IDs describe the same components.
+
+The CI fixtures cover a branched ring, a crosslink to a separate chain,
+interleaved IDs, isolated atoms and reversed atom and bond rows. A
+bondless topology must warn in bond mode and produce one molecule per
+atom. Both dedicated tools reject conflicting sources in either order.
+The two-frame comparison deliberately gives bond mode conflicting data
+and dump molecule IDs. Calculated hydrogen bonds must leave the acceptor
+in a separate molecule.
+
+Local Release CI passed (`build/work/r20/ci.log`). All three sources gave
+identical hydrogen-bond outputs and seeded FFV counts at one and four
+workers. CLI comparisons against R19, R17 reader checks and all 86 R18
+cases passed (`regression.log` and `audit_reader_status/results.tsv`).
+Doxygen checks passed for 169 HTML pages and 461 LaTeX reference targets
+without warnings (`docs.log`).
+
+Independent union-find checks agreed with every assignment from the
+topology driver. BigTest S0002.data had 216 components of 213 atoms and
+matched Large-molecules.txt exactly. PIB 4000000-final.data had 26
+components of 722 atoms. Its molecules.txt assigns all 18,772 atoms to
+one molecule. Retain the explicit file to reproduce that grouping.
+The driver logs are under `build/work/r20/{BigTest,PIB}/{file,bonds}/`.

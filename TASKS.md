@@ -4,9 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [R19](#r19-lammps-data-file-molecule-ids) after approval, then start
-[R20](#r20-automatic-molecule-identification-from-bond-connectivity),
-followed by [MA01 through MA06](#molassign).
+**Next** — Integrate [R20](#r20-automatic-molecule-identification-from-bond-connectivity)
+after approval, then proceed with [MA01 through MA06](#molassign).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -542,11 +541,11 @@ was published and [verified](TESTING.md#m18-release-verification).
      workers. Test interleaved membership, sparse IDs, zero, malformed IDs,
      conflicting or missing options and differing trajectory IDs.
 
-[R19 verification](TESTING.md#r19-lammps-molecule-assignment) passed on the feature branch.
+[R19 verification](TESTING.md#r19-lammps-molecule-assignment) passed. Local `master` includes R19 at `1096d67`.
 
 ### R20 Automatic molecule identification from bond connectivity
 
-- [ ] R20 — Immediately after R19, add `--molecules-from-bonds` to
+- [x] R20 — Immediately after R19, add `--molecules-from-bonds` to
   TraceHBonds and FreeVolume as a third mutually exclusive LAMMPS option.
   Keep selection explicit and preserve TraceHBondsLegacy behavior.
   1. Before dispatch, use iterative depth-first search over `thbAtom::ConnectedAtom`
@@ -564,6 +563,8 @@ was published and [verified](TESTING.md#m18-release-verification).
   5. Document all three choices in both help screens and the README.
      Explain that crosslinks join components and changing connectivity
      during the trajectory is unsupported.
+
+[R20 verification](TESTING.md#r20-bond-connectivity) passed on the feature branch.
 
 ## MolAssign
 

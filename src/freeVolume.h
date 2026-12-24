@@ -28,6 +28,7 @@ struct FreeVolumeOptions
 	double probeRadius = 0.75;
 	// Zero is reserved for the original, uncapped legacy calculation.
 	unsigned int maxSamples = 0;
+	bool cellConfidence = false;
 	bool analyzePockets = true; // Legacy always groups. Dedicated CLI opts in.
 };
 

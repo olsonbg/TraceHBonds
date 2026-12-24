@@ -2046,3 +2046,31 @@ final-trials.log. The first simulation report (trials.log) used floating
 point comparisons that misclassified some exact 2% ties. The final report
 compares integer hit errors exactly for these probabilities. The separate
 20,001-draw regression covers a partial cap after two equal sparse batches.
+
+## FV07 cell sampling
+
+Run the [sampling regression](#freevolume-sampling-limits) and
+[mapping checks](#fv01b-atom-radii) on a fresh Release build. Repeat
+[R11](#r11-whole-cell-ffv-stopping) with that build's directory in place
+of build/r10-doc/release. The candidate now uses the same confidence
+check as production. Compare the seeded density rows with the frame
+summaries from FreeVolume using the same PIB inputs, seed 2 shim and
+`--cell-stopping confidence` without pocket analysis.
+
+Results in build/fv07.jViWut at one and four workers:
+
+- The pre-FV07 build at 985bb78 and the updated replay produced 48
+  byte-identical JSON files across dedicated and legacy runs. Default
+  cell-only runs reported the expected hits, draws, FFV and cap warnings
+  without writing JSON. Explicit legacy matched the default stopping rule.
+- Confidence stopped after one full batch for the open control. Equal
+  sparse batches continued through a 20,001-draw partial cap. Zero hits
+  also reached the cap. All 70,000 paired trials matched the R11 log
+  (trials.log). All eight density tables matched R11 (density/).
+- With the two-frame PIB fixture and seed 2, cell confidence stopped at
+  59,816/800,000 and 59,466/780,000 hits/draws (pib-full-*). At a 20,000
+  cap both rules matched the reference pocket JSON and cell counts
+  (pib-ref-*, pib-legacy-*, pib-confidence-*, pib-cell-*). These capped
+  runs check compatibility only. Pocket resolution remains open for FV08.
+- Archive, CLI, mapping, LAMMPS snapshots, both grouping stack sizes,
+  R09 grid and bounds replays and R10 integration trials passed.

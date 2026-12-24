@@ -138,6 +138,21 @@ FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
     --atom-radii PIB.radii --probe-radius 0.5 --max-samples 50000
 ```
 
+Choose the whole-cell stopping rule with `--cell-stopping`:
+
+- `legacy` (default) stops when the relative change from the previous
+  positive FFV estimate is below 0.001% at a 10,000-draw checkpoint.
+- `confidence` checks every 10,000 draws for 2% relative error in FFV.
+  Under independent uniform sampling, the risk of declaring convergence
+  outside that target is at most 5% across all checks for that frame.
+  Zero hits cannot establish relative precision. Capped results have no
+  such guarantee.
+
+Both modes honor `--max-samples`. With `--analyze-pockets`, the cell rule
+determines which sampled sites reach grouping. [FFV precision alone cannot
+establish pocket connectivity](TESTING.md#r12-sampling-density-and-connectivity).
+The cell rule leaves pocket integration unchanged.
+
 For each integrated group, FreeVolume checks uncertainty every 10,000
 draws. It targets 2% relative error in the group's volume. Assuming
 independent uniform draws, the probability of declaring convergence

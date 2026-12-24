@@ -7,8 +7,8 @@ namespace freevolume {
 constexpr unsigned int samplingBatchSize = 10000;
 
 /**
- * @brief Test the binomial Chernoff bound for one fixed FreeVolume group.
- * @param hits Cumulative draws inside the union of probe spheres.
+ * @brief Test the binomial Chernoff bound for a fixed cell or pocket.
+ * @param hits Cumulative draws in accessible space (cell) or the sphere union (group).
  * @param total Cumulative independent uniform draws in the integration box.
  * @pre Call after each complete batch, with total positive and hits <= total.
  * @return True when the relative error target is supported by both tails.
@@ -20,7 +20,7 @@ constexpr unsigned int samplingBatchSize = 10000;
  *
  * At batch k each tail gets risk alpha/(2 k (k+1)). Summing over all checks
  * bounds the probability of ever declaring convergence outside the target
- * by alpha per group. This excludes capped estimates and frame sampling.
+ * by alpha per estimate. Excludes caps, legacy stopping and connectivity.
  *
  * @see W. Hoeffding (1963), Probability Inequalities for Sums of Bounded
  * Random Variables, Theorem 1, Eq. (2.1), https://doi.org/10.1080/01621459.1963.10500830

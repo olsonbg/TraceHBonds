@@ -51,7 +51,7 @@ void compare(std::mt19937 &rng, double p)
             }
             if (!doneB) {
                 b.hits += hits;
-                doneB = b.integrationFinished(batchSize, limit);
+                doneB = b.confidenceFinished(batchSize, limit);
             }
         }
         current.add(p, a);
@@ -79,8 +79,8 @@ int main()
     for (unsigned i = 1; i <= 2; ++i) {
         a.hits = b.hits = i;
         if (a.finished(batchSize, 20001, previous, 0.00001) != (i == 2) ||
-            b.integrationFinished(batchSize, 20001))
+            b.confidenceFinished(batchSize, 20001))
             return 1;
     }
-    return !(b.integrationFinished(b.batch(20001), 20001) && b.capped && b.total == 20001);
+    return !(b.confidenceFinished(b.batch(20001), 20001) && b.capped && b.total == 20001);
 }

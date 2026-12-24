@@ -119,7 +119,7 @@ struct Sampling
 		return limit ? std::min(size, limit - total) : size;
 	}
 
-	bool integrationFinished(unsigned int count, unsigned int limit)
+	bool confidenceFinished(unsigned int count, unsigned int limit)
 	{
 		total += count;
 		const bool converged = count == freevolume::samplingBatchSize &&
@@ -379,7 +379,7 @@ double MonteCarloIntegration(Point Min,
 		if (occupiedSite)
 			sampling.hits++;
 	}
-	goodEnough = limit ? sampling.integrationFinished(throwsPerCheck, limit)
+	goodEnough = limit ? sampling.confidenceFinished(throwsPerCheck, limit)
 	                   : sampling.finished(throwsPerCheck, limit, volumePrevious, 0.0001);
 	}
 	return sampling.fraction();
@@ -863,7 +863,10 @@ void freeVolume(std::vector<thbAtom *> *atom,
 				freeVolumeCoord.push_back(rXYZ);
 		}
 	}
-	goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);
+	if (options.cellConfidence)
+		goodEnough = sampling.confidenceFinished(throwsPerCheck, options.maxSamples);
+	else
+		goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);
 	}
 
 #ifdef THB_PROFILE_FREEVOLUME

@@ -47,6 +47,8 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
     sides = [(1.02975 + radius) / cutoff for cutoff in (0.844, 0.835)]
     if blocked:
         sides = [1.0, 1.0]
+    if name == "open":
+        sides = [10000.0, 10000.0]  # All first-batch draws accessible with seed 2.
     if limit is not None:
         args = [*args, "--max-samples", str(limit)]
     (directory / "dump").write_text(frame(0, sides[0]) + frame(1, sides[1]))
@@ -68,8 +70,8 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
         assert not list(directory.glob("*.json"))
         assert "Groups found" not in log and "Volume of all groups" not in log
         for frame_id in (1, 2):
-            hits = frame_id if limit else 2 * frame_id
-            draws = limit or 20000
+            draws = limit or (10000 if name == "open" else 20000)
+            hits = draws if name == "open" else frame_id * (draws // 10000)
             assert (f"Frame {frame_id}: Free-volume found {hits} times out of "
                     f"{draws} samples -- {100*(hits/draws):g}%") in log
             if limit:
@@ -81,8 +83,8 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
         results.append(raw)
         data, = json.loads(raw)
         assert data["probe"]["size"] == radius
-        if blocked or limit == 10001:
-            hits = 0 if blocked else i
+        if blocked or limit == 10001 or name == "sparse":
+            hits = 0 if blocked else i * (limit // 10000)
             count = limit or 10000000
             assert data["sampling"] == {"samples": count, "hits": hits, "converged": False}
             assert math.isclose(data["fractional free volume"], hits/count, rel_tol=1e-5)
@@ -130,6 +132,12 @@ for workers in (1, 4):
     default = run(workers, "default", 0.75, [])
     explicit = run(workers, "explicit", 0.75, ["--probe-radius", "0.75"])
     legacy = run(workers, "legacy", 0.75, ["--freevolume"])
+    assert run(workers, "legacy-rule", 0.75, ["--cell-stopping=legacy"]) == default
+    confidence = ["--cell-stopping", "confidence"]
+    run(workers, "open", 0.75, confidence, pockets=False)
+    run(workers, "sparse-cell", 0.75, confidence, limit=20001, pockets=False)
+    run(workers, "sparse", 0.75, confidence, limit=20001)
+    run(workers, "blocked-confidence", 0.75, confidence, limit=20001, blocked=True)
     assert explicit == default
     assert legacy[0] == default[0]
     # Frame two integrates four sites. Only its stopping rule differs.

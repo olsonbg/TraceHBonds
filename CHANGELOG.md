@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-- Scheduled [FV07–FV09](TASKS.md#freevolume-sampling-and-pocket-analysis)
-  ahead of R07 and R08 for opt-in pocket analysis, optional whole-cell stopping by
-  uncertainty, and validation of sampling requirements before choosing
-  defaults. The CLI is unchanged.
+- [FV07](TESTING.md#fv07-cell-sampling) changes FreeVolume to report
+  whole-cell FFV only by default. Add `--analyze-pockets` for pocket
+  volumes and per-frame JSON. Optional `--cell-stopping confidence` checks
+  FFV uncertainty. Legacy cell stopping remains the default.
 
 - [R12](TESTING.md#r12-sampling-density-and-connectivity) measured changes
   in free-site connectivity across three probe sizes. No production change.

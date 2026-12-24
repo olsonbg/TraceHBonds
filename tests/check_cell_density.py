@@ -32,7 +32,10 @@ replace("std::mt19937 gen(rd());", """
 """)
 # Keep a common prefix of uniform draws. Continue the loop after either
 # stopping time to measure grouping at twice the candidate sample count.
-replace("goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);",
+replace("""if (options.cellConfidence)
+		goodEnough = sampling.confidenceFinished(throwsPerCheck, options.maxSamples);
+	else
+		goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);""",
         r"""
     const bool stop = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);
     const unsigned n = sampling.total;

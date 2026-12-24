@@ -64,9 +64,10 @@ untracked user work. Check outstanding approvals before acting.
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
-- Keep the current whole-cell FFV stopping rule. Any replacement must
-  offer the legacy rule on the FreeVolume CLI and preserve the independent
-  sample cap. Run the [R11 trials](TESTING.md#r11-whole-cell-ffv-stopping)
+- Dedicated FreeVolume reports cell FFV without retaining sites by default.
+  Pass `--analyze-pockets` for grouping, integration and JSON. Preserve
+  `--cell-stopping legacy` (default) and the independent cap in both modes.
+  Run the [R11 trials](TESTING.md#r11-whole-cell-ffv-stopping)
   and compare seeded draws, sites and groups with one and four workers.
 - FFV convergence alone cannot establish that pockets are resolved.
   Use the [R12 density series](TESTING.md#r12-sampling-density-and-connectivity)

@@ -1,25 +1,25 @@
 # TraceHBonds handoff
 
-Local `master` includes R11 (c7e7d07) and R12 (5849ce5).
-Remote master was checked at 7362d68. Nothing was pushed.
+Local `master` includes both documentation branches at 985bb78.
+FV07 is on `feature/fv07-pocket-analysis` pending local merge approval.
+Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start [FV07](TASKS.md#freevolume-sampling-and-pocket-analysis)
-with opt-in pocket analysis when requested. Continue with FV08 and FV09,
-then [R07 and R08](TASKS.md#reliability-investigations-after-fv09).
+**Next action** — Obtain approval to merge FV07 into local master.
+After integration, [FV08](TASKS.md#freevolume-sampling-and-pocket-analysis)
+investigates pocket sampling requirements. FV09, R07 and R08 follow.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- FV07 will make grouping and JSON opt-in with `--analyze-pockets` and
-  offer optional confidence-based cell stopping. Keep legacy cell stopping
-  as the default pending FV08 validation and FV09 review. These options
-  are planned. Current FreeVolume still groups and writes JSON on every run.
+- FV07 reports FFV on stdout. Add `--analyze-pockets` for grouping and JSON.
+  Keep legacy cell stopping as the default pending FV08 and FV09. Optional
+  `--cell-stopping confidence` targets FFV precision alone.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.
@@ -33,6 +33,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV07** — [Cell and pocket checks](TESTING.md#fv07-cell-sampling) passed
+in build/fv07.jViWut. Seeded pocket JSON matched the baseline. The R11
+trials and density tables reproduced the original results.
 
 **R12** — [Connectivity checks](TESTING.md#r12-sampling-density-and-connectivity)
 covered two PIB frames, three seeds and three radii. Groups continued to

@@ -68,9 +68,10 @@ legacy predecessor rule. Use the current replay commands in R09 when
 checking new work against a historical binary.
 
 [R10 stopping](TESTING.md#r10-integration-stopping) uses cumulative
-hits in src/IntegrationStopping.h only for dedicated group integration.
-Sampling::integrationFinished applies the cap even on partial batches.
-Sampling::finished retains the frame and legacy comparisons. Changes to
+hits in src/IntegrationStopping.h for dedicated group integration and
+optional whole-cell confidence stopping. Sampling::confidenceFinished
+applies the cap even on partial batches. Sampling::finished retains the
+default cell and legacy comparisons. Changes to
 batch size must update the checkpoint number and the tests together.
 
 ## Troubleshooting

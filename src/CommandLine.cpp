@@ -12,6 +12,7 @@ static constexpr int ProbeRadiusOption = 256;
 static constexpr int MaxSamplesOption = 257;
 static constexpr int AtomRadiiOption = 258;
 static constexpr int PocketsOption = 259;
+static constexpr int CellStoppingOption = 260;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static void FreeVolumeHelp()
@@ -26,6 +27,8 @@ static void FreeVolumeHelp()
 	             "                          Warn outside 0.1 to 3.0 angstroms\n"
 	             "      --max-samples N     Positive sample cap per frame and per group\n"
 	             "                          (default " << DefaultMaxSamples << ")\n"
+	             "      --cell-stopping MODE  legacy (default) or confidence (2% relative error, 95%)\n"
+	             "                          Applies to FFV only, not pocket resolution\n"
 	             "      --freevolume        Optional (already enabled)\n"
 	             "      --verbose           Show progress\n"
 	             "      --brief             Disable verbose output\n"
@@ -41,7 +44,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
 	return c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
-	       c == PocketsOption ||
+	       c == PocketsOption || c == CellStoppingOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
 
@@ -89,6 +92,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{"max-samples", required_argument, nullptr, MaxSamplesOption},
 		{"atom-radii", required_argument, nullptr, AtomRadiiOption},
 		{"analyze-pockets", no_argument, nullptr, PocketsOption},
+		{"cell-stopping", required_argument, nullptr, CellStoppingOption},
 		{0, 0, 0, 0}
 	};
 
@@ -133,6 +137,17 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				std::cout << "Option: " << long_options[option_index].name;
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
+				break;
+			case CellStoppingOption:
+				if (std::strcmp(optarg, "confidence") == 0)
+					options.volume.cellConfidence = true;
+				else if (std::strcmp(optarg, "legacy") == 0)
+					options.volume.cellConfidence = false;
+				else
+				{
+					std::cerr << "--cell-stopping requires legacy or confidence.\n";
+					return EXIT_FAILURE;
+				}
 				break;
 			case PocketsOption:
 				options.volume.analyzePockets = true;

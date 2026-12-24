@@ -238,16 +238,16 @@ each FreeVolume correction separately. Preserve legacy behavior.
 These changes apply only to dedicated FreeVolume. Keep TraceHBondsLegacy
 unchanged. Implement the two parts of FV07 separately for review.
 
-- [ ] FV07 — Separate pocket analysis from whole-cell FFV and offer
+- [x] FV07 — Separate pocket analysis from whole-cell FFV and offer
   uncertainty-based stopping.
-  - [ ] Default to reporting per-frame FFV, hits, draws and cap warnings
+  - [x] Default to reporting per-frame FFV, hits, draws and cap warnings
     without retaining site coordinates, grouping, integrating pocket volumes
     or writing JSON. Add `--analyze-pockets` to enable those steps and the
     existing `fv-FreeVolumeN.json` output. Document the flag in help and
     script migration guidance. With identical seeded draws, verify matching
     cell results in both modes, no JSON writes by default and unchanged
     pocket output with the flag at one and four workers.
-  - [ ] Add `--cell-stopping legacy|confidence` with `legacy` as the default.
+  - [x] Add `--cell-stopping legacy|confidence` with `legacy` as the default.
     Validate the optional rule against [R11](TESTING.md#r11-whole-cell-ffv-stopping)
     for repeated checks, rare or zero hits, error rates and sample caps.
     Preserve `--max-samples` and R10 group integration. Explain that FFV

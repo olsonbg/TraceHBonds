@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R17 at b0da762.
-R18 is on `fix/r18-reader-status` pending local merge approval.
+All scheduled [milestones](TASKS.md) are complete. Local `master`
+fast-forwarded to `7e6cd20` for R18, including R17 at `b0da762`.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,14 +9,16 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R18 into local master.
-TraceHBondsLegacy still ignores coordinator failures. Any change to
-that compatibility policy needs a separate decision.
+**Next action** — Choose a new objective before starting another milestone.
+The [deferred items](TASKS.md#decisions-and-deferred-work) are unscheduled.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
+- TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
+  Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
+  ignores coordinator failures. Changing that policy requires a separate decision.
 - FV08 found bulk stability only for the 0.60 Å probe in the PIB study.
   Every radius still showed mergers and new pockets. Keep pocket resolution
   unverified unless separately validated. No universal density was established.
@@ -45,7 +47,7 @@ successful bond lists matched R17. See build/r18-work/final.
 
 **R17** — [Reader errors](TESTING.md#r17-reader-errors) passed 160 new
 checks and the R13 matrix. All invalid FreeVolume runs failed as intended.
-Both hydrogen-bond CLIs still exit zero on reader errors. D4out, BigTest
+At R17 both hydrogen-bond CLIs exited zero on reader errors. D4out, BigTest
 and seeded PIB matched references. See build/r17-work for evidence,
 including two early XZ crashes fixed before final validation.
 The diagnostics follow-up passed all 18 file and line checks. See

@@ -1,5 +1,8 @@
 # Executable split roadmap
 
+**Complete.** All scheduled milestones are finished. R18 merged into
+local `master` at `7e6cd20`. No further milestone is scheduled.
+
 Each milestone depends on the previous one. From M02 onward, repeat the
 affected [baseline checks](TESTING.md) on TraceHBonds after each change.
 Investigate unexplained differences before advancing.
@@ -347,8 +350,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
   inputs, check compressed streams and flag partial free-volume results.
   Report filenames and one-based file lines while preserving frame context.
 - [x] R18 — [Propagate dedicated CLI reader status](TESTING.md#r18-reader-exit-status).
-  Preserve successful zero-bond runs and legacy exit codes. Check messages,
-  queue completion and output suppression with one and four workers.
+  Both dedicated tools exit 1 on input failure. Only successful zero-bond
+  runs print the no-bonds message. Verified legacy exit codes, queue
+  completion and output suppression with one and four workers.
 
 ## Decisions and deferred work
 
@@ -357,6 +361,10 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Track non-pthread support, CAR free-volume support and
-the misleading empty-bond diagnostic. Changes to random seeding or numerical
-parameters require a separate decision.
+Unscheduled work and open decisions include the following.
+
+- Support builds without pthreads and free-volume calculations on CAR/ARC input.
+- Verify Windows builds, serial fallback and visual rendering.
+- Validate pocket resolution and sampling density beyond the FV08 study.
+- Decide separately whether to change TraceHBondsLegacy exit codes,
+  random seeding or numerical parameters.

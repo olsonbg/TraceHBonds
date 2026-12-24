@@ -1,7 +1,8 @@
 # Executable split roadmap
 
-**Next milestone** — [M15 Release documentation and migration notes](#m15-release-documentation-and-migration-notes).
-Local `master` includes M11 at `9de18ff`, M12 at `61e4771` and M13 at `ba75de8`.
+**Next milestone** — [M16 GitHub Actions continuous integration](#m16-github-actions-continuous-integration).
+Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
+M13 at `ba75de8` and M14 at `0b2bc40`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -456,7 +457,7 @@ publication blocker. Recheck access and review later changes before M18.
 
 ## M15 Release documentation and migration notes
 
-- [ ] M15 — Prepare the 3.0.0 changelog and draft GitHub release notes.
+- [x] M15 — Prepare the 3.0.0 changelog and draft GitHub release notes.
   1. Separate 3.0.0 changes from later work. Explain the executable split,
      migration from 2.2, radii, pocket output and reader exit codes.
   2. Describe numerical corrections that affect comparisons with older
@@ -464,6 +465,9 @@ publication blocker. Recheck access and review later changes before M18.
   3. Check examples and links against the tagged source. Explain that the
      handoff in the tag predates release validation. Preserve the signed tag.
      Leave the publication date open until release.
+
+[Draft release notes](RELEASE_NOTES.md) and [migration checks](TESTING.md#m15-release-notes)
+are ready for review. The release date and publication remain open.
 
 ## M16 GitHub Actions continuous integration
 

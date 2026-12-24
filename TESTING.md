@@ -3408,3 +3408,27 @@ were unavailable. Pattern and entropy checks can miss unrecognized secrets.
 - `git diff --check 7362d68 384b7e6` flagged one tab on an otherwise
   blank line at src/freeVolume.cpp:916 from `9a7aedc`. The check from
   `pre-split-baseline` passed. Left the tested source unchanged.
+
+## M15 release notes
+
+Checked the [draft](RELEASE_NOTES.md) against the signed `v3.0.0` tag
+at `74ed28b`. The tag signature verified with unknown signer trust.
+The M13 SHA-256 manifest matched all three Release binaries and
+`python3 -B tests/check_version.py build/m13-work/release 3.0.0` passed.
+The tagged source, examples and README match M14. Checked the three
+GitHub link targets against local tag blobs and heading anchors. Public
+URLs still need checking once the tag is published.
+
+The local script and separate output directories are in `build/m15-work`.
+With `SLURM_CPUS_PER_TASK=1`, both commands in the draft exited 0.
+
+- Used the D4out-NPT331 single-frame ARC/MDF pair as `sample.arc.xz`
+  and `sample.mdf.xz`. TraceHBonds and a repeat with TraceHBondsLegacy
+  each produced a nonempty list under their respective angle policies.
+- Used PIB 4000000-final.data, molecules.txt, dump-000000-2timesteps.lammpstrj.gz
+  and examples/PIB.radii. Both frames converged with legacy cell stopping
+  and no JSON. Adding `--analyze-pockets --max-samples 10000` produced two
+  parseable JSON files with capped frames and unverified resolution.
+  Frame 2 group 295 reported 5.3458 Å³ against a maximum of 5.30144 Å³.
+  Its sampling warning confirms it reached the cap without convergence.
+  This run checks output selection only. See [known limitations](README.md#known-limitations).

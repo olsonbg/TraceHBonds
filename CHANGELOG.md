@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-### 3.0.0 migration from 2.2
+- Audited outgoing history and prepared [draft release notes](RELEASE_NOTES.md).
+  These documentation updates follow the signed tag and leave the
+  executables unchanged.
+
+## 3.0.0
+
+The signed tag `v3.0.0` identifies `74ed28b`. The handoff in the tag
+predates the [completed release checks](TESTING.md#m13-version-and-release-preparation).
+
+### Migration from 2.2
 
 - TraceCore and all three executables share a semantic version. Run
   `TraceHBonds --version`, `FreeVolume --version` or
@@ -13,8 +22,14 @@
 - TraceHBonds now requires a hydrogen-bond mode and uses periodic angles.
   Both dedicated tools exit 1 on input failures. TraceHBondsLegacy retains
   the combined interface, raw angles and legacy exit behavior.
+- Recheck older LAMMPS and parallel ARC results, lifetimes when later
+  frames had more bonds than frame zero, and pocket volumes spanning
+  periodic boundaries. See the [comparison guidance](RELEASE_NOTES.md#comparing-with-earlier-results).
 
-### Changes since 2.2
+### Milestone history since 2.2
+
+These entries describe individual steps. Later milestones supersede
+intermediate behavior, including the reader exit codes before R18.
 
 - [M12](TESTING.md#m12-api-documentation) documents the three entry points,
   frame ownership, periodic geometry and sampling precision in HTML and

@@ -1,7 +1,6 @@
 # TraceHBonds handoff
 
-Local `master` includes [M13](TASKS.md#m13-version-300-and-release-preparation)
-at `ba75de8`. Only documentation changed after the tested commit.
+Local `master` includes [M14](TESTING.md#m14-publication-audit) at `0b2bc40`. Only documentation changed after the tested commit.
 The verified local signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`. Nothing was pushed.
 The verified local signed tag
@@ -12,15 +11,14 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge `docs/m14-publication-audit`
-into local `master` before starting [M15 release documentation](TASKS.md#m15-release-documentation-and-migration-notes).
+**Next action** — Obtain approval to merge `docs/m15-release-notes`
+into local `master` before starting [M16 GitHub Actions CI](TASKS.md#m16-github-actions-continuous-integration).
 
 SSH authentication to `origin` failed and the agent listed no identities.
 Public HTTPS reads succeeded. Resolve access before publication and refresh
 the audit for commits after `384b7e6`. Local documentation work can continue.
 
-M15 covers release notes, M16 moves CI to GitHub Actions and M17 validates
-the tagged source in isolation. Complete them before M18 publication.
+Complete M16 and the M17 isolated tag build before M18 publication.
 No push or GitHub release is authorized.
 
 Preserve legacy behavior and overlap between reading and calculation.
@@ -50,6 +48,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M15** — [Draft release notes](RELEASE_NOTES.md) and changelog prepared.
+[Migration examples and tag links](TESTING.md#m15-release-notes) passed
+local checks. Verify public links after pushing the tag with approval.
 
 **M14** — [Publication audit](TESTING.md#m14-publication-audit) covered
 93 commits and 663 file versions. No suspected secrets were found. The

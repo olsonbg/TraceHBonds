@@ -95,8 +95,13 @@ TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecules mo
 runs without `--sizehist`, `--neighborhist` or `--all` could assign coordinates
 to the wrong atoms or abort, even with sorted one-based IDs. Rerun those
 analyses with a corrected build. Both hydrogen-bond tools now match
-coordinates by atom ID regardless of dump order. Check diagnostics even
-on a successful exit, since reader failures can still return zero.
+coordinates by atom ID regardless of dump order.
+
+**Check trajectory inputs and diagnostics.** All three tools can return
+success after some reader errors. Check both stdout and stderr, and verify
+that the expected frames were processed. A bond list can omit frames with
+no bonds, so its last row alone cannot establish completeness. Malformed
+CAR/ARC frames can also stall or abort a run. See the [reader audit](TESTING.md#r13-reader-status).
 
 ## Free volume
 

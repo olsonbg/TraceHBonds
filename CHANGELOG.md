@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [R13](TESTING.md#r13-reader-status) documents reader errors that return
+  success, incomplete output and malformed CAR/ARC frames that can stall
+  or abort hydrogen-bond analysis. This audit changes no executable.
+
 - [R15](TESTING.md#r15-lammps-snapshot-indexing) fixes the
   [R08 indexing defect](TESTING.md#r08-temporary-lammps-indexing) in
   TraceHBonds and TraceHBondsLegacy. Recheck earlier LAMMPS hydrogen-bond

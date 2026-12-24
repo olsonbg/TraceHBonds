@@ -335,14 +335,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 - [x] R15 — [Fixed temporary LAMMPS indexing](TESTING.md#r15-lammps-snapshot-indexing)
   in both hydrogen-bond tools. Verified valid and rejected snapshots,
   retained-mode agreement and unchanged FreeVolume results.
-- [ ] R13 — Investigate why TraceHBonds reports reader errors but exits
-  successfully. Start with the [unknown ID case](TESTING.md#fv11-lammps-atom-lookup).
-  Trace LAMMPS and CAR/ARC failures through MyThread::run, collectFrames,
-  doArcFile and RunCommandLine. Review the FreeVolume-only status handling
-  in 4b30542. Compare missing files, malformed first and later frames,
-  normal EOF and valid zero-bond runs at one and four workers. Record exit
-  codes, diagnostics, partial files and queue completion. Propose a status
-  contract and regression tests before changing CLI or legacy behavior.
+- [x] R13 — [Audited reader status and queue completion](TESTING.md#r13-reader-status).
+  Documented false successes, partial output, hangs and aborts. The
+  [proposed contract](TESTING.md#proposed-reader-contract) awaits review.
 
 ## Decisions and deferred work
 

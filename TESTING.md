@@ -2837,3 +2837,119 @@ Existing compiler warnings remain in build.log.
 The [long memory check](#fv12-direct-snapshots) against R14 matched
 all 501 seeded PIB frames at one and four workers (pib.log). Every frame
 hit the 10,000-sample cap. This checks reproducibility only.
+
+## R13 reader status
+
+This audit describes 0f3e7af. It does not change executable behavior.
+Use a Linux Release build and run from the repository root. The audit
+intentionally exercises crashes and stalls in isolated child processes.
+Its own completion means the observations were recorded. Inspect the
+exit column in results.tsv for each child.
+
+```bash
+B=build/r15-work/release
+R=$(mktemp -d build/r13.XXXXXX)
+python3 -B tests/check_lammps_ids.py "$B" "$R/ids"
+(ulimit -c 0
+ python3 -B tests/audit_reader_status.py "$B" "$R/ids" "$R/release")
+```
+
+The script uses the [FV11 unknown ID fixture](#fv11-lammps-atom-lookup)
+and a decompressed copy of D4out-NPT331-singleframe. It runs both
+hydrogen-bond tools with `--list` and dedicated FreeVolume with a 10,000
+sample cap. It records list rows or FFV reports, diagnostics and status
+at one and four workers. Each child has a three-second timeout. A dash
+in the output column means no list was written. Full logs are beside the
+outputs in separate directories. FreeVolume hit counts are stochastic.
+
+### Observations
+
+All 18 valid controls returned 0. Of 68 invalid runs, 44 returned 0,
+eight returned 1, 12 timed out and four received SIGABRT. Results agreed
+across worker counts. Both hydrogen-bond tools had the same exit behavior.
+The table describes the observed CLI status and output.
+
+| Input | Hydrogen-bond tools | FreeVolume |
+| --- | --- | --- |
+| Normal EOF | 0, one LAMMPS bond or 649 ARC bonds (496 legacy) | 0, two reports |
+| Valid trajectory with distance cutoff 0 | 0, no list | Inapplicable |
+| Missing topology or trajectory | 0, no list | 1 for either missing LAMMPS file |
+| Unknown LAMMPS ID in first or second frame | 0, no list | 1, zero or one earlier report |
+| Invalid LAMMPS timestep in first or second frame | 0, no list or first frame only | 0, zero or one earlier report |
+| Invalid ARC box in first or second frame | 0, no list or first frame only | Inapplicable |
+| Invalid ARC coordinate after box, first or second frame | Timeout, no list | Inapplicable |
+| ARC EOF immediately after box | Timeout without a parse diagnostic | Inapplicable |
+| ARC double end after one atom | SIGABRT from vector::at | Inapplicable |
+
+Missing files produced an opening error on stdout. Unknown IDs, bad
+timesteps, bad boxes and invalid coordinates produced stderr diagnostics.
+The eight lists from later timestep or box failures were byte-identical
+to their normal controls. The second valid LAMMPS frame has no bonds.
+Eight additional runs using the .car extension for normal and later bad
+box cases matched the corresponding ARC statuses, lists and stderr.
+
+Local evidence is in build/r13-work. A scratch build used trace.py and
+trace.sh to link diagnostic copies of src/TraceHBonds.cpp and
+src/CommandLine.cpp before the R15 archive. The copies logged each
+collectFrames pop (job type, frame index or reader count, readerOK),
+the final processed and expected counts and the doArcFile return value.
+compare.py checked release/results.tsv against traced/results.tsv.
+All 86 statuses and output counts agreed, and matching lists were
+byte-identical. The extra runs were excluded from the 86-case totals.
+
+### Where errors are lost
+
+- In src/CommandLine.cpp, RunCommandLine returns parse and validation
+  failures directly. Commit 4b30542 introduced propagation of doArcFile
+  status only for dedicated FreeVolume when requiring atom radii. Both
+  other modes still return EXIT_SUCCESS after the call. The three main
+  functions forward RunCommandLine unchanged.
+- In src/TraceHBonds.cpp, prepareTopology failure returns 1 from
+  doArcFile before dispatch. Otherwise collectFrames handles reader and
+  frame completions in either order. It drains the reported job count
+  and returns readerOK. A failed reader suppresses hydrogen-bond
+  postprocessing. FreeVolume workers can already have printed earlier
+  reports. doArcFile returns 1 for reader failure **and** for a valid
+  empty hydrogen-bond result. Simply forwarding this status would break
+  successful zero-bond analyses.
+- In src/ReadLAMMPS.cpp, ReadLAMMPSFrame returns false for EOF and parse
+  errors. ReadLAMMPSPositions recognizes errors after the box increments
+  the count, rolls back cell metadata and returns false. MyThread::run
+  in src/WorkerThreads.cpp forwards that status. For an unknown ID in
+  frame two, one job drained and the coordinator returned 1. A bad
+  timestep before the box leaves the count unchanged and is treated as
+  EOF. The prior frame drains with readerOK true.
+- In src/ReadCarMdf.cpp, PositionsCAR treats ReadCar failure as EOF.
+  MyThread::run ignores even the file-open failure return, leaving
+  readerOK true. ReadCar increments Cell->frames at the box header.
+  A subsequent coordinate failure or premature EOF leaves one more
+  reported frame than queued jobs. Traces showed zero of one or one of
+  two completions before timeout. Two end markers can also publish a
+  short snapshot without validating the atom count. HBs in
+  src/HydrogenBonds.cpp then requested position 582 in a one-point vector.
+
+### Proposed reader contract
+
+1. Fix CAR/ARC publication first. Validate box and atom count before
+   queuing, guard retained writes, and count only published jobs.
+   Preserve asynchronous processing and drain every published frame on
+   error. Require bounded completion and no partial bond tables.
+2. Give both frame readers distinct complete-frame, clean-EOF and error
+   results. Accept EOF only between complete frames. Treat missing inputs,
+   empty trajectories and malformed or truncated frames as failures.
+   Forward both reader statuses. Send file, frame and reason to stderr.
+   Identify previously streamed FreeVolume results as partial on failure.
+3. Return 0 for valid processing including zero bonds and 1 for input
+   failure in dedicated tools. Keep the current no-list behavior for
+   zero bonds. Reserve the no-bonds message for successful hydrogen-bond
+   runs. Decide separately whether to change TraceHBondsLegacy exit codes.
+   The shared queue and validation fixes should protect both tools.
+
+For each step turn the relevant observations into assertions at one and
+four workers. Check status, stream, exact published/completed frame IDs,
+no timeout or signal, and absence of partial bond files. Compare successful
+lists with the corresponding R14 angle policy. Extend coverage to retained
+mode, malformed headers before and after a good frame, empty inputs,
+excess coordinates and compressed truncation. Keep the R15 invalid-ID
+and frame rollback tests. Update the old early-return expectations in
+tests/compare_cli.py only for explicitly approved behavior changes.

@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes R08 at f0c387e.
-R15 is on `fix/r15-lammps-indexing` pending local merge approval.
+Local `master` includes R15 at 0f3e7af.
+R13 is on `test/r13-reader-status` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R15 into local master.
-Then start [R13](TASKS.md#reliability-investigations-after-fv16), the
-reader status audit. R15 preserves the existing CLI exit behavior.
+**Next action** — Obtain approval to merge R13 into local master and
+decide on the [reader status proposal](TESTING.md#proposed-reader-contract).
+Prioritize CAR/ARC hangs and aborts. Confirm legacy exit behavior separately.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +37,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R13** — [Reader audit](TESTING.md#r13-reader-status) at 0f3e7af.
+Of 68 invalid runs, 44 returned success, 12 timed out, four aborted and
+eight returned failure. All 18 controls succeeded. The diagnostic build
+reproduced these outcomes. See build/r13-work/{release,traced}/results.tsv.
+Production behavior remains unchanged.
 
 **R15** — [Temporary LAMMPS fix](TESTING.md#r15-lammps-snapshot-indexing)
 in both hydrogen-bond tools. All 36 audit comparisons and 32 malformed

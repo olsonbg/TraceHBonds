@@ -1,3 +1,4 @@
+#include "FreeVolumeProfile.h"
 /**
  * \file
  * \date  24 April 2015
@@ -71,6 +72,9 @@ void *MyThread::run()
 	{
 		wd = inQueue.pop();
 
+#ifdef THB_PROFILE_FREEVOLUME
+		const auto start = fvprofile::Clock::now();
+#endif
 		switch (wd.jobtype)
 		{
 			case THREAD_JOB_HBS:
@@ -136,6 +140,13 @@ void *MyThread::run()
 				break;
 		}
 
+#ifdef THB_PROFILE_FREEVOLUME
+		if ((wd.jobtype == THREAD_JOB_FREEVOLUME || wd.jobtype == THREAD_JOB_POSITIONS_LAMMPS)
+		    && (wd.flags & Flags::FREEVOLUME) && wd.volume.maxSamples)
+			std::fprintf(stderr, "\nFV_JOB reader=%d busy_s=%.9f\n",
+			             wd.jobtype == THREAD_JOB_POSITIONS_LAMMPS,
+			             fvprofile::Seconds(fvprofile::Clock::now() - start).count());
+#endif
 		// Put the job in the outQueue
 		outQueue.push(wd);
 	}

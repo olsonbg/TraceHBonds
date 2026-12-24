@@ -1206,8 +1206,9 @@ stdout, stderr and JSON alongside the summary. Compare seeded results
 separately with [the sampling replay](#freevolume-sampling-limits).
 
 Each instrumented frame emits one FV_PROFILE line on stderr. Frame-local
-steady-clock intervals cover occupancy (including RNG setup), neighbor
+steady-clock intervals originally covered occupancy (including RNG setup), neighbor
 construction and DFS, then all group volumes (including analytic cases).
+See [FV10](#fv10-whole-cell-profiling) for updated timing boundaries.
 They exclude file output and frame loading. The benchmark sums both
 frames' durations, which overlap with multiple workers. Use process
 wall time for elapsed time, wait4 user plus system time for CPU and
@@ -2220,3 +2221,72 @@ The probe replay matched all 60 FV07 payloads after excluding the three
 new frame fields. Legacy JSON matched byte for byte. Archive, CLI, mapping,
 LAMMPS snapshots, normal and reduced stack grouping, grid replay and volume
 bounds checks passed. Existing compiler warnings remain in build.log.
+
+## FV10 whole-cell profiling
+
+Use the [FV02 build commands](#fv02-freevolume-profiling) for ordinary
+and instrumented Release builds. Set `ref` to a Release build directory
+from FV09 (a15e7d5). The roadmap commit c0920f7 has identical source.
+Run on an otherwise idle Linux host with Python 3.10+ and libstdc++.
+
+```bash
+python3 -B tests/check_probe_radius.py "$base/release" "$base/probes"
+python3 -B tests/profile_cell.py "$ref" "$base/release" "$base/profile" \
+  "$base/probes/seed.so" "$base/cell" > "$base/cell.log"
+```
+
+The [driver](tests/profile_cell.py) takes the first eight frames of
+datafiles/PIB/dump-000000.lammpstrj.xz and writes plain and gzip copies
+under the fresh output directory. The plain prefix has SHA-256
+`c0a772deff7a1bf46e76fd139fb1990f678015fcc00a16adc9e708a4a5b777ff`.
+Use the default probe, examples/PIB.radii and each stopping rule. Compare
+seed 2 hits, draws, printed FFV and status by frame against a single-worker
+reference. Require no pocket files. Exclude all seeded and profiling
+runs from timing. Each ordinary trial uses production randomness and
+includes startup and shutdown. Keep raw draws alongside throughput.
+
+With `THB_PROFILE_FREEVOLUME`, stderr contains the following records.
+
+- FV_POOL measures topology and radii preparation, then the interval from
+  reader dispatch through collection of all results.
+- FV_JOB measures elapsed time inside each reader or frame job. Estimate
+  idle worker-seconds as worker count times the dispatch interval minus
+  summed job durations. This includes queue overhead and excludes startup.
+  Time blocked on file input counts as busy for the reader.
+- FV_READ separates ID searches, retained history appends and snapshot
+  copying. Remaining frame input includes stream reads, decompression,
+  parsing and coordinate conversion. Compare the same four-worker seeded
+  run on plain and gzip input to estimate the net compression cost.
+  Buffering, cache state and per-atom timer overhead affect this estimate.
+- FV_PROFILE reports grid construction and sampling separately. Sampling
+  excludes RNG initialization from FV10 onward. For pocket runs the row
+  also includes grouping and integration. Durations from different workers
+  can overlap. Use ordinary process wall time for end-to-end comparisons.
+
+### FV10 results
+
+Linux i5-8400, GCC 16.2.1, build/fv10.ivHKeE/run.log. Medians include
+all three unseeded ordinary runs per case. Twelve seeded runs (including
+two references and two plain-input checks) are excluded. All comparisons
+matched FV09 by frame, totaling 5,480,000 legacy and 6,290,000 confidence
+draws per seeded run.
+
+| Rule | Workers | Wall s | Frames/s | Peak KiB | Draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Legacy | 1 | 4.878 | 1.640 | 27708 | 6630000 |
+| Legacy | 4 | 3.450 | 2.319 | 27500 | 6420000 |
+| Confidence | 1 | 5.384 | 1.486 | 27712 | 6240000 |
+| Confidence | 4 | 3.654 | 2.190 | 27500 | 6250000 |
+
+Seeded four-worker gzip profiles in seconds, with sampling and grid
+times summed across frames and idle capacity in worker-seconds.
+
+| Rule | Setup | Reader | Input | Lookup | History | Snapshot | Grid | Sampling | Idle |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy | 0.813 | 2.664 | 0.181 | 2.459 | 0.020 | 0.0034 | 0.0019 | 1.300 | 7.321 |
+| Confidence | 0.823 | 2.524 | 0.189 | 2.313 | 0.018 | 0.0034 | 0.0019 | 1.516 | 6.782 |
+
+ID searches consumed about 92% of reader time in both profiles. Plain
+input took 0.129 and 0.126 s in the input column. This short local test
+supports prioritizing FV11. It does not predict NFS or full-trajectory
+scaling. FV15 covers those comparisons.

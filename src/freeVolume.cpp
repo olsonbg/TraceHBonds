@@ -1,6 +1,5 @@
+#include "FreeVolumeProfile.h"
 #ifdef THB_PROFILE_FREEVOLUME
-#include <chrono>
-#include <cstdio>
 #include <cstdint>
 #endif
 #include <cerrno>
@@ -813,8 +812,8 @@ void freeVolume(std::vector<thbAtom *> *atom,
                 unsigned int TrjIdx, FreeVolumeOptions options)
 {
 #ifdef THB_PROFILE_FREEVOLUME
-	using Clock = std::chrono::steady_clock;
-	const auto start = Clock::now();
+	using fvprofile::Clock;
+	using fvprofile::Seconds;
 #endif
 	const double rProbe = options.probeRadius;
 	Sampling sampling;
@@ -839,8 +838,14 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	bool goodEnough = false;
 	
 	const auto &cutoffSquared = options.radii->cutoffSquared;
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto gridStart = Clock::now();
+#endif
 	const PeriodicGrid grid(Cell, coordinates, atom->size(),
 	                        options.maxSamples ? options.radii->maxCutoff : 0, binCap(atom->size()));
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto samplingStart = Clock::now();
+#endif
 	std::vector<Point>freeVolumeCoord;
 
 	while ( !goodEnough ) {
@@ -878,6 +883,17 @@ void freeVolume(std::vector<thbAtom *> *atom,
 
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto sampled = Clock::now();
+	std::ostringstream row;
+	if (options.maxSamples)
+	{
+		row << "FV_PROFILE frame=" << TrjIdx + 1
+		    << " samples=" << sampling.total << " capped=" << sampling.capped
+		    << " atom_checks=" << sampling.checks << " sites=" << sampling.hits
+		    << " grid_s=" << Seconds(samplingStart - gridStart).count()
+		    << " sampling_s=" << Seconds(sampled - samplingStart).count();
+		if (!options.analyzePockets)
+			std::fprintf(stderr, "\n%s\n", row.str().c_str());
+	}
 #endif
 	double fractionalFreeVolume = sampling.fraction();
 
@@ -935,16 +951,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 			checks += groupSampling[i].checks;
 			capped += groupSampling[i].capped;
 		}
-		const std::uint64_t sites = freeVolumeCoord.size();
-		using Seconds = std::chrono::duration<double>;
-		std::ostringstream row;
-		row << "FV_PROFILE frame=" << TrjIdx + 1
-		    << " samples=" << sampling.total << " capped=" << sampling.capped
-		    << " atom_checks=" << sampling.checks << " sites=" << sites
-		    << " pair_checks=" << pairChecks
+		row << " pair_checks=" << pairChecks
 		    << " largest=" << largest << " integration_samples=" << draws
 		    << " site_checks=" << checks << " capped_groups=" << capped
-		    << " sampling_s=" << Seconds(sampled - start).count()
 		    << " grouping_s=" << Seconds(grouped - grouping).count()
 		    << " integration_s=" << Seconds(integrated - grouped).count();
 		// One write per frame so concurrent workers cannot mix fields.

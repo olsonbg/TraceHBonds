@@ -1,3 +1,4 @@
+#include "FreeVolumeProfile.h"
 #include <vector>
 #include <time.h>
 #include "MessageDefines.h"
@@ -435,6 +436,11 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
     return(true);
 }
 
+#ifdef THB_PROFILE_FREEVOLUME
+// The reader owns these counters and resets them before each frame.
+static thread_local fvprofile::Clock::duration lookupTime, appendTime;
+#endif
+
 bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                                 std::vector<struct thbAtom   *> *atom,
                                 std::vector<Point> *Coordinates,
@@ -486,7 +492,20 @@ bool ReadLAMMPSFrameCoordinates(boost::iostreams::filtering_stream<boost::iostre
 		if ( SaveMemory )
 			Coordinates->push_back( Point(x,y,z) - theOffset );
 		else
-			ReadLAMMPSAtomWithID(atom, ID)->p.push_back(Point(x,y,z) - theOffset);
+		{
+#ifdef THB_PROFILE_FREEVOLUME
+			const auto start = fvprofile::Clock::now();
+#endif
+			auto *target = ReadLAMMPSAtomWithID(atom, ID);
+#ifdef THB_PROFILE_FREEVOLUME
+			const auto found = fvprofile::Clock::now();
+			lookupTime += found - start;
+#endif
+			target->p.push_back(Point(x,y,z) - theOffset);
+#ifdef THB_PROFILE_FREEVOLUME
+			appendTime += fvprofile::Clock::now() - found;
+#endif
+		}
 	}
 
 	return(true);
@@ -720,11 +739,18 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		wd.saveMemory = SaveMemory;
 		wd.jobtype = (flags & Flags::FREEVOLUME) ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
 
+#ifdef THB_PROFILE_FREEVOLUME
+		lookupTime = appendTime = fvprofile::Clock::duration::zero();
+		const auto start = fvprofile::Clock::now();
+#endif
 		if (!ReadLAMMPSFrame(&inTrj, atom, Cell, wd.coordinates, SaveMemory)) {
 			delete wd.coordinates;
 			break;
 		}
 
+#ifdef THB_PROFILE_FREEVOLUME
+		const auto loaded = fvprofile::Clock::now();
+#endif
 		// Only the reader may access growing history. The frame reader
 		// has already resolved dump IDs, so copy in topology order.
 		if (!SaveMemory) {
@@ -732,6 +758,13 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 				wd.coordinates->push_back(a->p.at(Cell->frames - 1));
 		}
 
+#ifdef THB_PROFILE_FREEVOLUME
+		if (wd.jobtype == THREAD_JOB_FREEVOLUME && volume.maxSamples)
+			std::fprintf(stderr, "\nFV_READ frame=%u input_s=%.9f lookup_s=%.9f history_s=%.9f snapshot_s=%.9f\n",
+			             Cell->frames, fvprofile::Seconds(loaded - start - lookupTime - appendTime).count(),
+			             fvprofile::Seconds(lookupTime).count(), fvprofile::Seconds(appendTime).count(),
+			             fvprofile::Seconds(fvprofile::Clock::now() - loaded).count());
+#endif
 		// Do not update message more often then once per second.
 		if ( difftime(time(NULL), timer) > 1.0 )
 		{

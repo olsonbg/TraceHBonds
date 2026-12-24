@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV09 at a15e7d5.
-The roadmap update is on `docs/whole-cell-performance-roadmap`.
+Local `master` includes the whole-cell roadmap at c0920f7.
+FV10 is on `perf/fv10-cell-profile` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge the roadmap into local master.
-Then start [FV10](TASKS.md#whole-cell-freevolume-performance) with a
-whole-cell profiling baseline. FV11 through FV15 precede R07 and R08.
+**Next action** — Obtain approval to merge FV10 into local master.
+Then start [FV11](TASKS.md#whole-cell-freevolume-performance) from
+updated master. Reuse the baseline to measure LAMMPS ID lookup changes.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -37,6 +37,14 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV10** — [Eight-frame PIB baseline](TESTING.md#fv10-results) in
+build/fv10.ivHKeE/run.log. Both seeded rules matched FV09. ID searches
+used about 92% of four-worker reader time. Archive, CLI, mapping, probe,
+sampling, snapshot and grid checks passed. The first archive check ran
+during linking and failed in nm. It passed after build completion.
+See extra.log for snapshots, grid replay and instrumented sampling.
+Existing compiler warnings remain. Full trajectory and NFS checks await FV15.
 
 **FV09** — [Sampling status checks](TESTING.md#fv09-sampling-status)
 passed in build/fv09.Ns5XNh. All 60 existing JSON payloads and eight

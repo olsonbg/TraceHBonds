@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [FV10](TESTING.md#fv10-whole-cell-profiling) adds whole-cell timing
+  records to profiling builds and a repeatable PIB benchmark. Ordinary
+  builds retain both stopping rules and the existing output.
+
 - Scheduled [FV10 through FV15](TASKS.md#whole-cell-freevolume-performance)
   ahead of R07 and R08 to measure and improve whole-cell FreeVolume runtime.
 

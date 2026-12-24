@@ -1,3 +1,4 @@
+#include "FreeVolumeProfile.h"
 #include "help.h"
 #include "OutputFormat.h"
 #include "TraceHBonds.h"
@@ -339,6 +340,9 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 
 	VERBOSE_MSG("SaveMemory: " << SaveMemory);
 
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto setup = fvprofile::Clock::now();
+#endif
 	if ( !prepareTopology(topology, ifilename, fileTrj, fileMols, match, flags) )
 		return 1;
 
@@ -373,8 +377,17 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 
 	// Get Atom positions and cell dimensions for each frame.
 #ifdef PTHREADS
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto dispatch = fvprofile::Clock::now();
+#endif
 	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume);
 	collectFrames(hb);
+#ifdef THB_PROFILE_FREEVOLUME
+	if ((flags & Flags::FREEVOLUME) && volume.maxSamples)
+		std::fprintf(stderr, "\nFV_POOL workers=%u topology_s=%.9f window_s=%.9f\n",
+		             NumberOfCPUs(), fvprofile::Seconds(dispatch - setup).count(),
+		             fvprofile::Seconds(fvprofile::Clock::now() - dispatch).count());
+#endif
 #else
 	PositionsCAR( ifilename, &topology.atom, Cell, SaveMemory );
 #endif //PTHREADS

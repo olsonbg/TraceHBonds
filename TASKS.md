@@ -275,11 +275,12 @@ Preserve reader and worker overlap, frame-level threading, sampling order,
 precision and both stopping rules. Compare seeded hits, draws, FFV and
 stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 
-- [ ] FV10 — Profile whole-cell runs. Include cell-only runs in profiling
+- [x] FV10 — Profile whole-cell runs. Include cell-only runs in profiling
   output. Separate topology setup, trajectory reading and decompression,
   ID lookup and snapshot preparation, grid construction, sampling and
   worker idle time. Record elapsed time, throughput and peak memory for
-  a repeatable baseline with profiling disabled.
+  a repeatable baseline with profiling disabled. See the
+  [FV10 results](TESTING.md#fv10-results) for the eight-frame PIB measurements.
 - [ ] FV11 — Replace repeated linear LAMMPS atom searches with an ID lookup
   built once per topology. Measure reader throughput. Test sparse IDs and
   shuffled rows with both calculations using the [R04 checks](TESTING.md#r04-lammps-frame-snapshots).

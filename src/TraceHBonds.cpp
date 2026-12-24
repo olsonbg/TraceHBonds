@@ -53,7 +53,7 @@ struct Topology
 
 /// Read connectivity and prepare selections before the reader can publish frames.
 bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
-                     char *fileMols, HydrogenBondMatching *match, unsigned int flags)
+                     LammpsMoleculeSource moleculeSource, HydrogenBondMatching *match, unsigned int flags)
 {
 	topology.atom.reserve(50000);
 	DEBUG_MSG("Capacity/size of atom : " << topology.atom.capacity() << "/" << topology.atom.size());
@@ -62,7 +62,7 @@ bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
 		if ( !ConnectionsMDF( ifilename, &topology.atom, &topology.molecules, &topology.bonds ) ) {
 			return false; }
 	} else {
-		if ( !ReadLAMMPSConnections( ifilename, fileMols, &topology.atom,
+		if ( !ReadLAMMPSConnections( ifilename, moleculeSource, &topology.atom,
 		                             topology.lammpsIndex, &topology.molecules, &topology.bonds ) ) {
 			VERBOSE_MSG("Failed reading connections from LAMMPS file.");
 			return false; }
@@ -338,7 +338,7 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 } // namespace
 
-int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
+int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSource,
               char *ofPrefix, char *ofSuffix,
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
@@ -360,7 +360,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto setup = fvprofile::Clock::now();
 #endif
-	if ( !prepareTopology(topology, ifilename, fileTrj, fileMols, match, flags) ) {
+	if ( !prepareTopology(topology, ifilename, fileTrj, moleculeSource, match, flags) ) {
 		DeleteVectorPointers(topology.bonds);
 		DeleteVectorPointers(topology.molecules);
 		DeleteVectorPointers(topology.atom);

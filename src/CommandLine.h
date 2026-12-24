@@ -31,8 +31,8 @@ struct CommandLineOptions
 {
 	const char *atomRadiiFile = nullptr; ///< Required type-to-radius file for FreeVolume.
 	char *fileData = nullptr; ///< CAR/ARC input or LAMMPS topology.
-	char *fileTrj = nullptr; ///< LAMMPS trajectory, paired with fileMols.
-	char *fileMols = nullptr; ///< LAMMPS molecule definitions.
+	char *fileTrj = nullptr; ///< LAMMPS trajectory, paired with a molecule source.
+	LammpsMoleculeSource moleculeSource; ///< LAMMPS membership policy.
 	char *ofPrefix = nullptr; ///< Hydrogen-bond output prefix.
 	char *ofSuffix = nullptr; ///< Hydrogen-bond output suffix.
 	FreeVolumeOptions volume; ///< Sampling policy copied into each frame job.

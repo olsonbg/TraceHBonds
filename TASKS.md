@@ -4,7 +4,7 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — [R19](#r19-lammps-data-file-molecule-ids), then
+**Next** — Integrate [R19](#r19-lammps-data-file-molecule-ids) after approval, then start
 [R20](#r20-automatic-molecule-identification-from-bond-connectivity),
 followed by [MA01 through MA06](#molassign).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
@@ -522,7 +522,7 @@ was published and [verified](TESTING.md#m18-release-verification).
 
 ### R19 LAMMPS data file molecule IDs
 
-- [ ] R19 — Let TraceHBonds and FreeVolume use the molecule
+- [x] R19 — Let TraceHBonds and FreeVolume use the molecule
   ID in the second column of the LAMMPS data file's `Atoms # full` section.
   1. Require exactly one of `--use-molecule-ids` and `--molecules FILE` for
      LAMMPS input. Keep the file option for datasets that use residue IDs
@@ -535,11 +535,14 @@ was published and [verified](TESTING.md#m18-release-verification).
      even when rows are shuffled, atom IDs are interleaved or molecule IDs
      have gaps. Preserve the original IDs and reuse existing bond assignment.
      The trajectory's `mol` column does not determine membership.
-  3. Decide and document how to handle ID zero. Report invalid IDs with the
+  3. Assign each zero-ID atom the lowest unused positive molecule ID in
+     ascending atom ID order. Report invalid IDs with the
      data filename and line number. Update both help screens and the README.
   4. Compare both tools against equivalent molecule files with one and four
      workers. Test interleaved membership, sparse IDs, zero, malformed IDs,
      conflicting or missing options and differing trajectory IDs.
+
+[R19 verification](TESTING.md#r19-lammps-molecule-assignment) passed on the feature branch.
 
 ### R20 Automatic molecule identification from bond connectivity
 

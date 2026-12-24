@@ -3574,3 +3574,39 @@ published release with no prerelease flag or uploaded assets. Both the
 and [tar.gz](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.0.0.tar.gz)
 contained the same 134 files as the signed tag at `74ed28b`. Every file
 matched its Git blob byte for byte.
+
+## R19 LAMMPS molecule assignment
+
+Run the following from the repository root with a fresh build directory.
+The CI script creates the sparse inputs and seed shim, links
+`tests/lammps_molecules.cpp` to TraceCore and runs
+`tests/check_molecule_ids.py`. The driver reads only topology. It checks
+numeric membership, molecule objects and first-endpoint bond ownership.
+
+```bash
+mkdir -p build/work/r19
+D=$(mktemp -d build/work/r19/check.XXXXXX)
+B="$D/release"
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" --parallel 4
+bash tests/ci.sh "$B"
+```
+
+The tests reverse atom and bond rows, join disjoint ranges, reserve
+sparse positive IDs and assign independent zero-ID atoms by atom ID.
+They exercise invalid IDs, source conflicts and incomplete coverage.
+With one and four workers, compare both sources using a dump whose
+`mol` values disagree. Require the expected molecule names in both
+hydrogen-bond rows and identical seeded FFV counts and stopping status
+by frame. The 10,000-draw cap is intentional.
+
+Local evidence under `build/work/r19/` includes the pre-change
+`reference/` executables from `c3f7fbe` and a fresh Release `candidate/`.
+Linux CI passed. Both sources gave 9,920 and 9,916 hits in frames 1 and 2.
+The CLI comparisons and R17 error and location tests passed
+(`regression.log`). All 86 R18 cases passed
+(`audit_reader_status/results.tsv`). With the original range files,
+the two-frame PIB seeded FFV reports and BigTest list, angle and length
+rows matched the reference at one and four workers (`external/`).
+After adding missing API comments, Doxygen generated 169 HTML pages
+and 460 LaTeX reference targets without warnings (`docs2.log`).

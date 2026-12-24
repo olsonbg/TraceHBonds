@@ -7,13 +7,20 @@ Each executable calls @ref ::RunCommandLine "RunCommandLine()" once. CommandLine
 the parser policy and the calculations available through @ref ::doArcFile "doArcFile()".
 
 - @ref main.cpp "TraceHBonds" requires a hydrogen-bond analysis mode.
-  It reads CAR/ARC with MDF or LAMMPS data with molecule definitions and a dump.
+  It reads CAR/ARC with MDF or LAMMPS data with a dump.
 - @ref freeVolumeMain.cpp "FreeVolume" requires LAMMPS input and
   `--atom-radii FILE`. It reports whole-cell fractional free volume (FFV).
   Add `--analyze-pockets` for grouping and per-frame JSON.
 - @ref legacyMain.cpp "TraceHBondsLegacy" accepts the combined interface.
   With LAMMPS input, `--freevolume` selects uncapped sampling with built-in
   PIB radii and grouping. CAR/ARC dispatches hydrogen-bond jobs only.
+
+For LAMMPS, TraceHBonds and FreeVolume require either `--molecules FILE` or
+`--use-molecule-ids`. The latter reads the second field of `Atoms # full`
+and gives each zero-ID atom a separate molecule. TraceHBondsLegacy still
+requires the file. @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
+can return the fixed mapping by original atom ID without a trajectory.
+Dump molecule IDs never change membership.
 
 @section pipeline Frames and ownership
 

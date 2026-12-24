@@ -16,15 +16,16 @@ untracked user work. Check outstanding approvals before acting.
   dispatch through RunCommandLine(), doArcFile(), both trajectory readers
   and MyThread::run(). LAMMPS dispatches both calculations.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
-- LAMMPS currently requires `--molecules FILE`. ReadLAMMPSData stores
-  the second `Atoms # full` field in `ResidueNum` because some inputs use
-  residue IDs there. The trajectory reader skips `mol`. Keep the choice
-  of molecule source explicit.
-- For [R19 and R20](TASKS.md#scheduled-molecule-assignment-work), build
-  the fixed atom ID to molecule ID map in TraceCore from topology alone.
-  Test it without starting workers or reading a trajectory. Reuse
-  `thbAtom::ConnectedAtom` for bond connectivity. Verify that shuffling
-  atom and bond rows leaves the mapping unchanged.
+- For LAMMPS, require exactly one of `--molecules FILE` and
+  `--use-molecule-ids` in dedicated tools. Legacy still requires the file.
+  Keep the raw second `Atoms # full` field in `ResidueNum`. Only data-ID
+  mode uses it for membership. Reserve positive IDs, then assign zero-ID
+  atoms the lowest unused positive IDs in ascending atom ID order.
+  Ignore trajectory `mol` values.
+- Reuse the topology-only `ReadLAMMPSConnections` mapping in TraceCore.
+  Run the [R19 checks](TESTING.md#r19-lammps-molecule-assignment) without
+  a trajectory or workers for map changes, including shuffled atom and
+  bond rows. Use `thbAtom::ConnectedAtom` for R20 connectivity.
 - For the planned [MolAssign](TASKS.md#molassign) utility, reuse that map.
   Stream rewrites by original atom ID and preserve untouched fields verbatim.
   The analysis reader converts coordinates and discards extra columns.

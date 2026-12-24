@@ -21,7 +21,7 @@ def check_help(text):
     lines = text.splitlines()
     if any(len(line) > 76 for line in lines):
         sys.exit("FreeVolume help exceeds 76 columns")
-    options = ["--input FILE", "--molecules FILE", "--trajectory FILE", "--atom-radii FILE",
+    options = ["--input FILE", "--molecules FILE", "--use-molecule-ids", "--trajectory FILE", "--atom-radii FILE",
                "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
                "--analyze-pockets", "--freevolume", "--verbose", "--brief", "--version", "--help"]
     aliases = {"--input FILE": "-i FILE", "--molecules FILE": "-m FILE",

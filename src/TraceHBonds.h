@@ -65,7 +65,7 @@ struct HydrogenBondIterator_s
  *
  * \param[in] ifilename    Name of file to open for connections
  * \param[in] fileTrj      Name of file to open for coordinates (trajectory)
- * \param[in] fileMols     Name of file to open for molecule definitions
+ * \param[in] moleculeSource LAMMPS molecule assignment policy
  * \param[in] ofPrefix     Prefix of filename to save data (e.g. "HBonds")
  * \param[in] ofSuffix     Suffix of filename to save data (e.g. ".dat")
  * \param[in] match        Atoms which contribute to hydrogen bonding, specified by their forcefields,
@@ -78,7 +78,7 @@ struct HydrogenBondIterator_s
  *
  * \return integer \c 0 on success, \c 1 on error encountered
  */
-int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
+int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSource,
               char *ofPrefix, char *ofSuffix,
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,

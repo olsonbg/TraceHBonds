@@ -16,6 +16,7 @@ static constexpr int MaxSamplesOption = 257;
 static constexpr int AtomRadiiOption = 258;
 static constexpr int PocketsOption = 259;
 static constexpr int CellStoppingOption = 260;
+static constexpr int MoleculeIdsOption = 261;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static bool FreeVolumeOption(int c, const option *entry)
@@ -23,7 +24,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
+	return c == MoleculeIdsOption || c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
 	       c == PocketsOption || c == CellStoppingOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
@@ -66,6 +67,8 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{"hydrogen",    required_argument, 0, 'H'},
 		{"acceptor",    required_argument, 0, 'A'},
 		{"help",        no_argument,       0, 'h'},
+		{mode == CommandLineMode::Combined ? nullptr : "use-molecule-ids",
+		 no_argument, nullptr, MoleculeIdsOption},
 		// Keep the other parsers' option names and abbreviations unchanged.
 		{mode == CommandLineMode::FreeVolume ? "probe-radius" : nullptr,
 		 required_argument, nullptr, ProbeRadiusOption},
@@ -173,8 +176,16 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			case 't':
 				options.fileTrj = optarg;
 				break;
+			case MoleculeIdsOption:
+				options.moleculeSource.kind = LammpsMoleculeSource::DataIds;
+				break;
 			case 'm':
-				options.fileMols = optarg;
+				if (mode != CommandLineMode::Combined && (options.moleculeSource.file || !*optarg))
+				{
+					std::cerr << "Specify only one nonempty --molecules FILE.\n";
+					return EXIT_FAILURE;
+				}
+				options.moleculeSource.file = optarg;
 				break;
 			case 'p':
 				options.ofPrefix = optarg;
@@ -208,11 +219,27 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		}
 	}
 
+	if (mode == CommandLineMode::Combined)
+		options.moleculeSource.kind = LammpsMoleculeSource::LegacyRanges;
+	else if (options.fileTrj || options.moleculeSource.file ||
+	         options.moleculeSource.kind == LammpsMoleculeSource::DataIds)
+	{
+		const bool fromData = options.moleculeSource.kind == LammpsMoleculeSource::DataIds;
+		if (!options.fileTrj || fromData == (options.moleculeSource.file != nullptr))
+		{
+			std::cerr << "LAMMPS requires --trajectory FILE and exactly one of "
+			             "--molecules FILE or --use-molecule-ids.\n";
+			if (mode == CommandLineMode::FreeVolume)
+				FreeVolumeHelp(DefaultMaxSamples);
+			return EXIT_FAILURE;
+		}
+	}
+
 	if (mode == CommandLineMode::FreeVolume)
 	{
-		if (!options.fileData || !options.fileTrj || !options.fileMols || optind != argc)
+		if (!options.fileData || !options.fileTrj || optind != argc)
 		{
-			std::cerr << "FreeVolume requires LAMMPS input (-i), molecules (-m) "
+			std::cerr << "FreeVolume requires LAMMPS input (-i), a molecule source "
 			             "and trajectory (-t) with no positional arguments.\n";
 			FreeVolumeHelp(DefaultMaxSamples);
 			return EXIT_FAILURE;
@@ -268,14 +295,14 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options, Co
 		return EXIT_FAILURE;
 	}
 
-	if ( (options.fileTrj != NULL) && (options.fileMols == NULL) )
+	if (mode == CommandLineMode::Combined && options.fileTrj && !options.moleculeSource.file)
 	{
 		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: When specifying a trajectory file, must also specify a molecule file.");
 		return EXIT_FAILURE;
 	}
 
-	if ( (options.fileMols != NULL) && (options.fileTrj == NULL) )
+	if (mode == CommandLineMode::Combined && options.moleculeSource.file && !options.fileTrj)
 	{
 		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: When specifying a molecule file, must also specify an trajectory file.");
@@ -343,7 +370,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	WorkerPool workers(options.flags);
 #endif
 
-	status = doArcFile(options.fileData, options.fileTrj, options.fileMols,
+	status = doArcFile(options.fileData, options.fileTrj, options.moleculeSource,
 	                   options.ofPrefix, options.ofSuffix, &options.match,
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
 	                   options.flags, options.volume, radii);

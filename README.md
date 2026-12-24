@@ -159,7 +159,7 @@ that those results are partial.
 ## Free volume
 
 Run from an empty output directory with absolute input paths. Use a LAMMPS
-full-style data file, molecule definitions and a trajectory beginning its
+full-style data file, a [molecule source](#molecule) and a trajectory beginning its
 atom columns with `id mol x y z` or `id mol xs ys zs`.
 
 ```bash
@@ -189,7 +189,7 @@ After reading the topology, FreeVolume lists all missing IDs together
 and exits with an error before reading trajectory frames or writing JSON.
 There is no default file or fallback radius.
 
-For the other three inputs FreeVolume accepts the long forms
+FreeVolume accepts `--use-molecule-ids` in place of `-m FILE`. It supports
 `--input`, `--molecules` and `--trajectory`, plus `--verbose`, `--brief`
 and an optional `--freevolume`. It rejects hydrogen-bond options, including
 output prefixes and suffixes.
@@ -307,7 +307,8 @@ command line.
 |:-----------------------------------------------------------|:----------:|:--------------|:---------:|:------------|
 |input                          <a name="input-t"></a>       |   i        | string        | yes       | The _Discover_ archive file including its extension, or the _LAMMPS_ data file with the extension. |
 |[trajectory](#trajectory)      <a name="trajectory-t"></a>  |   t        | string        | no        | The trajectory file generated from _LAMMPS_, required when load _LAMMPS_ data. |
-|[molecules](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | The molecule file used for defining molecules in LMMPS data file. |
+|[molecules](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | Read LAMMPS molecule assignments from atom ID ranges. |
+|[use-molecule-ids](#molecule) | | flag | no | Use the molecule IDs in the LAMMPS data file. |
 |outprefix                                                   |   p        | string        | yes       | All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix|
 |outsuffix                                                   |   s        | string        | yes       | All output will have this string as a suffix to the filenames. For example, to save data as 'HBonds1.dat', use `-s .dat` as the suffix|
 |rcutoff                                                     |   r        | real number   | yes       | Set the cutoff length, in angstroms, for the determination of a hydrogen bond (e.g. `-r 2.5`). |
@@ -372,16 +373,25 @@ trajectory file. The trajectory file must be saved by a dump custom or
 custom/gz command with atom attributes starting with 'id mol x y z', any
 other atom attribute may follow.
 
-### <a name="molecule"></a>Molecule (--molecules)
+### <a name="molecule"></a>LAMMPS molecule assignment
 
-The [--molecule](#molecule-t) option is used when loading _LAMMPS_ trajectory
-and data files, and loads a file that defines which atoms belong to which
-molecule. While the _LAMMPS_ data file has a column, `Molecule-Id` for
-defining molecules, the `msi2lmp` script uses residue IDs there. This file
-is required when using _LAMMPS_ files, whether `msi2lmp` is used or not.
+For LAMMPS input, choose exactly one source in TraceHBonds or FreeVolume.
+Membership stays fixed across frames. The trajectory still needs its
+`mol` column, but its values do not affect membership.
 
-The example file below defines 4 molecules and their associated atoms. The
-atoms must be in sequence for each molecule.
+- Use `--use-molecule-ids` when the second field of each `Atoms # full`
+  row is a molecule ID. Equal positive IDs group atoms even when rows are
+  interleaved. IDs must be unsigned decimal integers through 4294967295.
+  Each zero gives that atom a separate molecule. In ascending atom ID
+  order, those atoms receive the lowest unused positive IDs. For example,
+  if IDs 1 and 3 occur, the first two zero-ID atoms receive 2 and 4.
+- Use `--molecules FILE` (`-m FILE`) when the column contains residue IDs,
+  as in some `msi2lmp` files. Each row specifies a molecule ID and an
+  inclusive atom ID range. Cover every atom exactly once. Repeat a molecule
+  ID on separate rows to join noncontiguous ranges.
+
+TraceHBondsLegacy still requires `-m FILE` for LAMMPS. CAR/ARC uses MDF.
+The following range file defines four molecules.
 
 ~~~~~~~~~~~~~
 # Molecule FirstAtom LastAtom

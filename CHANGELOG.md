@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- TraceHBonds and FreeVolume now accept `--use-molecule-ids` in place of
+  `--molecules FILE` for [LAMMPS input](README.md#molecule). Each zero-ID
+  atom gets a separate molecule. The dedicated tools combine ranges with
+  the same molecule ID and reject invalid, overlapping or incomplete ranges.
+  TraceHBondsLegacy retains its file requirement.
+
 - Added the missing Ubuntu TeX dependency for the PDF manual and a
   check that TeX can locate `listofitems.sty` during CI setup.
 

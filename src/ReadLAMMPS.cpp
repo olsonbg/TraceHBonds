@@ -3,6 +3,9 @@
  */
 #include "FreeVolumeProfile.h"
 #include <vector>
+#include <set>
+#include <cerrno>
+#include <cstdlib>
 #include <cmath>
 #include <cstring>
 #include <sstream>
@@ -15,6 +18,23 @@
 #include "ReadLAMMPS.h"
 #include "cpu.h"
 #include "flags.h"
+
+// %u accepts negative and overflowing values. Validate whole ID tokens.
+static bool readID(const char *&row, unsigned int &value)
+{
+	row += std::strspn(row, " \t\r");
+	if (*row < '0' || *row > '9')
+		return false;
+	char *end;
+	errno = 0;
+	const auto number = std::strtoul(row, &end, 10);
+	if (errno || number > std::numeric_limits<unsigned int>::max() ||
+	    (*end && !std::strchr(" \t\r", *end)))
+		return false;
+	value = static_cast<unsigned int>(number);
+	row = end;
+	return true;
+}
 
 // Count the separator, comments and blank lines as well as the parsed rows.
 template<class Parse>
@@ -80,38 +100,84 @@ bool ReadLAMMPSBondsToMolecule(std::vector<thbBond *> *bonds, const DataLines &s
     return(true);
 }
 
-/// Resolve inclusive atom ID ranges and return false on an unknown ID.
-bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
-                     std::vector<struct thbMolecule  *> *molecules,
-                     std::vector<struct MoleculeDefs *> *moldefs, const char *filename) {
-
-	struct thbMolecule *NewMolecule;
-	struct thbAtom *A;
-
-	DEBUG_MSG("Starting ReadLAMMPSAssignMolecules()");
-	for(auto it = std::begin(*moldefs) ; it < std::end(*moldefs); ++it)
-	{
-		NewMolecule = new struct thbMolecule;
-
-		NewMolecule->Name = std::string("Molecule") + std::to_string((*it)->id);
-
-		for(unsigned int i=(*it)->atomFirst; i <= (*it)->atomLast; ++i)
-		{
-			A = index.find(i);
-			if ( A == NULL ) {
-				std::cerr << filename << ":" << (*it)->line << ": Error, could not find atom with ID = " << i << " when assigning molecules!\n";
-				delete NewMolecule;
-				return(false);
-			}
-			NewMolecule->atoms.push_back(A);
-			A->Molecule = NewMolecule;
+// Preserve input order for range files. Data IDs use ascending atom order.
+static bool assignMolecules(const std::vector<thbAtom *> &atoms, const LammpsAtomIndex &index,
+                            const DataLines &source, LammpsMoleculeSource selection,
+                            const std::vector<MoleculeDefs *> &ranges,
+                            std::vector<thbMolecule *> &molecules, LammpsMoleculeMap &ids,
+                            bool membershipRequested)
+{
+	const bool legacy = selection.kind == LammpsMoleculeSource::LegacyRanges;
+	auto create = [&](unsigned int id) {
+		auto *molecule = new thbMolecule;
+		molecule->Name = "Molecule" + std::to_string(id);
+		molecules.push_back(molecule);
+		return molecule;
+	};
+	std::unordered_map<unsigned int, thbMolecule *> groups;
+	auto attach = [&](thbAtom *atom, unsigned int id, thbMolecule *group) {
+		if (!group) {
+			auto &entry = groups[id];
+			if (!entry)
+				entry = create(id);
+			group = entry;
 		}
-
-		molecules->push_back(NewMolecule);
+		group->atoms.push_back(atom);
+		atom->Molecule = group;
+	};
+	if (selection.kind == LammpsMoleculeSource::DataIds) {
+		std::set<unsigned int> used;
+		for (auto *atom : atoms) {
+			ids.emplace(atom->ID, atom->ResidueNum);
+			used.insert(atom->ResidueNum);
+		}
+		// Reserve all supplied IDs first. Each unassigned atom gets its own
+		// lowest free positive ID, independent of topology and dump row order.
+		unsigned int next = 1;
+		for (auto &entry : ids) {
+			if (!entry.second) {
+				while (used.count(next))
+					++next;
+				entry.second = next++;
+			}
+			attach(index.find(entry.first), entry.second, nullptr);
+		}
+	} else {
+		for (auto *range : ranges) {
+			// The combined executable keeps a separate molecule for each row.
+			auto *group = legacy ? create(range->id) : nullptr;
+			for (unsigned int i = range->atomFirst; i <= range->atomLast; ++i) {
+				auto *atom = index.find(i);
+				if (!atom) {
+					std::cerr << selection.file << ":" << range->line
+					          << ": Error, could not find atom with ID = " << i << " when assigning molecules!\n";
+					return false;
+				}
+				if (legacy && membershipRequested)
+					ids[i] = range->id;
+				if (!legacy && !ids.emplace(i, range->id).second) {
+					std::cerr << selection.file << ":" << range->line
+					          << ": Duplicate molecule assignment for atom " << i << "\n";
+					return false;
+				}
+				attach(atom, range->id, group);
+				if (i == range->atomLast)
+					break; // Avoid wrapping after UINT_MAX.
+			}
+		}
 	}
-
-	DEBUG_MSG("Ending ReadLAMMPSAssignMolecules()");
-	return(true);
+	if (!legacy) {
+		for (size_t i = 0; i < atoms.size(); ++i) {
+			auto *atom = atoms[i];
+			if (!atom->Molecule) {
+				std::cerr << source.filename << ":" << source.atoms[i]
+				          << (index.find(atom->ID) != atom ? ": Duplicate atom ID " : ": No molecule defined for atom ")
+				          << atom->ID << "\n";
+				return false;
+			}
+		}
+	}
+	return true;
 }
 
 /// Resolve atom types and bond endpoints. Return false and report the source line on a missing reference.
@@ -194,7 +260,7 @@ bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
 bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                     std::vector<struct thbAtom      *> *atom,
                     std::vector<struct thbBond      *> *bonds,
-                    LammpsAtomIndex &index, DataLines &source) {
+                    LammpsAtomIndex &index, DataLines &source, bool useDataIds) {
 
 	std::string header;
 	int n; // To check number of assigned values in sscanf
@@ -265,7 +331,10 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 			}
 			if (!readSection(*in, lineno, [&](const char *row) {
 				unsigned int id, residue, type;
-				if (sscanf(row, "%u %u %u", &id, &residue, &type) != 3)
+				if (useDataIds) {
+					if (!readID(row, id) || !id || !readID(row, residue) || !readID(row, type))
+						return false;
+				} else if (sscanf(row, "%u %u %u", &id, &residue, &type) != 3)
 					return false;
 				auto *entry = new thbAtom;
 				entry->ID = id;
@@ -276,7 +345,9 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 				source.atoms.push_back(lineno);
 				return true;
 			})) {
-				std::cerr << source.filename << ": Error on line " << lineno << ". Expected 3 values in Atoms\n";
+				std::cerr << source.filename << ": Error on line " << lineno
+				          << (useDataIds ? ". Expected positive atom ID, nonnegative molecule ID and atom type in Atoms\n"
+				                         : ". Expected 3 values in Atoms\n");
 				DeleteVectorPointers(atomtype);
 				return(false);
 			}
@@ -322,7 +393,7 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 }
 
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                 std::vector<struct MoleculeDefs *> *moldefs, const char *filename) {
+                 std::vector<struct MoleculeDefs *> *moldefs, const char *filename, bool strict) {
 
 	std::string row;
 	int n; // To check number of assigned values in sscanf
@@ -335,13 +406,26 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
 		++lineno;
 		const char *line = row.c_str();
 		if (line[0] != '#') {
-			n = sscanf( line, "%u %u %u", &molID, &atomA, &atomB );
+			if (strict) {
+				n = 0;
+				for (auto *value : {&molID, &atomA, &atomB}) {
+					if (!readID(line, *value))
+						break;
+					++n;
+				}
+			} else {
+				n = sscanf(line, "%u %u %u", &molID, &atomA, &atomB);
+			}
 
 			if ( n != 3 )
 			{
 				std::cerr << filename << ": Error on line " << lineno << ". Expected 3 arguments, read "
 				          << n << ".\n";
 				return(false);
+			}
+			if (strict && atomA > atomB) {
+				std::cerr << filename << ":" << lineno << ": Reversed molecule range\n";
+				return false;
 			}
 			NewMolDef = new struct MoleculeDefs;
 			NewMolDef->line = lineno;
@@ -474,74 +558,46 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 }
 }
 
-bool ReadLAMMPSConnections( char *fileData,
-                            char *fileMols,
-                            std::vector<struct thbAtom     *> *atom,
-                            LammpsAtomIndex &index,
-                            std::vector<struct thbMolecule *> *molecules,
-                            std::vector<struct thbBond     *> *bonds ) {
+bool ReadLAMMPSConnections(const char *fileData, LammpsMoleculeSource selection,
+                           std::vector<thbAtom *> *atoms, LammpsAtomIndex &index,
+                           std::vector<thbMolecule *> *molecules, std::vector<thbBond *> *bonds,
+                           LammpsMoleculeMap *membership)
+{
+	const bool fromData = selection.kind == LammpsMoleculeSource::DataIds;
+	if (fromData == (selection.file != nullptr))
+		return false;
 
+	std::vector<MoleculeDefs *> ranges;
+	if (!fromData) {
+		std::ifstream file;
+		boost::iostreams::filtering_istream input;
+		if (!openfile(selection.file, &input, &file))
+			return false;
+		VERBOSE_MSG("Reading molecule configuration from " << selection.file);
+		if (!ReadLAMMPSMolDefs(&input, &ranges, selection.file,
+		                       selection.kind == LammpsMoleculeSource::Ranges)) {
+			DeleteVectorPointers(ranges);
+			return false;
+		}
+		VERBOSE_MSG("Read " << ranges.size() << " molecule configuations");
+	}
 
-	std::vector<struct MoleculeDefs *> moldefs;
 	DataLines source{fileData, {}, {}};
-
-	// Open LAMMPS molecular definitions file.
-	std::ifstream ifpMols;
-	boost::iostreams::filtering_stream<boost::iostreams::input> inMols;
-
-	if ( !openfile(fileMols, &inMols, &ifpMols) ) {
-		return(false);
-	} else {
-		VERBOSE_MSG("Reading molecule configuration from " << fileMols);
-		// ReadMdf( &MDFin, atom, molecules );
-		if ( !ReadLAMMPSMolDefs(&inMols, &moldefs, fileMols) ) {
-			DeleteVectorPointers(moldefs);
-			ifpMols.close();
-			return(false);
-		}
-		VERBOSE_MSG("Read " << moldefs.size() << " molecule configuations");
-		ifpMols.close();
+	std::ifstream file;
+	boost::iostreams::filtering_istream input;
+	LammpsMoleculeMap ids;
+	if (!openfile(fileData, &input, &file)) {
+		DeleteVectorPointers(ranges);
+		return false;
 	}
-
-	DEBUG_MSG("Capacity/size of moldefs: " << moldefs.capacity() << "/" << moldefs.size());
-
-	// Open LAMMPS data file.
-	std::ifstream ifpData;
-	boost::iostreams::filtering_stream<boost::iostreams::input> inData;
-
-	if ( !openfile(fileData, &inData, &ifpData) ) {
-		DeleteVectorPointers( moldefs ); moldefs.clear();
-		return(false);
-	} else {
-		VERBOSE_MSG("Reading LAMMPS data file from " << fileData);
-
-		if ( !ReadLAMMPSData(&inData, atom, bonds, index, source) ) {
-			ifpData.close();
-			// Do not need moldefs anymore.
-			DeleteVectorPointers( moldefs ); moldefs.clear();
-			return(false);
-		}
-
-		ifpData.close();
-
-		if ( !ReadLAMMPSAssignMolecules(index, molecules, &moldefs, fileMols) ) {
-			DeleteVectorPointers( moldefs ); moldefs.clear();
-			return(false);
-		}
-		if ( !ReadLAMMPSBondsToMolecule(bonds, source) ) {
-			DeleteVectorPointers( moldefs ); moldefs.clear();
-			return(false);
-		}
-
-	}
-
-	DEBUG_MSG("Capacity/size of atoms: " << atom->capacity() << "/" << atom->size());
-	DEBUG_MSG("Capacity/size of bonds: " << bonds->capacity() << "/" << bonds->size());
-
-
-	DeleteVectorPointers( moldefs ); moldefs.clear();
-
-	return(true);
+	VERBOSE_MSG("Reading LAMMPS data file from " << fileData);
+	const bool ok = ReadLAMMPSData(&input, atoms, bonds, index, source, fromData) &&
+	                assignMolecules(*atoms, index, source, selection, ranges, *molecules, ids, membership != nullptr) &&
+	                ReadLAMMPSBondsToMolecule(bonds, source);
+	DeleteVectorPointers(ranges);
+	if (ok && membership)
+		membership->swap(ids);
+	return ok;
 }
 
 bool ReadLAMMPSPositions(const char *fileTrj,

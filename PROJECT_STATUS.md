@@ -1,7 +1,6 @@
 # TraceHBonds handoff
 
-[TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) was published on 24 December 2026. GitHub master is at `822b417`.
-The application and its build configuration still match the tested commit.
+[TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) was published on 24 December 2026.
 The published signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
 The verified local signed tag
@@ -20,11 +19,15 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — [R19](TASKS.md#r19-lammps-data-file-molecule-ids) will expose
-  a reusable atom ID to molecule ID mapping in TraceCore for molecule files
-  and `--use-molecule-ids`. Handling ID zero remains open.
+- **Next** — Obtain approval to merge `feature/r19-lammps-molecule-ids`
+  into local `master`. The build convention and molecule roadmap branches
+  are integrated locally at `c3f7fbe`. No push is authorized.
   [R20](TASKS.md#r20-automatic-molecule-identification-from-bond-connectivity)
-  will add `--molecules-from-bonds` using the same interface.
+  follows integration and adds `--molecules-from-bonds`.
+- [R19](TASKS.md#r19-lammps-data-file-molecule-ids) exposes a fixed
+  `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
+  `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
+  separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
 - [MolAssign MA01 through MA06](TASKS.md#molassign) follow R20 in order.
   Start with map export independent of trajectory processing, then rewrite
   and extract LAMMPS data and trajectories. PDF and PCF calculations remain
@@ -44,7 +47,8 @@ Preserve legacy behavior and overlap between reading and calculation.
   The original freevolume branch was left at `921477f`.
 - Keep the legacy CLI intact, including mixed flags. Dedicated CLIs share
   input and verbosity options and reject conflicting flags with guidance.
-  FreeVolume requires -i, -m, -t and --atom-radii FILE. Only LAMMPS
+  FreeVolume requires -i, -t, --atom-radii FILE and one molecule source
+  (`-m FILE` or `--use-molecule-ids`). Only LAMMPS
   dispatches free volume. It accepts --freevolume and uses fixed output filenames. The
   dedicated TraceHBonds rejects --freevolume and requires an explicit mode.
   See [migration](README.md#free-volume) and [validation](TESTING.md#m10-final-validation).
@@ -52,6 +56,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R19** — [Molecule checks](TESTING.md#r19-lammps-molecule-assignment) passed,
+including topology-only maps, both tools at one and four workers, Linux CI,
+reader and CLI regressions and the generated documentation. Evidence is
+under `build/work/r19/`.
 
 **M17** — [Clean tagged build](TESTING.md#m17-clean-tagged-build) passed
 all local checks, including the self-contained regressions and manuals.

@@ -2160,3 +2160,63 @@ matched the four-worker tables byte for byte in both cells. A separate
 copies, retaining 77,685 sites each. The original 0.75 Å seed 2 run
 (reference/) matched both archived R12 tables. See final-report.log for
 the aggregate checks. No production code or sample limits changed.
+
+## FV09 sampling status
+
+Keep the FV07 defaults. [FV08](#fv08-pocket-sampling) found no validated
+minimum for individual pockets. Neither a hit in one feature nor stable
+bulk connectivity establishes a resolved pocket distribution. Applying a
+fixed minimum could change which groups are found without providing that
+assurance. Pocket runs therefore use sites from the selected cell rule and
+report resolution as unverified. Keep `--cell-stopping legacy` available
+for reproducibility. Choose `confidence` explicitly when a relative FFV
+error target is needed. No rule certifies an estimate that stopped early
+because it exhausted its sample budget.
+
+Run the [sampling checks](#freevolume-sampling-limits) with a fresh Release
+build. In the sparse 20,000-draw test the cell converges exactly at the
+limit but a group is capped. Verify the separate warnings and status fields.
+The partial-batch test checks exhaustion, and cell-only runs must omit both
+the pocket message and JSON. For a Linux comparison with the two-frame PIB
+fixture, use the FV07 binary and the seed shim from the probe checks.
+
+```bash
+ref=build/fv07.jViWut/release/src/FreeVolume
+b=build/fv09.Ns5XNh
+python3 -B tests/compare_sampling.py "$ref" "$b/release/src/FreeVolume" \
+  "$b/final/seed.so" "$b/pib-repeat" > "$b/pib-repeat.log"
+```
+
+For each case trial zero uses seed 2 to compare exact hit and draw counts
+and all previous JSON data, including member coordinates and volumes.
+Exclude those seeded runs from performance measurements. Alternate build
+order for three further unseeded pairs. Measure end-to-end elapsed seconds
+and Linux peak resident KiB via wait4. Cell-only runs use the default cap.
+Pocket runs use 20,000 draws per frame and per integrated group to bound
+cost. Compare builds within each row only. Draw counts can vary across
+runs, especially for legacy cell stopping.
+
+Medians from build/fv09.Ns5XNh/pib.log, with all 48 unseeded runs included.
+
+| Workers | Rule | Analysis | FV07 s | FV09 s | FV07 KiB | FV09 KiB |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 1 | legacy | cell | 2.032 | 1.905 | 22292 | 22256 |
+| 1 | legacy | pockets | 1.869 | 1.702 | 22444 | 22544 |
+| 1 | confidence | cell | 2.033 | 2.002 | 22244 | 22284 |
+| 1 | confidence | pockets | 1.725 | 1.778 | 22468 | 22460 |
+| 4 | legacy | cell | 1.796 | 1.717 | 22008 | 22232 |
+| 4 | legacy | pockets | 1.634 | 1.649 | 22404 | 22392 |
+| 4 | confidence | cell | 1.712 | 1.795 | 22088 | 22180 |
+| 4 | confidence | pockets | 1.722 | 1.736 | 22404 | 22412 |
+
+The small timing sample shows no consistent speed change. Peak RSS
+medians differed by at most 224 KiB. All eight seeded pairs matched,
+including complete pocket membership at the bounded budget. Both worker
+counts reproduced the FV07 confidence results of 59,816/800,000 and
+59,466/780,000 hits/draws. The 70,000 R11 paired trials reproduced the
+reference log. No new density criterion was tested or inferred.
+
+The probe replay matched all 60 FV07 payloads after excluding the three
+new frame fields. Legacy JSON matched byte for byte. Archive, CLI, mapping,
+LAMMPS snapshots, normal and reduced stack grouping, grid replay and volume
+bounds checks passed. Existing compiler warnings remain in build.log.

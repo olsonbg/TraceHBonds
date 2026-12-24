@@ -35,6 +35,7 @@ static void FreeVolumeHelp()
 	             "  -h, --help              Show this help\n"
 	             "Reports per-frame FFV. Use --analyze-pockets to group sites, calculate pocket\n"
 	             "volumes and write fv-FreeVolume1.json, fv-FreeVolume2.json, ... in the current directory.\n"
+	             "FFV convergence follows the selected rule. Pocket resolution remains unverified.\n"
 	             "Example: FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz --atom-radii PIB.radii\n";
 }
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [FV09](TESTING.md#fv09-sampling-status) reports the FFV stopping rule
+  and outcome per frame. Pocket runs also report unverified resolution.
+  FreeVolume JSON adds `cell stopping`, `cell status` and `pocket resolution`.
+  Defaults, numerical algorithms and TraceHBondsLegacy are unchanged.
+
 - [FV08](TESTING.md#fv08-pocket-sampling) compared PIB pocket connectivity
   at two cell volumes and three probe radii. Small pockets continued to
   appear and merge even when bulk connectivity stabilized. No CLI change.

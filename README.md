@@ -153,6 +153,18 @@ determines which sampled sites reach grouping. [FFV precision alone cannot
 establish pocket connectivity](TESTING.md#r12-sampling-density-and-connectivity).
 The cell rule leaves pocket integration unchanged.
 
+The per-frame report names the rule and labels FFV `converged` when
+that rule succeeds, including on the last full batch. `capped` means
+the draw budget ran out first. Legacy convergence measures agreement
+between estimates and carries no confidence guarantee.
+
+With `--analyze-pockets`, JSON records `cell stopping` (the rule),
+`cell status` and `pocket resolution`. Resolution is `unverified` even
+when the cell and all group estimates converge. [PIB trials](TESTING.md#fv08-pocket-sampling)
+still found new groups and mergers as sampling increased. FreeVolume
+therefore imposes no extra draw minimum for pockets. A group cap applies
+only to that group's volume estimate.
+
 For each integrated group, FreeVolume checks uncertainty every 10,000
 draws. It targets 2% relative error in the group's volume. Assuming
 independent uniform draws, the probability of declaring convergence

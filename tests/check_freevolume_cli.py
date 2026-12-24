@@ -23,7 +23,7 @@ if __name__ == "__main__":
     flags = "povray lifetime lengths angles sizehist neighborhist json incell jsonall all list"
     values = dict(outprefix="p", outsuffix="s", bins="b", rcutoff="r",
                   anglecutoff="a", hydrogen="H", acceptor="A")
-    usage = ["Usage: FreeVolume", "--input", "--molecules", "--trajectory",
+    usage = ["Usage: FreeVolume", "Pocket resolution remains unverified", "--input", "--molecules", "--trajectory",
              "--verbose", "--brief", "--freevolume", "--max-samples", "10000000",
              "--cell-stopping", "legacy", "confidence", "--analyze-pockets", "--atom-radii FILE", "--probe-radius", "angstroms", "0.75", "Example:"]
     for help_arg in ("--help", "-h"):

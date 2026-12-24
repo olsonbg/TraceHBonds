@@ -66,7 +66,18 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
     assert f"Starting {n} threads." in log
     assert ("outside the suggested range" in log) == (radius < 0.1 or radius > 3)
     assert ("without convergence" in log) == (blocked or limit is not None)
+    rule = "confidence" if "confidence" in args else "legacy"
+    # In the integration case the cell converges on its last full batch
+    # while a pocket independently exhausts its draw budget.
+    status = "capped" if blocked or limit in (10001, 20001) else "converged"
+    if binary == "FreeVolume":
+        suffix = ", pocket resolution unverified" if pockets else ""
+        for i in (1, 2):
+            assert log.count(f"Frame {i}: FFV {status} ({rule}){suffix}\n") == 1
+    else:
+        assert ": FFV " not in log
     if not pockets:
+        assert "pocket resolution" not in log
         assert not list(directory.glob("*.json"))
         assert "Groups found" not in log and "Volume of all groups" not in log
         for frame_id in (1, 2):
@@ -82,6 +93,12 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
         raw = (directory / f"fv-FreeVolume{i}.json").read_bytes()
         results.append(raw)
         data, = json.loads(raw)
+        if binary == "FreeVolume":
+            assert data["cell stopping"] == rule
+            assert data["cell status"] == status
+            assert data["pocket resolution"] == "unverified"
+        else:
+            assert not {"cell stopping", "cell status", "pocket resolution"} & data.keys()
         assert data["probe"]["size"] == radius
         if blocked or limit == 10001 or name == "sparse":
             hits = 0 if blocked else i * (limit // 10000)
@@ -139,10 +156,16 @@ for workers in (1, 4):
     run(workers, "sparse", 0.75, confidence, limit=20001)
     run(workers, "blocked-confidence", 0.75, confidence, limit=20001, blocked=True)
     assert explicit == default
-    assert legacy[0] == default[0]
+    def without_status(raw):
+        frame, = json.loads(raw)
+        for key in ("cell stopping", "cell status", "pocket resolution"):
+            del frame[key]
+        return frame
+
+    assert json.loads(legacy[0]) == [without_status(default[0])]
     # Frame two integrates four sites. Only its stopping rule differs.
     old, = json.loads(legacy[1])
-    new, = json.loads(default[1])
+    new = without_status(default[1])
     assert old["freevolume"][0].pop("volume") == 2.00443
     assert new["freevolume"][0].pop("volume") == 1.99914
     assert old == new

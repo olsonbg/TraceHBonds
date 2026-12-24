@@ -92,6 +92,8 @@ batch size must update the checkpoint number and the tests together.
   Only TraceHBondsLegacy supplies built-in PIB radii for types 1 through 5.
   FreeVolume reports FFV on stdout. Only `--analyze-pockets` writes JSON.
   Check stderr for caps and inspect both JSON levels when available.
+  The frame's `cell status` describes only its FFV stopping rule. Keep
+  `pocket resolution` independent of this and of group integration caps.
   [Sampling checks](TESTING.md#freevolume-sampling-limits) cover zero hits.
   The output prefix is fixed. Start each run in a fresh directory.
 

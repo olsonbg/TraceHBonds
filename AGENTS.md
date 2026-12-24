@@ -70,6 +70,8 @@ untracked user work. Check outstanding approvals before acting.
   Run the [R11 trials](TESTING.md#r11-whole-cell-ffv-stopping)
   and compare seeded draws, sites and groups with one and four workers.
 - FFV convergence alone cannot establish that pockets are resolved.
+  Keep [sampling status](TESTING.md#fv09-sampling-status) separate for
+  the cell, pocket resolution and capped group integrations.
   Use the [R12 density series](TESTING.md#r12-sampling-density-and-connectivity)
   for each material and probe radius. Track both mergers and new groups
   and check group membership against production DFS.

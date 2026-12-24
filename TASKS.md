@@ -260,12 +260,14 @@ unchanged. Implement the two parts of FV07 separately for review.
   [PIB results](TESTING.md#fv08-pocket-sampling) support bulk stability
   only at 0.60 Å under the study tolerances. No tested probe resolved
   pocket turnover. Keep this distinction in FV09.
-- [ ] FV09 — Combine the validated stopping requirements and choose defaults.
+- [x] FV09 — Combine the validated stopping requirements and choose defaults.
   Apply pocket sampling requirements only with `--analyze-pockets`. Distinguish
   FFV convergence, pocket resolution and sample exhaustion in reports.
   Compare accuracy, connectivity, runtime and memory with FV07 before
   changing defaults. Keep explicit legacy cell stopping available and
   document behavior where pocket resolution remains unvalidated.
+  [FV09 comparisons](TESTING.md#fv09-sampling-status) support keeping
+  the FV07 defaults. No validated extra pocket minimum was available.
 
 ## Reliability investigations after FV09
 

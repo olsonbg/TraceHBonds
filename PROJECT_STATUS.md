@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV07 at 28121b6.
-FV08 is on `test/fv08-pocket-density` pending local merge approval.
+Local `master` includes FV08 at 4ed950e.
+FV09 is on `feature/fv09-sampling-status` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV08 into local master.
-After integration, [FV09](TASKS.md#freevolume-sampling-and-pocket-analysis)
-will review sampling defaults and reporting. R07 and R08 follow.
+**Next action** — Obtain approval to merge FV09 into local master.
+After integration, [R07](TASKS.md#reliability-investigations-after-fv09)
+investigates periodic hydrogen-bond angles. R08 follows.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -21,8 +21,9 @@ Preserve legacy behavior and overlap between reading and calculation.
   Every radius still showed mergers and new pockets. Keep pocket resolution
   unverified unless separately validated. No universal density was established.
 - FV07 reports FFV on stdout. Add `--analyze-pockets` for grouping and JSON.
-  Keep legacy cell stopping as the default pending FV08 and FV09. Optional
-  `--cell-stopping confidence` targets FFV precision alone.
+  FV09 retains legacy cell stopping by default. Optional
+  `--cell-stopping confidence` targets FFV precision alone. Report the
+  cell outcome separately from pocket resolution and group caps.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.
@@ -36,6 +37,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV09** — [Sampling status checks](TESTING.md#fv09-sampling-status)
+passed in build/fv09.Ns5XNh. All 60 existing JSON payloads and eight
+seeded PIB comparisons matched FV07 excluding the three new fields.
+See pib.log for timing and peak memory.
 
 **FV08** — [Density checks](TESTING.md#fv08-pocket-sampling) in
 build/fv08.RLL0AC cover two PIB frames, three seeds, three radii and

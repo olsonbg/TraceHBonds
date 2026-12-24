@@ -140,6 +140,9 @@ struct Sampling
 		return converged || capped;
 	}
 
+	// A full batch may converge exactly at the limit.
+	const char *status() const { return capped ? "capped" : "converged"; }
+
 	void warn(unsigned int frame, int group = -1) const
 	{
 		if (!capped)
@@ -171,7 +174,7 @@ void saveFreeVolume(Point Cell,
                     double probeSize,
                     const Sampling &frameSampling,
                     const std::vector<Sampling> &groupSampling,
-                    bool dedicated,
+                    const char *cellRule,
                     std::vector<std::vector<Point>> *groups,
                     std::vector<double> *volumes)
 {
@@ -205,6 +208,10 @@ void saveFreeVolume(Point Cell,
 
 		out << "\n    \"fractional free volume\": "
 		    << frameSampling.fraction() << ",\n";
+		if (cellRule)
+			out << "    \"cell stopping\": \"" << cellRule << "\",\n"
+			    << "    \"cell status\": \"" << frameSampling.status() << "\",\n"
+			    << "    \"pocket resolution\": \"unverified\",\n";
 		frameSampling.report(out, TrjIdx);
 
 		out << "\n    \"freevolume\": [\n";
@@ -220,7 +227,7 @@ void saveFreeVolume(Point Cell,
 			const auto index = groupIt - groups->begin();
 			groupSampling.at(index).report(out, TrjIdx, index);
 			// Coordinate formatting leaves the stream in fixed-point mode.
-			if (dedicated)
+			if (cellRule)
 				out << std::defaultfloat << std::setprecision(6);
 			out << "      \"volume\": "
 			    << volumes->at(index) << ",\n";
@@ -880,6 +887,17 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	          << sampling.hits << " times out of "
 	          << sampling.total << " samples -- "
 	          << 100.0*fractionalFreeVolume << "%\n";
+	// The legacy executable retains its original console and JSON formats.
+	const char *cellRule = options.maxSamples == 0 ? nullptr :
+	                       (options.cellConfidence ? "confidence" : "legacy");
+	if (cellRule)
+	{
+		summary << "Frame " << TrjIdx + 1 << ": FFV " << sampling.status()
+		        << " (" << cellRule << ")";
+		if (options.analyzePockets)
+			summary << ", pocket resolution unverified";
+		summary << "\n";
+	}
 	std::cout << summary.str();
 	if (!options.analyzePockets)
 	{
@@ -954,7 +972,7 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	               rProbe,
 	               sampling,
 	               groupSampling,
-	               options.maxSamples != 0,
+	               cellRule,
 	               &groups,
 	               &freeVolumes);
 }

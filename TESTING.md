@@ -2549,7 +2549,8 @@ lines. It requires a separate entry for `--analyze-pockets`.
 
 ## R07 periodic angles
 
-At 1d63cb8, HBs in src/HydrogenBonds.cpp screens H–A distance with
+To reproduce the original experiment, use the tests and sources at
+`d3459aa` (before R14). At 1d63cb8, HBs in src/HydrogenBonds.cpp screens H–A distance with
 Point::minimumImage but calls H.angle(A,D) with raw coordinates.
 Translating just one atom by a box length can reverse the angle test.
 For the experiment, reuse the H→A minimum-image displacement and take
@@ -2641,3 +2642,72 @@ for n in 1 4; do LC_ALL=C sort "$D/periodic$n/stderr.log" >"$D/ordered$n"; done
 cmp "$D/ordered1" "$D/ordered4"
 python3 -B tests/check_periodic_angles.py "$D/raw1" "$D/periodic1"
 ```
+
+## R14 periodic hydrogen-bond angles
+
+RunCommandLine sets Flags::PERIODIC_ANGLES only for TraceHBonds. Both
+PositionsCAR and ReadLAMMPSPositions copy flags into each frame job.
+MyThread::run passes the choice to HBs. The dedicated calculation uses
+the same H→A minimum image as the distance cutoff and wraps H→D from
+the same origin. The combined executable still calls H.angle(A,D).
+Thresholds, Point arithmetic and worker scheduling are unchanged.
+The [R07 limits](#r07-periodic-angles) on cell geometry still apply.
+
+Use a fresh Release build and separate run directories. For the Linux
+CLI comparison, use the original combined reference for legacy and an
+uninstrumented R07 trial for dedicated output. The following Bash commands
+use the retained pre-R14 build and the R07 source to build that trial.
+
+```bash
+set -e
+B=$(realpath build/r14-work/release)
+R=$(mktemp -d "$PWD/build/r14-check.XXXXXX")
+old=build/fv16.0hGF2c/release
+git show d3459aa:src/HydrogenBonds.cpp |
+  sed 's/double angle = H.angle(A,D);/double angle = Point().angle(r, H.minimumImage(D, cell));/' >"$R/ref.cpp"
+c++ -O3 -march=native -flto=auto -DPTHREADS -I"$old" -Isrc "$R/ref.cpp" \
+  "$old/src/CMakeFiles/TraceHBonds.dir/main.cpp.o" "$old/src/libTraceCore.a" \
+  -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$R/reference"
+python3 -B tests/compare_cli.py build/baseline/src/TraceHBonds \
+  "$B/src/TraceHBondsLegacy" "$B/src/TraceHBonds" "$R/reference"
+python3 -B tests/check_lammps_ids.py "$B" "$R/ids"
+c++ -O3 -march=native -flto=auto -DPTHREADS -Isrc -I"$B" tests/angle_controls.cpp \
+  "$B/src/libTraceCore.a" -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$R/controls"
+"$R/controls" raw
+"$R/controls" periodic
+```
+
+For the complete D4out trajectory use the one-worker R07 references.
+Run the following in the same shell.
+
+```bash
+D=$(realpath build/r07.gYXGkv)
+arc=$(realpath datafiles/KnownGoodResults/data/D4out-NPT331.arc.xz)
+for mode in periodic raw; do
+  bin=TraceHBondsLegacy
+  args=()
+  if [[ $mode == periodic ]]; then bin=TraceHBonds; args=(--periodic); fi
+  for n in 1 4; do
+    out=$R/$mode$n
+    mkdir "$out"
+    (cd "$out"
+     SLURM_CPUS_PER_TASK=$n "$B/src/$bin" --verbose -i "$arc" -p HBonds -s .dat \
+       -r 2.5 -a 90 -H h1o -A o2h -A o1= --all >stdout.log 2>stderr.log)
+    python3 -B tests/check_arc.py "$D/${mode}1" "$out"
+    python3 -B tests/check_lifetimes.py "${args[@]}" "$out"
+  done
+done
+```
+
+Build and outputs are under build/r14-work. Existing compiler warnings
+remain in build.log. The archive, CLI (including 11 dedicated output
+comparisons), FreeVolume help and radii checks passed. All seven angle
+controls passed with both policies and storage modes. Minimum-image
+distances and the one/four-worker ARC and LAMMPS snapshot checks passed.
+The retained LAMMPS CLI test uses an interior bond and a scaled-coordinate
+boundary crossing. Only TraceHBonds reported the second bond at 180°.
+Temporary LAMMPS indexing remains a separate R08 investigation.
+
+Each of the four full ARC runs matched all 1,007 files under check_arc.py.
+TraceHBonds matched 665,235 retained bonds and TraceHBondsLegacy matched
+510,452. Independent histories reproduced all 500 lifetime rows in each run.

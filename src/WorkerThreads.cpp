@@ -85,7 +85,7 @@ void *MyThread::run()
 				     wd.coordinates, wd.saveMemory,
 				     wd.TrjIdx,
 				     wd.rCutoff,
-				     wd.angleCutoff );
+				     wd.angleCutoff, (wd.flags & Flags::PERIODIC_ANGLES) != 0 );
 				break;
 			case THREAD_JOB_RMDUPS:
 				RemoveDuplicatesThread( *wd.HBit );
@@ -118,7 +118,7 @@ void *MyThread::run()
 				PositionsCAR( wd.filename, wd.atom, wd.Cell,
 				              wd.hydrogens, wd.acceptors,
 				              wd.rCutoff, wd.angleCutoff,
-				              wd.saveMemory);
+				              wd.saveMemory, wd.flags);
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_POSITIONS_LAMMPS:

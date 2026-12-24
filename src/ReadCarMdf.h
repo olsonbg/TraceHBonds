@@ -83,13 +83,14 @@ bool ConnectionsMDF(const char *filename,
  * \param[in]  rCutoff        Maximum distance for hydrogen bonding
  * \param[in]  angleCutoff    Minimum angle for hydrogen bonding
  * \param[in]  SaveMemory     Bool stating memory saving routines can be used
+ * \param[in]  flags          Forward the angle policy to each frame worker
  */
 bool PositionsCAR(const char *filename,
                   std::vector<struct thbAtom *> *atom,
                   struct PBC *Cell,
                   std::vector<struct thbAtom *> *hydrogens,
                   std::vector<struct thbAtom *> *acceptors,
-                  double rCutoff, double angleCutoff, bool SaveMemory);
+                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags);
 
 #endif
 

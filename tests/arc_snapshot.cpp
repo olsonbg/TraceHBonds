@@ -15,7 +15,8 @@ static bool check(const char *path, bool saveMemory)
     std::vector<thbAtom *> atoms{&donor, &hydrogen, &acceptor};
     std::vector<thbAtom *> hydrogens{&hydrogen}, acceptors{&acceptor};
     PBC cell;
-    if (!PositionsCAR(path, &atoms, &cell, &hydrogens, &acceptors, 2.5, 90, saveMemory)
+    const auto flags = static_cast<unsigned int>(Flags::PERIODIC_ANGLES);
+    if (!PositionsCAR(path, &atoms, &cell, &hydrogens, &acceptors, 2.5, 90, saveMemory, flags)
         || cell.frames != 2)
         return false;
 

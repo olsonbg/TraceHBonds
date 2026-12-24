@@ -323,6 +323,8 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 		radii.byType = {{1, 2.0595/2.0}, {2, 2.9816/2.0}, {3, 2.9816/2.0},
 		                {4, 2.9816/2.0}, {5, 2.9816/2.0}};
 	}
+	if (mode == CommandLineMode::HydrogenBonds)
+		options.flags = options.flags | Flags::PERIODIC_ANGLES;
 	PrintCalculationSummary(options);
 
 #ifdef PTHREADS

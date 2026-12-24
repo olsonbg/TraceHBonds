@@ -41,11 +41,13 @@ def calculate(directory, expected_counts=(496, 534, 510452)):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("Usage: check_lifetimes.py ARC_DIRECTORY ...")
-    for arg in sys.argv[1:]:
-        directory = Path(arg)
-        expected = calculate(directory)
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--periodic", action="store_true", help="Use R14 TraceHBonds counts")
+    parser.add_argument("directories", nargs="+", type=Path)
+    args = parser.parse_args()
+    for directory in args.directories:
+        expected = calculate(directory, (649, 689, 665235)) if args.periodic else calculate(directory)
         lines = (directory / "HBonds-lifetimes.dat").read_text().splitlines()
         if lines != ["# Continuous Intermittent", *expected]:
             sys.exit(f"{directory}: lifetime table differs from bond histories")

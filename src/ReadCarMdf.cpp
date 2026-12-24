@@ -364,7 +364,7 @@ bool PositionsCAR(const char *filename,
                   struct PBC *Cell,
                   std::vector<struct thbAtom *> *hydrogens,
                   std::vector<struct thbAtom *> *acceptors,
-                  double rCutoff, double angleCutoff, bool SaveMemory)
+                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags)
 {
 	// Read coordinates from CAR files.
 	std::string CARfile = filename;
@@ -414,6 +414,7 @@ bool PositionsCAR(const char *filename,
 			wd.TrjIdx = Cell->frames - 1;
 			wd.rCutoff = rCutoff;
 			wd.angleCutoff = angleCutoff;
+			wd.flags = flags;
 			wd.hb = new HBVec;
 			wd.hb->reserve(acceptors->size()*2);
 

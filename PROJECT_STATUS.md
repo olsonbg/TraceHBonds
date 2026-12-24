@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV16 at 1d63cb8.
-R07 is on `experiment/r07-periodic-angles` pending local merge approval.
+Local `master` includes R07 at d3459aa.
+R14 is on `fix/r14-periodic-angles` pending local merge approval.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,10 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R07 into local master.
-Decide whether to schedule a dedicated TraceHBonds angle correction
-before [R08 and R13](TASKS.md#reliability-investigations-after-fv16).
-Keep TraceHBondsLegacy on raw angles for reproducibility.
+**Next action** — Obtain approval to merge R14 into local master.
+Then start [R08](TASKS.md#reliability-investigations-after-fv16) to audit
+temporary LAMMPS atom indexing. R13 follows.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -38,6 +37,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R14** — [Periodic angles](TESTING.md#r14-periodic-hydrogen-bond-angles)
+for TraceHBonds only. Keep separate R07 periodic and raw references.
+All four full ARC comparisons, lifetime tables, geometry, snapshots,
+LAMMPS boundary crossing, CLI, archive and mapping checks passed.
+See build/r14-work for outputs and existing compiler warnings.
 
 **R07** — [Periodic angle experiment](TESTING.md#r07-periodic-angles)
 in build/r07.gYXGkv. Both formulas matched across one and four workers.

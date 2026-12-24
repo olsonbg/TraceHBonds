@@ -71,6 +71,14 @@ one or more of `--lifetime`, `--lengths`, `--angles`, `--list`, `--sizehist`
 and `--neighborhist`, or use `--all` for all six. Output modifiers alone
 do not select a calculation.
 
+TraceHBonds uses the nearest periodic images of both donor and acceptor
+relative to the hydrogen in an orthorhombic cell. The H–A distance must
+be strictly below `-r` and the D–H–A angle strictly above `-a` in degrees.
+This applies to every hydrogen-bond mode, even without `--angles`.
+For comparisons with results from before [R14](TESTING.md#r14-periodic-hydrogen-bond-angles),
+use TraceHBondsLegacy to retain raw-coordinate angles. Use the same angle
+convention throughout a comparison of bond counts, chains or lifetimes.
+
 For a Discover ARC file and matching MDF file, use
 
 ```bash

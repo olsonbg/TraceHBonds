@@ -23,8 +23,8 @@ def run(binary, args, expected, workers=1):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
-        sys.exit("Usage: compare_cli.py REFERENCE COMBINED [HYDROGEN_BONDS]")
+    if len(sys.argv) not in (3, 4, 5):
+        sys.exit("Usage: compare_cli.py REFERENCE COMBINED [HYDROGEN_BONDS [PERIODIC_REFERENCE]]")
     reference, candidate = map(Path.resolve, map(Path, sys.argv[1:3]))
     root = Path(__file__).resolve().parents[1]
     build = root / "build"
@@ -104,7 +104,9 @@ if __name__ == "__main__":
     print(f"Matched {len(invalid) + len(valid)} CLI, {2 * len(worker_cases)} worker, "
           f"{len(modes)} mode and {len(early_returns)} early return cases")
 
-    if len(sys.argv) == 4:
+    if len(sys.argv) >= 4:
+        # Pre-R14 builds used the same raw-angle reference for both tools.
+        hb_reference = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else reference
         dedicated = Path(sys.argv[3]).resolve()
         for arg in ("-h", "--help"):
             result = run(dedicated, [arg], 1)
@@ -135,7 +137,7 @@ if __name__ == "__main__":
         ]
         for selection in selections:
             args = [*base, *selection]
-            expected = run(reference, args, 0)
+            expected = run(hb_reference, args, 0)
             if not expected["files"] or run(dedicated, args, 0) != expected:
                 sys.exit(f"Dedicated hydrogen-bond output differs for {selection}")
         print(f"Verified dedicated help, five rejected cases and {len(selections)} output comparisons")

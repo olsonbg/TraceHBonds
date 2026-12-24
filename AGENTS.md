@@ -54,7 +54,10 @@ untracked user work. Check outstanding approvals before acting.
   with Python 3.10+ and a one-worker reference. Compare bond identities,
   lengths and angles together, preserving duplicates across reordered rows.
   Use a post-R03 reference for lifetimes and verify the D4out-NPT331
-  fixture with `python3 -B tests/check_lifetimes.py CANDIDATE_DIRECTORY`.
+  fixture with `python3 -B tests/check_lifetimes.py --periodic CANDIDATE_DIRECTORY`
+  for TraceHBonds. Omit `--periodic` for TraceHBondsLegacy. Use separate
+  [R14 references](TESTING.md#r14-periodic-hydrogen-bond-angles) for each
+  angle policy. Both readers must forward the flags to HBs workers.
 - For lifetime changes, run the [six-frame test](TESTING.md#r03-lifetime-indexing)
   with one and four workers. It covers frame zero finishing last and an
   empty first frame.

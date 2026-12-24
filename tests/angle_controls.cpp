@@ -1,4 +1,4 @@
-// R07. Exercise the actual HBs cutoff with the original or experimental object.
+// R14. Exercise both angle policies with the same HBs implementation.
 #include "HydrogenBonds.h"
 #include <cmath>
 #include <iostream>
@@ -28,7 +28,7 @@ int main(int argc, char **argv)
         const double expected = periodic ? wrapped : raw;
         for (bool temporary : {false, true}) {
             HBVec found;
-            HBs(&found, cell, &hydrogens, &acceptors, &positions, temporary, 0, 2.5, 90);
+            HBs(&found, cell, &hydrogens, &acceptors, &positions, temporary, 0, 2.5, 90, periodic);
             if (found.size() != (expected ? 1u : 0u) ||
                 (expected && !(std::abs(found.front()->angle - expected) < 1e-10))) {
                 std::cerr << name << " failed, temporary=" << temporary << '\n';

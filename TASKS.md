@@ -327,8 +327,9 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
 ## Reliability investigations after FV16
 
 - [x] R07 — [Investigated periodic donor–hydrogen–acceptor angles](TESTING.md#r07-periodic-angles).
-  The experimental change affected every D4out frame. Production still uses
-  raw coordinates for angles. A correction requires a separate decision.
+  The experimental change affected every D4out frame.
+- [x] R14 — [Corrected periodic hydrogen-bond angles](TESTING.md#r14-periodic-hydrogen-bond-angles)
+  in TraceHBonds for ARC and LAMMPS. Keep TraceHBondsLegacy on raw angles.
 - [ ] R08 — Audit temporary LAMMPS atom ID indexing. Extend the
   [R04 checks](TESTING.md#r04-lammps-frame-snapshots) to temporary mode
   with ordered, shuffled and nonconsecutive IDs. Verify atom-to-coordinate

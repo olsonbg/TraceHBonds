@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [R14](TESTING.md#r14-periodic-hydrogen-bond-angles) corrects the
+  donor–hydrogen–acceptor angle across periodic boundaries in TraceHBonds.
+  This can change bond lists, chains and lifetimes. TraceHBondsLegacy
+  retains the previous angle calculation.
+
 - [R07](TESTING.md#r07-periodic-angles) found that using periodic angles
   increased the D4out bond count by 30.3% and changed all nonzero lifetime
   lags. This experiment leaves executable behavior unchanged.

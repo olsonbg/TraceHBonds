@@ -3292,6 +3292,11 @@ were needed for these documentation changes.
 ## M13 version and release preparation
 
 The tested candidate is `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
+The approved local GPG-signed annotated tag `v3.0.0` has object ID
+`74e9e06966c3b83cca59692685072c24d05dde77`. `git verify-tag v3.0.0`
+returned 0 with a good signature and unknown signer trust.
+`git rev-parse 'refs/tags/v3.0.0^{commit}'` matched the tested commit.
+
 Use the [M11 procedure](#m11-final-regression-and-checkpoint) in a fresh
 Release directory B, then follow [M12](#m12-api-documentation) for the
 manuals. From the repository root, check the expected version explicitly.

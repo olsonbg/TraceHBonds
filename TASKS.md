@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Active milestone** — [M13 Version 3.0.0 and release preparation](#m13-version-300-and-release-preparation).
+**Roadmap complete through [M13](#m13-version-300-and-release-preparation).**
 Local `master` includes M11 at `9de18ff` and M12 at `61e4771`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
@@ -409,7 +409,7 @@ comparison, generated pages, PDF checks and runtime safeguards.
 
 ## M13 Version 3.0.0 and release preparation
 
-- [ ] M13 — Adopt semantic versioning for TraceCore, TraceHBonds,
+- [x] M13 — Adopt semantic versioning for TraceCore, TraceHBonds,
   TraceHBondsLegacy and FreeVolume. Preserve calculation and threading behavior.
   1. Define the shared major, minor and patch version `3.0.0` once in
      `CMakeLists.txt`. Preserve the current CMake minimum and compiler settings.
@@ -431,8 +431,8 @@ comparison, generated pages, PDF checks and runtime safeguards.
      approval, create the local GPG-signed annotated tag `v3.0.0`, run
      `git verify-tag v3.0.0` and confirm the tag resolves to that commit.
 
-[Steps 1–7 passed](TESTING.md#m13-version-and-release-preparation) on
-`74ed28b`. Step 8 awaits approval to tag that exact commit locally.
+[Validation and tag verification](TESTING.md#m13-version-and-release-preparation)
+passed. The local signed tag `v3.0.0` points to tested commit `74ed28b`.
 Retain all checkpoint tags. Publishing a release and pushing any refs
 require separate approval.
 

@@ -1,6 +1,7 @@
 # Executable split roadmap
 
 **Next milestone** — [M11 final regression and checkpoint](#m11-final-regression-and-checkpoint).
+[M12 Doxygen documentation audit and modernization](#m12-doxygen-documentation-audit-and-modernization) follows M11.
 All earlier milestones are complete. R18 merged into local `master` at `7e6cd20`.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -379,6 +380,26 @@ stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
      tag locally. Verify its signature and confirm it points to that commit.
 
 Publication, branch deletion and build cleanup are outside M11.
+
+## M12 Doxygen documentation audit and modernization
+
+- [ ] M12 — After the M11 checkpoint, audit and update the API documentation
+  for TraceCore and all three executables. Preserve runtime behavior.
+  1. Generate a baseline with the existing CMake `docs` target. Record the
+     Doxygen version and warnings. Compare the generated pages with source
+     declarations to find missing or inaccurate documentation.
+  2. Document new and changed functions and data structures, including
+     `RunCommandLine`, `AtomRadii` and `FreeVolumeOptions`. Check parameters,
+     units, defaults, return values and failure behavior against the code.
+  3. Explain periodic hydrogen-bond geometry, Monte Carlo sampling and
+     pocket integration. Document both whole-cell stopping rules and the
+     limits of their precision claims for pocket analysis.
+  4. Document ownership and lifetimes of frame snapshots and borrowed
+     data, reader and worker overlap, completion barriers and the use of
+     chronological frame IDs for lifetime analysis.
+  5. Regenerate HTML and LaTeX. Check the main page, API entries and
+     cross-references. Compare warnings with the baseline. Fix broken links
+     and record validation results and any unresolved warnings in TESTING.md.
 
 ## Decisions and deferred work
 

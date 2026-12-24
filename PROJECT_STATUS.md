@@ -1,17 +1,19 @@
 # TraceHBonds handoff
 
 All milestones through R18 are complete. Local `master` includes R18 at
-`7e6cd20` and the roadmap update at `eee3c04`. Nothing was pushed.
+`7e6cd20` and the M11 plan at `de5915b`. Nothing was pushed.
 [M11 final regression and checkpoint](TASKS.md#m11-final-regression-and-checkpoint)
-is scheduled and has not started.
+comes first, followed by the
+[M12 Doxygen documentation audit and modernization](TASKS.md#m12-doxygen-documentation-audit-and-modernization).
+Neither milestone has started.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — After the M11 plan is merged, record the local `master`
-commit to test and review the unpublished changes. The proposed
+**Next action** — Begin M11 by recording the local `master` commit to
+test and reviewing the unpublished changes. The proposed
 `post-roadmap-baseline` tag requires separate approval after validation.
 
 Preserve legacy behavior and overlap between reading and calculation.

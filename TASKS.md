@@ -212,6 +212,17 @@ each FreeVolume correction separately. Preserve legacy behavior.
   Compare with R09 at one and four workers using the same geometry.
   [R10 validation](TESTING.md#r10-integration-stopping) covers 40,000
   independent simulations, deterministic replays and seeded PIB comparisons.
+- [ ] R11 — Investigate when to stop sampling whole-cell fractional free
+  volume (FFV) in FreeVolume. Compare the current 0.001% relative change
+  test in `freeVolume()` with an uncertainty criterion that accounts for
+  repeated checks. Justify accuracy and confidence targets, including how
+  to handle zero or rare accessible points and [sample caps](TESTING.md#freevolume-sampling-limits).
+  Use independent trials with known FFV to measure error, false convergence,
+  cap rates and draw counts. On seeded PIB frames, measure how sampling
+  affects retained site density, group counts and group sizes. Hold group
+  integration fixed. Recommend whether grouping needs a minimum sampling
+  density even after FFV converges. Record findings before proposing any
+  implementation. Keep production and legacy behavior unchanged.
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
   with boundary-crossing and interior controls. Quantify changes to

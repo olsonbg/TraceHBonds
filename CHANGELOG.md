@@ -11,6 +11,10 @@
   FreeVolume integration, including branches and groups winding around
   the cell. Sampling rules and TraceHBondsLegacy behavior are unchanged.
 
+- Scheduled [R11](TASKS.md#correctness-priorities-after-fv06) after R10
+  and before R07 to investigate whole-cell FFV stopping and its effect
+  on free-volume grouping.
+
 - Added [FreeVolume bound checks](TESTING.md#r06-freevolume-volume-bounds)
   that reproduce a converged estimate above the theoretical maximum
   and isolate a periodic placement error. Calculations are unchanged.

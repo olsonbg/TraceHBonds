@@ -1,7 +1,6 @@
 # TraceHBonds handoff
 
-R10 is complete on `fix/freevolume-integration-stopping` pending local
-merge approval. Local `master` includes the approved R09 at 434f1fd.
+Local `master` includes R10 at ee41dcf and the R11 roadmap from 55b832d.
 Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,14 +8,15 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge R10 locally before starting
-[R07](TASKS.md#correctness-priorities-after-fv06) on periodic hydrogen-bond
-angles. R08 follows.
+**Next action** — Start [R11](TASKS.md#correctness-priorities-after-fv06)
+on whole-cell FFV stopping. R07 and R08 follow in that order.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
+- R11 investigates whole-cell FFV stopping and the sampling density needed
+  for grouping. Keep R10 group integration fixed during the investigation.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.

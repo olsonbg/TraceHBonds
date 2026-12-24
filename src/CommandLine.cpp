@@ -11,6 +11,7 @@
 static constexpr int ProbeRadiusOption = 256;
 static constexpr int MaxSamplesOption = 257;
 static constexpr int AtomRadiiOption = 258;
+static constexpr int PocketsOption = 259;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static void FreeVolumeHelp()
@@ -29,7 +30,8 @@ static void FreeVolumeHelp()
 	             "      --verbose           Show progress\n"
 	             "      --brief             Disable verbose output\n"
 	             "  -h, --help              Show this help\n"
-	             "Writes fv-FreeVolume1.json, fv-FreeVolume2.json, ... in the current directory.\n"
+	             "Reports per-frame FFV. Use --analyze-pockets to group sites, calculate pocket\n"
+	             "volumes and write fv-FreeVolume1.json, fv-FreeVolume2.json, ... in the current directory.\n"
 	             "Example: FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz --atom-radii PIB.radii\n";
 }
 
@@ -39,13 +41,17 @@ static bool FreeVolumeOption(int c, const option *entry)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
 	return c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
+	       c == PocketsOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
 
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
 {
 	if (mode == CommandLineMode::FreeVolume)
+	{
 		options.volume.maxSamples = DefaultMaxSamples;
+		options.volume.analyzePockets = false;
+	}
 	int flag[(unsigned int)Flags::COUNT] = {};
 	struct option long_options[] =
 	{
@@ -82,6 +88,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		 required_argument, nullptr, ProbeRadiusOption},
 		{"max-samples", required_argument, nullptr, MaxSamplesOption},
 		{"atom-radii", required_argument, nullptr, AtomRadiiOption},
+		{"analyze-pockets", no_argument, nullptr, PocketsOption},
 		{0, 0, 0, 0}
 	};
 
@@ -126,6 +133,9 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				std::cout << "Option: " << long_options[option_index].name;
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
+				break;
+			case PocketsOption:
+				options.volume.analyzePockets = true;
 				break;
 			case AtomRadiiOption:
 				if (options.atomRadiiFile || !*optarg)

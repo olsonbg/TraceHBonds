@@ -140,7 +140,7 @@ struct Sampling
 		return converged || capped;
 	}
 
-	void report(std::ostream &out, unsigned int frame, int group = -1) const
+	void warn(unsigned int frame, int group = -1) const
 	{
 		if (!capped)
 			return;
@@ -151,6 +151,13 @@ struct Sampling
 		message << " reached --max-samples " << total << " without convergence ("
 		        << hits << " hits).\n";
 		std::cerr << message.str();
+	}
+
+	void report(std::ostream &out, unsigned int frame, int group = -1) const
+	{
+		if (!capped)
+			return;
+		warn(frame, group);
 		out << "\"sampling\": {\"samples\": " << total << ", \"hits\": " << hits
 		    << ", \"converged\": false},\n";
 	}
@@ -849,10 +856,13 @@ void freeVolume(std::vector<thbAtom *> *atom,
 #ifdef THB_REPLAY_FREEVOLUME
 		replay::check(occupiedSite);
 #endif
-		if ( !occupiedSite )
-			freeVolumeCoord.push_back(rXYZ);
+		if (!occupiedSite)
+		{
+			++sampling.hits;
+			if (options.analyzePockets)
+				freeVolumeCoord.push_back(rXYZ);
+		}
 	}
-	sampling.hits = freeVolumeCoord.size();
 	goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);
 	}
 
@@ -861,14 +871,18 @@ void freeVolume(std::vector<thbAtom *> *atom,
 #endif
 	double fractionalFreeVolume = sampling.fraction();
 
-	std::cout << "Frame " << TrjIdx+1 << ": "
+	std::ostringstream summary;
+	summary << "Frame " << TrjIdx+1 << ": "
 	          << "Free-volume found "
-	          << freeVolumeCoord.size() << " times out of "
+	          << sampling.hits << " times out of "
 	          << sampling.total << " samples -- "
 	          << 100.0*fractionalFreeVolume << "%\n";
-	// T/C = vbox/vfree
-	// vfree/vobx = C/T
-
+	std::cout << summary.str();
+	if (!options.analyzePockets)
+	{
+		sampling.warn(TrjIdx);
+		return;
+	}
 
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto grouping = Clock::now();

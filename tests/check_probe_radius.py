@@ -39,7 +39,7 @@ def frame(index, side):
             "ITEM: ATOMS id mol x y z\n1 1 0 0 0\n")
 
 
-def run(n, name, radius, args, limit=None, blocked=False):
+def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
     directory = work / f"{name}-{n}"
     directory.mkdir()
     # With seed 2, each batch of 10,000 has one point beyond 0.844
@@ -53,6 +53,8 @@ def run(n, name, radius, args, limit=None, blocked=False):
     binary = "TraceHBondsLegacy" if name == "legacy" else "FreeVolume"
     if binary == "FreeVolume":
         args = [*args, "--atom-radii", pib]
+        if pockets:
+            args.append("--analyze-pockets")
     with (directory / "log").open("w") as log:
         subprocess.run([build / "src" / binary, "--verbose", "-i", "../atom.data",
                         "-m", "../mol", "-t", "dump", *args], cwd=directory,
@@ -62,6 +64,17 @@ def run(n, name, radius, args, limit=None, blocked=False):
     assert f"Starting {n} threads." in log
     assert ("outside the suggested range" in log) == (radius < 0.1 or radius > 3)
     assert ("without convergence" in log) == (blocked or limit is not None)
+    if not pockets:
+        assert not list(directory.glob("*.json"))
+        assert "Groups found" not in log and "Volume of all groups" not in log
+        for frame_id in (1, 2):
+            hits = frame_id if limit else 2 * frame_id
+            draws = limit or 20000
+            assert (f"Frame {frame_id}: Free-volume found {hits} times out of "
+                    f"{draws} samples -- {100*(hits/draws):g}%") in log
+            if limit:
+                assert log.count(f"Warning: frame {frame_id} reached --max-samples {limit} ") == 1
+        return
     results = []
     for i, side in enumerate(sides, 1):
         raw = (directory / f"fv-FreeVolume{i}.json").read_bytes()
@@ -112,6 +125,8 @@ def run(n, name, radius, args, limit=None, blocked=False):
 
 
 for workers in (1, 4):
+    run(workers, "cell", 0.75, [], pockets=False)
+    run(workers, "cell-partial", 0.75, [], limit=10001, pockets=False)
     default = run(workers, "default", 0.75, [])
     explicit = run(workers, "explicit", 0.75, ["--probe-radius", "0.75"])
     legacy = run(workers, "legacy", 0.75, ["--freevolume"])

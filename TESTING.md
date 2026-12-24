@@ -100,7 +100,7 @@ and sample limit. Report capped estimates separately from converged ones.
 ```bash
 pib="$DATA/PIB"
 run_trace_case -i "$pib/4000000-final.data" -m "$pib/molecules.txt" \
-  -t "$pib/dump-000000-2timesteps.lammpstrj.gz" --atom-radii "$ROOT/examples/PIB.radii"
+  -t "$pib/dump-000000-2timesteps.lammpstrj.gz" --atom-radii "$ROOT/examples/PIB.radii" --analyze-pockets
 ```
 
 Repeat PIB with FreeVolume and multi-frame ARC with TraceHBonds. Run both
@@ -1091,6 +1091,10 @@ the sampler dividing by zero on the next relative-change check. No
 zero-hit run was attempted. Both limitations remain open.
 
 ## FreeVolume sampling limits
+
+Current FreeVolume requires `--analyze-pockets` for all pocket and JSON
+checks. The probe replay also checks stdout, warnings and absence of JSON
+in the default cell-only mode with one and four workers.
 
 Use the [FV01 replay procedure](#fv01-probe-radius) with a fresh directory.
 Include the [archive and CLI checks](#m10-final-validation), [snapshot check](#r04-lammps-frame-snapshots)

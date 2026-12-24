@@ -25,7 +25,7 @@ if __name__ == "__main__":
                   anglecutoff="a", hydrogen="H", acceptor="A")
     usage = ["Usage: FreeVolume", "--input", "--molecules", "--trajectory",
              "--verbose", "--brief", "--freevolume", "--max-samples", "10000000",
-             "--atom-radii FILE", "--probe-radius", "angstroms", "0.75", "Example:"]
+             "--analyze-pockets", "--atom-radii FILE", "--probe-radius", "angstroms", "0.75", "Example:"]
     for help_arg in ("--help", "-h"):
         output = check(binary, [help_arg], usage)
         if any("--" + name in output for name in [*flags.split(), *values]):
@@ -34,6 +34,7 @@ if __name__ == "__main__":
     for args in ([], inputs[:2], inputs[2:], inputs[:4], inputs[:2] + inputs[4:],
                  [*inputs, "extra"], ["--unknown"], ["--input"]):
         check(binary, args, usage)
+    check(binary, ["--analyze-pockets=yes"], ["--analyze-pockets", "argument"])
     for value in ("", "bad", "1A", "1.2.3", "0", "-0", "-1", "nan", "inf", "-inf",
                   "1e999", "1e-999", "--verbose"):
         check(binary, ["--verbose", *inputs, "--probe-radius", value], ["--probe-radius", "positive"])
@@ -46,7 +47,7 @@ if __name__ == "__main__":
         check(binary, ["--verbose", *inputs, *args], ["--atom-radii"])
     for name in ("TraceHBonds", "TraceHBondsLegacy"):
         other = binary.with_name(name)
-        for option in ("--probe-radius", "--max-samples", "--atom-radii"):
+        for option in ("--probe-radius", "--max-samples", "--atom-radii", "--analyze-pockets"):
             check(other, ["--verbose", option, "1"], [option])
             if option in check(other, ["--help"], []):
                 sys.exit(f"{name} advertises {option}")

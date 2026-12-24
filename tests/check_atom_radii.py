@@ -52,7 +52,7 @@ def run(name, mapping, workers=1, error=None):
     directory.mkdir()
     (directory / "map").write_text(mapping)
     result = subprocess.run(
-        [binary, "--verbose", "--atom-radii=map", "--max-samples", "64",
+        [binary, "--verbose", "--analyze-pockets", "--atom-radii=map", "--max-samples", "64",
          "-i", "../atoms", "-m", "../mol", "-t", "../dump"],
         cwd=directory, capture_output=True, text=True, timeout=10,
         env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)))

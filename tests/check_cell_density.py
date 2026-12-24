@@ -70,7 +70,7 @@ for seed, workers in [(2, 1), (2, 4), (11, 1), (29, 1)]:
     run = work / f"{seed}-{workers}"
     run.mkdir()
     with (run / "log").open("w") as output:
-        subprocess.run([exe, "--verbose", "--max-samples", "10000000",
+        subprocess.run([exe, "--verbose", "--analyze-pockets", "--max-samples", "10000000",
                         "--atom-radii", root / "examples/PIB.radii",
                         "-i", pib / "4000000-final.data", "-m", pib / "molecules.txt",
                         "-t", pib / "dump-000000-2timesteps.lammpstrj.gz"],

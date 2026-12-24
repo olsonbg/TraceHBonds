@@ -29,6 +29,10 @@ def run(label, build, workers, trial):
     args = [build / "src/FreeVolume", "--verbose", "--max-samples", str(limit),
             "--atom-radii", root / "examples/PIB.radii", "-i", pib / "4000000-final.data",
             "-m", pib / "molecules.txt", "-t", pib / "dump-000000-2timesteps.lammpstrj.gz"]
+    # Allow comparisons against binaries predating opt-in analysis.
+    help_text = subprocess.run([args[0], "--help"], capture_output=True).stdout
+    if b"--analyze-pockets" in help_text:
+        args.append("--analyze-pockets")
     env = dict(os.environ, SLURM_CPUS_PER_TASK=str(workers))
     env.pop("LD_PRELOAD", None)
     with (directory / "stdout").open("w") as out, (directory / "stderr").open("w") as err:

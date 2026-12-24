@@ -89,7 +89,8 @@ batch size must update the checkpoint number and the tests together.
   doArcFile prepares squared cutoffs in topology order. Use maxCutoff for
   future grid sizing. It excludes unused types and includes the probe.
   Only TraceHBondsLegacy supplies built-in PIB radii for types 1 through 5.
-  Check stderr and both frame and group JSON for capped estimates.
+  FreeVolume reports FFV on stdout. Only `--analyze-pockets` writes JSON.
+  Check stderr for caps and inspect both JSON levels when available.
   [Sampling checks](TESTING.md#freevolume-sampling-limits) cover zero hits.
   The output prefix is fixed. Start each run in a fresh directory.
 

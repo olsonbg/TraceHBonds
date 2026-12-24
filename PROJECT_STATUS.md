@@ -43,6 +43,8 @@ checks and the R13 matrix. All invalid FreeVolume runs failed as intended.
 Both hydrogen-bond CLIs still exit zero on reader errors. D4out, BigTest
 and seeded PIB matched references. See build/r17-work for evidence,
 including two early XZ crashes fixed before final validation.
+The diagnostics follow-up passed all 18 file and line checks. See
+build/r17-lines/final for the Release runs. No CLI exit policy change.
 
 **R16** — [CAR/ARC validation](TESTING.md#r16-cararc-frame-validation)
 passed 160 malformed cases and both snapshot checks. All 86 reader cases

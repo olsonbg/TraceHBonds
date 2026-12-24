@@ -67,7 +67,7 @@ bool AtomRadii::load(const char *path)
 	}
 	if (file.bad() || byType.empty())
 	{
-		std::cerr << "Unreadable or empty --atom-radii file " << path << "\n";
+		std::cerr << path << ":" << number + 1 << ": Unreadable or empty --atom-radii file\n";
 		return false;
 	}
 	return true;

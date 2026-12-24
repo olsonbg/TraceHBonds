@@ -102,6 +102,17 @@ tables on trajectory reader failure, but can still exit zero. Check stdout
 and stderr and verify the expected frame count. A bond list can omit frames
 with no bonds, so its last row alone cannot establish completeness.
 
+Trajectory errors retain the frame number and line within that frame.
+Use the final file line to locate the problem in the decompressed text.
+For example, a malformed second frame might produce this message.
+
+```text
+Error reading run.dump, frame 2, frame line 2: expected ITEM: TIMESTEP and an integer (file line 14)
+```
+
+Lines start at 1. Premature EOF points to the first missing line. An
+open failure names the file without assigning a line.
+
 The [trajectory readers](TESTING.md#r17-reader-errors) require at least
 one complete frame. For LAMMPS, supply TIMESTEP, NUMBER OF ATOMS, BOX
 BOUNDS and ATOMS in order for every frame. Each topology ID must appear

@@ -14,8 +14,8 @@
 #include "lzma.h"
 #endif
 
-// Check decoder completion after a trajectory reader reaches apparent EOF.
-bool completeTrajectoryStream(boost::iostreams::filtering_istream &in);
+// Check decoder completion after a reader reaches apparent EOF.
+bool completeInputStream(boost::iostreams::filtering_istream &in);
 
 /**
  * Opens a file for reading

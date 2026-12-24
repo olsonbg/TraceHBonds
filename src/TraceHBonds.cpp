@@ -349,8 +349,12 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto setup = fvprofile::Clock::now();
 #endif
-	if ( !prepareTopology(topology, ifilename, fileTrj, fileMols, match, flags) )
+	if ( !prepareTopology(topology, ifilename, fileTrj, fileMols, match, flags) ) {
+		DeleteVectorPointers(topology.bonds);
+		DeleteVectorPointers(topology.molecules);
+		DeleteVectorPointers(topology.atom);
 		return 1;
+	}
 
 	if ( (flags & (Flags::LIFETIME|Flags::SIZE_HIST|Flags::NEIGHBOR_HIST|Flags::LENGTHS|Flags::ANGLES|Flags::LIST|Flags::FREEVOLUME)) == 0 )
 	{

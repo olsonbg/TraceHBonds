@@ -3014,12 +3014,20 @@ after the supported coordinate fields. The supported dump format requires
 the four headers in order. Arbitrary extra header sections are not parsed.
 
 Both readers reject empty trajectories. ReadCar also checks for an
-unfinished frame header at EOF. completeTrajectoryStream checks stream
+unfinished frame header at EOF. completeInputStream checks stream
 state and requires the XZ filter to reach LZMA_STREAM_END. An incomplete
 compressed trailer can be detected after complete frames have run.
 doArcFile warns about partial free-volume results after the queue drains.
-This change does not validate topology file contents or change the CLI
-dispatch policy. In particular the no-bonds message can still be misleading.
+The CLI dispatch policy is unchanged. The no-bonds message can still
+be misleading.
+
+The diagnostics follow-up counts one-based lines in decompressed input,
+including comments and blank lines. Trajectory messages append the file
+line after the original reason. EOF and decoder failures identify the next
+line the reader tried to read. Open failures have no line. The LAMMPS
+reader retains source rows during setup for deferred atom, mass and bond
+reference errors. Invalid MDF rows now stop setup. These checks do not
+validate every topology field or check every declared count.
 
 Use a fresh Linux Release build in B, a new output directory R and the
 [R15 procedure](#r15-lammps-snapshot-indexing) to build lammps_snapshot
@@ -3028,11 +3036,16 @@ and generate the ids fixture. Disable core dumps for malformed inputs.
 ```bash
 ulimit -c 0
 python3 -B tests/check_reader_errors.py "$B" "$R/ids" "$R/errors-all"
+python3 -B tests/check_reader_locations.py "$B" "$R/ids" "$R/locations"
 python3 -B tests/audit_reader_status.py "$B" "$R/ids" "$R/audit"
 python3 -B tests/audit_lammps_indexing.py "$B" "$R/lammps_snapshot" "$R/index"
 ```
 
-The 160 new checks passed at one and four workers. They cover empty
+All 18 location checks passed on Release, including later frames, missing
+rows, CRLF, a missing file, truncated XZ topology inputs, references checked
+after parsing and a malformed radius mapping.
+
+The 160 trajectory checks passed at one and four workers. They cover empty
 inputs, malformed first and later headers, final rows without a newline,
 valid and truncated gzip, bzip2 and XZ dumps, and an incomplete XZ ARC.
 The indexing audit passed 36 valid comparisons, 16 queue probes and 64

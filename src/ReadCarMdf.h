@@ -28,7 +28,7 @@
  */
 bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
              std::vector<struct thbAtom *> *atom,
-             std::vector<struct thbMolecule *> *molecule);
+             std::vector<struct thbMolecule *> *molecule, const char *filename);
 
 /**
  * Read connections from MDF file

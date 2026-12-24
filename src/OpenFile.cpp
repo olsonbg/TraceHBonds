@@ -44,7 +44,7 @@ bool openfile( const char *filename,
 
 	if ( !ifp->is_open() )
 	{
-		std::cerr << "Error: can not open this type of file." << "\n";
+		std::cerr << "Error: can not open this type of file. " << filename << "\n";
 		return(false);
 	}
 
@@ -52,7 +52,7 @@ bool openfile( const char *filename,
 	return(true);
 }
 
-bool completeTrajectoryStream(boost::iostreams::filtering_istream &in)
+bool completeInputStream(boost::iostreams::filtering_istream &in)
 {
 	if (in.bad() || !in.eof())
 		return false;

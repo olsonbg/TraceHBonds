@@ -6,7 +6,9 @@
   malformed LAMMPS frames and incomplete compressed streams. Retained
   LAMMPS jobs now validate each atom ID before updating history.
   FreeVolume reports failure and warns about partial results when prior
-  frames completed. The hydrogen-bond CLI exit policy remains unchanged.
+  frames completed. Reader diagnostics now identify the input file and
+  line, retaining frame details for trajectories. Malformed MDF rows now
+  stop topology setup. The hydrogen-bond CLI exit policy remains unchanged.
 
 - [R16](TESTING.md#r16-cararc-frame-validation) fixes hangs and aborts
   caused by incomplete CAR/ARC frames in both hydrogen-bond tools.

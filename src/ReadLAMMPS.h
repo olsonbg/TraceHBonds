@@ -86,6 +86,7 @@ struct MoleculeDefs
 	 * \brief Last atom that belongs to this molecule
 	 */
 	unsigned int atomLast;
+	int line; /**< Source row for atom range diagnostics. */
 };
 
 /**
@@ -99,7 +100,7 @@ struct MoleculeDefs
  * \return \c TRUE on success, \c FALSE otherwise
  */
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                       std::vector<struct MoleculeDefs *> *moldefs);
+                       std::vector<struct MoleculeDefs *> *moldefs, const char *filename);
 
 /**
  * \brief Read all coordinates and Cell sizes from the LAMMPS trajectory file.
@@ -113,6 +114,12 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          double rCutoff, double angleCutoff, bool SaveMemory,
                          unsigned int flags, FreeVolumeOptions volume);
 
+// Keep source rows local to topology setup for references checked after parsing.
+struct DataLines {
+	const char *filename;
+	std::vector<int> atoms, bonds;
+};
+
 /**
  * \brief Read LAMMPS data file.
  *
@@ -122,7 +129,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                     std::vector<struct thbAtom     *> *atom,
                     std::vector<struct thbBond     *> *bonds,
-                    LammpsAtomIndex &index);
+                    LammpsAtomIndex &index, DataLines &source);
 
 /**
  * \brief Read LAMMPS data file and molecule definitions file.

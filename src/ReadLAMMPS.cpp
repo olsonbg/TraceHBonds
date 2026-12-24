@@ -1,6 +1,7 @@
 #include "FreeVolumeProfile.h"
 #include <vector>
 #include <cmath>
+#include <cstring>
 #include <sstream>
 #include <limits>
 #include <time.h>
@@ -12,150 +13,24 @@
 #include "cpu.h"
 #include "flags.h"
 
-#define GETLINE_BUF    1023
-
-bool ReadLAMMPSBonds(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                     std::vector<struct thbBond *> *bonds,
-                     int *lineno) {
-
-	char line[GETLINE_BUF+1];
-	int n; // To check number of assigned values in sscanf
-	struct thbBond *NewBond;
-	unsigned int A_id; // Atom ID number
-	unsigned int B_id; // Atom ID number
-
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); (*lineno)++;
-	// Skip mandatory blank line after the 'Bonds' keyword
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); (*lineno)++;
-	// Make sure line is null terminated.
-	line[GETLINE_BUF]='\0';
-
-	while ( ! in->eof() )
-	{
-		n = sscanf( line, "%*u %*u %u %u", &A_id, &B_id);
-
-		if (n <= 0)
-			return(true); // End of Bonds section.
-
-		if (n != 2)
-			return(false); // Wrong number of arguments.
-
-		NewBond = new struct thbBond;
-		NewBond->A_ID = A_id;
-		NewBond->B_ID = B_id;
-		// LAMMPS does not store bond order, so set to 1 for now.
-		NewBond->Order = 1;
-
-		bonds->push_back(NewBond);
-
-		in->getline(line,GETLINE_BUF); (*lineno)++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
+// Count the separator, comments and blank lines as well as the parsed rows.
+template<class Parse>
+static bool readSection(std::istream &in, int &line, Parse parse)
+{
+	std::string row;
+	++line;
+	if (!std::getline(in, row))
+		return false;
+	while (std::getline(in, row)) {
+		++line;
+		const auto first = row.find_first_not_of(" \t\r");
+		if (first == std::string::npos)
+			break;
+		if (row[first] != '#' && !parse(row.c_str()))
+			return false;
 	}
-	(*lineno)--;
-
-	return(true);
-}
-bool ReadLAMMPSAtoms(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                     std::vector<struct thbAtom   *> *atom,
-                     int *lineno) {
-
-	char line[GETLINE_BUF+1];
-	int n; // To check number of assigned values in sscanf
-	struct thbAtom *NewAtom;
-	unsigned int id; // Atom ID number
-	unsigned int resnum; // Residue number (molecule-ID in LAMMPS).
-	unsigned int atomtypeid; // Atom Type ID
-
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); (*lineno)++;
-	// Skip mandatory blank line after the 'Atoms' keyword
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); (*lineno)++;
-	// Make sure line is null terminated.
-	line[GETLINE_BUF]='\0';
-
-	while ( ! in->eof() )
-	{
-		n = sscanf( line, "%u %u %u", &id, &resnum, &atomtypeid );
-
-		if (n <= 0)
-			return(true); // End of Atoms section.
-
-		if (n != 3)
-			return(false); // Wrong number of values.
-
-		NewAtom = new struct thbAtom;
-		NewAtom->ID = id;
-		NewAtom->ResidueNum = resnum;
-		NewAtom->AtomTypeID = atomtypeid;
-
-		atom->push_back(NewAtom);
-
-		in->getline(line,GETLINE_BUF); (*lineno)++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
-	}
-	(*lineno)--;
-
-	return(true);
-}
-
-bool ReadLAMMPSMasses(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                      std::vector<struct AtomTypes *> *atomtype,
-                      int *lineno) {
-
-	char line[GETLINE_BUF+1];
-	int n; // To check number of assigned values in sscanf
-	struct AtomTypes *NewMass;
-	int id; // Masses ID number
-	double mass; // Mass
-	char *comment;
-
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); (*lineno)++;
-	// Skip mandatory blank line after the 'Masses' keyword
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); (*lineno)++;
-	// Make sure line is null terminated.
-	line[GETLINE_BUF]='\0';
-
-	while ( ! in->eof() )
-	{
-		n = sscanf( line, "%u %lf", &id, &mass );
-		if (n <= 0)
-			return(true); // End of Masses section.
-
-		if (n != 2)
-			return(false); // Wrong number of values.
-
-		NewMass = new struct AtomTypes;
-		NewMass->id = id;
-		NewMass->mass = mass;
-
-		// Check for a comment.
-		if ( (comment = strstr(line,"#")) != NULL ){
-			comment++; // Skip the '#' character
-
-			// Skip leading whitespace
-			for(; isspace(*comment) && *comment != '\0'; comment++ );
-
-			strncpy(NewMass->comment, comment, 1023);
-		} else {
-			NewMass->comment[0] = '\0';
-		}
-		atomtype->push_back(NewMass);
-
-		in->getline(line,GETLINE_BUF); (*lineno)++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
-	}
-
-	(*lineno)--;
-
-	return(true);
+	// The caller checks for decoder or stream failures at EOF.
+	return true;
 }
 
 struct AtomTypes *ReadLAMMPSAtomTypeWithID(std::vector<struct AtomTypes *> *atomtype,
@@ -180,13 +55,14 @@ thbAtom *LammpsAtomIndex::find(unsigned int id) const
 	return it == byID.end() ? nullptr : it->second;
 }
 
-bool ReadLAMMPSBondsToMolecule(std::vector<struct thbBond      *> *bonds) {
+bool ReadLAMMPSBondsToMolecule(std::vector<thbBond *> *bonds, const DataLines &source) {
 
 	DEBUG_MSG("Starting ReadLAMMPSBondsToMolecule()");
 	for(auto it = std::begin(*bonds) ; it < std::end(*bonds); ++it) {
 		if ( (*it)->A->Molecule == NULL )
 		{
-			std::cout << "Error: No molecule defined for atom "
+			std::cerr << source.filename << ":" << source.bonds[it - bonds->begin()]
+			          << ": Error: No molecule defined for atom "
 				      << (*it)->A->ID
 				      << "!\n";
 			return(false);
@@ -201,7 +77,7 @@ bool ReadLAMMPSBondsToMolecule(std::vector<struct thbBond      *> *bonds) {
 
 bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
                      std::vector<struct thbMolecule  *> *molecules,
-                     std::vector<struct MoleculeDefs *> *moldefs ) {
+                     std::vector<struct MoleculeDefs *> *moldefs, const char *filename) {
 
 	struct thbMolecule *NewMolecule;
 	struct thbAtom *A;
@@ -217,7 +93,8 @@ bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
 		{
 			A = index.find(i);
 			if ( A == NULL ) {
-				std::cerr << "Error, could not find atom with ID = " << i << " when assigning molecules!\n";
+				std::cerr << filename << ":" << (*it)->line << ": Error, could not find atom with ID = " << i << " when assigning molecules!\n";
+				delete NewMolecule;
 				return(false);
 			}
 			NewMolecule->atoms.push_back(A);
@@ -234,13 +111,19 @@ bool ReadLAMMPSAssignMolecules(const LammpsAtomIndex &index,
 bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
                        const LammpsAtomIndex &index,
                        std::vector<struct thbBond      *> *bonds,
-                       std::vector<struct AtomTypes    *> *atomtype) {
+                       std::vector<struct AtomTypes    *> *atomtype, const DataLines &source) {
 
 	for(auto it = std::begin(*atom) ; it < std::end(*atom); ++it)
 	{
 		(*it)->Name = "Atom" + std::to_string((*it)->ID);
 		(*it)->Residue = std::string("Residue");
-		(*it)->ForceField = ReadLAMMPSAtomTypeWithID(atomtype, (*it)->AtomTypeID)->comment;
+		auto *type = ReadLAMMPSAtomTypeWithID(atomtype, (*it)->AtomTypeID);
+		if (!type) {
+			std::cerr << source.filename << ":" << source.atoms[it - atom->begin()]
+			          << ": No Masses entry for atom type " << (*it)->AtomTypeID << "\n";
+			return false;
+		}
+		(*it)->ForceField = type->comment;
 
 	}
 
@@ -251,13 +134,11 @@ bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
 		(*it)->A = A;
 		(*it)->B = B;
 
-		if ( A == NULL ) {
-			std::cerr << "Error, could not find atom with ID = " << (*it)->A_ID << "\n";
-			return(false);
-		}
-		if ( B == NULL ) {
-			std::cerr << "Error, could not find atom with ID = " << (*it)->B_ID << "\n";
-			return(false);
+		if (!A || !B) {
+			std::cerr << source.filename << ":" << source.bonds[it - bonds->begin()]
+			          << ": Error, could not find atom with ID = "
+			          << (!A ? (*it)->A_ID : (*it)->B_ID) << "\n";
+			return false;
 		}
 
 		// If ForceField of either atom of this bond contains a '=', then
@@ -306,25 +187,23 @@ bool ReadLAMMPSProcessData(std::vector<struct thbAtom      *> *atom,
 bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
                     std::vector<struct thbAtom      *> *atom,
                     std::vector<struct thbBond      *> *bonds,
-                    LammpsAtomIndex &index) {
+                    LammpsAtomIndex &index, DataLines &source) {
 
-	char line[GETLINE_BUF+1];
+	std::string header;
 	int n; // To check number of assigned values in sscanf
 	int lineno=0; // Line number of datafile, used for error messages.
 	unsigned int val; // temporary value to be stored later.
 	std::vector<struct AtomTypes *> atomtype;
 
-	if ( in->eof() ) { return(false);}
-	in->getline(line,GETLINE_BUF); lineno++;
-	// Make sure line is null terminated.
-	line[GETLINE_BUF]='\0';
-
-	while ( ! in->eof() )
+	while (std::getline(*in, header))
 	{
+		++lineno;
+		const char *line = header.c_str();
 		if ( strstr(line, "atoms") != NULL ) {
 			n = sscanf( line, "%u", &val );
 			if (n != 1) {
-				std::cerr << "Error on line " << lineno << ". Expected integer for # of atoms.\n";
+				std::cerr << source.filename << ": Error on line " << lineno << ". Expected integer for # of atoms.\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
 			std::cout << "Atoms: " << line << "\n";
@@ -332,7 +211,8 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 		} else if ( strstr(line, "bonds") != NULL ) {
 			n = sscanf( line, "%u", &val );
 			if (n != 1) {
-				std::cerr << "Error on line " << lineno << ". Expected integer for # of bonds\n";
+				std::cerr << source.filename << ": Error on line " << lineno << ". Expected integer for # of bonds\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
 			std::cout << "Bonds: " << line << "\n";
@@ -341,7 +221,8 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 		} else if ( strstr(line, "atom types") != NULL ) {
 			n = sscanf( line, "%u", &val );
 			if (n != 1) {
-				std::cerr << "Error on line " << lineno << ". Expected integer for # of bond types\n";
+				std::cerr << source.filename << ": Error on line " << lineno << ". Expected integer for # of atom types\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
 			std::cout << "Atom types: " << line << "\n";
@@ -349,93 +230,130 @@ bool ReadLAMMPSData(boost::iostreams::filtering_stream<boost::iostreams::input> 
 			DEBUG_MSG("Capacity/size of atomtypes: " << atomtype.capacity() << "/" << atomtype.size());
 		} else if ( strstr(line, "Masses") != NULL ) {
 			DEBUG_MSG("Masses section.");
-			if (!ReadLAMMPSMasses( in, &atomtype, &lineno )) {
-				std::cerr << "Error on line " << lineno << ". Expected 2 values\n";
-				DeleteVectorPointers( atomtype ); atomtype.clear();
+			if (!readSection(*in, lineno, [&](const char *row) {
+				unsigned int id;
+				double mass;
+				if (sscanf(row, "%u %lf", &id, &mass) != 2)
+					return false;
+				auto *type = new AtomTypes{id, mass, {}};
+				if (const char *comment = strchr(row, '#')) {
+					++comment;
+					comment += strspn(comment, " \t");
+					strncpy(type->comment, comment, sizeof(type->comment) - 1);
+				}
+				atomtype.push_back(type);
+				return true;
+			})) {
+				std::cerr << source.filename << ": Error on line " << lineno << ". Expected 2 values in Masses\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
 			DEBUG_MSG("Capacity/size of atomtypes: " << atomtype.capacity() << "/" << atomtype.size());
 		} else if ( strstr(line, "Atoms") != NULL ) {
 			DEBUG_MSG("Atoms section.");
 			if ( strstr(line,"# full") == NULL ) {
-				std::cerr << "Error: Data file needs to be in full atom style.\n";
-				DeleteVectorPointers( atomtype ); atomtype.clear();
+				std::cerr << source.filename << ":" << lineno << ": Error: Data file needs to be in full atom style.\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
-			if (!ReadLAMMPSAtoms(in, atom, &lineno)) {
-				std::cerr << "Error on line " << lineno << ". Expected 3 values\n";
+			if (!readSection(*in, lineno, [&](const char *row) {
+				unsigned int id, residue, type;
+				if (sscanf(row, "%u %u %u", &id, &residue, &type) != 3)
+					return false;
+				auto *entry = new thbAtom;
+				entry->ID = id;
+				entry->Molecule = nullptr;
+				entry->ResidueNum = residue;
+				entry->AtomTypeID = type;
+				atom->push_back(entry);
+				source.atoms.push_back(lineno);
+				return true;
+			})) {
+				std::cerr << source.filename << ": Error on line " << lineno << ". Expected 3 values in Atoms\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
 		} else if ( strstr(line, "Bonds") != NULL ) {
 			DEBUG_MSG("Bonds section.");
-			if (!ReadLAMMPSBonds( in, bonds, &lineno)) {
-				std::cerr << "Error on line " << lineno << ". Expected 2 values\n";
-				DeleteVectorPointers( atomtype ); atomtype.clear();
+			if (!readSection(*in, lineno, [&](const char *row) {
+				unsigned int a, b;
+				if (sscanf(row, "%*u %*u %u %u", &a, &b) != 2)
+					return false;
+				auto *bond = new thbBond;
+				bond->A_ID = a;
+				bond->B_ID = b;
+				bond->Order = 1; // LAMMPS does not store bond order.
+				bonds->push_back(bond);
+				source.bonds.push_back(lineno);
+				return true;
+			})) {
+				std::cerr << source.filename << ": Error on line " << lineno << ". Expected 2 atom IDs in Bonds\n";
+				DeleteVectorPointers(atomtype);
 				return(false);
 			}
 		}
 
-		in->getline(line,GETLINE_BUF); lineno++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
 	}
 
-	DEBUG_MSG("Read " << lineno-1 << " lines.");
+	const bool complete = completeInputStream(*in);
+	if (!complete || atom->empty()) {
+		std::cerr << source.filename << ":" << lineno + 1 << ": "
+		          << (!complete ? "LAMMPS data stream failure" : "No LAMMPS atoms found") << "\n";
+		DeleteVectorPointers(atomtype);
+		return false;
+	}
 
 	index = LammpsAtomIndex(*atom);
-	if ( !ReadLAMMPSProcessData( atom, index, bonds, &atomtype)) {
-		std::cerr << "Error: Can not process LAMMPS data.\n";
-		DeleteVectorPointers( atomtype ); atomtype.clear();
+	if ( !ReadLAMMPSProcessData( atom, index, bonds, &atomtype, source)) {
+		DeleteVectorPointers(atomtype);
 		return(false);
 	}
 
-	DeleteVectorPointers( atomtype ); atomtype.clear();
+	DeleteVectorPointers(atomtype);
 
     return(true);
 }
 
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                 std::vector<struct MoleculeDefs *> *moldefs) {
+                 std::vector<struct MoleculeDefs *> *moldefs, const char *filename) {
 
-	char line[GETLINE_BUF+1];
+	std::string row;
 	int n; // To check number of assigned values in sscanf
 	int lineno=0; // Line number of datafile, used for error messages.
 	unsigned int molID, atomA, atomB;
 	struct MoleculeDefs *NewMolDef;
 
-	if ( in->eof() ) { return(false);}
-	in->getline(line,82); lineno++;
-	// Make sure line is null terminated.
-	line[GETLINE_BUF]='\0';
-
-	while ( ! in->eof() )
+	while (std::getline(*in, row))
 	{
-		if ( line[0] == '#' )
-		{}//	std::cout << "# Found a comment." << "\n";
-		else {
+		++lineno;
+		const char *line = row.c_str();
+		if (line[0] != '#') {
 			n = sscanf( line, "%u %u %u", &molID, &atomA, &atomB );
 
 			if ( n != 3 )
 			{
-				std::cerr << "Error on line " << lineno << ". Expected 3 arguments, read "
+				std::cerr << filename << ": Error on line " << lineno << ". Expected 3 arguments, read "
 				          << n << ".\n";
 				return(false);
 			}
 			NewMolDef = new struct MoleculeDefs;
+			NewMolDef->line = lineno;
 			NewMolDef->id = molID;
 			NewMolDef->atomFirst = atomA;
 			NewMolDef->atomLast = atomB;
 
 			moldefs->push_back(NewMolDef);
 
-			// std::cout << "L: " << NewMolDef->id << " / " << atomA << " / " << atomB << "\n";
 		}
-		in->getline(line,82); lineno++;
-		// Make sure line is null terminated.
-		line[GETLINE_BUF]='\0';
 	}
 
-    return(true);
+	const bool complete = completeInputStream(*in);
+	if (!complete || moldefs->empty()) {
+		std::cerr << filename << ":" << lineno + 1 << ": "
+		          << (!complete ? "Molecule input stream failure" : "No molecule definitions found") << "\n";
+		return false;
+	}
+	return true;
 }
 
 #ifdef THB_PROFILE_FREEVOLUME
@@ -449,17 +367,19 @@ enum class FrameResult { Frame, End, Error };
 // The frame stays private until all topology slots have been filled once.
 FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const LammpsAtomIndex &index,
                             std::vector<Point> &coordinates, Point &box,
-                            const char *path, unsigned int frame)
+                            const char *path, unsigned int frame, size_t &fileLine)
 {
 	std::string line;
 	unsigned int lineno = 0;
 	auto error = [&](const std::string &reason) {
 		std::cerr << "Error reading " << path << ", frame " << frame
-		          << ", frame line " << lineno << ": " << reason << "\n";
+		          << ", frame line " << lineno << ": " << reason
+		          << " (file line " << fileLine << ")\n";
 		return FrameResult::Error;
 	};
 	auto next = [&]() {
 		++lineno;
+		++fileLine;
 		if (!std::getline(in, line))
 			return false;
 		line.erase(line.find_last_not_of(" \t\r") + 1);
@@ -467,7 +387,7 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 	};
 	do {
 		if (!next()) {
-			if (!completeTrajectoryStream(in))
+			if (!completeInputStream(in))
 				return error("input stream failure or incomplete compressed data");
 			if (frame == 1)
 				return error("empty LAMMPS trajectory");
@@ -556,7 +476,7 @@ bool ReadLAMMPSConnections( char *fileData,
 
 
 	std::vector<struct MoleculeDefs *> moldefs;
-	struct PBC Cell;
+	DataLines source{fileData, {}, {}};
 
 	// Open LAMMPS molecular definitions file.
 	std::ifstream ifpMols;
@@ -567,7 +487,8 @@ bool ReadLAMMPSConnections( char *fileData,
 	} else {
 		VERBOSE_MSG("Reading molecule configuration from " << fileMols);
 		// ReadMdf( &MDFin, atom, molecules );
-		if ( !ReadLAMMPSMolDefs(&inMols, &moldefs) ) {
+		if ( !ReadLAMMPSMolDefs(&inMols, &moldefs, fileMols) ) {
+			DeleteVectorPointers(moldefs);
 			ifpMols.close();
 			return(false);
 		}
@@ -587,7 +508,7 @@ bool ReadLAMMPSConnections( char *fileData,
 	} else {
 		VERBOSE_MSG("Reading LAMMPS data file from " << fileData);
 
-		if ( !ReadLAMMPSData(&inData, atom, bonds, index) ) {
+		if ( !ReadLAMMPSData(&inData, atom, bonds, index, source) ) {
 			ifpData.close();
 			// Do not need moldefs anymore.
 			DeleteVectorPointers( moldefs ); moldefs.clear();
@@ -596,11 +517,11 @@ bool ReadLAMMPSConnections( char *fileData,
 
 		ifpData.close();
 
-		if ( !ReadLAMMPSAssignMolecules(index, molecules, &moldefs ) ) {
+		if ( !ReadLAMMPSAssignMolecules(index, molecules, &moldefs, fileMols) ) {
 			DeleteVectorPointers( moldefs ); moldefs.clear();
 			return(false);
 		}
-		if ( !ReadLAMMPSBondsToMolecule(bonds) ) {
+		if ( !ReadLAMMPSBondsToMolecule(bonds, source) ) {
 			DeleteVectorPointers( moldefs ); moldefs.clear();
 			return(false);
 		}
@@ -642,6 +563,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 	for (unsigned int i = 0; i < atom->size(); ++i)
 		atom->at(i)->snapshotIndex = i;
 
+	size_t fileLine = 0;
 	time_t timer = time(NULL);
 
 	while ( 1 ) {
@@ -662,7 +584,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 #endif
 		Point box;
 		const auto result = ReadLAMMPSFrame(inTrj, index, *wd.coordinates, box,
-		                                    fileTrj, Cell->frames + 1);
+		                                    fileTrj, Cell->frames + 1, fileLine);
 		if (result != FrameResult::Frame) {
 			delete wd.coordinates;
 			if (result == FrameResult::Error)

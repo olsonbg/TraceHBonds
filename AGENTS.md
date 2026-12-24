@@ -68,6 +68,9 @@ untracked user work. Check outstanding approvals before acting.
   for TraceHBonds. Omit `--periodic` for TraceHBondsLegacy. Use separate
   [R14 references](TESTING.md#r14-periodic-hydrogen-bond-angles) for each
   angle policy. Both readers must forward the flags to HBs workers.
+- Preserve the filename and one-based file line in reader diagnostics.
+  Also retain frame and frame line for trajectories. Run the
+  [reader location checks](TESTING.md#r17-reader-errors) for reader changes.
 - For lifetime changes, run the [six-frame test](TESTING.md#r03-lifetime-indexing)
   with one and four workers. It covers frame zero finishing last and an
   empty first frame.

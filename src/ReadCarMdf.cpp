@@ -105,13 +105,13 @@ std::vector< std::string >connectedAtoms( const char *connected)
 
 bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
              std::vector<struct thbAtom     *> *atom,
-             std::vector<struct thbMolecule *> *mol)
+             std::vector<struct thbMolecule *> *mol, const char *filename)
 {
 	struct thbAtom *NewAtom;
 	struct thbMolecule *NewMolecule;
 	int lineno=0; // Line number of datafile, used for error messages.
 
-	char line[256];
+	std::string row;
 	char molecule[80];
 	char residue[5];
 	unsigned int residueNum;
@@ -121,18 +121,13 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 	char forcefield[4];
 	char connected[256];
 
-
-	in->getline(line,255); lineno++;
-	DEBUG_MSG("line[0]: " << line);
 	bool ReadingMolecule = false;
-	while ( !in->eof() )
+	while (std::getline(*in, row))
 	{
-		if( (line[0] == '!') ||
-		    (line[0] == ' ') )
-		{
-			in->getline(line,255); lineno++;
+		++lineno;
+		const char *line = row.c_str();
+		if (line[0] == '!' || line[0] == ' ')
 			continue;
-		}
 
 		if( line[0] == '@' ) //A Parameter line.
 		{
@@ -148,9 +143,9 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 
 				/* Make sure ReadingMolecule is true */
 				ReadingMolecule = true;
-				if( sscanf(line, "%*s %s", molecule) != 1 )
+				if( sscanf(line, "%*s %79s", molecule) != 1 )
 				{
-					std::cerr << "Error datermining molecule name!" << "\n";
+					std::cerr << filename << ":" << lineno << ": Error determining molecule name!\n";
 					return(false);
 				}
 				NewMolecule = new struct thbMolecule;
@@ -171,18 +166,18 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 		else if( (line[0] != '#') && ReadingMolecule ) //Must be an atom line.
 		{
 			int n = sscanf( line,
-			                "%4s_%d:%12s %2s %3s %*s %*s %*s %*s %*s %*s %*s %*s %*s %[^\n]",
+			                "%4s_%d:%12s %2s %3s %*s %*s %*s %*s %*s %*s %*s %*s %*s %255[^\n]",
 			                residue, &residueNum, name, type, forcefield,
 			                connected);
 
 			if ( n != 6 )
 			{
-				std::cerr << "Error. Expected 6 arguments, read "
+				std::cerr << filename << ":" << lineno << ": Error. Expected 6 arguments, read "
 				          << n << "." << "\n"
 						  << " L" << lineno <<": '" << line << "'" << "\n";
 
-				// ifp.close();
-				return(1);
+				delete NewMolecule;
+				return false;
 			}
 			std::vector<std::string> cA = connectedAtoms(connected);
 
@@ -218,7 +213,6 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 
 		}
 
-		in->getline(line,255); lineno++;
 	}
 
 	/* If we were reading a molecule, then we are done now and can
@@ -228,6 +222,12 @@ bool ReadMdf(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
 		mol->push_back(NewMolecule);
 	}
 
+	const bool complete = completeInputStream(*in);
+	if (!complete || atom->empty()) {
+		std::cerr << filename << ":" << lineno + 1 << ": "
+		          << (!complete ? "MDF input stream failure" : "No MDF atoms found") << "\n";
+		return false;
+	}
 	return(true);
 }
 // Is b connected to a
@@ -337,7 +337,8 @@ bool ConnectionsMDF(const char *filename,
 	    return(false); }
     else {
 		VERBOSE_MSG("Reading atom configuration from " << MDFfile);
-		ReadMdf( &MDFin, atom, molecules );
+		if (!ReadMdf(&MDFin, atom, molecules, MDFfile.c_str()))
+			return false;
 		MDFifp.close();
     }
 
@@ -365,19 +366,23 @@ enum class CarResult { Frame, End, Error };
 
 // Parse into private storage. A box header alone does not promise a worker job.
 CarResult ReadCar(boost::iostreams::filtering_istream &in, size_t expected, std::vector<Point> &coordinates,
-                  Point &box, Point &angles, const char *filename, unsigned int frame)
+                  Point &box, Point &angles, const char *filename, unsigned int frame, size_t &fileLine)
 {
 	std::string line;
 	unsigned int lineno = 0;
 	bool started = false, haveBox = false, previousEnd = false;
 	auto error = [&](const char *reason) {
 		std::cerr << "Error reading " << filename << ", frame " << frame
-		          << ", frame line " << lineno << ": " << reason << "\n";
+		          << ", frame line " << lineno << ": " << reason
+		          << " (file line " << fileLine << ")\n";
 		return CarResult::Error;
 	};
 
-	while (std::getline(in, line)) {
+	while (true) {
 		++lineno;
+		++fileLine;
+		if (!std::getline(in, line))
+			break;
 		if (line.find_first_not_of(" \t\r") == std::string::npos)
 			continue;
 		if (line.compare(0, 3, "end") == 0 &&
@@ -428,7 +433,7 @@ CarResult ReadCar(boost::iostreams::filtering_istream &in, size_t expected, std:
 			return error("invalid atom coordinates");
 		coordinates.emplace_back(x, y, z);
 	}
-	if (!completeTrajectoryStream(in))
+	if (!completeInputStream(in))
 		return error("input stream failure or incomplete compressed data");
 	if (haveBox)
 		return error("missing double end at EOF");
@@ -462,6 +467,7 @@ bool PositionsCAR(const char *filename,
 		for (auto *a : *atom)
 			a->snapshotIndex = a->ID;
 
+		size_t fileLine = 0;
 		time_t timer = time(NULL);
 
 		while ( 1 ) {
@@ -476,7 +482,7 @@ bool PositionsCAR(const char *filename,
 
 			Point box, angles;
 			const auto result = ReadCar(CARin, atom->size(), *wd.coordinates,
-			                            box, angles, filename, Cell->frames + 1);
+			                            box, angles, filename, Cell->frames + 1, fileLine);
 			if (result != CarResult::Frame) {
 				delete wd.coordinates;
 				return result == CarResult::End;

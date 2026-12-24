@@ -3447,6 +3447,10 @@ bash tests/ci.sh build
 ```
 
 Run the workflow's manual step with matching latex and dvips on PATH.
+On Ubuntu 24.04 install `texlive-plain-generic` explicitly when using
+`--no-install-recommends`. The LaTeX package `stackengine` requires
+`listofitems`. Run `kpsewhich listofitems.sty` to check that TeX can
+locate it before building the PDF.
 See [the documentation procedure](#m12-api-documentation). Validate YAML
 and Actions syntax with `actionlint .github/workflows/ci.yml`.
 The [regression script](tests/ci.sh) creates a fresh directory under the
@@ -3539,3 +3543,19 @@ git status --short --branch
   `git ls-remote origin refs/heads/master 'refs/tags/v3.0.0*'` over SSH
   confirmed the same master and no release tag. This verifies authenticated
   read access. No dry run or push was attempted.
+
+## M18 Ubuntu manual dependency
+
+The [first hosted run](https://github.com/olsonbg/TraceHBonds/actions/runs/51659213524)
+passed the build and regressions. PDF generation stopped because
+`listofitems.sty` was missing. Ubuntu's [texlive-plain-generic file list](https://packages.ubuntu.com/noble/all/texlive-plain-generic/filelist)
+includes both the style and its companion `listofitems.tex`.
+
+Actionlint and Bash syntax checks passed. In a fresh Ubuntu 24.04
+container, installed the revised workflow packages without recommendations,
+ran the TeX lookup, configured Release and ran the workflow's manual step.
+Doxygen 1.9.8 produced 164 HTML pages and 458 LaTeX targets that passed
+checks. The PDF had 251 pages. The local Gentoo run also passed with
+Doxygen 1.16.1 and a 253-page PDF. Logs are in `build/m18-manual`.
+The container test covered documentation only. Confirm the full hosted
+workflow before publishing the release.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the missing Ubuntu TeX dependency for the PDF manual and a
+  check that TeX can locate `listofitems.sty` during CI setup.
+
 - Verified the signed 3.0.0 source in an [isolated checkout](TESTING.md#m17-clean-tagged-build)
   using the documented build, standalone regressions and manual checks.
 

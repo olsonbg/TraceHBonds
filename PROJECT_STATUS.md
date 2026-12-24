@@ -1,9 +1,9 @@
 # TraceHBonds handoff
 
-Local `master` includes [M16](TESTING.md#m16-linux-ci) at `17d96e8`.
+GitHub received [M17](TESTING.md#m17-clean-tagged-build) at `ad73fc5` on `master`.
 The application and its build configuration still match the tested commit.
-The verified local signed tag `v3.0.0` points to
-`74ed28ba807115e1449aba7a4001a5debb7e3f0f`. Nothing was pushed.
+The published signed tag `v3.0.0` points to
+`74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
 The verified local signed tag
 `post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
 
@@ -12,12 +12,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Request approval to merge `test/m17-clean-checkout`
-into local `master` and start the [M18 audit](TASKS.md#m18-controlled-publication-and-github-release).
-
-SSH authentication to GitHub succeeded. Refresh the M14 audit beyond
-`384b7e6` and recheck remote refs before seeking dry-run approval.
-No dry run, push or GitHub release is authorized.
+**Next action** — Verify hosted CI after approval to merge and push the
+[manual dependency fix](TESTING.md#m18-ubuntu-manual-dependency).
+Keep the published tag unchanged. The GitHub release needs separate approval.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -53,12 +50,12 @@ Only the compile time and ELF build ID differed from the M13 binaries.
 The signed tag is unchanged. Keep `build/m17-work` for evidence.
 
 **M16** — [Linux CI](TESTING.md#m16-linux-ci) passed local syntax,
-build, regression and manual checks in isolation. The Ubuntu runner,
-dependency installation and badge await M18.
+build, regression and manual checks in isolation. The first hosted run failed
+during PDF generation. See M18 for the Ubuntu test results.
 
 **M15** — [Draft release notes](RELEASE_NOTES.md) and changelog prepared.
 [Migration examples and tag links](TESTING.md#m15-release-notes) passed
-local checks. Verify public links after pushing the tag with approval.
+local checks. The public links also passed after the approved push.
 
 **M14** — [Publication audit](TESTING.md#m14-publication-audit) covered
 93 commits and 663 file versions. No suspected secrets were found. The

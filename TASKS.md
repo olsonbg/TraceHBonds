@@ -2,7 +2,8 @@
 
 **Next milestone** — [M18 Controlled publication and GitHub release](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
-M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10` and M16 at `17d96e8`.
+M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
+and M17 at `ad73fc5`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -509,6 +510,10 @@ Authenticated SSH reads succeeded. Write access remains untested.
   4. With separate release approval, publish the source-only GitHub release
      using the reviewed notes. Omit native binaries built with `-march=native`.
      Verify the release page and source downloads and record the release URL.
+
+The approved atomic push published master at `ad73fc5` and `v3.0.0`.
+The [Ubuntu manual fix](TESTING.md#m18-ubuntu-manual-dependency) passed
+in a clean container. Hosted verification and release approval remain open.
 
 ## Decisions and deferred work
 

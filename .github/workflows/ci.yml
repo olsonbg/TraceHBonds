@@ -22,7 +22,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential cmake python3 libboost-iostreams-dev zlib1g-dev libbz2-dev liblzma-dev \
-            doxygen graphviz ghostscript texlive-latex-extra texlive-fonts-recommended texlive-science
+            doxygen graphviz ghostscript texlive-latex-extra texlive-fonts-recommended \
+            texlive-science texlive-plain-generic
+          kpsewhich listofitems.sty
 
       - name: Build all three executables
         run: |

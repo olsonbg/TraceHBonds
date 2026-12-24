@@ -12,7 +12,7 @@ Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
 `TraceHBondsLegacy` retains the original combined command line.
 The development branch also includes [MolAssign](#molassign) for
-exporting LAMMPS molecule assignments. It is absent from the published
+exporting and rewriting LAMMPS molecule IDs. It is absent from the published
 3.0.0 release. All four executables use the configured project version. Run any
 executable with `--version` alone to print its name and version to stdout
 and exit successfully without input files.
@@ -172,8 +172,8 @@ MolAssign -i system.data --use-molecule-ids --output-map ids.map
 MolAssign -i system.data -m ranges.txt --output-map ranges.map
 ```
 
-Use a new path for each output. MolAssign reads no trajectory and starts
-no analysis workers. Each original atom ID appears once in the map, in ascending
+Use a new path for each output. Map export alone requires no trajectory
+or analysis workers. Each original atom ID appears once in the map, in ascending
 numeric order. For example, a file with two molecules might contain
 
 ```text
@@ -207,6 +207,28 @@ Spacing, line endings, comments, coordinates and other sections are preserved.
 Use positive molecule IDs in range files for rewrites. A literal zero is
 valid for map export alone, but a data reader assigns each zero-ID atom
 its own molecule. If either output fails, check stderr before using any files.
+
+### Rewrite a LAMMPS trajectory
+
+Use `-t` (or `--trajectory`) with `--output-trajectory`. To assign IDs from
+bonds and apply the same map to both files, run
+
+```bash
+MolAssign -i system.data --molecules-from-bonds -t original.dump \
+  --output-trajectory assigned.dump --output-data assigned.data --output-map assigned.map
+```
+
+Omit `--output-data` and `--output-map` for a dump alone. Supply a text
+dump with TIMESTEP, NUMBER OF ATOMS, BOX BOUNDS and ATOMS in each frame.
+Each frame must list every topology atom exactly once. Include one `id`
+and one `mol` column in any order. MolAssign reads the column names for
+each frame and replaces only the `mol` values using the original atom IDs.
+It preserves atom order, precision, whitespace, extra fields and headers.
+
+The output is uncompressed, including when the input is compressed.
+MolAssign writes the requested trajectory, data file and map in that
+order. A failure can leave partial output. Check the exit status before
+using the files and choose fresh paths for a retry.
 
 ## Free volume
 

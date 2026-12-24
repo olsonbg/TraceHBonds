@@ -1,6 +1,8 @@
 """Check standalone export against the R19 and R20 fixtures generated in CI."""
 from itertools import permutations
 from pathlib import Path
+import resource
+import signal
 import subprocess
 import sys
 
@@ -106,3 +108,75 @@ for n, extra in enumerate([["-m", zero], [*sources[1], "--output-data", out],
 invoke("protect", ["-i", original_data, *sources[1], "--output-data", original_data], 1)
 assert original_data.read_bytes() == raw
 print("MolAssign byte preservation, map readback and data output protection passed")
+
+# Change column positions, precision, atom order and box style between frames.
+first = (b"ITEM: TIMESTEP\r\n-10\r\nITEM: NUMBER OF ATOMS\n3\nITEM: BOX BOUNDS pp pp pp\n"
+         b"-1.000 2\n0 20\n0 3\nITEM: ATOMS type mol xs id tag \r\n")
+second = (b"ITEM: TIMESTEP\n22222222222\nITEM: NUMBER OF ATOMS\n3\n"
+          b"ITEM: BOX BOUNDS xy xz yz pp pp pp\n0 5 .1\n0 5 .2\n0 5 .3\n"
+          b"ITEM: ATOMS\tid x ix mol\n")
+
+
+def dump(a, b, c):
+    return (first + b"1\t" + a + b"  .4000000 51 A\r\n1 " + b + b" -1e-12 11 B\n"
+            b"1 " + c + b" 0 29 C  \n" + second + b"29 0.00 -1 " + c + b"\n"
+            b"51 3.2 1 " + a + b" \n 11 -0.000 0\t" + b)
+
+
+trajectory = work / "original.dump"
+original_dump = dump(b"888", b"0", b"1111")
+trajectory.write_bytes(original_dump)
+base = ["-i", original_data, *sources[2]]
+dest = work / "assigned.dump"
+invoke("combined", [*base, "--trajectory", trajectory, "--output-trajectory", dest,
+                    "--output-data", "combined.data", "--output-map", "combined.map"], 0)
+assert dest.read_bytes() == dump(b"2", b"1", b"1")
+for ext in ("data", "map"):
+    assert (work / f"combined.{ext}").read_bytes() == (work / f"bonds.{ext}").read_bytes()
+for name, options, expected in [("ranges", ["-m", custom], dump(b"42", b"4000000000", b"42")),
+                                ("ids", sources[1], dump(b"2", b"888", b"1"))]:
+    invoke(name + "-dump", ["-i", original_data, *options, "-t", trajectory,
+                            "--output-trajectory", name + ".dump"], 0)
+    assert (work / (name + ".dump")).read_bytes() == expected
+
+for n, args in enumerate([["-t", trajectory], ["--output-trajectory", out],
+                          ["-t", trajectory, "--output-trajectory", trajectory],
+                          ["-t", trajectory, "--output-trajectory", dest],
+                          ["-t", trajectory, "--output-trajectory", out, "--output-map", out],
+                          ["-t", trajectory, "--output-trajectory", out, "-t", trajectory]]):
+    invoke(f"dump-options-{n}", [*base, *args], 1)
+    assert not out.exists()
+assert trajectory.read_bytes() == original_dump and dest.read_bytes() == dump(b"2", b"1", b"1")
+
+for n, (content, frame, line, reason) in enumerate([
+    (b"", 1, 1, "empty"),
+    (original_dump.replace(b"xs id", b"xs z"), 1, 9, "missing id"),
+    (original_dump.replace(b"ix mol", b"ix mass"), 2, 9, "missing mol"),
+    (original_dump.replace(b"ix mol", b"mol mol"), 2, 9, "duplicate mol"),
+    (original_dump.replace(b"ix mol", b"id mol"), 2, 9, "duplicate id"),
+    (original_dump.replace(b"51 3.2", b"99 3.2"), 2, 11, "unknown atom ID 99"),
+    (original_dump.replace(b"51 3.2", b"29 3.2"), 2, 11, "duplicate atom ID 29"),
+    (original_dump.replace(b"51 3.2", b"51x 3.2"), 2, 11, "invalid atom ID"),
+    (original_dump.replace(b"3\nITEM:", b"2\nITEM:", 1), 1, 4, "frame atom count"),
+    (original_dump.rsplit(b"\n", 1)[0], 2, 12, "missing atom"),
+    (original_dump.rsplit(b"\t", 1)[0], 2, 12, "column count"),
+    (original_dump.split(b"0 5 .2")[0], 2, 7, "missing or invalid box bounds"),
+]):
+    bad = work / f"broken-{n}.dump"
+    bad.write_bytes(content)
+    result = invoke(f"dump-error-{n}", [*base, "-t", bad, "--output-trajectory", f"partial-{n}",
+                                        "--output-map", out], 1)
+    assert f"{bad}, frame {frame}, frame line {line}: " in result.stderr, result.stderr
+    assert reason in result.stderr, result.stderr
+    assert f"(file line {(frame - 1) * 12 + line})" in result.stderr and not out.exists()
+# Force a short write on close without filling the disk.
+def limit_output():
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (64, 64))
+
+
+result = subprocess.run([binary, *base, "-t", trajectory, "--output-trajectory", "short.dump"],
+                        cwd=work, text=True, capture_output=True, timeout=15, preexec_fn=limit_output)
+assert result.returncode == 1 and "short.dump" in result.stderr and "incomplete" in result.stderr
+assert (work / "short.dump").stat().st_size == 64
+print("MolAssign trajectory bytes, combined outputs and frame diagnostics passed")

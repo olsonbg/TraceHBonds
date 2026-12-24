@@ -1,5 +1,5 @@
 /** @file
- * @brief Export fixed LAMMPS molecule assignments without processing frames.
+ * @brief Export fixed molecule assignments and rewrite LAMMPS data and text dumps.
  */
 #include <cerrno>
 #include <cstdio>
@@ -19,10 +19,15 @@ void help()
 	auto &out = std::cout;
 	out << "MolAssign Version " << TraceHBonds_VERSION << "\n\n";
 	HelpIndented("Usage: MolAssign -i DATA [--output-map FILE] [--output-data FILE] "
+	             "[-t DUMP --output-trajectory FILE] "
 	             "(-m RANGES | --use-molecule-ids | --molecules-from-bonds)", 0, 76, out);
 	out << "\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full. No trajectory required.", out);
-	out << "Choose one or both outputs. Each path must be new.\n";
+	HelpOption("--trajectory FILE", "-t FILE", "Text dump with id and mol columns in any order. "
+	           "Requires --output-trajectory.", out);
+	out << "Choose one or more outputs. Each path must be new.\n";
+	HelpOption("--output-trajectory FILE", nullptr, "Write an uncompressed dump changing only mol. "
+	           "Each frame must contain every topology atom exactly once.", out);
 	HelpOption("--output-data FILE", nullptr, "Write an uncompressed copy changing only molecule IDs "
 	           "in Atoms # full. Use positive IDs in a range file.", out);
 	HelpOption("--output-map FILE", nullptr, "Write a new text file with header # AtomID MoleculeID "
@@ -139,6 +144,8 @@ int main(int argc, char **argv)
 	}
 	const option options[] = {
 		{"input", required_argument, nullptr, 'i'},
+		{"trajectory", required_argument, nullptr, 't'},
+		{"output-trajectory", required_argument, nullptr, 'T'},
 		{"output-data", required_argument, nullptr, 'D'},
 		{"output-map", required_argument, nullptr, 'o'},
 		{"molecules", required_argument, nullptr, 'm'},
@@ -150,11 +157,13 @@ int main(int argc, char **argv)
 	};
 	const char *data = nullptr;
 	const char *output = nullptr;
+	const char *trajectory = nullptr;
+	const char *outputTrajectory = nullptr;
 	const char *outputData = nullptr;
 	LammpsMoleculeSource source;
 	unsigned int sources = 0;
 	int c;
-	while ((c = getopt_long(argc, argv, "i:m:h", options, nullptr)) != -1) {
+	while ((c = getopt_long(argc, argv, "i:m:t:h", options, nullptr)) != -1) {
 		switch (c) {
 		case 'i':
 			if (data) {
@@ -163,6 +172,16 @@ int main(int argc, char **argv)
 			}
 			data = optarg;
 			break;
+		case 't':
+		case 'T': {
+			auto &path = c == 't' ? trajectory : outputTrajectory;
+			if (path || !*optarg) {
+				std::cerr << "Specify each trajectory path once with a nonempty filename.\n";
+				return 1;
+			}
+			path = optarg;
+			break;
+		}
 		case 'D':
 			if (outputData) {
 				std::cerr << "Specify --output-data only once.\n";
@@ -199,16 +218,22 @@ int main(int argc, char **argv)
 			return 1;
 		}
 	}
-	if (!data || !*data || (!output && !outputData) || sources != 1 ||
+	if ((trajectory == nullptr) != (outputTrajectory == nullptr)) {
+		std::cerr << "Use --trajectory FILE and --output-trajectory FILE together.\n";
+		return 1;
+	}
+	if (!data || !*data || (!output && !outputData && !outputTrajectory) || sources != 1 ||
 	    (output && !*output) || (outputData && !*outputData) ||
 	    (source.file && !*source.file) || optind != argc) {
-		std::cerr << "MolAssign requires --input FILE, --output-map FILE and/or --output-data FILE, and exactly one of "
+		std::cerr << "MolAssign requires --input FILE, at least one output and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
 		return 1;
 	}
 
-	if (output && outputData && std::strcmp(output, outputData) == 0) {
-		std::cerr << "Use separate paths for --output-map and --output-data.\n";
+	if ((output && outputData && std::strcmp(output, outputData) == 0) ||
+	    (outputTrajectory && ((output && std::strcmp(output, outputTrajectory) == 0) ||
+	                          (outputData && std::strcmp(outputData, outputTrajectory) == 0)))) {
+		std::cerr << "Use separate paths for all outputs.\n";
 		return 1;
 	}
 
@@ -232,6 +257,8 @@ int main(int argc, char **argv)
 			}
 		}
 	}
+	if (ok && outputTrajectory)
+		ok = RewriteLAMMPSTrajectory(trajectory, outputTrajectory, ids);
 	if (ok && outputData)
 		ok = writeData(data, outputData, lines, atoms, ids);
 	DeleteVectorPointers(bonds);

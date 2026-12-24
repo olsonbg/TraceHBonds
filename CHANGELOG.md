@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- MolAssign can [rewrite trajectory molecule IDs](README.md#rewrite-a-lammps-trajectory)
+  with `--output-trajectory FILE`. It accepts shuffled atom rows and columns,
+  preserving every field except `mol`.
+
 - MolAssign can now write an uncompressed LAMMPS data file with
   [`--output-data FILE`](README.md#rewrite-a-lammps-data-file), preserving
   all bytes outside the molecule fields.

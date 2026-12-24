@@ -3688,3 +3688,30 @@ plain data (`verify.py`, `verify.log`). Release CI, CLI comparisons against
 MA01, R17 error and location checks and the 86-case reader status audit
 passed (`ci.log`, `regression.log`, `audit_reader_status/results.tsv`).
 Doxygen checks covered 170 HTML pages and 462 LaTeX reference targets.
+
+## MA03 MolAssign trajectory rewrite
+
+Run [Linux CI](#m16-linux-ci) with a fresh Release build. The MolAssign
+test changes atom and column order across frames, compares all dump bytes,
+checks combined data and map output, and forces a short write with a
+64-byte file limit. It checks one-based file, frame and frame-line
+locations for missing or duplicate columns, unknown or repeated IDs,
+missing rows, malformed counts, truncated frames and empty input.
+
+Repeat the [combined command](README.md#rewrite-a-lammps-trajectory) on
+the two-frame PIB gzip and BigTest xz dumps with each molecule source.
+Compare the data and map to [MA02](#ma02-molassign-data-rewrite). In
+these fixtures the first two columns are id and mol. Substitute just
+the second token from the reference map by atom ID and compare the
+resulting bytes to the uncompressed output, including both headers.
+
+Local evidence is in `build/work/ma03/`. All six comparisons passed
+(18,772 and 46,008 atoms per frame). Valid gzip, bzip2 and xz fixtures
+matched and removing six trailing bytes from each caused failure
+(`verify.py`, `verify.log`). Initial checks matched diagnostic prefixes
+too strictly (`ci.log`, `focused/`). After separating reason and location
+assertions, focused tests and Release CI passed (`focused2/`, `ci-recheck.log`).
+CLI comparisons, reader error and location checks and the 86-case status
+audit passed (`regression.log`, `audit/results.tsv`). Doxygen checks covered
+171 HTML pages and 464 LaTeX reference targets. The PDF built with
+253 pages (`docs.log`, `pdf.log`).

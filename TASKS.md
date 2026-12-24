@@ -4,8 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [MA02](#ma02-rewrite-data-file-molecule-ids)
-after approval, then proceed with [MA03](#ma03-rewrite-trajectory-molecule-ids).
+**Next** — Integrate [MA03](#ma03-rewrite-trajectory-molecule-ids)
+after approval, then proceed with [MA04](#ma04-extract-selected-molecules-from-trajectories).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -589,16 +589,18 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   comments, charges, coordinates, image flags and unrelated sections.
   Read the result back with R19 and verify the exported mapping.
 
-[MA02 verification](TESTING.md#ma02-molassign-data-rewrite) passed on the feature branch.
+[MA02 verification](TESTING.md#ma02-molassign-data-rewrite) passed. Local `master` includes MA02 at `5912eaa`.
 
 ### MA03 Rewrite trajectory molecule IDs
 
-- [ ] MA03 — Add `--output-trajectory FILE`. Stream text dumps, locating
+- [x] MA03 — Add `--output-trajectory FILE`. Stream text dumps, locating
   `id` and `mol` by header name and matching rows by atom ID in each frame.
   Preserve all other fields, precision, row order, box bounds and timesteps.
   Test combined data and dump output, shuffled rows, extra columns and
   truncated frames. Diagnose missing columns and unknown, duplicate or
   missing atoms with filename, line and frame. Fail on incomplete output.
+
+[MA03 verification](TESTING.md#ma03-molassign-trajectory-rewrite) passed on the feature branch.
 
 ### MA04 Extract selected molecules from trajectories
 

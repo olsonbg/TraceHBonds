@@ -21,9 +21,12 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/ma02-rewrite-data`
-  into local `master` and begin [MA03](TASKS.md#ma03-rewrite-trajectory-molecule-ids).
-  Local `master` includes MA01 at `ab62816`. No push is authorized.
+- **Next** — Obtain approval to merge `feature/ma03-rewrite-trajectory`
+  into local `master` and begin [MA04](TASKS.md#ma04-extract-selected-molecules-from-trajectories).
+  Local `master` includes MA02 at `5912eaa`. No push is authorized.
+- [MA03](README.md#rewrite-a-lammps-trajectory) uses RewriteLAMMPSTrajectory
+  in TraceCore. Reuse its per-frame column lookup and ID validation when
+  filtering rows. All input frames currently require the full topology.
 - [MA02](README.md#rewrite-a-lammps-data-file) streams a second pass
   using atom lines from TraceCore. Keep input stable. Range IDs must
   be positive for data output so readback preserves the map.
@@ -38,7 +41,7 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [MA03 through MA06](TASKS.md#molassign) cover rewriting and extracting
+- [MA04 through MA06](TASKS.md#molassign) cover extracting molecules from
   LAMMPS data and trajectories, then regression and performance checks.
   PDF and PCF calculations remain in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
@@ -65,6 +68,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**MA03** — [Trajectory checks](TESTING.md#ma03-molassign-trajectory-rewrite)
+passed for all three sources on fixtures, PIB and BigTest, including
+combined outputs. See `build/work/ma03/` for CI, reader and CLI checks.
 
 **MA02** — [Byte and map checks](TESTING.md#ma02-molassign-data-rewrite)
 passed for all sources on fixtures, PIB and BigTest. Linux CI, CLI and

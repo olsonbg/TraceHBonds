@@ -8,6 +8,7 @@ set(TRACE_CORE_SOURCES
 	Point.cpp
 	ReadCarMdf.cpp
 	ReadLAMMPS.cpp
+	RewriteLAMMPS.cpp
 	RemoveDuplicates.cpp
 	SimpleMath.cpp
 	Structure.cpp

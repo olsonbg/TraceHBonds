@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Scheduled [FV10 through FV15](TASKS.md#whole-cell-freevolume-performance)
+  ahead of R07 and R08 to measure and improve whole-cell FreeVolume runtime.
+
 - [FV09](TESTING.md#fv09-sampling-status) reports the FFV stopping rule
   and outcome per frame. Pocket runs also report unverified resolution.
   FreeVolume JSON adds `cell stopping`, `cell status` and `pocket resolution`.

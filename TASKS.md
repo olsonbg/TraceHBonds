@@ -269,7 +269,37 @@ unchanged. Implement the two parts of FV07 separately for review.
   [FV09 comparisons](TESTING.md#fv09-sampling-status) support keeping
   the FV07 defaults. No validated extra pocket minimum was available.
 
-## Reliability investigations after FV09
+## Whole-cell FreeVolume performance
+
+Preserve reader and worker overlap, frame-level threading, sampling order,
+precision and both stopping rules. Compare seeded hits, draws, FFV and
+stopping outcomes by frame against [FV09](TESTING.md#fv09-sampling-status).
+
+- [ ] FV10 — Profile whole-cell runs. Include cell-only runs in profiling
+  output. Separate topology setup, trajectory reading and decompression,
+  ID lookup and snapshot preparation, grid construction, sampling and
+  worker idle time. Record elapsed time, throughput and peak memory for
+  a repeatable baseline with profiling disabled.
+- [ ] FV11 — Replace repeated linear LAMMPS atom searches with an ID lookup
+  built once per topology. Measure reader throughput. Test sparse IDs and
+  shuffled rows with both calculations using the [R04 checks](TESTING.md#r04-lammps-frame-snapshots).
+- [ ] FV12 — Avoid retaining coordinate history in dedicated FreeVolume.
+  Fill private snapshots directly in topology order using the FV11 lookup.
+  Verify cutoff alignment, snapshot lifetime and peak memory on a long
+  trajectory. Leave temporary hydrogen-bond indexing for R08.
+- [ ] FV13 — Optimize periodic grid storage and traversal. Compare contiguous
+  atom storage and precomputed neighbor lists against the current grid.
+  Include setup cost and memory in the comparison. Verify overlap decisions
+  with the [grid replay](TESTING.md#fv04-periodic-atom-grid).
+- [ ] FV14 — Measure the cost of generating random coordinates as a fraction
+  of sampling time. Document whether further work is justified. Keep the
+  generator and seeding unchanged.
+- [ ] FV15 — Validate cumulative performance and scaling against FV10 on
+  a full trajectory with one and multiple workers. Compare local and NFS
+  input where available. Report repeated timings, frames per second,
+  peak memory, exclusions and seeded results for both stopping rules.
+
+## Reliability investigations after FV15
 
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)

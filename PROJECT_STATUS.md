@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
-Local `master` includes FV08 at 4ed950e.
-FV09 is on `feature/fv09-sampling-status` pending local merge approval.
+Local `master` includes FV09 at a15e7d5.
+The roadmap update is on `docs/whole-cell-performance-roadmap`.
 Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -9,9 +9,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge FV09 into local master.
-After integration, [R07](TASKS.md#reliability-investigations-after-fv09)
-investigates periodic hydrogen-bond angles. R08 follows.
+**Next action** — Obtain approval to merge the roadmap into local master.
+Then start [FV10](TASKS.md#whole-cell-freevolume-performance) with a
+whole-cell profiling baseline. FV11 through FV15 precede R07 and R08.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

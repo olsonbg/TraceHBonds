@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Next milestone** — [M13 Version 3.0.0 and release preparation](#m13-version-300-and-release-preparation).
+**Active milestone** — [M13 Version 3.0.0 and release preparation](#m13-version-300-and-release-preparation).
 Local `master` includes M11 at `9de18ff` and M12 at `61e4771`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
@@ -431,6 +431,8 @@ comparison, generated pages, PDF checks and runtime safeguards.
      approval, create the local GPG-signed annotated tag `v3.0.0`, run
      `git verify-tag v3.0.0` and confirm the tag resolves to that commit.
 
+[Steps 1–7 passed](TESTING.md#m13-version-and-release-preparation) on
+`74ed28b`. Step 8 awaits approval to tag that exact commit locally.
 Retain all checkpoint tags. Publishing a release and pushing any refs
 require separate approval.
 

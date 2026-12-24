@@ -3288,3 +3288,67 @@ one- and four-worker snapshots, ID, mapping, probe and sampling checks
 passed (regression/build.log and regression/checks.log). Existing guard
 and ignored return warnings remain. No full trajectory or timing reruns
 were needed for these documentation changes.
+
+## M13 version and release preparation
+
+The tested candidate is `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
+Use the [M11 procedure](#m11-final-regression-and-checkpoint) in a fresh
+Release directory B, then follow [M12](#m12-api-documentation) for the
+manuals. From the repository root, check the expected version explicitly.
+
+```bash
+python3 -B tests/check_version.py "$B" 3.0.0
+python3 -B tests/check_freevolume_cli.py "$B/src/FreeVolume"
+python3 -B tests/check_docs.py "$B"
+```
+
+All three executables returned 0 for standalone `--version`, printed the
+correct name and 3.0.0 on stdout and produced no files or diagnostics.
+Both help forms retained their streams and exit 1. The abbreviated `--v`
+still matched `--verbose`. The version test rejected the M11 build and
+the updated manual check rejected the unversioned M12 configuration.
+
+### Release evidence
+
+Logs are under `build/m13-work`. The Linux GCC 16.2.1 Release build passed.
+After moving a header comment and signing the candidate, an incremental
+rebuild reproduced all three tested executables byte for byte (tested.sha256
+and match.log). Existing CMake policy, header guard and ignored return
+warnings remain. Windows and serial builds were not tested.
+
+- checks.log and final.log cover the M01 checksums, 28 archive members,
+  shared state, legacy CLI comparisons, dedicated modes, radii and sparse
+  IDs. compare_cli.py allows the version banner and one new help entry
+  when comparing legacy help with 2.2.
+- readers.log and audit/results.tsv matched R18 on all 86 cases and
+  eight sorted normal lists. Reader errors and locations passed. See
+  unit.log for the 160 malformed CAR/ARC cases, snapshot and lifetime
+  tests, geometry, six indexing fixtures, small-stack grouping, 18 replay
+  fixtures, periodic bounds and both stopping tests.
+- periodic.log and raw.log matched all 1,007 D4out tables per run against
+  R14 at one and four workers. The periodic and raw counts were 665,235
+  and 510,452. All 500 lifetime rows matched independent recomputation.
+  BigTest retained and temporary results matched R14 with 4,793 and
+  4,539 bonds respectively (big.log).
+- probes.log passed with one and four workers. Both worker counts matched
+  FV09 by frame ID across all 501 seeded PIB frames for both cell rules.
+  Legacy had 32,299,630 hits in 427,500,000 draws and confidence had
+  29,746,396 in 394,000,000. No frames capped (legacy.log and confidence.log).
+- Doxygen 1.16.1 emitted zero warnings or errors. All 165 HTML pages and
+  452 LaTeX reference targets passed. Both formats and the extracted
+  253-page PDF title report 3.0.0. As in M12, TeX reported underfull boxes
+  and six repeated section labels, with no undefined references or overfull
+  boxes. See docs.log, pdf.log and manual.txt. Page layout was not reviewed
+  throughout.
+
+### Two-frame timing
+
+All 18 measured runs passed using the sequential M11 procedure (wall.log).
+Excluded six warm-ups and all correctness runs. These local medians include
+startup and I/O. Unseeded sampling changes the work between trials.
+
+| Workload | 1 worker, median s (range) | 4 workers, median s (range) |
+| --- | ---: | ---: |
+| TraceHBonds | 1.4508 (1.4427–1.4513) | 0.8762 (0.8577–0.8938) |
+| FreeVolume legacy | 0.3903 (0.2800–0.5642) | 0.3064 (0.2117–0.3736) |
+| FreeVolume confidence | 0.3845 (0.3830–0.3873) | 0.2318 (0.2307–0.2461) |

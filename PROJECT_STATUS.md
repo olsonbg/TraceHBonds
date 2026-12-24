@@ -1,8 +1,9 @@
 # TraceHBonds handoff
 
-Local `master` includes [M12](TASKS.md#m12-doxygen-documentation-audit-and-modernization)
-at `61e4771`. [M13](TASKS.md#m13-version-300-and-release-preparation) is
-scheduled next. The project still reports 2.2. Nothing was pushed.
+Local `master` includes the M13 roadmap at `eda1f31`.
+[M13](TASKS.md#m13-version-300-and-release-preparation) has a tested
+3.0.0 candidate on `feature/m13-version` at
+`74ed28ba807115e1449aba7a4001a5debb7e3f0f`. Nothing was pushed.
 The verified local signed tag
 `post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
 
@@ -11,9 +12,9 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — After roadmap integration, start M13 from updated local
-`master`. Prepare version 3.0.0 across TraceCore and all three executables.
-Tagging, release and publication remain subject to separate approval.
+**Next action** — Obtain approval to create and verify the signed annotated
+local tag `v3.0.0` on the tested candidate above. Local integration,
+release and publication require separate approval.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -42,6 +43,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M13** — [Version and regression checks](TESTING.md#m13-version-and-release-preparation)
+passed for all three executables. The generated manuals report 3.0.0.
+See `build/m13-work` for local evidence.
 
 **M12** — [API documentation](TESTING.md#m12-api-documentation) passed
 the HTML and LaTeX checks with zero Doxygen warnings. The PDF built with

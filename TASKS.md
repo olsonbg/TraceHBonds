@@ -134,6 +134,9 @@ crashes separately and retain failing cases in regression reports.
   TraceHBonds. Test omitted versus explicit default and at least two other
   radii with known geometry at one and four workers.
   [FV01 checks](TESTING.md#fv01-probe-radius) passed.
+- [x] Warn outside 0.1–3.0 Å, bound both sampling loops, handle zero hits
+  and preserve small JSON group volumes in dedicated FreeVolume.
+  [Sampling checks](TESTING.md#freevolume-sampling-limits) passed.
 - [ ] FV01b — Require an atom-radius mapping file for the dedicated
   FreeVolume executable. Proposed syntax is `--atom-radii FILE`, with one positive
   integer LAMMPS type ID and one finite positive radius in angstroms per
@@ -179,10 +182,6 @@ Review periodic donor–hydrogen–acceptor angles separately. The shared
 search uses raw coordinates for angles. The [frame-zero check](TESTING.md#r05-minimum-image-distance)
 found changes to candidate selection. Test boundary cases and quantify
 effects after duplicate removal and on lifetime results before changing it.
-
-Investigate zero-hit convergence and JSON rounding of small group volumes
-separately. See [FV01 evidence](TESTING.md#fv01-probe-radius). Decide on
-stopping rules and output compatibility before changing either.
 
 Track separately temporary LAMMPS ID indexing,
 reader error propagation, non-pthread support, CAR free-volume support and

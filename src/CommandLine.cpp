@@ -1,4 +1,6 @@
 #include <cerrno>
+#include <climits>
+#include <cstring>
 #include <cmath>
 #include <cstdlib>
 #include <getopt.h>
@@ -7,6 +9,8 @@
 #include "WorkerThreads.h"
 
 static constexpr int ProbeRadiusOption = 256;
+static constexpr int MaxSamplesOption = 257;
+static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static void FreeVolumeHelp()
 {
@@ -15,6 +19,9 @@ static void FreeVolumeHelp()
 	             "  -m, --molecules FILE    Molecule definitions\n"
 	             "  -t, --trajectory FILE   LAMMPS trajectory\n"
 	             "      --probe-radius R    Positive probe radius in angstroms (default 0.75)\n"
+	             "                          Warn outside 0.1 to 3.0 angstroms\n"
+	             "      --max-samples N     Positive sample cap per frame and per group\n"
+	             "                          (default " << DefaultMaxSamples << ")\n"
 	             "      --freevolume        Optional (already enabled)\n"
 	             "      --verbose           Show progress\n"
 	             "      --brief             Disable verbose output\n"
@@ -28,11 +35,14 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == ProbeRadiusOption || c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
+	return c == ProbeRadiusOption || c == MaxSamplesOption ||
+	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
 
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
 {
+	if (mode == CommandLineMode::FreeVolume)
+		options.volume.maxSamples = DefaultMaxSamples;
 	int flag[(unsigned int)Flags::COUNT] = {};
 	struct option long_options[] =
 	{
@@ -67,6 +77,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		// Keep the other parsers' option names and abbreviations unchanged.
 		{mode == CommandLineMode::FreeVolume ? "probe-radius" : nullptr,
 		 required_argument, nullptr, ProbeRadiusOption},
+		{"max-samples", required_argument, nullptr, MaxSamplesOption},
 		{0, 0, 0, 0}
 	};
 
@@ -123,7 +134,20 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 					std::cerr << "--probe-radius requires a finite positive radius in angstroms.\n";
 					return EXIT_FAILURE;
 				}
-				options.probeRadius = radius;
+				options.volume.probeRadius = radius;
+				break;
+			}
+			case MaxSamplesOption:
+			{
+				errno = 0;
+				unsigned long count = std::strtoul(optarg, nullptr, 10);
+				if (errno == ERANGE || !count || count > INT_MAX ||
+				    optarg[std::strspn(optarg, "0123456789")] != '\0')
+				{
+					std::cerr << "--max-samples requires an integer from 1 to " << INT_MAX << ".\n";
+					return EXIT_FAILURE;
+				}
+				options.volume.maxSamples = static_cast<unsigned int>(count);
 				break;
 			}
 			case 'i':
@@ -176,6 +200,9 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			FreeVolumeHelp();
 			return EXIT_FAILURE;
 		}
+		if (options.volume.probeRadius < 0.1 || options.volume.probeRadius > 3.0)
+			std::cerr << "Warning: --probe-radius " << options.volume.probeRadius
+			          << " is outside the suggested range of 0.1 to 3.0 angstroms.\n";
 		options.flags = (unsigned int)Flags::FREEVOLUME;
 	}
 
@@ -275,7 +302,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	          options.ofPrefix, options.ofSuffix,
 	          &options.match,
 	          options.rCutoff, options.angleCutoff,
-	          options.NumBins, options.flags, options.probeRadius);
+	          options.NumBins, options.flags, options.volume);
 
 	return(0);
 }

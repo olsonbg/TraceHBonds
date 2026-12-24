@@ -18,8 +18,11 @@ static bool check(const char *path, bool volume)
     std::vector<thbAtom *> hydrogens{&hydrogen}, acceptors{&acceptor};
     PBC cell;
     const unsigned int flags = volume ? static_cast<unsigned int>(Flags::FREEVOLUME) : 0;
+    FreeVolumeOptions settings;
+    settings.probeRadius = 1.25;
+    settings.maxSamples = 12345;
     if (!ReadLAMMPSPositions(path, &atoms, &cell, &hydrogens, &acceptors,
-                             2.5, 90, false, flags, 1.25) || cell.frames != 2)
+                             2.5, 90, false, flags, settings) || cell.frames != 2)
         return false;
     if (acceptor.p.size() != 2 || acceptor.p[0].x() != 4 || acceptor.p[1].x() != 7)
         return false;
@@ -30,7 +33,8 @@ static bool check(const char *path, bool volume)
         for (unsigned int f = 0; f < 2; ++f) {
             auto job = inQueue.pop();
             if (job.jobtype != THREAD_JOB_FREEVOLUME || job.atom != &atoms ||
-                job.probeRadius != 1.25 || job.TrjIdx != f || !job.coordinates || job.coordinates->size() != 3 ||
+                job.volume.probeRadius != 1.25 || job.volume.maxSamples != 12345 ||
+                job.TrjIdx != f || !job.coordinates || job.coordinates->size() != 3 ||
                 job.coordinates->at(0).x() != (f ? 7 : 4) ||
                 job.coordinates->at(1).x() != 1 || job.coordinates->at(2).x() != 2)
                 return false;

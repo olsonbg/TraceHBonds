@@ -101,7 +101,25 @@ output prefixes and suffixes.
 Use `--probe-radius R` to set a finite positive radius in angstroms, for
 example `--probe-radius 0.5`. The default is 0.75 Å. The same radius
 determines atom exclusion, site grouping and group volumes. Each output
-records it in `probe.size`. Only FreeVolume accepts this option.
+records it in `probe.size`. FreeVolume warns about radii below 0.1 Å or
+above 3.0 Å and still runs.
+
+Use `--max-samples N` to limit Monte Carlo draws. The default is 10,000,000.
+Supply a decimal integer from 1 through 2,147,483,647 on Linux. The limit
+applies independently to each frame's free-site search and each group
+integration (three or more sites). It does not bound grouping time or memory.
+For example, to try a short run in a fresh output directory, use
+
+```bash
+FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz --probe-radius 0.5 --max-samples 50000
+```
+
+If an estimate reaches the limit before convergence, FreeVolume warns on
+stderr and saves the estimate. The affected frame or group has a `sampling`
+object with `samples`, `hits` and `converged: false`. Check both levels even
+on exit status zero. Zero hits means no sites were observed in those draws.
+It does not prove that no sites exist. Increase the limit for a longer search.
+Only FreeVolume accepts the two options. TraceHBondsLegacy remains uncapped.
 
 **Migrating scripts** — Replace `TraceHBonds --freevolume` with `FreeVolume`
 and keep the three input options. To preserve the original parser, including
@@ -119,10 +137,9 @@ CAR/ARC input does not dispatch free-volume jobs.
 
 ### Known limitations
 
-If no probe fits, the sampler can run indefinitely because its convergence
-test uses relative change from the previous hit fraction. Very small probes
-can produce group volumes that round to zero in JSON after the first group.
-See the [radius regression](TESTING.md#fv01-probe-radius).
+TraceHBondsLegacy can run indefinitely when no probe fits. Dedicated
+FreeVolume bounds sampling and writes all group volumes with six significant
+digits. See the [sampling checks](TESTING.md#freevolume-sampling-limits).
 
 Check both exit status and output files. In [repeated tests](TESTING.md#m10-final-validation),
 three free-volume runs crashed with only the first frame saved, including

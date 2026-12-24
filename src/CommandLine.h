@@ -15,7 +15,7 @@ struct CommandLineOptions
 	char *fileMols = nullptr;
 	char *ofPrefix = nullptr;
 	char *ofSuffix = nullptr;
-	double probeRadius = 0.75;
+	FreeVolumeOptions volume;
 	double rCutoff = 0.0;
 	double angleCutoff = 180.0;
 	unsigned int NumBins = 0;

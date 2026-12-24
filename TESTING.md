@@ -1077,3 +1077,45 @@ against the sphere formula using the single-worker log. Concurrent console
 lines can interleave. Separately, inspection found that zero hits leave
 the sampler dividing by zero on the next relative-change check. No
 zero-hit run was attempted. Both limitations remain open.
+
+## FreeVolume sampling limits
+
+Use the [FV01 replay procedure](#fv01-probe-radius) with a fresh directory.
+Include the [archive and CLI checks](#m10-final-validation), [snapshot check](#r04-lammps-frame-snapshots)
+and [group checks](#r01-grouping-stack-overflow).
+
+```bash
+python3 -B tests/check_probe_radius.py build/limits/release build/limits/replay-new
+```
+
+The dedicated executable has a finite default above the recorded R04 PIB
+frame counts. It keeps the 10,000-draw convergence checkpoints and original
+tolerances. A partial final batch contributes to the estimate without a
+new convergence check. After a zero fraction the next batch establishes
+a new comparison value. Frame and group counters are independent.
+The upper CLI bound follows the signed site indices used for grouping.
+The cap does not guarantee a given precision or a wall-clock limit.
+
+### Results
+
+The fresh GCC 16 Release build in build/limits passed archive and CLI tests,
+including 11 missing or invalid caps and both other parsers' rejection.
+LAMMPS snapshots passed with one and four workers. Grouping passed with
+normal and 128 KiB stacks. The fixed-seed replay produced 48 checked files
+at one and four workers. The 12 omitted, explicit-default and legacy JSON
+files matched build/fv01/premerge byte for byte. All tiny singleton volumes
+matched the sphere formula. The radius boundaries produced no warning,
+while 0.001 and 3.1 Å did.
+
+Fully blocked cells stopped with zero hits and empty groups at caps of
+1, 10,000, 20,001 and the default 10,000,000. The sparse run stopped at
+10,001 with nonzero hits. With 20,000 draws the frame converged at the
+limit while the four-site integration was marked unconverged.
+
+A separate four-worker PIB run in build/limits/pib used production randomness
+and --max-samples 10001. Both frames exited together with status zero.
+Frame 1 had 736 hits in 627 groups, frame 2 had 739 in 635. Both frames
+and 18 and 16 groups respectively reported the limit. JSON fractions,
+location counts and finite nonnegative volumes passed. These deliberately
+short estimates are for control-flow validation only. No full PIB convergence
+or performance comparison was attempted.

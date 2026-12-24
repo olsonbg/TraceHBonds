@@ -34,6 +34,8 @@ and record skipped checks in [project status](PROJECT_STATUS.md).
   SLURM_CPUS_ON_NODE and Linux affinity. The reader uses the worker pool.
   If completion stalls, compare frames declared with jobs returned.
 - For free volume verify atom types 1 through 5 and the PIB radius assumptions.
+  Check stderr and both frame and group JSON for capped estimates.
+  [Sampling checks](TESTING.md#freevolume-sampling-limits) cover zero hits.
   The output prefix is fixed. Start each run in a fresh directory.
 
 ## Recovery

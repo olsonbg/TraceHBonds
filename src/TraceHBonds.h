@@ -68,7 +68,7 @@ struct HydrogenBondIterator_s
  * \param[in] match        Atoms which contribute to hydrogen bonding, specified by their forcefields,
  * \param[in] rCutoff      Maximum distance to consider for hydrogen bonding
  * \param[in] angleCutoff  Minimum angle to consider for hydrogen bonding
- * \param[in] probeRadius  Free-volume probe radius in angstroms
+ * \param[in] volume       Free-volume probe and sampling settings
  * \param[in] NumBins      Number of bins to output
  * \param[in] flags        User specified flags from command line
  *
@@ -78,7 +78,7 @@ int doArcFile(char *ifilename, char *fileTrj, char *fileMols,
               char *ofPrefix, char *ofSuffix,
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
-              int NumBins, unsigned int flags, double probeRadius);
+              int NumBins, unsigned int flags, FreeVolumeOptions volume);
 
 
 

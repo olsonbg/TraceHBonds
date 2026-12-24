@@ -38,12 +38,16 @@ def frame(index, side):
             "ITEM: ATOMS id mol x y z\n1 1 0 0 0\n")
 
 
-def run(n, name, radius, args):
+def run(n, name, radius, args, limit=None, blocked=False):
     directory = work / f"{name}-{n}"
     directory.mkdir()
     # With seed 2, each batch of 10,000 has one point beyond 0.844
     # cell widths from the origin and two beyond 0.835 (minimum image).
     sides = [(1.02975 + radius) / cutoff for cutoff in (0.844, 0.835)]
+    if blocked:
+        sides = [1.0, 1.0]
+    if limit is not None:
+        args = [*args, "--max-samples", str(limit)]
     (directory / "dump").write_text(frame(0, sides[0]) + frame(1, sides[1]))
     binary = "TraceHBondsLegacy" if name == "legacy" else "FreeVolume"
     with (directory / "log").open("w") as log:
@@ -51,33 +55,49 @@ def run(n, name, radius, args):
                         "-m", "../mol", "-t", "dump", *args], cwd=directory,
                        env=dict(os.environ, SLURM_CPUS_PER_TASK=str(n), LD_PRELOAD=str(seed)),
                        timeout=15, check=True, stdout=log, stderr=subprocess.STDOUT)
-    assert f"Starting {n} threads." in (directory / "log").read_text()
+    log = (directory / "log").read_text()
+    assert f"Starting {n} threads." in log
+    assert ("outside the suggested range" in log) == (radius < 0.1 or radius > 3)
+    assert ("without convergence" in log) == (blocked or limit is not None)
     results = []
     for i, side in enumerate(sides, 1):
         raw = (directory / f"fv-FreeVolume{i}.json").read_bytes()
         results.append(raw)
         data, = json.loads(raw)
         assert data["probe"]["size"] == radius
+        if blocked or limit == 10001:
+            hits = 0 if blocked else i
+            count = limit or 10000000
+            assert data["sampling"] == {"samples": count, "hits": hits, "converged": False}
+            assert math.isclose(data["fractional free volume"], hits/count, rel_tol=1e-5)
+            assert sum(g["count"] for g in data["freevolume"]) == hits
+            if not hits:
+                assert data["freevolume"] == []
+            continue
+        assert "sampling" not in data
         assert data["fractional free volume"] == i / 10000
         groups = data["freevolume"]
         assert sum(g["count"] for g in groups) == 2*i
         sphere = 4 * math.pi * radius**3 / 3
         if radius == 0.001 and n == 1:
             # Concurrent frames can interleave their console output.
-            log = (directory / "log").read_text()
             total = float(log.split(f"Volume of all groups in {i}: ")[1].split()[0])
             assert math.isclose(total, sphere*2*i, rel_tol=1e-5)
-        for index, g in enumerate(groups):
+        for g in groups:
             sites = g["locations"]
             assert len(sites) == g["count"]
             for site in sites:
                 distance = math.sqrt(sum(min(x, side-x)**2 for x in site))
                 assert distance >= 1.02975 + radius - 0.0001
+            if limit == 20000 and i == 2:
+                info = g["sampling"]
+                assert info["samples"] == limit and info["converged"] is False
+                assert 0 < info["hits"] < limit
+            else:
+                assert "sampling" not in g
             volume = g["volume"]
             if len(sites) == 1:
-                # After the first group OFmt leaves four decimal places active.
-                tolerance = 0.00005 if index else 0
-                assert math.isclose(volume, sphere, rel_tol=1e-5, abs_tol=tolerance)
+                assert math.isclose(volume, sphere, rel_tol=1e-5)
             elif len(sites) == 2:
                 d = math.dist(*sites)
                 expected = 2*sphere - math.pi*(4*radius+d)*(2*radius-d)**2/12
@@ -95,4 +115,9 @@ for workers in (1, 4):
     assert explicit == legacy == default
     for r in (0.001, 0.5, 1.123456789):
         run(workers, str(r), r, [f"--probe-radius={r}"])
-    print(f"Probe radius checks passed with {workers} workers")
+    run(workers, "partial", 0.75, [], limit=10001)
+    run(workers, "integration", 0.75, [], limit=20000)
+    for r, limit in ((0.1, 1), (3, 10000), (3.1, 20001)):
+        run(workers, f"blocked-{r}", r, ["--probe-radius", str(r)], limit, blocked=True)
+    run(workers, "blocked-default", 0.75, [], blocked=True)
+    print(f"Probe and sampling checks passed with {workers} worker(s)")

@@ -24,7 +24,8 @@ if __name__ == "__main__":
     values = dict(outprefix="p", outsuffix="s", bins="b", rcutoff="r",
                   anglecutoff="a", hydrogen="H", acceptor="A")
     usage = ["Usage: FreeVolume", "--input", "--molecules", "--trajectory",
-             "--verbose", "--brief", "--freevolume", "--probe-radius", "angstroms", "0.75", "Example:"]
+             "--verbose", "--brief", "--freevolume", "--max-samples", "10000000",
+              "--probe-radius", "angstroms", "0.75", "Example:"]
     for help_arg in ("--help", "-h"):
         output = check(binary, [help_arg], usage)
         if any("--" + name in output for name in [*flags.split(), *values]):
@@ -37,11 +38,15 @@ if __name__ == "__main__":
                   "1e999", "1e-999", "--verbose"):
         check(binary, ["--verbose", *inputs, "--probe-radius", value], ["--probe-radius", "positive"])
     check(binary, ["--verbose", *inputs, "--probe-radius"], ["--probe-radius", "argument"])
+    for value in ("", "0", "-1", "+1", "1.5", "1e3", "1x", " 1", "2147483648", "9"*32):
+        check(binary, ["--verbose", *inputs, "--max-samples", value], ["--max-samples", "integer"])
+    check(binary, ["--verbose", *inputs, "--max-samples"], ["--max-samples", "argument"])
     for name in ("TraceHBonds", "TraceHBondsLegacy"):
         other = binary.with_name(name)
-        check(other, ["--verbose", "--probe-radius", "1"], ["--probe-radius"])
-        if "--probe-radius" in check(other, ["--help"], []):
-            sys.exit(f"{name} advertises --probe-radius")
+        for option in ("--probe-radius", "--max-samples"):
+            check(other, ["--verbose", option, "1"], [option])
+            if option in check(other, ["--help"], []):
+                sys.exit(f"{name} advertises {option}")
     conflicts = [["--" + name] for name in flags.split()]
     for name, short in values.items():
         conflicts.extend([["--" + name, "1"], ["-" + short, "1"]])

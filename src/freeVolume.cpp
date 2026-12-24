@@ -8,12 +8,57 @@
 #include "OutputFormat.h"
 #include "MessageDefines.h"
 
+namespace {
+struct Sampling
+{
+	unsigned int total = 0;
+	unsigned int hits = 0;
+	bool capped = false;
+
+	double fraction() const { return static_cast<double>(hits) / total; }
+
+	unsigned int batch(unsigned int limit) const
+	{
+		return limit ? std::min(10000u, limit - total) : 10000u;
+	}
+
+	bool finished(unsigned int count, unsigned int limit, double &previous, double tolerance)
+	{
+		total += count;
+		const double current = fraction();
+		// A partial final batch is not a regular convergence checkpoint.
+		const bool converged = count == 10000 && previous > 0 &&
+		                       std::fabs((current - previous) / previous) < tolerance;
+		previous = current;
+		capped = limit && total == limit && !converged;
+		return converged || capped;
+	}
+
+	void report(std::ostream &out, unsigned int frame, int group = -1) const
+	{
+		if (!capped)
+			return;
+		std::ostringstream message;
+		message << "Warning: frame " << frame + 1;
+		if (group >= 0)
+			message << ", group " << group;
+		message << " reached --max-samples " << total << " without convergence ("
+		        << hits << " hits).\n";
+		std::cerr << message.str();
+		out << "\"sampling\": {\"samples\": " << total << ", \"hits\": " << hits
+		    << ", \"converged\": false},\n";
+	}
+};
+} // namespace
+
 // Save free volume site coordinates to a JSON file.
 void saveFreeVolume(Point Cell,
                     unsigned int TrjIdx,
                     const char *ofPrefix, const char *ofSuffix,
                     double probeSize,
-                    double fractionalFreeVolume,
+                    const Sampling &frameSampling,
+                    const std::vector<Sampling> &groupSampling,
+                    bool dedicated,
                     std::vector<std::vector<Point>> *groups,
                     std::vector<double> *volumes)
 {
@@ -46,7 +91,8 @@ void saveFreeVolume(Point Cell,
 		    << probeSize << std::setprecision(6) << "},";
 
 		out << "\n    \"fractional free volume\": "
-		    << fractionalFreeVolume << ",\n";
+		    << frameSampling.fraction() << ",\n";
+		frameSampling.report(out, TrjIdx);
 
 		out << "\n    \"freevolume\": [\n";
 
@@ -58,8 +104,13 @@ void saveFreeVolume(Point Cell,
 			out << "      \"count\": "
 			    << groupIt->size() << ",\n";
 
+			const auto index = groupIt - groups->begin();
+			groupSampling.at(index).report(out, TrjIdx, index);
+			// Coordinate formatting leaves the stream in fixed-point mode.
+			if (dedicated)
+				out << std::defaultfloat << std::setprecision(6);
 			out << "      \"volume\": "
-			    << volumes->at(groupIt - std::begin(*groups)) << ",\n";
+			    << volumes->at(index) << ",\n";
 
 			out << "      \"locations\": [\n";
 			for(auto fvIt = std::begin(*groupIt); fvIt < std::end(*groupIt); ++fvIt)
@@ -104,7 +155,8 @@ void saveFreeVolume(Point Cell,
 double MonteCarloIntegration(Point Min,
                              Point Max,
                              double r,
-                             std::vector<Point> g)
+                             std::vector<Point> g,
+                             unsigned int limit, Sampling &sampling)
 {
 	double rSquared = r*r;
 
@@ -118,13 +170,11 @@ double MonteCarloIntegration(Point Min,
 	std::uniform_real_distribution<> disY(Min.y(), Max.y());
 	std::uniform_real_distribution<> disZ(Min.z(), Max.z());
 
-	unsigned int throwsPerCheck = 10000;
-	unsigned int throwsTotal = 0;
 	double volumePrevious = 0.01;
 	bool goodEnough = false;
-	unsigned int found = 0;
 
 	while (!goodEnough) {
+	const unsigned int throwsPerCheck = sampling.batch(limit);
 	for(unsigned int i = 0; i < throwsPerCheck; i++)
 	{
 		// Each call to dis(gen) generates a new random double.
@@ -139,26 +189,11 @@ double MonteCarloIntegration(Point Min,
 			}
 		}
 		if (occupiedSite)
-			found++;
+			sampling.hits++;
 	}
-	throwsTotal += throwsPerCheck;
-
-	double volumeCurrent = (double)found / (double)throwsTotal;
-
-	double fracChange = (volumeCurrent - volumePrevious)/volumePrevious;
-
-	if ( fabs(fracChange) < 0.0001 )
-	{
-		goodEnough=true;
-		// std::cout << " Total throws: " << throwsTotal << "\n";
-		// std::cout << " fracChange: " << fracChange << "\n";
+	goodEnough = sampling.finished(throwsPerCheck, limit, volumePrevious, 0.0001);
 	}
-
-	volumePrevious = volumeCurrent;
-	}
-
-
-	return ((double)found / (double)throwsTotal);
+	return sampling.fraction();
 }
 
 // Volume of two overlapping spheres of radius r separated by distance d.
@@ -171,7 +206,7 @@ inline double volTwoSpheres(double volOne,
 
 double groupBox(Point Cell,
                 double rProbe,
-                std::vector<Point> group)
+                std::vector<Point> group, unsigned int limit, Sampling &sampling)
 {
 	std::vector<Point> groupMinImage;
 
@@ -206,7 +241,7 @@ double groupBox(Point Cell,
 
 	// Now do Monte Carlo Integration of Box from Min to Max with sites in
 	// group.
-	double volFrac = MonteCarloIntegration(Min, Max, rProbe, groupMinImage);
+	double volFrac = MonteCarloIntegration(Min, Max, rProbe, groupMinImage, limit, sampling);
 	double volBox  = (Max.x()-Min.x()) * (Max.y()-Min.y()) * (Max.z()-Min.z());
 
 	if (volFrac > 0.9)
@@ -219,7 +254,8 @@ double groupBox(Point Cell,
 void groupVolume(Point Cell,
                  double rProbe,
                  std::vector<std::vector<Point>> *groups,
-                 std::vector<double> *volumes)
+                 std::vector<double> *volumes,
+                 unsigned int limit, std::vector<Sampling> &sampling)
 {
 	// Volume of a single probe.
 	double v1=(4.0/3.0)*M_PI*pow(rProbe,3.0);
@@ -236,7 +272,7 @@ void groupVolume(Point Cell,
 			                    rProbe,
 			                    g->at(0).minimumImage(g->at(1), Cell).magnitude());
 		else
-			vol = groupBox(Cell, rProbe, *g);
+			vol = groupBox(Cell, rProbe, *g, limit, sampling.at(g - groups->begin()));
 
 		// Show a message if the calculated volume is larger than expected.
 		if (vol > g->size()*v1)
@@ -346,8 +382,10 @@ void groupFreeVolume(Point Cell,
 void freeVolume(std::vector<thbAtom *> *atom,
                 const std::vector<Point> &coordinates,
                 Point Cell,
-                unsigned int TrjIdx, double rProbe)
+                unsigned int TrjIdx, FreeVolumeOptions options)
 {
+	const double rProbe = options.probeRadius;
+	Sampling sampling;
 	// Will be used to obtain a seed for the random number engine
 	std::random_device rd;
 
@@ -365,8 +403,6 @@ void freeVolume(std::vector<thbAtom *> *atom,
 
 	// Repeatedly pick a random location and see if it is considered
 	// either occupied or free volume
-	unsigned int throwsPerCheck = 10000;
-	unsigned int throwsTotal = 0;
 	double freeVolumePrevious = 2.0;
 	bool goodEnough = false;
 	
@@ -405,6 +441,7 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	std::vector<Point>freeVolumeCoord;
 
 	while ( !goodEnough ) {
+	const unsigned int throwsPerCheck = sampling.batch(options.maxSamples);
 	for(unsigned int i = 0; i < throwsPerCheck; i++)
 	{
 		// Each call to dis(gen) generates a new random double.
@@ -437,28 +474,16 @@ void freeVolume(std::vector<thbAtom *> *atom,
 		if ( !occupiedSite )
 			freeVolumeCoord.push_back(rXYZ);
 	}
-	throwsTotal += throwsPerCheck;
-
-	double freeVolumeCurrent = freeVolumeCoord.size()/(double)throwsTotal;
-
-	double fracChange = (freeVolumeCurrent - freeVolumePrevious)/freeVolumePrevious;
-
-	// std::cout << throwsTotal << " - " << fracChange*100.0 << "\n";
-
-	if ( fabs(fracChange) < 0.00001 )
-		goodEnough = true;
-
-	freeVolumePrevious = freeVolumeCurrent;
-
+	sampling.hits = freeVolumeCoord.size();
+	goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);
 	}
 
-	// Frame 1: Free-volume found 1530 times out of 20000 samples -- 7.65%
-	double fractionalFreeVolume = freeVolumeCoord.size()/(double)throwsTotal;
+	double fractionalFreeVolume = sampling.fraction();
 
 	std::cout << "Frame " << TrjIdx+1 << ": "
 	          << "Free-volume found "
 	          << freeVolumeCoord.size() << " times out of "
-	          << throwsTotal << " samples -- "
+	          << sampling.total << " samples -- "
 	          << 100.0*fractionalFreeVolume << "%\n";
 	// T/C = vbox/vfree
 	// vfree/vobx = C/T
@@ -468,7 +493,8 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups);
 
 	std::vector<double> freeVolumes;
-	groupVolume(Cell, rProbe, &groups, &freeVolumes);
+	std::vector<Sampling> groupSampling(groups.size());
+	groupVolume(Cell, rProbe, &groups, &freeVolumes, options.maxSamples, groupSampling);
 
 	std::cout << "Groups found in " << TrjIdx+1 << ": " << groups.size() << "\n";
 	double vFV=0.0;
@@ -486,7 +512,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	               oPrefix,
 	               oSuffix,
 	               rProbe,
-	               fractionalFreeVolume,
+	               sampling,
+	               groupSampling,
+	               options.maxSamples != 0,
 	               &groups,
 	               &freeVolumes);
 }

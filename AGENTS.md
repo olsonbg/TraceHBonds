@@ -59,6 +59,9 @@ untracked user work. Check outstanding approvals before acting.
 - When changing frame ownership, run the [LAMMPS snapshot check](TESTING.md#r04-lammps-frame-snapshots)
   and [ARC snapshot check](TESTING.md#r02-arc-frame-snapshots) with one and
   four workers.
+- Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
+  for FreeVolume sampling or output changes. Keep positive limits independent
+  per frame and per integrated group. Zero is internal to the legacy path.
 - Preserve free-site DFS order. `groupBox` uses consecutive points.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.

@@ -27,6 +27,7 @@
 #include <boost/iostreams/filter/gzip.hpp>
 #include <boost/iostreams/filter/bzip2.hpp>
 #include "MolecularData.h"
+#include "freeVolume.h"
 #ifdef USE_LZMA
 #include "lzma.h"
 #endif
@@ -119,7 +120,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
                          double rCutoff, double angleCutoff, bool SaveMemory,
-                         unsigned int flags, double probeRadius);
+                         unsigned int flags, FreeVolumeOptions volume);
 
 /**
  * \brief Read LAMMPS data file.

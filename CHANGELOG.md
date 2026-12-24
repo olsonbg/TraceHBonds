@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- FreeVolume warns outside 0.1–3.0 Å and accepts `--max-samples N`.
+  Each estimate stops after at most 10 million draws by default, including
+  zero-hit searches. Capped estimates carry a warning and JSON status.
+  Tiny group volumes now retain significant digits after the first group.
+  [Sampling checks](TESTING.md#freevolume-sampling-limits) cover both loops.
+
 - Added `FreeVolume --probe-radius R` in angstroms. Omitting it preserves
   the 0.75 Å default. TraceHBonds and TraceHBondsLegacy keep their existing
   options. See [FV01 checks](TESTING.md#fv01-probe-radius).

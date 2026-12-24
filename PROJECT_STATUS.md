@@ -5,8 +5,12 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Investigate the PIB crash in isolation with a failing
-stack trace before optimizing. The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
+**Next action** — Start [R01](TASKS.md#reliability-investigations) by
+capturing a failing PIB stack trace and grouping depth. Next investigate
+the missing bond (R02), lifetime indexing (R03) and concurrent coordinate
+access (R04), in that order, before FV01.
+
+The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
 covers probe radius, mandatory atom radii for FreeVolume only, profiling
 and spatial grids. These are planned changes. Preserve legacy behavior
 and overlap of reading and calculation. The executable split is complete.

@@ -87,9 +87,27 @@ Results and known deviations are in the [M01 report](TESTING.md#m01-results).
   update user documentation with verified invocations and limitations.
 
 [M10 report](TESTING.md#m10-final-validation) — Validation finished with
-open reliability findings. Investigate SIGSEGV on PIB, missing frame-zero
-bonds and lifetime indexing separately. Preserve concurrent frame loading
-and analysis. Frame completion order may vary.
+open reliability findings.
+
+## Reliability investigations
+
+Start these milestones in order, one at a time, before FV01. Preserve
+overlap between reading and analysis. Record evidence and any remaining
+uncertainty for each issue. A successful retry alone cannot close a finding.
+
+- [ ] R01 — Investigate the intermittent PIB free-volume SIGSEGV. Capture
+  a failing stack trace and grouping depth. Check one and four workers
+  and validate both frames of JSON after any fix.
+- [ ] R02 — Trace the missing frame-zero hydrogen bond in the four-worker
+  ARC run. Compare candidates and final bonds against one worker using
+  identity, length, angle and multiplicity, allowing reordered rows.
+- [ ] R03 — Check LifetimeThread indexing with fewer bonds in frame zero
+  than in later frames. Verify lifetime results against a small known
+  trajectory, including out-of-order frame completion.
+- [ ] R04 — Audit retained-coordinate reads during vector growth in both
+  calculations. Check synchronization and pointer validity under overlapping
+  loading and processing. Record whether a race is confirmed and any
+  connection to R02.
 
 ## Free-volume follow-up after M10
 
@@ -145,8 +163,7 @@ options with a nonzero exit and direct users to the appropriate executable.
 Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
-Track separately the retained-coordinate concurrency risk, temporary LAMMPS
-ID indexing, lifetime frame-zero assumptions, unused free-volume HB allocations,
+Track separately temporary LAMMPS ID indexing, unused free-volume HB allocations,
 reader error propagation, non-pthread support, CAR free-volume support and
 the misleading empty-bond diagnostic. Changes to random seeding or numerical
 parameters require a separate decision.

@@ -6,7 +6,7 @@ Read [the handoff](PROJECT_STATUS.md), its active [milestone](TASKS.md),
 [maintenance](MAINTENANCE.md) sections. Preserve staged, unstaged and
 untracked user work. Check outstanding approvals before acting.
 
-## Boundaries for the executable split
+## Executables and shared code
 
 - Keep TraceHBonds usable at each step. Preserve CMake, the current compiler
   dialect and flags, algorithms, precision, random sampling and worker behavior.
@@ -16,9 +16,14 @@ untracked user work. Check outstanding approvals before acting.
   dispatch through RunCommandLine(), doArcFile(), both trajectory readers
   and MyThread::run(). LAMMPS dispatches both calculations.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
+- Keep new free-volume options and requirements scoped to FreeVolume.
+  Change TraceHBondsLegacy only when necessary. Preserve its combined CLI
+  and defaults when editing shared code in TraceCore.
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
   distinct from chain analysis. Both calculations use retained coordinates.
   Only some hydrogen-bond modes use temporary frame vectors.
+- Queue frames as they load so analysis overlaps trajectory I/O. Workers
+  may finish out of order. Use chronological frame IDs for lifetime analysis.
 - Preserve one definition of each queue and THB_VERBOSE per process. Keep
   reader completion, frame completion and postprocessing barriers intact.
   Worker jobs borrow pointers and iterators. Keep their owners alive until
@@ -26,6 +31,34 @@ untracked user work. Check outstanding approvals before acting.
   and iterator reconstruction.
 - Treat datafiles as external read-only inputs. Leave prior builds and
   results intact. Use separate ignored directories for builds and each run.
+
+## Regression checks
+
+- See [split validation](TESTING.md#m10-final-validation) for archive and CLI
+  checks. The original combined TraceHBonds reference is tagged
+  `pre-split-baseline`. The current TraceHBonds is hydrogen-bond only.
+- For the full 1,000-frame ARC `--all` fixture, run
+  `python3 -B tests/check_arc.py REFERENCE_DIRECTORY CANDIDATE_DIRECTORY`
+  with Python 3.10+ and a one-worker reference. Compare bond identities,
+  lengths and angles together, preserving duplicates across reordered rows.
+- Retain failed attempts and partial outputs even when retries pass.
+  Report exclusions from timing summaries.
+
+## Branches and signing
+
+- Keep both tools, TraceHBondsLegacy and TraceCore in one repository.
+  Start each independently reviewable objective from up-to-date `master`
+  on a short-lived branch named `fix/`, `feature/`, `refactor/`, `test/`
+  or `perf/` followed by a descriptive slug. Track unrelated fixes separately.
+- Sign every new commit. Wait for the signing key update and verify signing
+  before the next commit. If signing fails, stop and report the error.
+  Never bypass signing or fall back to an unsigned commit.
+- Before merging, verify remote state, review the full change against
+  `master` and run the relevant checks. Merge completed work into `master`
+  preserving individual commits. Start the next branch from updated `master`.
+- Use annotated tags for significant checkpoints. Retain `pre-split-baseline`
+  and tag the merged split as `post-split-baseline` before starting R01 on
+  `fix/freevolume-segfault`. Treat release approval separately from merging.
 
 ## Milestone workflow
 

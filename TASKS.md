@@ -157,9 +157,11 @@ crashes separately and retain failing cases in regression reports.
   the previous PIB overlap decisions with the explicit example mapping.
   [FV01b checks](TESTING.md#fv01b-atom-radii) passed. FV04 will use the
   prepared maximum cutoff when the periodic grid is introduced.
-- [ ] FV02 — Profile sampling, grouping and integration separately. Record
+- [x] FV02 — Profile sampling, grouping and integration separately. Record
   sample and distance-check counts, largest group, wall and CPU time and
   peak memory. Prioritize the most expensive stage first.
+  [Bounded PIB measurements](TESTING.md#fv02-measurements) favor the
+  atom search (FV04) after replay coverage (FV03).
 - [ ] FV03 — Replay identical points in a test harness. Cover periodic faces,
   edges and corners, exact cutoffs, variable probe radii and tiny grids.
   Require matching decisions, locations, group IDs, membership and volumes.

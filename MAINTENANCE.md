@@ -23,6 +23,10 @@ Before handing off, inspect Git status, staged and unstaged diffs and new
 files. Check Markdown links and anchors, run applicable regression checks
 and record skipped checks in [project status](PROJECT_STATUS.md).
 
+For FreeVolume performance work, follow the [FV02 benchmark](TESTING.md#fv02-freevolume-profiling).
+Keep THB_PROFILE_FREEVOLUME confined to a separate build. Revisit the
+ordered-pair count when replacing the exhaustive grouping loop.
+
 ## Troubleshooting
 
 - Missing frames or files can indicate unsupported compression, a missing

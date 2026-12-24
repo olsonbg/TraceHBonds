@@ -1175,3 +1175,101 @@ byte with 736 and 763 hits from 10,001 points each. Both used the original
 overlap decisions only. All three runs reported the same above-bound estimate
 for frame 2 group 124 (5.49053 versus 5.30144). No convergence or timing
 claim is made. Periodic grid construction belongs to FV04.
+
+## FV02 FreeVolume profiling
+
+From the repository root use a fresh Linux build directory with the two-frame
+PIB gzip fixture and Python 3.10+. Keep the machine idle while timing.
+
+```bash
+base=$(mktemp -d build/fv02.XXXXXX) || exit 1
+cmake -S . -B "$base/release" -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B "$base/profile" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS=-DTHB_PROFILE_FREEVOLUME
+cmake --build "$base/release" -j4
+cmake --build "$base/profile" -j4
+sha256sum examples/PIB.radii
+python3 -B tests/profile_freevolume.py "$base/release" "$base/profile" \
+  "$base/runs" > "$base/results.jsonl"
+```
+
+The [benchmark](tests/profile_freevolume.py) alternates ordinary and
+instrumented FreeVolume at one and four workers. Both use production
+randomness, the default 0.75 Å probe, the explicit PIB mapping and a
+20,000-draw limit per estimate. Exclude trial zero for each case. Keep
+the five measured trials, including capped groups. Check the per-run
+stdout, stderr and JSON alongside the summary. Compare seeded results
+separately with [the sampling replay](#freevolume-sampling-limits).
+
+Each instrumented frame emits one FV_PROFILE line on stderr. Frame-local
+steady-clock intervals cover occupancy (including RNG setup), neighbor
+construction and DFS, then all group volumes (including analytic cases).
+They exclude file output and frame loading. The benchmark sums both
+frames' durations, which overlap with multiple workers. Use process
+wall time for elapsed time, wait4 user plus system time for CPU and
+ru_maxrss for peak resident memory in KiB.
+
+Atom and integration site counts include the successful check before
+each early exit. Integration draws and checks cover Monte Carlo groups
+only. For the current exhaustive grouping loop, pair checks equal
+N × (N − 1) for N free sites per frame. Replace that formula when the
+loop changes in FV05. Largest group is the maximum across both frames.
+Ordinary builds omit this instrumentation. The profiling build emits
+no profile records for legacy runs.
+
+### FV02 measurements
+
+GCC 16.2.1, i5-8400, Linux, build/fv02/results.jsonl. Mapping SHA-256
+`a17ce586022659d1ce12900dfa34f478a77cb65c467c98b4e4ab2af42f620953`.
+Each entry gives the median (minimum–maximum) per two-frame run.
+Only the four warm-ups were excluded.
+
+| Build | Workers | Wall s | CPU s | Peak KiB |
+|---|---:|---:|---:|---:|
+| ordinary | 1 | 6.183 (6.083–6.233) | 6.127 (6.035–6.145) | 21,824 (21,672–22,084) |
+| profile | 1 | 6.012 (5.995–6.048) | 5.942 (5.931–5.960) | 21,752 (21,632–22,048) |
+| ordinary | 4 | 3.967 (3.811–4.003) | 6.161 (6.006–6.198) | 22,008 (21,892–22,296) |
+| profile | 4 | 3.817 (3.801–3.904) | 5.990 (5.985–6.039) | 22,080 (21,968–22,184) |
+
+| Instrumented totals | One worker | Four workers |
+|---|---:|---:|
+| Sampling s | 4.240 (4.225–4.278) | 4.276 (4.250–4.312) |
+| Grouping s | 0.073 (0.071–0.087) | 0.074 (0.072–0.075) |
+| Integration s | 0.165 (0.151–0.169) | 0.151 (0.147–0.163) |
+| Sampling draws | 40,000 (40,000–40,000) | 40,000 (40,000–40,000) |
+| Atom checks | 376,974,404 (376,278,540–377,549,265) | 377,859,808 (377,164,068–380,047,648) |
+| Free sites | 3,000 (2,987–3,085) | 3,019 (3,000–3,055) |
+| Ordered pair checks | 4,499,450 (4,458,782–4,756,540) | 4,554,342 (4,500,042–4,664,142) |
+| Largest group | 9 (8–12) | 12 (8–15) |
+| Integration draws | 3,920,000 (3,560,000–4,060,000) | 3,580,000 (3,480,000–3,880,000) |
+| Site checks | 12,911,624 (11,588,442–13,087,909) | 12,217,668 (11,477,131–12,974,170) |
+
+Sampling took a median 94.7% and 95.0% of summed stage time at one and
+four workers respectively. Optimize atom overlap first after FV03 replay.
+The profile and ordinary binaries draw different points and have different
+generated code. Their time difference does not establish a speedup.
+Only two frames can overlap. Larger free-site populations can change the
+ranking because the current pair search grows quadratically.
+
+Measured ordinary runs capped 20/20 frames and 1,833/1,843 integrated
+groups. Profile runs capped 19/20 frames and 1,867/1,878 integrated groups.
+The other estimates met the existing convergence criterion. These timings
+describe fixed-budget runs, not time to convergence.
+
+Manual inspection found 42 above-bound group warnings in ordinary runs
+and 51 in profile runs. All but one occurred in capped groups. In
+build/fv02/runs/4-5-profile frame 2, group 267 passed the convergence
+check but reported 6.3262 Å³ against a 5.30144 Å³ upper bound. Its x
+coordinates are 0.1721, 54.5265 and 54.2527 Å in a 54.9491 Å cell.
+Using each original predecessor in groupBox places the second point
+near −0.423 Å and the third near 54.253 Å. Investigate periodic placement
+and convergence separately. No geometry or convergence rule changed here.
+
+Archive, dedicated CLI, mapping, sampling, LAMMPS snapshot and both stack
+checks passed on both builds. The ordinary build passed the baseline
+CLI comparisons. A separate counter check initially failed when combined
+stdout and stderr split a profile row in replay-profile/partial-4/log.
+Capture the streams separately as the benchmark does. A replay with
+separate streams in build/fv02/split passed the one-atom counter and
+empty-frame checks. All 48 seeded JSON files matched both original FV02
+replays and FV01b byte for byte. The failed check remains in checks.log.

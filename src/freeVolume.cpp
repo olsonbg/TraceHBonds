@@ -1,3 +1,8 @@
+#ifdef THB_PROFILE_FREEVOLUME
+#include <chrono>
+#include <cstdio>
+#include <cstdint>
+#endif
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
@@ -91,6 +96,9 @@ struct Sampling
 	unsigned int total = 0;
 	unsigned int hits = 0;
 	bool capped = false;
+#ifdef THB_PROFILE_FREEVOLUME
+	std::uint64_t checks = 0;
+#endif
 
 	double fraction() const { return static_cast<double>(hits) / total; }
 
@@ -259,6 +267,9 @@ double MonteCarloIntegration(Point Min,
 		bool occupiedSite = false;
 		for(Point p: g)
 		{
+#ifdef THB_PROFILE_FREEVOLUME
+			++sampling.checks;
+#endif
 			if (rXYZ.distanceSquared(p) < rSquared )
 			{
 				occupiedSite = true;
@@ -461,6 +472,10 @@ void freeVolume(std::vector<thbAtom *> *atom,
                 Point Cell,
                 unsigned int TrjIdx, FreeVolumeOptions options)
 {
+#ifdef THB_PROFILE_FREEVOLUME
+	using Clock = std::chrono::steady_clock;
+	const auto start = Clock::now();
+#endif
 	const double rProbe = options.probeRadius;
 	Sampling sampling;
 	// Will be used to obtain a seed for the random number engine
@@ -495,6 +510,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 		bool occupiedSite = false;
 		for (size_t index = 0; index < atom->size(); ++index)
 		{
+#ifdef THB_PROFILE_FREEVOLUME
+			++sampling.checks;
+#endif
 			Point position = coordinates.at(index);
 			const double dSquared = position.minimumImage(rXYZ, Cell).magnitudeSquared();
 			if (dSquared < cutoffSquared.at(index))
@@ -513,6 +531,9 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	goodEnough = sampling.finished(throwsPerCheck, options.maxSamples, freeVolumePrevious, 0.00001);
 	}
 
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto sampled = Clock::now();
+#endif
 	double fractionalFreeVolume = sampling.fraction();
 
 	std::cout << "Frame " << TrjIdx+1 << ": "
@@ -524,13 +545,49 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	// vfree/vobx = C/T
 
 
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto grouping = Clock::now();
+#endif
 	std::vector<std::vector<Point>> groups;
 	groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups);
 
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto grouped = Clock::now();
+#endif
 	std::vector<double> freeVolumes;
 	std::vector<Sampling> groupSampling(groups.size());
 	groupVolume(Cell, rProbe, &groups, &freeVolumes, options.maxSamples, groupSampling);
 
+#ifdef THB_PROFILE_FREEVOLUME
+	const auto integrated = Clock::now();
+	if (options.maxSamples) // Dedicated FreeVolume only.
+	{
+		std::uint64_t draws = 0, checks = 0;
+		size_t largest = 0, capped = 0;
+		for (size_t i = 0; i < groups.size(); ++i)
+		{
+			largest = std::max(largest, groups[i].size());
+			draws += groupSampling[i].total;
+			checks += groupSampling[i].checks;
+			capped += groupSampling[i].capped;
+		}
+		// The exhaustive grouping loop visits both orders and skips self.
+		const std::uint64_t sites = freeVolumeCoord.size();
+		using Seconds = std::chrono::duration<double>;
+		std::ostringstream row;
+		row << "FV_PROFILE frame=" << TrjIdx + 1
+		    << " samples=" << sampling.total << " capped=" << sampling.capped
+		    << " atom_checks=" << sampling.checks << " sites=" << sites
+		    << " pair_checks=" << (sites ? sites * (sites - 1) : 0)
+		    << " largest=" << largest << " integration_samples=" << draws
+		    << " site_checks=" << checks << " capped_groups=" << capped
+		    << " sampling_s=" << Seconds(sampled - start).count()
+		    << " grouping_s=" << Seconds(grouped - grouping).count()
+		    << " integration_s=" << Seconds(integrated - grouped).count();
+		// One write per frame so concurrent workers cannot mix fields.
+		std::fprintf(stderr, "\n%s\n", row.str().c_str());
+	}
+#endif
 	std::cout << "Groups found in " << TrjIdx+1 << ": " << groups.size() << "\n";
 	double vFV=0.0;
 	for ( double v: freeVolumes )

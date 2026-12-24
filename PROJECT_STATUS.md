@@ -1,26 +1,22 @@
 # TraceHBonds handoff
 
-FV01b is complete on `feature/freevolume-atom-radii` and awaits merge approval.
-Local `master` at c564669 includes the FreeVolume sampling safeguards (476f13f) and
-Git workflow rules (0362b70). Both branches were approved for local merge.
-Remote master was checked via HTTPS at 7362d68. Nothing was pushed.
-The archive, CLI, LAMMPS snapshot, grouping and sampling checks passed
-during integration. Replay outputs are in build/limits/merge-replay.
+FV02 profiling is on `perf/freevolume-profiling` and awaits local merge
+approval. Local `master` includes the approved FV01b fast-forward to
+4b30542. Remote master was last checked at 7362d68 during FV01b integration.
+Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Review FV01b and obtain approval before merging locally.
-Then start [FV02](TASKS.md#free-volume-follow-up-after-m10) on a new branch
-to profile sampling, grouping and integration. Periodic angles and temporary
-LAMMPS ID indexing remain separate investigations.
+**Next action** — Review FV02 and obtain approval before merging locally.
+Then start [FV03](TASKS.md#free-volume-follow-up-after-m10) on a fresh branch
+to replay identical points before optimizing atom checks in FV04.
+Periodic angles and temporary LAMMPS ID indexing remain separate investigations.
 
-The [follow-up plan](TASKS.md#free-volume-follow-up-after-m10)
-covers profiling
-and spatial grids. These are planned changes. Preserve legacy behavior
-and overlap of reading and calculation. The executable split is complete.
+The executable split is complete. Preserve legacy behavior and overlap
+of reading and calculation.
 
 ## Decisions and open questions
 
@@ -37,6 +33,14 @@ and overlap of reading and calculation. The executable split is complete.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**FV02** — Atom sampling consumed about 95% of summed stage time in
+[bounded PIB runs](TESTING.md#fv02-measurements). The benchmark and
+48 seeded JSON comparisons passed. See build/fv02 for logs and the
+separate-stream replay after mixed output split a diagnostic. No full
+convergence benchmark was run. Investigate group 267 in frame 2 of
+4-5-profile separately. Its volume exceeded the upper bound despite
+meeting the convergence criterion.
 
 **FV01b** — The explicit [PIB mapping](examples/PIB.radii) reproduced both
 bounded reference JSON files byte for byte at one and four workers. Release
@@ -193,6 +197,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- FV02 measured the three FreeVolume stages on bounded PIB frames.
 
 - FV01b required explicit atom radii in FreeVolume and prepared worker cutoffs.
 

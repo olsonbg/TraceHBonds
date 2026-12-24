@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added an optional [FreeVolume profiling build](TESTING.md#fv02-freevolume-profiling)
+  and a two-frame PIB benchmark for sampling, grouping and integration.
+  Standard builds retain their existing behavior.
+
 - **Breaking change for FreeVolume** — Supply `--atom-radii FILE` with one
   LAMMPS type ID and radius in angstroms per row. Missing types are reported
   together before frame processing. See the [migration guide](README.md#free-volume)

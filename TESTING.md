@@ -1597,3 +1597,89 @@ Python subprocess timeout polling overhead (build/fv06/dense.log).
 16 of 20 FV05 frames and 18 of 20 FV06 frames reported the cap.
 All 21 integrated groups per build reported the cap. No above-bound
 warnings occurred.
+
+## R06 FreeVolume volume bounds
+
+Build the standalone [replay driver](#fv04-periodic-atom-grid) and run
+from the repository root. The optional last argument adds a survey of the
+original FV02 measured runs. Omit it for a self-contained test.
+
+```bash
+python3 -B tests/check_volume_bounds.py "$out/replay" "$out/bounds" \
+  --fv02-runs build/fv02/runs
+```
+
+This characterizes current behavior. A future geometry or stopping-rule
+fix should revisit the expected results. No production code changed.
+
+### Geometry of frame 2, group 267
+
+The [FV02 record](#fv02-measurements) has three 0.75 Å spheres. Their
+union cannot exceed the sum of the sphere volumes, 5.301438 Å³. The
+first and last centers are 1.817 Å apart under minimum image, so no
+triple intersection is possible. Subtracting the two equal spherical caps
+for each intersecting pair gives an independent union volume.
+
+In src/freeVolume.cpp, groupBox chooses each image relative to the
+previous original site. The second center moves to x = −0.4226 Å while
+the third remains at 54.2527 Å. Their periodic separation is 0.37646 Å.
+MonteCarloIntegration uses ordinary distances in that box and misses
+their overlap. Translating all sites by 5 Å along x and wrapping into
+the cell preserves periodic distances and restores the overlap.
+
+| Placement from rounded JSON | Box Å³ | Exact union Å³ | Standard deviation at 20,000 draws Å³ |
+|---|---:|---:|---:|
+| Original, split | 304.12907 | 5.29998 | 0.28141 |
+| Translated, compact | 12.82289 | 4.18412 | 0.04251 |
+
+The split placement changes the target by about 1.116 Å³. More samples
+cannot repair that bias. For independent uniform draws in a box of volume
+B and union U, the hit probability is U/B and the standard deviation of
+the volume estimate at fixed N is sqrt(U(B − U)/N). In the split box,
+the binomial probability of exceeding the bound after 20,000 draws is
+49.73%. Reaching at least 416 hits is much rarer (0.0215%). These are
+fixed-budget probabilities before applying the stopping rule.
+
+### Stopping and replay
+
+MonteCarloIntegration initializes the previous fraction to 0.01.
+Sampling::finished checks relative change below 0.0001 every 10,000
+draws. This tests agreement between estimates and supplies no error
+bound. With a 20,000 limit, the following controlled hit counts reproduce
+the decisions. Synthetic draws test the logic independently of the
+probability calculation.
+
+| Placement | Hits per batch | Volume Å³ | Group status |
+|---|---|---:|---|
+| Split | 208, 208 | 6.32588 | Converged |
+| Split | 207, 209 | 6.32588 | Capped |
+| Split | 100 | 3.04129 | Converged against initial value |
+| Compact | 3,263, 3,263 | 4.18411 | Converged |
+
+The probability of exactly 208 hits twice under the split model is about
+1.49 per million independent batch pairs. Moving the first and last y
+coordinates by +0.000044 and −0.000044 Å preserves the printed coordinates
+and reproduces the reported 6.3262 Å³ with 208 hits twice. This example
+demonstrates feasibility. The original full-precision coordinates, draws
+and converged hit counts were unavailable.
+
+### Scope and follow-up
+
+Across 40 measured FV02 frames (trial zero excluded), 93 of 3,721
+integrated estimates exceeded the bound, 92 capped and one converged.
+Using rounded coordinates, 36 of 169 groups with at least one missing
+periodic overlap exceeded the bound, versus 57 of 3,552 without that
+indicator. The indicator cannot explain every warning. It is sensitive
+to rounding near tangency. A cap alone does not establish an error.
+
+The 13 existing replays matched FV06. All five new cases matched the FV05
+driver byte for byte outside logs. See build/r06/regression, final and
+reference. The first probability calculation overflowed converting a
+binomial coefficient to a float. Computing probabilities in log space
+resolved it. The partial cases and retry directories were retained.
+No new unrestricted run or performance benchmark was needed.
+
+Separately test consistent image placement along actual overlap edges,
+including branched and cell-spanning groups, before changing groupBox.
+Evaluate the initial comparison and uncertainty-based stopping separately.
+Clamping estimates would hide the placement error.

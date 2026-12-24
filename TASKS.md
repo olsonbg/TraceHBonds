@@ -188,12 +188,15 @@ crashes separately and retain failing cases in regression reports.
 Investigate in order, one milestone at a time. Record reproducible evidence,
 the affected outputs and any remaining uncertainty before proposing changes.
 
-- [ ] R06 — Investigate FreeVolume estimates above the theoretical maximum.
+- [x] R06 — Investigate FreeVolume estimates above the theoretical maximum.
   Start with [FV02 frame 2, group 267](TESTING.md#fv02-measurements)
   in `build/fv02/runs/4-5-profile`. Independently check the bound and
   compare the integration box and estimated volume against known geometry.
   Distinguish converged estimates from capped estimates and check whether
   sampling variability explains the excess.
+  [R06 evidence](TESTING.md#r06-freevolume-volume-bounds) separates lost
+  periodic overlap from sampling variation and early stopping. Geometry
+  and convergence changes remain separate decisions.
 - [ ] R07 — Investigate periodic donor–hydrogen–acceptor angles. The shared
   search uses raw coordinates. Revisit the [frame-zero finding](TESTING.md#r05-minimum-image-distance)
   with boundary-crossing and interior controls. Quantify changes to

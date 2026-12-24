@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added [FreeVolume bound checks](TESTING.md#r06-freevolume-volume-bounds)
+  that reproduce a converged estimate above the theoretical maximum
+  and isolate a periodic placement error. Calculations are unchanged.
+
 - Scheduled [R06–R08](TASKS.md#correctness-priorities-after-fv06) to investigate
   FreeVolume estimates above the theoretical maximum, periodic hydrogen-bond
   angles and temporary LAMMPS atom ID indexing, in that order.

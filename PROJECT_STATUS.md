@@ -1,18 +1,18 @@
 # TraceHBonds handoff
 
-Local `master` includes the approved FV06 fast-forward to 0e33d3a.
-Remote master was checked at 7362d68. Nothing was pushed.
-The executable split and scheduled FreeVolume optimizations are complete.
+R06 is complete on `test/freevolume-volume-bounds` pending local merge
+approval. Local `master` includes the approved roadmap at c7d721e and
+FV06 at 0e33d3a. Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
 TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start [R06](TASKS.md#correctness-priorities-after-fv06)
-with the above-bound FreeVolume estimate for FV02 frame 2, group 267.
-R07 covers periodic hydrogen-bond angles and R08 covers temporary
-LAMMPS atom ID indexing. All three investigations are scheduled and unstarted.
+**Next action** — Obtain approval to merge R06 locally before starting
+[R07](TASKS.md#correctness-priorities-after-fv06) on periodic hydrogen-bond
+angles. R08 follows on temporary LAMMPS atom ID indexing. Changes to
+FreeVolume geometry and stopping rules are separate, unscheduled decisions.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -31,6 +31,13 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R06** — [Volume bound checks](TESTING.md#r06-freevolume-volume-bounds)
+show that groupBox loses an overlap for FV02 frame 2, group 267.
+The split geometry raises the expected volume and variance. Equal batch
+hit counts can pass convergence above the bound. Five controlled replays
+and all 13 existing cases passed. The original draws were unavailable.
+See build/r06. Production code is unchanged.
 
 **FV06** — [Measurements](TESTING.md#fv06-measurements) show mixed
 PIB wall times and faster integration for large connected groups in a
@@ -220,6 +227,8 @@ investigations separate from the extraction. No numerical tolerance was set.
 **Pending** — Windows, serial fallback and visual rendering remain unverified.
 
 ## History
+
+- R06 investigated FreeVolume estimates above the sphere-volume sum.
 
 - FV06 indexed integration groups of 16 or more sites in dedicated FreeVolume.
 

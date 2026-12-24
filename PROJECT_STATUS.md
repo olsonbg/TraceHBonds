@@ -1,6 +1,9 @@
 # TraceHBonds handoff
 
-Local `master` includes R10 at ee41dcf and the R11 roadmap from 55b832d.
+Local `master` is at 75224a4. R11 on `test/cell-ffv-stopping` (c7e7d07)
+and R12 on `test/freevolume-connectivity` are complete on separate branches.
+Both await local merge approval. This branch starts from master and does
+not contain the R11 test files or completion entry.
 Remote master was checked at 7362d68. Nothing was pushed.
 
 TraceHBonds (main.cpp),
@@ -8,15 +11,16 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Start [R11](TASKS.md#correctness-priorities-after-fv06)
-on whole-cell FFV stopping. R07 and R08 follow in that order.
+**Next action** — Obtain approval to merge R11 and R12 locally before
+starting [R07](TASKS.md#correctness-priorities-after-fv06) on periodic
+hydrogen-bond angles. R08 follows.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- R11 investigates whole-cell FFV stopping and the sampling density needed
-  for grouping. Keep R10 group integration fixed during the investigation.
+- Keep whole-cell stopping unchanged. Any replacement must offer a legacy
+  cell stopping CLI option. No universal grouping density was established.
 - Use the local tag `pre-split-baseline` at `2fb1d1a` for both calculations.
   It includes the existing CMake, CPU selection, free-volume and Blender work.
   The original freevolume branch was left at `921477f`.
@@ -30,6 +34,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**R12** — [Connectivity checks](TESTING.md#r12-sampling-density-and-connectivity)
+covered two PIB frames, three seeds and three radii. Groups continued to
+merge and appear even as FFV stabilized. See build/r12 for measurements.
 
 **R10** — [Stopping checks](TESTING.md#r10-integration-stopping) passed.
 Dedicated group integration targets 2% relative error with 5% total

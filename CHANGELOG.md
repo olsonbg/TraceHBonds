@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- [R12](TESTING.md#r12-sampling-density-and-connectivity) measured changes
+  in free-site connectivity across three probe sizes. No production change.
+
 - FreeVolume now checks [group integration uncertainty](TESTING.md#r10-integration-stopping)
   after each full batch. Matching successive estimates alone no longer
   establish convergence. The code names the accuracy and confidence targets

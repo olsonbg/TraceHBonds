@@ -1,6 +1,6 @@
 # TraceHBonds handoff
 
-Local `master` includes [M15](TESTING.md#m15-release-notes) at `7304e10`.
+Local `master` includes [M16](TESTING.md#m16-linux-ci) at `17d96e8`.
 The application and its build configuration still match the tested commit.
 The verified local signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`. Nothing was pushed.
@@ -12,15 +12,12 @@ TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 
-**Next action** — Obtain approval to merge `test/m16-github-actions`
-into local `master` before starting [M17 clean-checkout validation](TASKS.md#m17-independent-clean-checkout-validation).
+**Next action** — Request approval to merge `test/m17-clean-checkout`
+into local `master` and start the [M18 audit](TASKS.md#m18-controlled-publication-and-github-release).
 
-SSH authentication to `origin` failed and the agent listed no identities.
-Public HTTPS reads succeeded. Resolve access before publication and refresh
-the audit for commits after `384b7e6`. Local documentation work can continue.
-
-Complete M17 before M18 publication. Check hosted CI after an approved push.
-No push or GitHub release is authorized.
+SSH authentication to GitHub succeeded. Refresh the M14 audit beyond
+`384b7e6` and recheck remote refs before seeking dry-run approval.
+No dry run, push or GitHub release is authorized.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
@@ -49,6 +46,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M17** — [Clean tagged build](TESTING.md#m17-clean-tagged-build) passed
+all local checks, including the self-contained regressions and manuals.
+Only the compile time and ELF build ID differed from the M13 binaries.
+The signed tag is unchanged. Keep `build/m17-work` for evidence.
 
 **M16** — [Linux CI](TESTING.md#m16-linux-ci) passed local syntax,
 build, regression and manual checks in isolation. The Ubuntu runner,

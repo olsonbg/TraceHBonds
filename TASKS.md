@@ -1,8 +1,8 @@
 # Executable split roadmap
 
-**Next milestone** — [M17 Independent clean-checkout validation](#m17-independent-clean-checkout-validation).
+**Next milestone** — [M18 Controlled publication and GitHub release](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
-M13 at `ba75de8`, M14 at `0b2bc40` and M15 at `7304e10`.
+M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10` and M16 at `17d96e8`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -484,7 +484,7 @@ run and badge in M18 after publication of the branch.
 
 ## M17 Independent clean-checkout validation
 
-- [ ] M17 — Verify that a user can build the exact signed `v3.0.0` source.
+- [x] M17 — Verify that a user can build the exact signed `v3.0.0` source.
   1. Confirm the tag resolves to `74ed28b`. In a fresh isolated checkout,
      follow the documented build steps without local artifacts or datasets.
   2. Check the three executables, archive, self-contained tests and manuals.
@@ -492,6 +492,9 @@ run and badge in M18 after publication of the branch.
   3. Review changes since the tag and resolve outstanding publication blockers.
      If the tested code needs a fix, pause for a release decision and
      revalidate the revised candidate.
+
+[M17 build and regression checks](TESTING.md#m17-clean-tagged-build) passed.
+Authenticated SSH reads succeeded. Write access remains untested.
 
 ## M18 Controlled publication and GitHub release
 

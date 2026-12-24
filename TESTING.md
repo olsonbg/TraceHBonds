@@ -3475,3 +3475,67 @@ Actionlint 1.7.7, YAML trigger checks and Bash syntax checks passed.
 The local run used installed dependencies. GitHub checkout, Ubuntu 24.04
 package installation, hosted execution and the master badge require M18
 verification after an authorized push.
+
+## M17 clean tagged build
+
+On 24 December 2026 a fresh local clone of signed tag `v3.0.0` (object
+`74e9e06966c3b83cca59692685072c24d05dde77`) checked out detached HEAD
+`74ed28ba807115e1449aba7a4001a5debb7e3f0f`. Git warned that the annotated
+tag object was not a commit. Its peeled commit matched HEAD, both signatures
+verified with unknown signer trust and `git fsck --no-dangling` passed.
+The clone had no object alternates, prior build or external datasets.
+
+From the repository root, use an unused directory R. The M16 script stays
+outside the clone and runs only tests present in the tag.
+
+```bash
+R=$(mktemp -d "$PWD/build/m17-repeat.XXXXXX")
+git clone --no-local --single-branch --branch v3.0.0 . "$R/source"
+git show 17d96e8:tests/ci.sh > "$R/ci.sh"
+cd "$R/source"
+git verify-tag v3.0.0
+git verify-commit HEAD
+git rev-parse HEAD 'v3.0.0^{commit}'
+mkdir build
+cd build
+cmake -DCMAKE_BUILD_TYPE=release ..
+make
+export PATH="$(dirname "$(command -v latex)"):$PATH"
+make docs
+python3 -B ../tests/check_docs.py .
+make -C docs/latex LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+cd ..
+python3 -B tests/check_version.py build 3.0.0
+bash ../ci.sh build
+git status --short --branch
+```
+
+### Evidence and limitations
+
+- Gentoo Linux x86-64, GCC 16.2.1, CMake 4.3.6, Boost 1.91.0,
+  Python 3.14.10, pthreads and all three compression libraries.
+  The existing CMake policy, header guard and ignored return warnings
+  remained. See configure.log and build.log under `build/m17-work`.
+- All three executables reported 3.0.0 and returned 1 for the README
+  `--help` commands as expected. All [M16 regressions](#m16-linux-ci)
+  passed, including the 28-member archive and shared-state checks.
+  See the help captures, tests.log and tested.sha256. The checkout stayed
+  clean. A separate byte comparison with M13 found only the compile time
+  from src/help.cpp and the GNU build ID differed in each executable.
+- Doxygen 1.16.1 with TeX Live 2026 emitted no Doxygen warnings or errors.
+  Checked 165 HTML pages and 452 LaTeX targets. The 253-page PDF retained
+  repeated-label warnings without undefined references. See docs.log,
+  links.log and pdf.log. External trajectories, timings, other platforms
+  and hosted CI were outside this clean build.
+- Reviewed seven commits from the tag through `17d96e8`. Only Markdown,
+  CI configuration and tests/ci.sh changed. The application, CMake inputs,
+  API manual sources, examples and original tests match the tag.
+  `git diff --check v3.0.0 master` passed. No candidate fix is needed.
+- Public HTTPS still showed master at `7362d68`, an ancestor of local
+  master, and no release tag. The SSH agent had no identities and
+  `git ls-remote origin refs/heads/master` failed with public-key denial.
+  On retry SSH offered a loaded ED25519 agent key and GitHub still
+  rejected it. On the subsequent retry GitHub accepted the same key.
+  `git ls-remote origin refs/heads/master 'refs/tags/v3.0.0*'` over SSH
+  confirmed the same master and no release tag. This verifies authenticated
+  read access. No dry run or push was attempted.

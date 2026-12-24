@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Verified the signed 3.0.0 source in an [isolated checkout](TESTING.md#m17-clean-tagged-build)
+  using the documented build, standalone regressions and manual checks.
+
 - Replaced Travis with [Linux CI](TESTING.md#m16-linux-ci) on GitHub
   Actions. Pushes and pull requests build all three tools, run standalone
   regressions and check the generated API manuals.

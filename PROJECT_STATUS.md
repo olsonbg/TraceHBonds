@@ -1,13 +1,23 @@
 # TraceHBonds handoff
 
-**BL04 complete on `feature/bl04-presentation`** from `a7afdce`.
+**BL05 complete on `feature/bl05-chemical-overlay`** from `dbb407f`.
+`blender/hbond_structure.py` handles the optional structure file.
+Length collections now sort numerically. [Blender checks](TESTING.md#bl05-chemical-overlay)
+passed on synthetic inputs and the full reference pair. See
+`build/work/bl05/gui.uzchoF/Overlay.blend` and `preview.EZjyTU/view1.png`
+under the same milestone. Periodic images can differ. Hide Structure
+to see obscured chains.
+
+**Next up** — Review BL05 for local merge approval before BL06. Do not push.
+
+**BL04 merged** at `dbb407f` from `a7afdce`.
+Archive `build/archives/bl04-dbb407f.tar.zst` matched the originals and
+checksums passed in `build/work/bl05/archive.vPIndX/`.
 `blender/hbond_presentation.py` restores the palette, cell and orbit.
 [Blender checks](TESTING.md#bl04-blender-presentation) passed on 199 meshes.
 See `build/work/bl04/render.bH2W7P/` for previews and `gui.dPI1Np/` for
 the saved scene and matching collapsed Outliner screenshots. Background
 imports skip UI changes. Chemical overlays remain pending.
-
-**Next up** — Review BL04 for local merge approval before BL05. Do not push.
 
 **BL03 merged** at `a7afdce` from `15f73eb`.
 Archive `build/archives/bl03-a7afdce.tar.zst` matched the originals and

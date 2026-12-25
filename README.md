@@ -924,7 +924,8 @@ for each chain length.
 With Blender 5 (tested on 5.3.1), preview a frame from
 [--sizehist](#sizehist-t) [--json](#json-t) in a new TraceHBonds scene.
 Each path is an editable mesh in `HBonds → Chains → Length###` or
-`HBonds → Loops → Length###`. Length counts all input atom records,
+`HBonds → Loops → Length###`. Both branches list lengths in ascending
+numeric order. Length counts all input atom records,
 including a loop's repeated endpoint. Blender may append a numeric suffix
 such as `.001` to duplicate collection names. Object properties
 `source_index` (one-based path position) and `atom_count` preserve the
@@ -958,8 +959,7 @@ Use `--numframes` to set the length of one revolution (default 120).
 `--white` sets the neutral index in the blue–white–red palette by
 hydrogen-bond count (default 3, or seven atom records). Shorter datasets
 use the blue-to-white part of the palette. Chains and loops of the same
-length share a material. The chemical overlay is planned for
-[BL05](TASKS.md#blender-visualization). Earlier Blender versions
+length share a material. Earlier Blender versions
 still use the legacy script, which clears scene objects and materials.
 The original render below is the visual reference.
 
@@ -971,8 +971,21 @@ Run the importer from the repository root.
 blender -P blender/hbchain.py -- -f output/HBonds1.json
 ```
 
-where `output/HBonds1.json` is the output of `TraceHBonds` with the appropriate
-options.
+For an optional ball-and-stick overlay, include `--jsonall` in the
+TraceHBonds run. Pass the matching frame's structure to `--chemfile`
+(or `-c`). Use the same coordinate origin for both files. In particular,
+`--incell` can shift chains independently of the structure.
+
+```bash
+blender -P blender/hbchain.py -- -f output/HBonds1.json -c output/HBonds-Structure1.json
+```
+
+Expand `Structure` to toggle individual molecules. Atoms keep their
+exported positions and share sphere meshes by element. Single, double
+and triple bonds use shared cylinders. A bond crossing the periodic
+boundary appears as a half bond at each endpoint. Chains can occupy
+another periodic image of the same atom. Hide `Structure` for a clear
+view of the chains. Both files must use compatible orthorhombic cells.
 
 For help with the Blender script, try
 

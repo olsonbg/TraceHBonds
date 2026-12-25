@@ -57,7 +57,7 @@ def draw_cell(collection, sides):
     add_object(collection, "PBC", wire)
 
 
-def setup_view(scene, collection, chains, sides, radius, frames):
+def setup_view(scene, collection, chains, sides, radius, frames, atoms, scale):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 64
     scene.render.resolution_x = scene.render.resolution_y = 1024
@@ -91,6 +91,8 @@ def setup_view(scene, collection, chains, sides, radius, frames):
     if sides:
         distance = max(distance, fit(Vector(sides)), fit(Vector()))
     distance += hypot(1, zoom) * max(radius, min(sides) * 0.0025 if sides else 0)
+    distance = max(distance, max((fit(p) + hypot(1, zoom) * 0.36 / scale for p in atoms),
+                                 default=0))
     camera.location = Vector((0, 0.2, 1)).normalized() * distance
     camera.rotation_euler.x = -tilt
     camera.data.clip_start = distance / 1000

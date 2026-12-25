@@ -654,9 +654,8 @@ def main():
     if bpy.app.version >= (5, 0, 0):
         from hbond_scene import import_chains
 
-        if args.chemfile is not None:
-            parser.error("chemical overlays are not yet available in Blender 5")
-        import_chains(args.filename, args.scale, args.radius, args.frames, args.white_index)
+        import_chains(args.filename, args.scale, args.radius, args.frames,
+                      args.white_index, args.chemfile)
         return
 
     # Load data

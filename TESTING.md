@@ -4,6 +4,31 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL05 chemical overlay
+
+Run the synthetic checks from the repository root with Blender 5.3.1.
+
+```bash
+mkdir -p build/work/bl05
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 -P tests/check_blender.py
+```
+
+Append `-- build/release/t2/HBonds1.json build/release/t2/HBonds-Structure1.json`
+for the local pair. The suite checks shuffled length buckets under both
+parents, sparse atom IDs including zero, cross-molecule references,
+shared meshes, single through triple bonds, periodic halves and invalid
+inputs before scene creation. The reference check matches atoms by
+molecule and name and compares each coordinate modulo the cell within
+0.001 Å. Use a fixture with unique molecule/name pairs for that check.
+
+Under `build/work/bl05/`, `test.FcaNL6/log` records the passing suite
+with 199 meshes and 893 chain locations against 12,192 atoms.
+`preview.EZjyTU/view1.png` shows the CLI overlay at 512 px. In Xvfb,
+`gui.uzchoF/` records the sorted numeric lengths before and after
+reopening the saved scene. The Outliner screenshots matched byte for
+byte with all four top-level collections collapsed. Use `dbb407f` for
+the previous suite below.
+
 ## BL04 Blender presentation
 
 Run the Blender 5.3.1 checks from the repository root.

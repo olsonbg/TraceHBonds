@@ -20,7 +20,7 @@ as the visual reference. Validate each milestone before starting the next.
   a separate, backward-compatible writer change.
 - [x] **BL04** ([checks](TESTING.md#bl04-blender-presentation)) Match the reference palette, lighting and camera. Check
   noncubic cell dimensions, configurable white point and rotating views.
-- [ ] **BL05** Restore the optional chemical overlay from --jsonall using
+- [x] **BL05** ([checks](TESTING.md#bl05-chemical-overlay)) Restore the optional chemical overlay from --jsonall using
   shared geometry. Check atom IDs, bond orders and alignment.
 - [ ] **BL06** Document the workflow and run headless regressions on
   synthetic and real inputs. Compare example renders with the reference.

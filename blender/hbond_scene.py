@@ -6,6 +6,7 @@ import math
 import bpy
 
 from hbond_presentation import collapse_collections, draw_cell, length_materials, setup_view
+from hbond_structure import draw_structure, read_structure
 from tubes import path_frames, tube
 
 
@@ -62,22 +63,24 @@ def child(parent, name):
     return collection
 
 
-def import_chains(filename, scale, radius, numframes=120, white=3):
+def import_chains(filename, scale, radius, numframes=120, white=3, chemfile=None):
     if not math.isfinite(radius) or radius <= 0:
         raise ValueError("radius must be finite and positive")
     if not 1 <= numframes <= 1048573 or white < 1:
         raise ValueError("expected 1..1048573 frames and a positive white index")
     chains, sides = read_chains(filename, scale)
+    positions = {}
+    if chemfile is not None:
+        molecules, positions, sides = read_structure(chemfile, scale, sides)
     materials = length_materials({count for _, count, _ in chains}, white)
     scene = bpy.data.scenes.new("TraceHBonds")
     root = child(scene.collection, "HBonds")
     groups = {False: child(root, "Chains"), True: child(root, "Loops")}
     lengths = {}
+    for closed, count in sorted({(closed, n) for closed, n, _ in chains}):
+        lengths[closed, count] = child(groups[closed], f"Length{count:03d}")
     loops = 0
     for index, (closed, count, frames) in enumerate(chains, 1):
-        key = closed, count
-        if key not in lengths:
-            lengths[key] = child(groups[closed], f"Length{count:03d}")
         loops += closed
         name = f"Loop{index:04d}" if closed else f"Chain{index:04d}"
         vertices, faces = tube(frames, radius, closed)
@@ -88,11 +91,14 @@ def import_chains(filename, scale, radius, numframes=120, white=3):
         obj = bpy.data.objects.new(name, mesh)
         obj["source_index"] = index
         obj["atom_count"] = count
-        lengths[key].objects.link(obj)
+        lengths[closed, count].objects.link(obj)
 
+    if chemfile is not None:
+        draw_structure(child(scene.collection, "Structure"), molecules, positions, scale)
     if sides:
         draw_cell(child(scene.collection, "PBC"), sides)
-    setup_view(scene, child(scene.collection, "Presentation"), chains, sides, radius, numframes)
+    setup_view(scene, child(scene.collection, "Presentation"), chains, sides, radius,
+               numframes, positions.values(), scale)
     if bpy.context.window:
         bpy.context.window.scene = scene
         collapse_collections(scene)

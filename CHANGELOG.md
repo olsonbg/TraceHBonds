@@ -11,6 +11,8 @@
 - Restored Blender length colors, a rotating camera and lights, and a
   wireframe cell with independent axis lengths. Imported collections
   start collapsed in the graphical View Layer Outliner.
+- Sorted Blender length collections numerically within Chains and Loops.
+  Restored the optional `--chemfile` overlay with shared atom and bond meshes.
 - Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
   manuals. The signed tag retains the original documentation.
 

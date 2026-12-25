@@ -36,9 +36,17 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `refactor/m31-tracecore-cleanup`
-into local `master` and start [M32](TASKS.md#m32-clean-build-numerical-regression-and-performance-checks).
+**Next up** — Obtain approval to merge `test/m32-release-regression`
+into local `master` and start [M33](TASKS.md#m33-version-400-and-migration-documentation).
 No push authorized.
+
+**M32** — Local `master` fast-forwarded from `bcf01fa` to M31 at `3143552`.
+All 117 archive checksums passed, including `build/archives/m31.tar.zst`.
+[Release CI and numerical regression](TESTING.md#m32-dedicated-tool-regression)
+passed. All 33 replay trials and 80 follow-up runs matched. One-worker
+BigTest remained slightly slower by median in paired runs. Keep the
+timing ranges and affinity check in view when comparing later builds.
+Version remains 3.2.0 pending M33.
 
 **M31** — Local `master` fast-forwarded from `2b6551d` to M30 at `bcf01fa`.
 All 116 archive checksums passed, including `build/archives/m30.tar.zst`.

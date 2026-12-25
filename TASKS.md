@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [M31](#m31-remove-legacy-only-code-from-tracecore)
-with approval before [M32](#m32-clean-build-numerical-regression-and-performance-checks).
+**Next up** — Integrate [M32](#m32-clean-build-numerical-regression-and-performance-checks)
+with approval before [M33](#m33-version-400-and-migration-documentation).
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1322,13 +1322,15 @@ See [M31 results](TESTING.md#m31-tracecore-cleanup) for the incremental and base
 
 ### M32 Clean build, numerical regression and performance checks
 
-- [ ] M32 — Compare a fresh Release build with the M29 dedicated-tool baseline.
+- [x] M32 — Compare a fresh Release build with the M29 dedicated-tool baseline.
   1. Run Linux CI and compare ARC and LAMMPS bonds, chains and lifetimes,
      seeded FreeVolume cell and pocket results by frame, MolAssign maps
      and rewrites, and PairDist tables. Use one and four workers where supported.
   2. Repeat representative timings with matching inputs and settings.
      Record variation, failed runs and exclusions. Investigate unexplained
      numerical changes or slowdowns before advancing.
+
+See [M32 results](TESTING.md#m32-dedicated-tool-regression) for comparisons and timing variation.
 
 ### M33 Version 4.0.0 and migration documentation
 

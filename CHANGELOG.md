@@ -2,6 +2,7 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Verified all four tools against the [pre-retirement baseline](TESTING.md#m32-dedicated-tool-regression), including full ARC lifetimes and seeded FreeVolume pockets.
 - Removed combined-only parsing, molecule assignment, raw angles, uncapped
   sampling and unchecked output from TraceCore. FreeVolume still defaults
   to `--cell-stopping legacy` and supports `confidence` with the same sample cap.

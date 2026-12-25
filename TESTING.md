@@ -5769,3 +5769,72 @@ The final Release build tested source commit `6370ba3`.
   576 LaTeX reference targets. The PDF has 301 pages. Nine undocumented
   member warnings remain in `docs.log`. Both M30 doArcFile reference
   warnings cleared. See `pdf.log` for the manual build.
+
+## M32 Dedicated tool regression
+
+Tested local `master` at `3143552` against the dedicated binaries in
+the [M29 baseline](#m29-compatibility-and-retirement-baseline) at `3b1f713`.
+Evidence lives under `build/work/m32/`. A fresh Release build in `release/`
+used the same compiler, flags, Zstd support and six build jobs as M29.
+No compiler warnings appeared. Linux CI passed, including linkage,
+all three molecule sources, MolAssign rewrites and PairDist components.
+
+### Numerical checks
+
+- For the 1,000-frame D4out-NPT331 ARC, run the [R14](#r14-periodic-hydrogen-bond-angles)
+  periodic command with M29 at one worker and M32 at four and one workers
+  in fresh directories. Use `tests/check_arc.py` against the M29 output
+  and `tests/check_lifetimes.py --periodic` on each run. See `arc.log`
+  and `arc.sha256`. Compare identity, length and angle together with
+  duplicates. Ignore only the Current Element number in chain tables.
+  Both worker counts matched 665,235 bonds and all 1,007 files. All three
+  runs matched 500 independently recomputed lifetime rows. Input hashes
+  held. These runs overlapped other checks and are excluded from timing.
+- For extra pocket coverage, use the two-frame PIB replay inputs,
+  `examples/PIB.radii`, the seed-2 shim and
+  `--analyze-pockets --max-samples 80000 --cell-stopping confidence --json result.json`.
+  M29 with one worker and M32 with one and four matched every JSON field
+  by frame and all warnings after sorting. The two frames had 5,974 and
+  6,172 hits, 1,709 and 1,694 groups and 393 and 383 capped integrations.
+  Both cell estimates reached the cap. These checks establish repeatability
+  only. The first local summary assumed every group had a sampling field.
+  Only capped groups report it. The corrected `pib.py` rechecked the same
+  files without rerunning the calculations (`pib-verified.log`).
+
+### M32 timings
+
+After CI and full ARC validation finished, ran the [M29 replay](#rerun-for-m32)
+with three trials per configuration and alternating worker order.
+All 13 input hashes, arguments and 33 runs matched. This includes
+4,793 LAMMPS bonds and the chain and lifetime tables, 649 single-frame
+ARC bonds, both seeded cell hit counts and pocket files, MolAssign map
+and both rewrites, and PairDist mean and partials. No timed runs failed
+or were excluded. See `timed.log`, `timed/` and `summary.py`.
+
+Median wall seconds (minimum–maximum) including startup and I/O on the
+same i5-8400 with affinity 0–5. Suffixes give workers. MolAssign is serial.
+
+| Case | M29 | M32 |
+| --- | --- | --- |
+| ARC-1 | 0.3640 (0.3635–0.3721) | 0.3237 (0.3227–0.3379) |
+| ARC-4 | 0.3431 (0.3092–0.3652) | 0.3237 (0.3061–0.3245) |
+| BigTest-1 | 1.4236 (1.4097–1.4278) | 1.4482 (1.4288–1.4664) |
+| BigTest-4 | 0.8608 (0.8553–0.9042) | 0.8688 (0.8584–0.8756) |
+| cell-1 | 0.0882 (0.0875–0.0884) | 0.0898 (0.0880–0.0907) |
+| cell-4 | 0.0865 (0.0858–0.0866) | 0.0911 (0.0866–0.1028) |
+| map-1 | 0.0777 (0.0766–0.0785) | 0.0774 (0.0772–0.0791) |
+| pair-1 | 0.1632 (0.1618–0.1636) | 0.1601 (0.1598–0.1642) |
+| pair-4 | 0.1339 (0.1333–0.1473) | 0.1330 (0.1322–0.1340) |
+| pockets-1 | 0.0073 (0.0071–0.0148) | 0.0069 (0.0068–0.0070) |
+| pockets-4 | 0.0070 (0.0060–0.0157) | 0.0061 (0.0060–0.0062) |
+
+The four-worker cell median rose by 4.6 ms and one-worker BigTest by
+24.6 ms. Repeated both workloads at both worker counts for eight pairs
+each, alternating which binary ran first (`paired.py`, `paired.log`).
+Median paired changes in wall time at one and four workers were −0.11%
+and −0.68% for the cell and +2.21% and +0.12% for BigTest.
+Eight more one-worker BigTest pairs pinned to CPU 3 with `taskset -c 3`
+gave +0.44% (`pinned.log`). All 80 follow-ups passed output checks.
+The small one-worker difference varied with affinity and the ranges
+overlapped. Its cause remains uncertain. These trials cannot establish
+a long-trajectory speed change.

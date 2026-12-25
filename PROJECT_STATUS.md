@@ -36,8 +36,11 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `test/ux07-cli-regressions`
-into local `master` to complete the CLI usability roadmap. No push authorized.
+**CLI usability roadmap complete.** Local `master` includes all seven
+[CLI milestones](TASKS.md#cli-usability). The UX07 merge fast-forwarded
+`master` from `60c7311` to the verified, GPG-signed commit `2d1dcb8`.
+All 114 archive checksums passed after archiving `build/archives/ux07.tar.zst`.
+No further CLI milestones are scheduled. The changes remain local.
 
 **UX07** — Local `master` fast-forwarded from `1e969b0` to UX06 at
 `60c7311`. All 113 archive checksums passed after archiving UX06.

@@ -1,7 +1,9 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX07](#ux07-cross-executable-cli-regression-suite)
-with approval to complete the CLI usability roadmap.
+**CLI usability roadmap complete.** Local `master` includes
+[UX01 through UX07](#cli-usability) following the UX07 fast-forward
+from `60c7311` to `2d1dcb8`. The [standalone CLI suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
+and full Release CI passed.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)

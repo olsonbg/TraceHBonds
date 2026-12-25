@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD04](#pd04-reference-pair-counting)
-into local `master`. Then continue [PairDist](#pairdist) with PD05 through PD10 in order.
+**Next** — Obtain approval to merge [PD05](#pd05-intramolecular-and-intermolecular-contributions)
+into local `master`. Then continue [PairDist](#pairdist) with PD06 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -772,11 +772,12 @@ scattering data, weight files or weighting options.
 
 ### PD05 Intramolecular and intermolecular contributions
 
-- [ ] PD05 — Classify pairs by equality of fixed topology molecule IDs.
+- [x] PD05 — Classify pairs by equality of fixed topology molecule IDs.
   Normalize both contributions using the same total density. Assign the
   uniform background subtraction in G(r) to the intermolecular term alone.
   Verify that the components sum to the total in every bin for all three
   functions and all three assignment methods.
+  See [component checks](TESTING.md#pd05-molecular-components).
 
 ### PD06 Frame averaging and output
 

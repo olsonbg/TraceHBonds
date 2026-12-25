@@ -1,5 +1,5 @@
 /** @file
- * @brief Calculate total pair distributions for selected LAMMPS frames.
+ * @brief Calculate total and molecular pair distributions for selected LAMMPS frames.
  */
 #include <algorithm>
 #include <cerrno>
@@ -22,7 +22,8 @@ void help()
 	HelpIndented("Usage: PairDist -i DATA -t DUMP (-m RANGES | --use-molecule-ids | "
 	             "--molecules-from-bonds) [--frames LIST] [--bin-width H --rmax C] [--verbose]", 0, 76, out);
 	out << "\n";
-	HelpIndented("Specify both lengths for per-frame r, R(r), g(r) and G(r) on stdout. "
+	HelpIndented("Specify both lengths for per-frame r and total, intramolecular and "
+	             "intermolecular R(r), g(r) and G(r) on stdout. "
 	             "Omit both to validate input and count selected frames.", 0, 76, out);
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full.", out);
 	HelpOption("--trajectory FILE", "-t FILE", "Fully periodic orthorhombic dump beginning "
@@ -106,10 +107,18 @@ bool lengthOption(const char *text, long double &value)
 }
 
 bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
-                  const LammpsAtomIndex &index, const std::vector<Range> &ranges,
+                  const LammpsAtomIndex &index, const LammpsMoleculeMap &membership,
+                  const std::vector<Range> &ranges,
                   long double width, double cutoff, std::ostream &out)
 {
 	size_t total = 0, selected = 0;
+	// Resolve sparse atom IDs once, in the same order as frame coordinates.
+	std::vector<unsigned int> moleculeIds;
+	if (width > 0) {
+		moleculeIds.reserve(atoms.size());
+		for (const auto *atom : atoms)
+			moleculeIds.push_back(membership.at(atom->ID));
+	}
 	std::vector<PairBin> bins;
 	const bool ok = ReadLAMMPSFrames(path, atoms, index, [&](LammpsFrame &&frame) {
 		total = frame.number;
@@ -118,14 +127,19 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 			return true;
 		++selected;
 		if (width > 0) {
-			if (const char *error = PairDistribution(frame, width, cutoff, bins)) {
+			if (const char *error = PairDistribution(frame, moleculeIds, width, cutoff, bins)) {
 				std::cerr << path << ", frame " << frame.number << ": " << error << "\n";
 				return false;
 			}
 			out << "# Frame " << frame.number << " timestep " << frame.timestep
-			          << "\n# r R(r) g(r) G(r)\n" << std::setprecision(std::numeric_limits<double>::max_digits10);
-			for (const auto &bin : bins)
-				out << bin.center << ' ' << bin.radial << ' ' << bin.pair << ' ' << bin.reduced << '\n';
+			    << "\n# r R(r) g(r) G(r) R_intra g_intra G_intra R_inter g_inter G_inter\n"
+			    << std::setprecision(std::numeric_limits<double>::max_digits10);
+			for (const auto &bin : bins) {
+				out << bin.center;
+				for (const auto *part : {&bin.total, &bin.intra, &bin.inter})
+					out << ' ' << part->radial << ' ' << part->pair << ' ' << part->reduced;
+				out << '\n';
+			}
 			if (!out)
 				return false;
 		} else if (THB_VERBOSE)
@@ -232,6 +246,7 @@ int main(int argc, char **argv)
 	}
 
 	LammpsAtomIndex index;
+	LammpsMoleculeMap membership;
 	std::vector<thbAtom *> atoms;
 	std::vector<thbMolecule *> molecules;
 	std::vector<thbBond *> bonds;
@@ -240,8 +255,8 @@ int main(int argc, char **argv)
 	std::ostream output(std::cout.rdbuf());
 	if (width > 0)
 		std::cout.rdbuf(std::cerr.rdbuf());
-	const bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds)
-	                && selectFrames(dump, atoms, index, ranges, width, cutoff, output);
+	const bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds, &membership)
+	                && selectFrames(dump, atoms, index, membership, ranges, width, cutoff, output);
 	std::cout.rdbuf(output.rdbuf());
 	if (!output)
 		std::cerr << "PairDist failed writing standard output.\n";

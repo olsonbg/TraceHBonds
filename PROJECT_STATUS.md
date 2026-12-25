@@ -18,12 +18,13 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 ReadLAMMPSConnections directly without starting analysis workers.
 
 [PairDist](src/pairDistMain.cpp) uses TraceCore to select LAMMPS frames
-and calculate [per-frame totals](docs/PairDist.md#per-frame-totals).
+and calculate [molecular components](docs/PairDist.md#molecular-components)
+alongside per-frame totals.
 
-**Next** — Obtain approval to merge `feature/pd04-reference-pairs`
-into local `master` and start [PD05](TASKS.md#pd05-intramolecular-and-intermolecular-contributions)
-from the updated branch. Local `master` fast-forwarded from `27d04e1`
-to PD03 at `daabb71`. No push is authorized.
+**Next** — Obtain approval to merge `feature/pd05-molecular-components`
+into local `master` and start [PD06](TASKS.md#pd06-frame-averaging-and-output).
+Local `master` includes PD04 (`0511fc3`) and the lifetime frame selection
+decision (`fecc7ae`) at merge `09db280`. No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -64,8 +65,8 @@ Preserve legacy behavior and overlap between reading and calculation.
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
 - [PairDist](TASKS.md#pairdist) has [PD01 conventions](docs/PairDist.md)
   and [PD03 frame selection](docs/PairDist.md#frame-selection).
-  The planned TraceCore executable will average R(r), g(r) and G(r) over
-  selected LAMMPS frames and separate intra- and intermolecular contributions.
+  Average each function and component over selected LAMMPS frames
+  after normalizing each frame separately.
   Use unit weights throughout, including atom-type partials. Leave X-ray
   and neutron scattering to Debyer.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
@@ -92,6 +93,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD05** — [Component checks](TESTING.md#pd05-molecular-components)
+passed for all three molecule sources. All 100 PIB bins retained PD04
+totals. Linux CI passed. Documentation passed after matching the TeX
+tools and documenting individual fields. See `build/work/pd05/`.
 
 **PD04** — [Reference checks](TESTING.md#pd04-reference-pair-counting)
 passed for all 11 analytical bins, decimal edges and changing boxes.

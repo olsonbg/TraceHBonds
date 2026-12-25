@@ -7,12 +7,15 @@
 #include <cmath>
 #include <new>
 
-const char *PairDistribution(const LammpsFrame &frame, long double width, double cutoff,
+const char *PairDistribution(const LammpsFrame &frame, const std::vector<unsigned int> &moleculeIds,
+                             long double width, double cutoff,
                              std::vector<PairBin> &bins)
 {
 	bins.clear();
 	auto box = frame.box;
 	const auto &points = frame.coordinates;
+	if (moleculeIds.size() != points.size())
+		return "expected one molecule ID per coordinate";
 	if (points.empty() || !(width > 0) || !std::isfinite(width) ||
 	    !(cutoff > 0) || !std::isfinite(cutoff))
 		return "expected atoms and finite positive --bin-width and --rmax";
@@ -31,7 +34,7 @@ const char *PairDistribution(const LammpsFrame &frame, long double width, double
 		bins.reserve(static_cast<size_t>(std::min<long double>(maxBins, std::ceil(cutoff / width))));
 		for (size_t k = 1; ; ++k) {
 			const double upper = edge(k);
-			bins.push_back({upper, 0, 0, 0, 0, 0});
+			bins.push_back({upper, 0, {}, {}, {}});
 			if (upper == cutoff)
 				break;
 		}
@@ -49,7 +52,8 @@ const char *PairDistribution(const LammpsFrame &frame, long double width, double
 				continue;
 			auto bin = std::upper_bound(bins.begin(), bins.end(), distance,
 			    [](double d, const PairBin &shell) { return d < shell.upper; });
-			bin->count += 2;
+			auto &component = moleculeIds[i] == moleculeIds[j] ? bin->intra : bin->inter;
+			component.count += 2;
 		}
 	}
 
@@ -68,10 +72,16 @@ const char *PairDistribution(const LammpsFrame &frame, long double width, double
 		if (!(uniform > 0) || !std::isfinite(uniform))
 			return "pair normalization outside numerical range";
 		bin.center = a + w / 2;
-		bin.radial = bin.count / (n * w);
-		bin.pair = bin.count / uniform;
-		bin.reduced = fourPi * bin.center * rho * (bin.pair - 1);
-		if (!std::isfinite(bin.radial) || !std::isfinite(bin.pair) || !std::isfinite(bin.reduced))
+		bin.total.count = bin.intra.count + bin.inter.count;
+		const double scale = fourPi * bin.center * rho;
+		auto normalize = [&](PairContribution &part, double background) {
+			part.radial = part.count / (n * w);
+			part.pair = part.count / uniform;
+			part.reduced = scale * (part.pair - background);
+			return std::isfinite(part.radial) && std::isfinite(part.pair) && std::isfinite(part.reduced);
+		};
+		// The uniform background occurs once in the sum of the components.
+		if (!normalize(bin.total, 1) || !normalize(bin.intra, 0) || !normalize(bin.inter, 1))
 			return "pair normalization outside numerical range";
 		a = b;
 	}

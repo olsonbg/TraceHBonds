@@ -39,8 +39,10 @@ option for all frames. Overlaps count once. Use `--verbose` to see the
 corresponding timesteps. Supply both `--bin-width H` and `--rmax C` to
 run @ref PairDistribution on each selected frame. One histogram counts
 both directions of each distinct pair within the exclusive cutoff.
-The output columns are radius, R(r), g(r) and G(r). Each frame uses its
-own density. Discard partial tables on failure.
+After radius, each row gives R(r), g(r) and G(r) for all pairs, then
+for pairs within molecules and finally for pairs between molecules.
+Both components use the full frame density. Only the intermolecular
+component subtracts the uniform background in G(r). Discard partial tables on failure.
 
 For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. Cover every atom exactly once with inclusive

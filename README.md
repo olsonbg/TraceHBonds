@@ -168,7 +168,7 @@ that those results are partial.
 
 ## PairDist
 
-PairDist calculates total R(r), g(r) and G(r) separately for each selected
+PairDist calculates R(r), g(r) and G(r) separately for each selected
 frame of a fully periodic orthorhombic LAMMPS dump. Start with one frame
 because the reference calculation visits every unordered atom pair.
 
@@ -176,6 +176,11 @@ because the reference calculation visits every unordered atom pair.
 PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1 \
   --bin-width 0.1 --rmax 10 > frame1.dat
 ```
+
+Each row gives the bin center followed by three sets of R(r), g(r) and G(r)
+for all pairs, pairs within molecules and pairs between molecules. The
+[molecular components](docs/PairDist.md#molecular-components) sum to the
+total for each function. Membership comes from the chosen topology source.
 
 Use coordinate units for both lengths. The exclusive cutoff must be at
 most half the shortest selected box side. Omit both length options for a

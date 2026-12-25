@@ -4239,3 +4239,25 @@ verbose options. Frame 1 had 18,772 atoms and timestep 2000000. All 100
 shells gave integral unordered counts from R(r) and consistent g(r) and
 G(r) using the frame density. This checks normalization on a real input.
 Independent comparison with Debyer remains scheduled for PD10.
+
+## PD05 Molecular components
+
+Run the [PD04 commands](#pd04-reference-pair-counting). The CLI check
+also verifies all nine distribution columns and checks that the components
+sum to the total in every bin (absolute and relative tolerances 1e-12).
+For the three atoms in Wrap, data IDs group the pair at distance 0.5,
+ranges group the pair at 1.5 and bonds group the pair at 2. The fixture
+uses sparse IDs, shuffled rows and a single dump molecule ID. A second
+binning combines all three pairs in one shell. The original analytical
+cases put every atom in one molecule and check the negative background
+in the intermolecular G(r) even when there are no intermolecular pairs.
+
+PD05 passed Linux CI and the [PIB check](#pd04-reference-pair-counting).
+Across all 100 bins, the first four numeric columns matched PD04 as text
+and the three component sums matched the totals within tolerance.
+See `build/work/pd05/ci.log` and `build/work/pd05/pib/curves`.
+
+The first Doxygen run (`docs.log`) used mismatched dvips and latex and
+missed two member comments. With individual comments and matching TeX
+Live tools, a fresh run (`manual.log`) passed 208 HTML pages and 495
+LaTeX reference targets without Doxygen warnings or errors.

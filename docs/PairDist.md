@@ -18,15 +18,16 @@ Provide both lengths to calculate the curves. Omit both to validate input
 and count selected frames. Each calculation writes a separate table per
 selected frame to standard output, with comment lines beginning with
 `#` for the frame, timestep, column names and final selection count.
-The four columns are bin center, R(r), g(r) and G(r). Setup messages go
+The first four columns are bin center, R(r), g(r) and G(r).
+[PD05](#molecular-components) appends the same three functions for
+intramolecular pairs, then for intermolecular pairs. Setup messages go
 to standard error during calculations. Discard partial output on failure.
 
 The reference loop runs on one thread and examines N(N−1)/2 pairs per
 selected frame. It reuses histogram storage and limits it to 1,000,000
 bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
-Molecule labels do not affect these totals. Components and averaging
-are planned for PD05 and PD06.
+Molecule labels do not affect these totals. Frame averaging is planned for PD06.
 
 ## Frame selection
 
@@ -139,10 +140,25 @@ For independent uniform positions each distinct pair lands in a shell
 with probability $S/V$. Hence the expected $g_k$ is $(N-1)/N$.
 Keep $N/V$ in the denominator even for small systems.
 
-For later molecule components use the same denominators for both counts.
-Only the intermolecular term subtracts the uniform background in $G$.
-For multiple frames normalize each frame first, then average each column
-with equal weight per selected frame.
+## Molecular components
+
+The selected [molecule source](../README.md#molecule) fixes membership by
+atom ID for every frame. Ignore the dump's `mol` column. A pair with equal
+assigned IDs contributes to $H_{\mathrm{intra}}$. All other pairs contribute
+to $H_{\mathrm{inter}}$. Their sum gives $H$ for each shell.
+
+Use each component count in the formulas for $R$ and $g$ with the same
+full atom count and frame density as the total. Subtract the uniform
+background once, in the intermolecular term.
+
+$$
+G_{\mathrm{intra}}=4\pi s\rho\,g_{\mathrm{intra}},\qquad
+G_{\mathrm{inter}}=4\pi s\rho\,(g_{\mathrm{inter}}-1).
+$$
+
+Thus each pair of components sums to its total up to rounding. Even
+when all atoms belong to one molecule, $G_{\mathrm{inter}}=-4\pi s\rho$.
+The two components describe contributions to the full system.
 
 ## Hand-derived reference cases
 

@@ -1,10 +1,13 @@
-#ifndef _deleteVectorPointers_h
-#define _deleteVectorPointers_h
+/// @file
+/// @brief Cleanup of owned objects.
+#ifndef TRACEHBONDS_DELETEVECTORPOINTERS_H
+#define TRACEHBONDS_DELETEVECTORPOINTERS_H
 
 #include <vector>
 
-template <typename T> bool deleteVectorPointers( T* v );
-template<class T> void DeleteVectorPointers( std::vector<T *> v );
+/// Delete the owned objects and empty the vector. Null entries are allowed.
+/// Each non-null pointer must own a distinct object. Finish all borrowers first.
+template<class T>
+void DeleteVectorPointers(std::vector<T *> &v);
 
-#endif // _deleteVectorPointers_h
-
+#endif

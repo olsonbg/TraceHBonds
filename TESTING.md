@@ -5066,3 +5066,64 @@ and TraceHBondsLegacy, with one and four workers.
 See `build/work/r21a/` for logs, preprocessed files and the `negative`
 and `unguarded` controls. The R21 baseline archive matched the originals.
 All 95 entries in `build/archives/SHA256SUMS` passed verification.
+
+## R21b Pointer cleanup
+
+Run `bash tests/ci.sh "$B"` after a fresh Release build. The
+[cleanup test](tests/pointer_cleanup.cpp) links TraceCore and exercises
+all seven instantiations with empty vectors, two objects, a null slot
+and repeated cleanup. The vector must be empty after each call. The
+test failed as expected against R21a at the first populated vector.
+
+Repeat the [R21 destructor probe](#pointer-ownership) with `assert(v.empty())`
+in place of the size check. Replace the final clear with another cleanup
+call and recheck both counts and emptiness. The two counts stayed at one
+and the vector size was zero in both optimized and sanitizer runs.
+Only pass distinct owned objects after their borrowers finish.
+
+GCC 16.2.1 built all five Release executables without compiler warnings.
+Linux CI passed. All 40 `HBonds*.dat` files under `ci.*/ids/` matched
+R21a byte for byte with one and four workers across TraceHBonds and
+TraceHBondsLegacy. The CMake CMP0167 warning remains for R21d.
+
+### Sanitizer checks
+
+Use a fresh directory D on Linux with process inspection available for
+LeakSanitizer. Run from the repository root with assertions enabled in
+the standalone tests.
+
+```bash
+B="$D/asan"
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS_RELEASE="-O1 -g1 -fno-lto -fsanitize=address -fno-omit-frame-pointer"
+cmake --build "$B" -j2
+c++ -fsanitize=address -fno-omit-frame-pointer -g1 -O1 -DPTHREADS -Isrc -I"$B" \
+  tests/pointer_cleanup.cpp "$B/src/libTraceCore.a" -pthread \
+  -lboost_iostreams -lbz2 -llzma -lz -o "$D/asan-cleanup"
+export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1:exitcode=99
+"$D/asan-cleanup"
+python3 -B tests/check_lammps_ids.py "$B" "$D/ids"
+python3 -B tests/check_pairdist_frames.py "$B/src/PairDist" "$D/ids" "$D/frames"
+python3 -B tests/check_reader_locations.py "$B" "$D/ids" "$D/locations"
+```
+
+The cleanup, LAMMPS, PairDist and 18 reader location cases passed with
+no sanitizer reports. The location cases require the external R17 fixture.
+MolAssign also exported the sparse map and rejected a malformed second
+range and an unknown bond endpoint without producing maps. These checks
+exclude the [legacy early return](#separate-legacy-leak) scheduled for R21c.
+
+With these sanitizer flags GCC warned that `NewMolecule` might be
+uninitialized at `src/ReadCarMdf.cpp:185`. Compiling the same translation
+unit from `f948c80` reproduced it. The error path requires an active
+molecule and the name parse failure returns before processing atom rows.
+No MDF code changed.
+
+### Local evidence
+
+See `build/work/r21b/` for the build logs, `counted.cpp`, `sanitizers.sh`,
+`checked/`, `locations/` and `baseline/`. The initial documentation build
+mixed TeX installations and failed to render formulas. With TeX Live 2026
+first on PATH, the fresh manual check passed for 220 HTML pages and 531
+LaTeX targets. The R21a archive matched its originals and all 96 checksum
+entries passed.

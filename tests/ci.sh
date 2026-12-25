@@ -31,10 +31,11 @@ python3 -B tests/check_pair_distribution.py "$build/src/PairDist" "$run/distribu
 python3 -B tests/check_pair_partials.py "$build/src/PairDist" "$run/partials"
 
 flags=(-O3 -march=native -flto=auto -Isrc)
-for unit in pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
+for unit in pointer_cleanup pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
     c++ "${flags[@]}" -DPTHREADS -I"$build" "tests/$unit.cpp" "$build/src/libTraceCore.a" \
         -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/$unit"
 done
+"$run/pointer_cleanup"
 "$run/pair_grid"
 c++ "${flags[@]}" -DPTHREADS -DTHB_TEST_PAIR_ORDER -I"$build" \
     src/pairDistMain.cpp src/WorkerThreads.cpp tests/pair_order.cpp "$build/src/libTraceCore.a" \

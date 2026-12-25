@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- [Pointer cleanup](TESTING.md#r21b-pointer-cleanup) now empties the
+  caller's vector after deleting its objects and avoids a temporary copy.
 - Fixed the [histogram header guard](TESTING.md#r21a-histogram-header-guard)
   so repeated inclusion declares each histogram function once.
 - Fixed a broken [PeriodicGrid manual link](TESTING.md#periodicgrid-manual-compatibility)

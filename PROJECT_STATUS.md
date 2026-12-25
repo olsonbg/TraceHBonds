@@ -36,11 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating R21a, start [R21b pointer cleanup](TASKS.md#r21b-pointer-cleanup).
-Follow with R21c legacy topology cleanup and R21d Boost discovery before
-the R22 shared code audit, R23 frame selection and FV17 trajectory JSON.
+**Next** — After integrating R21b, start [R21c](TASKS.md#r21c-legacy-topology-leak).
+The legacy early return still skips bond and molecule cleanup. R21d Boost
+discovery, R22, R23 and FV17 follow.
 
-**R21a** — The [histogram header check](TESTING.md#r21a-histogram-header-guard)
+**R21b** — [Pointer cleanup](TESTING.md#r21b-pointer-cleanup) now empties
+the owning vector. Release, Linux CI, sanitizer and manual checks passed.
+The separate sanitizer build reproduced an existing MDF reader warning.
+Evidence is in `build/work/r21b/`.
+
+**R21a** — Local `master` includes `f948c80`. The [histogram header check](TESTING.md#r21a-histogram-header-guard)
 passed with GCC and Clang. The GCC Release build and Linux CI passed.
 All 24 histogram files matched the R21 baseline. See `build/work/r21a/`.
 

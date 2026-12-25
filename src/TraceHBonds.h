@@ -22,6 +22,7 @@
 #include "Lifetime.h"
 #include "Point.h"
 #include "flags.h"
+#include "deleteVectorPointers.h"
 
 /// Process-wide verbosity set before worker startup.
 extern bool THB_VERBOSE;
@@ -84,28 +85,6 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
               AtomRadii &radii);
-
-
-
-/**
- * Used with std::remove_if() from DeleteVectorPointers()
- *
- * delete \p v
- *
- * \param v  Pointer to an element
- *
- * \return \c TRUE
- */
-template <typename T> bool deleteVectorPointers( T* v );
-
-/**
- * Delete and then remove each element in vector of pointers. Uses
- * std::remove_if() with deleteVectorPointers().
- *
- * \param v  Vector of pointers
- */
-template<class T> void DeleteVectorPointers( std::vector<T*> v );
-
 
 /**
  * Generate Iterators which point to hydrogen bonds in specific frames.

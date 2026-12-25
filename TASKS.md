@@ -1,8 +1,7 @@
 # Executable split roadmap
 
-**Next** — [R21b Pointer cleanup](#r21b-pointer-cleanup).
-Continue with [R21c](#r21c-legacy-topology-leak),
-[R21d](#r21d-boost-discovery), [R22](#r22-shared-code-audit),
+**Next** — [R21c Legacy topology leak](#r21c-legacy-topology-leak).
+Continue with [R21d](#r21d-boost-discovery), [R22](#r22-shared-code-audit),
 [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
 and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
 
@@ -989,7 +988,7 @@ compilers for the probe and GCC for the full Linux CI suite.
 
 ### R21b Pointer cleanup
 
-- [ ] R21b — Pass the owning vector to `DeleteVectorPointers` by reference,
+- [x] R21b — Pass the owning vector to `DeleteVectorPointers` by reference,
   delete each pointee in a loop and clear the vector. Consolidate the
   declarations in `src/deleteVectorPointers.h`, update all seven explicit
   instantiations and remove the obsolete predicate and redundant clears.
@@ -999,6 +998,9 @@ compilers for the probe and GCC for the full Linux CI suite.
   null entries, empty vectors, repeated cleanup and exactly one destructor
   call per object. Run Linux CI and sanitizer checks on valid and malformed
   inputs. Confirm the ignored-result warnings are gone.
+
+[R21b checks](TESTING.md#r21b-pointer-cleanup) passed for all seven types.
+The Release build emitted no compiler warnings.
 
 ### R21c Legacy topology leak
 

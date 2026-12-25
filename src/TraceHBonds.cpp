@@ -332,7 +332,7 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 			              &molecules);
 		}
 		//Cleanup
-		DeleteVectorPointers( HBStrings ); HBStrings.clear();
+		DeleteVectorPointers(HBStrings);
 	}
 }
 
@@ -370,7 +370,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	if ( (flags & (Flags::LIFETIME|Flags::SIZE_HIST|Flags::NEIGHBOR_HIST|Flags::LENGTHS|Flags::ANGLES|Flags::LIST|Flags::FREEVOLUME)) == 0 )
 	{
 		VERBOSE_MSG("All calculation done. Ending.");
-		DeleteVectorPointers( topology.atom ); topology.atom.clear();
+		DeleteVectorPointers(topology.atom);
 		return(0);
 	}
 
@@ -426,10 +426,10 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 
 	//Cleanup
 	delete Cell;
-	DeleteVectorPointers( topology.bonds ); topology.bonds.clear();
-	DeleteVectorPointers( topology.molecules ); topology.molecules.clear();
-	DeleteVectorPointers( topology.atom ); topology.atom.clear();
-	DeleteVectorPointers( hb ); hb.clear();
+	DeleteVectorPointers(topology.bonds);
+	DeleteVectorPointers(topology.molecules);
+	DeleteVectorPointers(topology.atom);
+	DeleteVectorPointers(hb);
 
 	return readerOK ? EXIT_SUCCESS : EXIT_FAILURE;
 }

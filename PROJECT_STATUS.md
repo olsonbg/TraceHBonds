@@ -36,9 +36,15 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `fix/ux06-help-examples`
-into local `master` before [UX07 CLI regression suite](TASKS.md#ux07-cross-executable-cli-regression-suite).
-No push authorized.
+**Next up** — Obtain approval to merge `test/ux07-cli-regressions`
+into local `master` to complete the CLI usability roadmap. No push authorized.
+
+**UX07** — Local `master` fast-forwarded from `1e969b0` to UX06 at
+`60c7311`. All 113 archive checksums passed after archiving UX06.
+The [CLI suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
+covers all nine findings across five executables. The standalone run
+and full Release CI passed. See `build/work/ux07/final-cli.log` and
+`build/work/ux07/ci.log`. No application code changed.
 
 **UX06** — Local `master` fast-forwarded from `25cd528` to UX05 at
 `1e969b0`. All 112 archive checksums passed after archiving UX05.

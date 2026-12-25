@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX06](#ux06-help-and-migration-examples) with approval
-before starting [UX07](#ux07-cross-executable-cli-regression-suite).
+**Next up** — Integrate [UX07](#ux07-cross-executable-cli-regression-suite)
+with approval to complete the CLI usability roadmap.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1173,7 +1173,7 @@ worker failures, leak detection and map output after cleanup.
 
 ## CLI usability
 
-Complete UX01 through UX07 in order. The review using the [CLI rubric](UX_REVIEW.md)
+UX01 through UX07 cover all nine findings. The review using the [CLI rubric](UX_REVIEW.md)
 at `ed7cd98` compared all five tools with `v3.2.0`. Finding numbers below
 refer to that review. Preserve scientific results for valid inputs, worker
 concurrency and Legacy behavior. Add focused regression tests at each step.
@@ -1257,7 +1257,7 @@ console streams, warning counts, units and seeded JSON comparisons.
 
 ### UX07 Cross-executable CLI regression suite
 
-- [ ] UX07 — Consolidate the focused checks for all nine findings into
+- [x] UX07 — Consolidate the focused checks for all nine findings into
   a repeatable suite for all five executables and reconcile documentation.
   1. Run synthetic success, failure and recovery cases in clean directories.
      Verify stdout, stderr, exit status, file effects, frame identities,
@@ -1265,6 +1265,9 @@ console streams, warning counts, units and seeded JSON comparisons.
   2. Check standalone `--version` and verbose `--v`. Run Release CI and
      compare help, README, migration guidance and testing instructions
      with observed behavior. Record remaining gaps against the review.
+
+[UX07 checks](TESTING.md#ux07-cross-executable-cli-regression-suite) map
+the nine findings to the standalone suite and document remaining limitations.
 
 ## Decisions and deferred work
 

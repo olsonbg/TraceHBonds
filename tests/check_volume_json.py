@@ -76,8 +76,11 @@ def run(name, options, error=None, path="frames.json", lengths=sides):
         assert obj["sampling"] == {"samples": int(draws), "hits": int(hits),
                                    "converged": obj["cell status"] == "converged"}
         assert math.isclose(obj["fractional free volume"], int(hits)/int(draws), rel_tol=5e-6)
-        assert ("freevolume" in obj) == ("--analyze-pockets" in options)
-        assert ("pocket resolution" in obj) == ("--analyze-pockets" in options)
+        fields = {"frame", "PBC", "probe", "fractional free volume",
+                  "cell stopping", "cell status", "sampling"}
+        if "--analyze-pockets" in options:
+            fields.update(("freevolume", "pocket resolution"))
+        assert set(obj) == fields, (folder, obj.keys())
     return data
 
 

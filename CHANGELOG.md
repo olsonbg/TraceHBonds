@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Run the [CLI regression suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
+  independently with `bash tests/cli.sh BUILD_DIRECTORY` or as part of Linux CI.
 - All five tools show [runnable shell examples](TESTING.md#ux06-help-and-migration-examples).
   PairDist demonstrates frame averaging. TraceHBondsLegacy shows how to
   migrate both calculations and specifies the ARC extension and matching MDF.

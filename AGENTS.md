@@ -131,6 +131,9 @@ handoff lists a pending merge, check the latest history and run
 
 ## Regression checks
 
+- For focused [CLI regressions](TESTING.md#ux07-cross-executable-cli-regression-suite),
+  run `bash tests/cli.sh BUILD_DIRECTORY`. Keep shared CLI checks there
+  so the standalone suite and full CI exercise the same commands.
 - Run [Linux CI checks](TESTING.md#m16-linux-ci) with
   `bash tests/ci.sh BUILD_DIRECTORY` after a fresh Release build. Keep
   hosted checks independent of external data and local reference builds.

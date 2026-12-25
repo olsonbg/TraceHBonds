@@ -105,6 +105,15 @@ for i, path in enumerate([*paths, "./out.data", "absent/map"]):
         run([*ma[:-1], path], path)
         assert not list(folder.iterdir())
 
+# Recover from a collision without removing or replacing the earlier result.
+folder = work / "conflict2"
+run(replace_arg(ma, "--output-map", "retry.map"))
+assert (folder / "out.map").read_bytes() == old
+assert (folder / "retry.map").read_text().splitlines() == [
+    "# AtomID MoleculeID", "11 1", "29 2", "51 3"]
+assert "51 3 3 " in (folder / "out.data").read_text()
+assert (folder / "out.dump").read_text().count("\n51 3 ") == 2
+
 folder = work / "late"
 folder.mkdir()
 data = folder / "padded"

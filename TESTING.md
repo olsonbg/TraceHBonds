@@ -3489,7 +3489,8 @@ locate it before building the PDF.
 See [the documentation procedure](#m12-api-documentation). Validate YAML
 and Actions syntax with `actionlint .github/workflows/ci.yml`.
 The [regression script](tests/ci.sh) creates a fresh directory under the
-build for each run. Keep external ARC and PIB comparisons, historical CLI
+build for each run. It runs the [CLI suite](#ux07-cross-executable-cli-regression-suite)
+first and reuses the generated fixtures for later checks. Keep external ARC and PIB comparisons, historical CLI
 baselines, memory checks and timings in the separate release procedure.
 
 ### Local results
@@ -5587,3 +5588,45 @@ CI directory containing `probes/` and `ids/` for `RUN` and a new path for
 - Running `tests/check_analysis_frames.py` with the UX05 Release build
   as the reference passed LAMMPS and ARC frame selection, lifetime and
   seeded pocket comparisons. See `build/work/ux06/compare/`.
+
+## UX07 Cross-executable CLI regression suite
+
+After the [Linux Release build](#m16-linux-ci), run the following from
+the repository root to check all five tools without the compiled unit tests.
+
+```bash
+bash tests/cli.sh build
+```
+
+The [runner](tests/cli.sh) prints its fresh `build/cli.XXXXXX` directory.
+An optional second argument selects an existing empty directory.
+[Full CI](tests/ci.sh) supplies its own fresh `ci.XXXXXX` directory.
+Both routes generate synthetic fixtures and use the same checks. No
+external trajectories or reference binaries are required.
+
+| Original review findings | Evidence in the suite |
+| --- | --- |
+| UX01, UX02 | [Analysis frames](tests/check_analysis_frames.py) checks malformed cutoffs, stray arguments, corrected selections, zero-based list labels and contiguous lifetime frames. |
+| UX03 | [Output failures](tests/check_analysis_output.py) checks errors, exit status, worker completion and valid empty results. |
+| UX04, UX07 | [Collisions](tests/check_output_collisions.py) checks replacement, stale files, partial results and a MolAssign retry that preserves the original map and verifies all three new outputs. |
+| UX05 | [Filename checks](tests/check_filename_arguments.py) cover missing arguments and literal option-like paths. |
+| UX06 | [Worker reports](tests/check_volume_messages.py) and [JSON](tests/check_volume_json.py) check complete messages, units, cell and pocket fields, frame identity and seeded values. |
+| UX08, UX09 | [Help examples](tests/check_help_examples.py) run all 16 terminal and redirected examples including both Legacy migrations. |
+
+[Version checks](tests/check_version.py) cover standalone `--version`,
+`--v` versus `--verbose`, help streams and status. [PairDist checks](tests/check_pair_distribution.py)
+compare numeric output to independent enumeration, including component
+sums and means. [Legacy checks](tests/check_legacy_cleanup.sh) compare
+list and no-analysis runs with the sparse topology.
+
+The UX07 review matched all four Legacy migration commands to the README
+after joining continuations. The guide now explains how to capture help.
+Help still exits 1 and its stream varies by executable. Legacy retains
+historical error handling. A late failure can leave earlier files or
+partial stdout, so check status before using dedicated tool results.
+The suite covers the nine reported issues on Linux. It does not test
+every shell, concurrent writers or external production datasets.
+
+On the UX06 base `60c7311` with UX07 tests, both the standalone suite
+and full Release CI passed. The runner rejected reuse of a populated
+directory. See `build/work/ux07/final-cli.log`, `ci.log` and `reuse.log`.

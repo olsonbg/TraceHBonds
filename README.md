@@ -17,7 +17,12 @@ All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
 All executables use the configured project version. Run any
 executable with `--version` alone to print its name and version to stdout
-and exit successfully without input files.
+and exit successfully without input files. Use `--v` for `--verbose`.
+
+For scripts, `-h` and `--help` exit with status 1 on all five tools.
+TraceHBonds and TraceHBondsLegacy print help to stderr. FreeVolume,
+MolAssign and PairDist print it to stdout. To capture TraceHBonds help,
+use `TraceHBonds --help 2>help.txt` and account for the exit status.
 
 Developers can start with the [project handoff](PROJECT_STATUS.md),
 [roadmap](TASKS.md), [testing guide](TESTING.md) and

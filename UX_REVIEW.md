@@ -24,6 +24,9 @@ $cli-ux-review refresh PairDist
   and the relevant [regression checks](TESTING.md). For a release comparison,
   record tag, target commit, local changes and actual build provenance.
   Distinguish changes since a release from changes since the last push.
+- Run the [CLI regression suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
+  for repeatable coverage of the original nine findings. Inspect the generated
+  `help-examples/` captures and compare them with the guide for the current review.
 - Compare [shared help](src/help.cpp) with [analysis parsing](src/CommandLine.cpp),
   [MolAssign](src/molAssignMain.cpp) and [PairDist](src/pairDistMain.cpp).
   Check the rendered help at a typical 80-column terminal and when piped.

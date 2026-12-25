@@ -6,9 +6,8 @@
 
 #include "TraceHBonds.h"
 
-/// Select legacy combined, dedicated FreeVolume or dedicated TraceHBonds behavior.
+/// Select the dedicated parser for the calling executable.
 enum class CommandLineMode {
-	Combined,     ///< TraceHBondsLegacy with the original option set.
 	FreeVolume,   ///< LAMMPS only, with explicit atom radii.
 	HydrogenBonds ///< TraceHBonds with periodic angles.
 };
@@ -22,7 +21,6 @@ enum class CommandLineMode {
  * @param mode Entry point policy for options, geometry and error reporting.
  * @return 0 for --version, 1 on help or invalid arguments. Dedicated tools propagate
  * doArcFile() failures and return 0 on success, including zero bonds.
- * Combined mode returns 0 after dispatch even if the reader failed.
  */
 int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
 

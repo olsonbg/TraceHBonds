@@ -95,9 +95,9 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{"hydrogen",    required_argument, 0, 'H'},
 		{"acceptor",    required_argument, 0, 'A'},
 		{"help",        no_argument,       0, 'h'},
-		{mode == CommandLineMode::Combined ? nullptr : "use-molecule-ids",
+		{"use-molecule-ids",
 		 no_argument, nullptr, MoleculeIdsOption},
-		{mode == CommandLineMode::Combined ? nullptr : "molecules-from-bonds",
+		{"molecules-from-bonds",
 		 no_argument, nullptr, MoleculeBondsOption},
 		{"overwrite", no_argument, nullptr, OverwriteOption},
 		{"frames", required_argument, nullptr, FramesOption},
@@ -159,8 +159,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			return EXIT_FAILURE;
 		}
 
-		if (mode != CommandLineMode::Combined &&
-		    (c == 'i' || c == 't' || c == 'm' || c == 'p' || c == 's' ||
+		if ((c == 'i' || c == 't' || c == 'm' || c == 'p' || c == 's' ||
 		     c == JsonFileOption || c == AtomRadiiOption) &&
 		    MissingFilename(argv, shortOptions, long_options))
 			return EXIT_FAILURE;
@@ -262,9 +261,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				sources.addDataIds();
 				break;
 			case 'm':
-				if (mode == CommandLineMode::Combined)
-					options.moleculeSource.file = optarg;
-				else if (!sources.addRanges(optarg))
+				if (!sources.addRanges(optarg))
 				{
 					std::cerr << "Specify only one nonempty --molecules FILE.\n";
 					return EXIT_FAILURE;
@@ -283,9 +280,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			case 'a':
 			{
 				double &cutoff = c == 'r' ? options.rCutoff : options.angleCutoff;
-				if (mode == CommandLineMode::Combined)
-					cutoff = atof(optarg);
-				else if (!ParseCutoff(c, optarg, cutoff))
+				if (!ParseCutoff(c, optarg, cutoff))
 					return EXIT_FAILURE;
 				break;
 			}
@@ -301,7 +296,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				if (mode == CommandLineMode::FreeVolume)
 					FreeVolumeHelp(DefaultMaxSamples);
 				else
-					Help(argv[0], mode == CommandLineMode::HydrogenBonds);
+					Help(argv[0]);
 				return(1);
 		}
 	}
@@ -313,10 +308,8 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			std::cerr << "Use a comma-separated selection such as --frames 2,5.\n";
 		return EXIT_FAILURE;
 	}
-	if (mode == CommandLineMode::Combined)
-		options.moleculeSource.kind = LammpsMoleculeSource::LegacyRanges;
-	else if ((options.fileTrj || !sources.empty()) &&
-	         (!options.fileTrj || !sources.resolve(options.moleculeSource)))
+	if ((options.fileTrj || !sources.empty()) &&
+	    (!options.fileTrj || !sources.resolve(options.moleculeSource)))
 	{
 		std::cerr << "LAMMPS requires --trajectory FILE and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
@@ -366,16 +359,15 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options, Co
 		return EXIT_FAILURE;
 	}
 
-	// Free volume skips hydrogen and acceptor matching even with mixed flags.
-	if ( (options.flags & Flags::FREEVOLUME) == 0 )
+	if (hydrogenOnly)
 	{
 		if ( options.match.Hydrogens.size() == 0 ) {
-			Help(programName, hydrogenOnly);
+			Help(programName);
 			BRIEF_MSG("\nError: Must specify at least one type of Hydrogen.");
 			return EXIT_FAILURE;
 		}
 		if ( options.match.Acceptors.size() == 0 ) {
-			Help(programName, hydrogenOnly);
+			Help(programName);
 			BRIEF_MSG("\nError: Must specify at least one type of Acceptor.");
 			return EXIT_FAILURE;
 		}
@@ -385,26 +377,11 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options, Co
 
 	if ( (options.fileData == NULL) )
 	{
-		Help(programName, hydrogenOnly);
+		Help(programName);
 		BRIEF_MSG("\nError: Must specify an input file.");
 		return EXIT_FAILURE;
 	}
 
-	if (mode == CommandLineMode::Combined && options.fileTrj && !options.moleculeSource.file)
-	{
-		Help(programName, hydrogenOnly);
-		BRIEF_MSG("\nError: When specifying a trajectory file, must also specify a molecule file.");
-		return EXIT_FAILURE;
-	}
-
-	if (mode == CommandLineMode::Combined && options.moleculeSource.file && !options.fileTrj)
-	{
-		Help(programName, hydrogenOnly);
-		BRIEF_MSG("\nError: When specifying a molecule file, must also specify an trajectory file.");
-		return EXIT_FAILURE;
-	}
-
-	// The legacy defaults are outside both dedicated cutoff ranges.
 	if (hydrogenOnly && (options.rCutoff == 0 || options.angleCutoff == 180))
 	{
 		if (options.rCutoff == 0)
@@ -420,12 +397,6 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options, Co
 		return EXIT_FAILURE;
 	}
 
-	if ( (options.flags & Flags::SIZE_HIST) && (options.ofPrefix == NULL) )
-	{
-		Help(programName, hydrogenOnly);
-		BRIEF_MSG("\nError: Must specify a prefix for the output file.");
-		return EXIT_FAILURE;
-	}
 	return EXIT_SUCCESS;
 }
 
@@ -448,8 +419,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	// Keep --version standalone so getopt_long still accepts --v for --verbose.
 	if (argc == 2 && std::strcmp(argv[1], "--version") == 0)
 	{
-		const char *name = mode == CommandLineMode::Combined ? "TraceHBondsLegacy" :
-		                   mode == CommandLineMode::FreeVolume ? "FreeVolume" : "TraceHBonds";
+		const char *name = mode == CommandLineMode::FreeVolume ? "FreeVolume" : "TraceHBonds";
 		std::cout << name << " Version " << TraceHBonds_VERSION << "\n";
 		return EXIT_SUCCESS;
 	}
@@ -467,26 +437,17 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 		if (!radii.load(options.atomRadiiFile))
 			return EXIT_FAILURE;
 	}
-	else if (mode == CommandLineMode::Combined && options.fileTrj && (options.flags & Flags::FREEVOLUME))
-	{
-		// Only the combined legacy entry point supplies the original PIB defaults.
-		radii.byType = {{1, 2.0595/2.0}, {2, 2.9816/2.0}, {3, 2.9816/2.0},
-		                {4, 2.9816/2.0}, {5, 2.9816/2.0}};
-	}
 	if (mode == CommandLineMode::HydrogenBonds)
 		options.flags = options.flags | Flags::PERIODIC_ANGLES;
 	OutputPolicy policy;
 	policy.overwrite = options.overwrite;
-	if (mode != CommandLineMode::Combined)
-	{
-		policy.protect(options.fileData);
-		policy.protect(options.fileTrj);
-		policy.protect(options.moleculeSource.file);
-		policy.protect(options.atomRadiiFile);
-		if (!options.fileTrj)
-			policy.protect(MdfPath(options.fileData).c_str());
-		options.volume.output = &policy;
-	}
+	policy.protect(options.fileData);
+	policy.protect(options.fileTrj);
+	policy.protect(options.moleculeSource.file);
+	policy.protect(options.atomRadiiFile);
+	if (!options.fileTrj)
+		policy.protect(MdfPath(options.fileData).c_str());
+	options.volume.output = &policy;
 	FreeVolumeJson json;
 	if (options.jsonFile)
 	{
@@ -506,7 +467,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	                   options.flags, options.volume, radii, options.selection,
 	                   options.volume.output);
 
-	if (mode != CommandLineMode::Combined && !std::cout.flush())
+	if (!std::cout.flush())
 	{
 		std::cerr << "Cannot write standard output. Results are incomplete.\n";
 		return EXIT_FAILURE;
@@ -514,5 +475,5 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 
 	if (status == EXIT_SUCCESS && options.jsonFile && !json.publish())
 		return EXIT_FAILURE;
-	return mode == CommandLineMode::Combined ? EXIT_SUCCESS : status;
+	return status;
 }

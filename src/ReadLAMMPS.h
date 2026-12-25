@@ -60,12 +60,11 @@ bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsM
 
 /// Choose the membership source before topology setup. The file path is borrowed.
 struct LammpsMoleculeSource {
-	/// Assignment policy for dedicated and combined tools.
+	/// Assignment policy for LAMMPS inputs.
 	enum Kind {
 		Ranges,       ///< Group ranges by molecule ID.
 		DataIds,      ///< Read molecule IDs from Atoms # full.
-		Bonds,        ///< Number connected components by their smallest atom ID.
-		LegacyRanges  ///< Keep one molecule object per range.
+		Bonds         ///< Number connected components by their smallest atom ID.
 	};
 	Kind kind = Ranges; ///< Selected policy.
 	const char *file = nullptr; ///< Range file, null for DataIds or Bonds.
@@ -181,12 +180,11 @@ struct MoleculeDefs
  * \param[in]  in          boost filtering_stream previously setup for file
  * \param[in,out] moldefs  Molecule ranges with source lines
  * @param[in] filename Input name for diagnostics
- * @param[in] strict Validate whole unsigned tokens and range direction in dedicated tools.
  *
  * \return \c TRUE on success, \c FALSE otherwise
  */
 bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::input> *in,
-                       std::vector<struct MoleculeDefs *> *moldefs, const char *filename, bool strict = false);
+                       std::vector<struct MoleculeDefs *> *moldefs, const char *filename);
 
 /**
  * \brief Validate and queue complete LAMMPS frames as they arrive.

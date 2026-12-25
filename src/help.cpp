@@ -159,7 +159,7 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	PocketExample(out);
 }
 
-void Help(char *name, bool hydrogenOnly)
+void Help(char *name)
 {
 	std::cerr << "\n" << name << " Version ";
 	std::cerr << TraceHBonds_VERSION;
@@ -167,38 +167,15 @@ void Help(char *name, bool hydrogenOnly)
 	std::cerr << "\n";
 
 	std::cerr << "USAGE: " << "\n";
-	const char *usage = "-i <file> [-t <file> -m <file>] -p <prefix> -s <suffix> -r <distance cutoff> -a <angle cutoff> -H <hydrogen forcefield> -A <acceptor forcefield> [-b <number>] [--verbose] [--brief] [--povray] [--lifetime] [--lengths] [--angles] [--list] [--sizehist] [--neighborhist] [--json] [--jsonall] [--incell] [--all]";
 	std::string USAGE = name;
 	USAGE += " ";
-	USAGE += hydrogenOnly
-	         ? "-i <file> [-t <trajectory> (-m <molecules> | --use-molecule-ids | --molecules-from-bonds)] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]"
-	         : usage;
+	USAGE += "-i <file> [-t <trajectory> (-m <molecules> | --use-molecule-ids | --molecules-from-bonds)] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]";
 	HelpOption(USAGE.c_str(),
 	           NULL,
 	           NULL);
-	if (hydrogenOnly)
-	{
-		HelpIndented("Select one or more of --lifetime, --lengths, --angles, --list, --sizehist and --neighborhist, or use --all for all six.", 8, 76);
-		std::cerr << "\nEXAMPLE:\n";
-		BondExample(std::cerr);
-	}
-	else
-	{
-		HelpIndented("TraceHBondsLegacy --freevolume -i DATA -m RANGES -t DUMP", 8, 76);
-		std::cerr << "\nMIGRATION EXAMPLES:\n";
-		HelpIndented("Hydrogen bonds with molecule.arc and molecule.mdf", 0, 76);
-		HelpExample(std::cerr, {"TraceHBondsLegacy -i molecule.arc -p old -s .dat",
-		                        "-r 2.5 -a 90 -H h1o -A o2h --list"});
-		HelpIndented("TraceHBonds uses periodic angles. Choose a fresh output prefix.", 0, 76);
-		BondExample(std::cerr);
-		HelpIndented("Legacy free volume uses built-in PIB radii and a range file.", 0, 76);
-		HelpExample(std::cerr, {"TraceHBondsLegacy --freevolume -i PIB.data",
-		                        "-m molecules.txt -t dump.lammpstrj.gz"});
-		HelpIndented("For FreeVolume, verify the radii for every atom type. Run in a "
-		             "fresh directory to avoid existing pocket files. Omit "
-		             "--analyze-pockets for whole-cell FFV only.", 0, 76);
-		PocketExample(std::cerr);
-	}
+	HelpIndented("Select one or more of --lifetime, --lengths, --angles, --list, --sizehist and --neighborhist, or use --all for all six.", 8, 76);
+	std::cerr << "\nEXAMPLE:\n";
+	BondExample(std::cerr);
 	std::cerr << "OPTIONS:" << "\n";
 	HelpOption("--input <file>",
 	           "-i <file>",
@@ -207,24 +184,15 @@ void Help(char *name, bool hydrogenOnly)
 	HelpOption("--trajectory <file>",
 	           "-t <file>",
 	           "The trajectory file generated from LAMMPS. ");
-	if (hydrogenOnly)
-	{
-		HelpMoleculeSources(std::cerr);
-		HelpOption("--frames LIST", nullptr,
-		           "Use all (default) or one-based file positions, e.g. 2,5-10:2. "
-		           "Ranges are inclusive. Overlaps count once in file order. "
-		           "--lifetime and --all require contiguous frames.");
-		HelpOption("--overwrite", nullptr,
-		           "Replace existing regular results after successful writes. "
-		           "By default all output paths must be new. A stale file for an "
-		           "empty result is preserved and reported as an error.");
-	}
-	else
-	{
-		HelpOption("--molecule <file>", "-m <file>",
-		           "Required with -t. Give a molecule ID and inclusive atom ID range per row.");
-		HelpOption("--freevolume", nullptr, "Use the legacy free-volume calculation with LAMMPS input.");
-	}
+	HelpMoleculeSources(std::cerr);
+	HelpOption("--frames LIST", nullptr,
+	           "Use all (default) or one-based file positions, e.g. 2,5-10:2. "
+	           "Ranges are inclusive. Overlaps count once in file order. "
+	           "--lifetime and --all require contiguous frames.");
+	HelpOption("--overwrite", nullptr,
+	           "Replace existing regular results after successful writes. "
+	           "By default all output paths must be new. A stale file for an "
+	           "empty result is preserved and reported as an error.");
 	HelpOption("--outprefix <prefix>",
 	           "-p <prefix>",
 	           "All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix");
@@ -233,12 +201,10 @@ void Help(char *name, bool hydrogenOnly)
 	           "All output will have this string as a suffix to the filenames. For example, to save data as 'HBonds1.dat', use `-s .dat` as the suffix");
 	HelpOption("--rcutoff <Rc>",
 	           "-r <Rc>",
-	           hydrogenOnly ? "Required positive cutoff in angstroms. The H-A distance must be less than Rc."
-	                        : "Set the cutoff length, in angstroms, for the determination of a hydrogen bond. ");
+	           "Required positive cutoff in angstroms. The H-A distance must be less than Rc.");
 	HelpOption("--anglecutoff <Ac>",
 	           "-a <Ac>",
-	           hydrogenOnly ? "Required cutoff in degrees (0 <= Ac < 180). The D-H-A angle must exceed Ac."
-	                        : "Set the cutoff angle, in degrees, for the determination of a hydrogen bond.");
+	           "Required cutoff in degrees (0 <= Ac < 180). The D-H-A angle must exceed Ac.");
 	HelpOption("--hydrogen <force field>",
 	           "-H <force field>",
 	           "Set the force field of donor hydrogens for hydrogen bonding (e.g. -H h1o). More than one force field may be used by specifying additional -H force field parameters.  **NOTE** the short option is a capital 'H.'");

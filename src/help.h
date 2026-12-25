@@ -53,8 +53,7 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples);
  * Show help
  *
  * \param[in] callname  Name of this program as called from the command line.
- * \param[in] hydrogenOnly  Show dedicated hydrogen-bond usage and example.
  */
-void Help(char *callname, bool hydrogenOnly);
+void Help(char *callname);
 
 #endif

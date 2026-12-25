@@ -21,6 +21,7 @@
  */
 #ifndef _ReadLAMMPS_h
 #define _ReadLAMMPS_h
+#include "FrameSelection.h"
 #include <functional>
 #include <vector>
 #include <map>
@@ -178,6 +179,7 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
  * @param angleCutoff D–H–A threshold in degrees.
  * @param SaveMemory Skip atom history. Dedicated FreeVolume always skips it.
  * @param flags Select the calculation and angle policy.
+ * @param selection File positions to queue after validation.
  * @param volume Frame settings with prepared radii for free-volume jobs.
  * @return False on open, decoding, empty input or malformed frame errors.
  * Repeated or unknown IDs invalidate the frame. See @ref pipeline.
@@ -189,7 +191,8 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
                          double rCutoff, double angleCutoff, bool SaveMemory,
-                         unsigned int flags, FreeVolumeOptions volume);
+                         unsigned int flags, FreeVolumeOptions volume,
+                         const FrameSelection &selection = {});
 
 /// Keep source rows local to topology setup for references checked after parsing.
 struct DataLines {

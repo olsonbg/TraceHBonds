@@ -35,6 +35,7 @@ struct CommandLineOptions
 	LammpsMoleculeSource moleculeSource; ///< LAMMPS membership policy.
 	char *ofPrefix = nullptr; ///< Hydrogen-bond output prefix.
 	char *ofSuffix = nullptr; ///< Hydrogen-bond output suffix.
+	FrameSelection selection; ///< File positions to dispatch.
 	FreeVolumeOptions volume; ///< Sampling policy copied into each frame job.
 	double rCutoff = 0.0; ///< H–A distance cutoff in angstroms.
 	double angleCutoff = 180.0; ///< Minimum D–H–A angle in degrees.

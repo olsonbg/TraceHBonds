@@ -77,7 +77,7 @@ void neighborhist(unsigned int NumFramesInTrajectory,
 	if ( out.is_open() )
 	{
 		BRIEF_MSG("\tSaving " << ofilename.str() << ".");
-		Print_AllFrames(&out, &Histograms);
+		Print_AllFrames(&out, &Histograms, *Cell);
 	} else {
 		BRIEF_MSG("ERROR: Can not save file!"); }
 

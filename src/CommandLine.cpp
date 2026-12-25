@@ -18,6 +18,7 @@ static constexpr int PocketsOption = 259;
 static constexpr int CellStoppingOption = 260;
 static constexpr int MoleculeIdsOption = 261;
 static constexpr int MoleculeBondsOption = 262;
+static constexpr int FramesOption = 263;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static bool FreeVolumeOption(int c, const option *entry)
@@ -25,7 +26,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == MoleculeIdsOption || c == MoleculeBondsOption ||
+	return c == FramesOption || c == MoleculeIdsOption || c == MoleculeBondsOption ||
 	       c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
 	       c == PocketsOption || c == CellStoppingOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
@@ -33,6 +34,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
 {
+	bool framesSpecified = false;
 	if (mode == CommandLineMode::FreeVolume)
 	{
 		options.volume.maxSamples = DefaultMaxSamples;
@@ -73,6 +75,10 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		 no_argument, nullptr, MoleculeIdsOption},
 		{mode == CommandLineMode::Combined ? nullptr : "molecules-from-bonds",
 		 no_argument, nullptr, MoleculeBondsOption},
+		{"frames", required_argument, nullptr, FramesOption},
+		// Preserve existing abbreviations for --freevolume.
+		{"fr", no_argument, &flag[12], (int)Flags::FREEVOLUME},
+		{"f", no_argument, &flag[12], (int)Flags::FREEVOLUME},
 		// Exact aliases keep v3.0.0 prefixes unambiguous alongside
 		// --molecules-from-bonds. Its README used --molecule.
 		{"molecule", required_argument, nullptr, 'm'},
@@ -136,6 +142,15 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				std::cout << "Option: " << long_options[option_index].name;
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
+				break;
+			case FramesOption:
+				if (framesSpecified || !options.selection.parse(optarg))
+				{
+					std::cerr << "Specify --frames once with all or positive frame numbers "
+					             "and ascending ranges (e.g. 1,3-8:2).\n";
+					return EXIT_FAILURE;
+				}
+				framesSpecified = true;
 				break;
 			case CellStoppingOption:
 				if (std::strcmp(optarg, "confidence") == 0)
@@ -281,6 +296,11 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 int ValidateCommandLine(char *programName, const CommandLineOptions &options, CommandLineMode mode)
 {
 	const bool hydrogenOnly = mode == CommandLineMode::HydrogenBonds;
+	if (hydrogenOnly && (options.flags & Flags::LIFETIME) && !options.selection.contiguous())
+	{
+		std::cerr << "--lifetime and --all require contiguous --frames without gaps.\n";
+		return EXIT_FAILURE;
+	}
 	if (hydrogenOnly && !(options.flags & Flags::ALL))
 	{
 		std::cerr << "Select at least one hydrogen-bond mode: --lifetime, --lengths, "
@@ -390,7 +410,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	status = doArcFile(options.fileData, options.fileTrj, options.moleculeSource,
 	                   options.ofPrefix, options.ofSuffix, &options.match,
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
-	                   options.flags, options.volume, radii);
+	                   options.flags, options.volume, radii, options.selection);
 
 	return mode == CommandLineMode::Combined ? EXIT_SUCCESS : status;
 }

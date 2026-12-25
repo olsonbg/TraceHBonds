@@ -1,6 +1,7 @@
 /** @file
  * @brief LAMMPS topology and frame validation.
  */
+#include <climits>
 #include "FreeVolumeProfile.h"
 #include <algorithm>
 #include <utility>
@@ -899,13 +900,24 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          std::vector<struct thbAtom *> *hydrogens,
                          std::vector<struct thbAtom *> *acceptors,
                          double rCutoff, double angleCutoff, bool SaveMemory,
-                         unsigned int flags, FreeVolumeOptions volume) {
+                         unsigned int flags, FreeVolumeOptions volume,
+                         const FrameSelection &selection) {
 
 	const bool dedicatedVolume = (flags & Flags::FREEVOLUME) && volume.maxSamples;
 	const bool retain = !SaveMemory && !dedicatedVolume;
 	time_t timer = time(NULL);
+	size_t total = 0;
 	const bool ok = streamFrames(fileTrj, *atom, index, FramePolicy::ExistingAnalysis,
 	                             dedicatedVolume, [&](LammpsFrame &&frame) {
+		total = frame.number;
+		if (!selection.contains(total))
+			return true;
+		if (dedicatedVolume && total > UINT_MAX) {
+			std::cerr << fileTrj << ": FreeVolume frame " << total << " exceeds output limit.\n";
+			return false;
+		}
+		if (!dedicatedVolume && !selection.all())
+			Cell->sourceFrames.push_back(total);
 		struct worker_data_s wd;
 		wd.coordinates = new std::vector<Point>(std::move(frame.coordinates));
 		wd.saveMemory = SaveMemory;
@@ -939,7 +951,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		wd.cell = Cell->p.back();
 		wd.hydrogens = hydrogens;
 		wd.acceptors = acceptors;
-		wd.TrjIdx = Cell->frames - 1;
+		wd.TrjIdx = dedicatedVolume ? total - 1 : Cell->frames - 1;
 		wd.rCutoff = rCutoff;
 		wd.angleCutoff = angleCutoff;
 		wd.volume = volume;
@@ -947,7 +959,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		inQueue.push(wd);
 		return true;
 	});
-	if (!ok)
+	if (!ok || !selection.complete(fileTrj, total))
 		return false;
 
 	VERBOSE_MSG("Frames Read: " << Cell->frames);

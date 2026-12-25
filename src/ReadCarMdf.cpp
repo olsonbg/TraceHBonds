@@ -374,7 +374,7 @@ enum class CarResult { Frame, End, Error };
 
 // Parse into private storage. A box header alone does not promise a worker job.
 CarResult ReadCar(boost::iostreams::filtering_istream &in, size_t expected, std::vector<Point> &coordinates,
-                  Point &box, Point &angles, const char *filename, unsigned int frame, size_t &fileLine)
+                  Point &box, Point &angles, const char *filename, size_t frame, size_t &fileLine)
 {
 	std::string line;
 	unsigned int lineno = 0;
@@ -458,7 +458,8 @@ bool PositionsCAR(const char *filename,
                   struct PBC *Cell,
                   std::vector<struct thbAtom *> *hydrogens,
                   std::vector<struct thbAtom *> *acceptors,
-                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags)
+                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags,
+                  const FrameSelection &selection)
 {
 	// Read coordinates from CAR files.
 	std::string CARfile = filename;
@@ -475,7 +476,7 @@ bool PositionsCAR(const char *filename,
 		for (auto *a : *atom)
 			a->snapshotIndex = a->ID;
 
-		size_t fileLine = 0;
+		size_t fileLine = 0, total = 0;
 		time_t timer = time(NULL);
 
 		while ( 1 ) {
@@ -490,11 +491,18 @@ bool PositionsCAR(const char *filename,
 
 			Point box, angles;
 			const auto result = ReadCar(CARin, atom->size(), *wd.coordinates,
-			                            box, angles, filename, Cell->frames + 1, fileLine);
+			                            box, angles, filename, total + 1, fileLine);
 			if (result != CarResult::Frame) {
 				delete wd.coordinates;
-				return result == CarResult::End;
+				return result == CarResult::End && selection.complete(filename, total);
 			}
+			++total;
+			if (!selection.contains(total)) {
+				delete wd.coordinates;
+				continue;
+			}
+			if (!selection.all())
+				Cell->sourceFrames.push_back(total);
 
 			// CAR coordinates follow MDF order. Commit only complete frames.
 			if (!SaveMemory)

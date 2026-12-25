@@ -7,6 +7,7 @@
 #define _WorkerThreads_h
 
 #ifdef PTHREADS
+#include "FrameSelection.h"
 #include <vector>
 #include <list>
 #include <queue>
@@ -116,7 +117,7 @@ struct worker_data_s
 	Point cell; ///< Copy of this frame’s box lengths in angstroms.
 	std::vector<struct thbAtom *>*hydrogens; ///< Borrowed hydrogen selection.
 	std::vector<struct thbAtom *>*acceptors; ///< Borrowed acceptor selection.
-	unsigned int TrjIdx; ///< Zero-based frame ID, or final count in a reader result.
+	unsigned int TrjIdx; ///< Zero-based history slot or volume source index, or queued count in reader results.
 	double rCutoff; ///< Maximum H–A distance in angstroms.
 	double angleCutoff; ///< Minimum D–H–A angle in degrees.
 	FreeVolumeOptions volume; ///< Copy of the sampling policy with borrowed radii.
@@ -157,6 +158,7 @@ struct worker_data_s
 	 */
 	//**@{*/
 	const char *filename; ///< Borrowed trajectory path.
+	const FrameSelection *selection = nullptr; ///< Reader borrows immutable command-line selection.
 	const LammpsAtomIndex *lammpsIndex = nullptr; ///< Borrowed topology lookup for the LAMMPS reader.
 	bool readerOK = true; ///< Reader completion status, independent of the frame count.
 	std::vector<struct thbAtom *> *atom; ///< Borrowed topology in snapshot order.

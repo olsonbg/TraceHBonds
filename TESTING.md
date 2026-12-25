@@ -5211,3 +5211,36 @@ list in reverse frame order. Sorting complete rows preserved duplicates
 and confirmed identical results. See `build/work/r21d/` for `final*`,
 `old-*`, `ubuntu.log`, `negative.log` and `results.log`. All 98 local
 archive checksums passed, including the R21c archive.
+
+## R23 Frame selection
+
+Run `bash tests/ci.sh "$B"` on a fresh Release build. The suite compares
+10,000 small unions against explicit enumeration in
+[frame_selection.cpp](tests/frame_selection.cpp) and checks interleaved
+ranges through the maximum representable position. It also runs the
+[analysis checks](tests/check_analysis_frames.py) with one and four workers.
+To compare defaults with an earlier build, set `RUN` to the CI output
+directory, `OLD` to the prior build and `OUT` to a new directory.
+
+```bash
+python3 -B tests/check_analysis_frames.py "$B" "$RUN" "$OUT" "$OLD"
+```
+
+The seven-frame fixtures cover LAMMPS and ARC, skipped malformed rows,
+truncated gzip streams, unavailable positions, overlapping strides,
+nonzero lifetime origins and an empty first selected frame. Compare seeded
+FreeVolume summaries by frame and pocket files byte for byte. Compare
+histograms with a shortened trajectory because counts span the selection.
+The existing six-frame lifetime unit forces out-of-order completion.
+
+Local R23 checks used R21d as the binary reference because R22 changed
+only documentation. See `build/work/r23/`. The initial comparisons in
+`check1` and `check2` exposed selection-wide histogram counts and
+interleaved pocket messages. Extract complete frame summaries even when
+other workers print on the same line. The revised comparison passed.
+Reader errors, reader locations, 160 malformed ARC cases and CLI comparisons
+passed. After two comment fixes, Doxygen reported no warnings and the
+manual check covered 225 HTML pages and 544 LaTeX targets.
+
+The fresh Release build was warning-free. Linux CI and the separate
+R21d comparison passed in `final` and `final-baseline`.

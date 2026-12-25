@@ -92,7 +92,7 @@ bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
 /// Queue one reader with borrowed topology and options. Return before trajectory I/O completes.
 void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTrj,
                     double rCutoff, double angleCutoff, bool SaveMemory,
-                    unsigned int flags, FreeVolumeOptions volume)
+                    unsigned int flags, FreeVolumeOptions volume, const FrameSelection &selection)
 {
 	struct worker_data_s wd;
 
@@ -117,6 +117,7 @@ void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTr
 	wd.saveMemory  = SaveMemory;
 	wd.flags       = flags;
 	wd.volume = volume;
+	wd.selection = &selection;
 
 	inQueue.push(wd);
 }
@@ -291,7 +292,7 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 			VERBOSE_MSG("\tSaving Hydrogen bond list");
 
 			for( unsigned int i=0; i < hb.size(); i++ ) {
-				out << hb.at(i)->TrajIdx
+				out << Cell->sourceNumber(hb.at(i)->TrajIdx) - 1
 				    << "\t" << hb.at(i)->donor->Molecule->Name
 				    << "\t" << hb.at(i)->donor->Name
 				    << "\t" << hb.at(i)->hydrogen->Molecule->Name
@@ -351,7 +352,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
-              AtomRadii &radii)
+              AtomRadii &radii, const FrameSelection &selection)
 {
 	HBVec hb;
 	Topology topology;
@@ -406,7 +407,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto dispatch = fvprofile::Clock::now();
 #endif
-	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume);
+	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume, selection);
 	const bool readerOK = collectFrames(hb);
 	if (!readerOK && volumeJobs && Cell->frames)
 		std::cerr << "Trajectory read failed. Free-volume results are partial ("

@@ -117,7 +117,7 @@ void *MyThread::run()
 				wd.readerOK = PositionsCAR( wd.filename, wd.atom, wd.Cell,
 				              wd.hydrogens, wd.acceptors,
 				              wd.rCutoff, wd.angleCutoff,
-				              wd.saveMemory, wd.flags);
+				              wd.saveMemory, wd.flags, *wd.selection);
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_POSITIONS_LAMMPS:
@@ -125,7 +125,7 @@ void *MyThread::run()
 				                     wd.filename, wd.atom, *wd.lammpsIndex, wd.Cell,
 				                     wd.hydrogens, wd.acceptors,
 				                     wd.rCutoff, wd.angleCutoff,
-				                     wd.saveMemory, wd.flags, wd.volume);
+				                     wd.saveMemory, wd.flags, wd.volume, *wd.selection);
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_FREEVOLUME:

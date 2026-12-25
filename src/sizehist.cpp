@@ -80,7 +80,7 @@ void sizehist(unsigned int NumFramesInTrajectory,
 	for( TrjIdx = 0 ; TrjIdx != NumFramesInTrajectory; ++TrjIdx )
 	{
 		std::stringstream ofilename;
-		ofilename << ofPrefix << TrjIdx+1 << ofSuffix;
+		ofilename << ofPrefix << Cell->sourceNumber(TrjIdx) << ofSuffix;
 
 
 		std::ofstream out;

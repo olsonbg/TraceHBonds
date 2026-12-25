@@ -6,6 +6,7 @@
  **/
 #ifndef _NeighborPrint_h
 #define _NeighborPrint_h
+#include "MolecularData.h"
 #include <vector>
 #include <math.h>
 #include "Histograms.h"
@@ -18,10 +19,11 @@
  * \param[in] out    Stream to send results to
  * \param[in] frame  Histograms of neighbor distances of non hydrogen atoms,
  *                   from getNeighbors()
+ * @param cell Source frame numbers for column headings.
  *
  **/
 void Print_AllFrames(std::ostream *out,
-                     std::vector<struct Histograms_s> *frame);
+                     std::vector<struct Histograms_s> *frame, const PBC &cell);
 
 /**
  *

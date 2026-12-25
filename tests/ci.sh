@@ -31,16 +31,18 @@ python3 -B tests/check_probe_radius.py "$build" "$run/probes"
 python3 -B tests/check_lammps_ids.py "$build" "$run/ids"
 bash tests/check_legacy_cleanup.sh "$build" "$run/ids" "$run/legacy-cleanup"
 python3 -B tests/check_pairdist_frames.py "$build/src/PairDist" "$run/ids" "$run/pairdist"
+python3 -B tests/check_analysis_frames.py "$build" "$run" "$run/analysis"
 python3 -B tests/check_pairdist_reference.py
 python3 -B tests/check_pair_distribution.py "$build/src/PairDist" "$run/distributions"
 python3 -B tests/check_pair_partials.py "$build/src/PairDist" "$run/partials"
 
 flags=(-O3 -march=native -flto=auto -Isrc)
-for unit in pointer_cleanup pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
+for unit in frame_selection pointer_cleanup pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
     c++ "${flags[@]}" -DPTHREADS -I"$build" "tests/$unit.cpp" "$build/src/libTraceCore.a" \
         -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/$unit"
 done
 "$run/pointer_cleanup"
+timeout 10 "$run/frame_selection"
 "$run/pair_grid"
 c++ "${flags[@]}" -DPTHREADS -DTHB_TEST_PAIR_ORDER -I"$build" \
     src/pairDistMain.cpp src/WorkerThreads.cpp tests/pair_order.cpp "$build/src/libTraceCore.a" \

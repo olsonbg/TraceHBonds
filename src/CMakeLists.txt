@@ -1,4 +1,5 @@
 set(TRACE_CORE_SOURCES
+	FrameSelection.cpp
 	Histograms.cpp
 	HydrogenBonds.cpp
 	Lifetime.cpp

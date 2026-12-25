@@ -98,6 +98,9 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	           "Every type in the data file needs a finite positive radius.", out);
 
 	out << "Options\n";
+	HelpOption("--frames LIST", nullptr,
+	           "Use all (default) or one-based file positions, e.g. 2,5-10:2. "
+	           "Ranges are inclusive. Overlaps count once in file order.", out);
 	HelpOption("--probe-radius R", nullptr,
 	           "Probe radius in angstroms (default 0.75). Use a finite positive value. "
 	           "Values outside 0.1 to 3.0 angstroms trigger a warning.", out);
@@ -154,7 +157,13 @@ void Help(char *name, bool hydrogenOnly)
 	           "-t <file>",
 	           "The trajectory file generated from LAMMPS. ");
 	if (hydrogenOnly)
+	{
 		HelpMoleculeSources(std::cerr);
+		HelpOption("--frames LIST", nullptr,
+		           "Use all (default) or one-based file positions, e.g. 2,5-10:2. "
+		           "Ranges are inclusive. Overlaps count once in file order. "
+		           "--lifetime and --all require contiguous frames.");
+	}
 	else
 		HelpOption("--molecule <file>", "-m <file>",
 		           "The molecule file used for defining molecules in LAMMPS data file. ");

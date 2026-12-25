@@ -78,10 +78,14 @@ handoff lists a pending merge, check the latest history and run
 - For CAR/ARC, validate the box, exact MDF atom count and double end
   before updating cell metadata or retained history. Report only queued
   frames and drain them on error. Run the [R16 checks](TESTING.md#r16-cararc-frame-validation).
+- Share [frame selection](TESTING.md#r23-frame-selection) through FrameSelection.
+  Validate skipped frames. Count queued jobs only. Use dense selected
+  slots for retained history and original file positions for output.
+  Reject gaps before dispatch for both `--lifetime` and `--all`.
 - Queue frames as they load so analysis overlaps trajectory I/O. Workers
   may finish out of order. Use chronological frame IDs for lifetime analysis.
   Size lifetime tables and bound worker reads by the hydrogen–acceptor
-  pairs in frame zero. Use the maximum bond count only for diagnostics.
+  pairs in the first selected frame. Use the maximum bond count only for diagnostics.
   An empty first frame yields no lifetime file.
 - Preserve one definition of each queue and THB_VERBOSE per process. Keep
   reader completion, frame completion and postprocessing barriers intact.

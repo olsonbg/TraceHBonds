@@ -24,7 +24,14 @@ struct PBC
 	std::vector<class Point> p;      /**< x,y, and z dimensions          */
 	std::vector<class Point> angles; /**< alpha, beta, and gamma angles  */
 
-	unsigned int frames;             /**< Number of frames in trajectory */
+	unsigned int frames;             /**< Number of queued frames */
+	std::vector<size_t> sourceFrames; ///< One-based positions for filtered hydrogen-bond output.
+
+	/// Translate a dense history slot after reader and job completion.
+	size_t sourceNumber(unsigned int slot) const
+	{
+		return sourceFrames.empty() ? size_t(slot) + 1 : sourceFrames.at(slot);
+	}
 
 	// Assign default values
 	public:

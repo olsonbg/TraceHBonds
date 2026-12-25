@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <iomanip>
 #include "PairJob.h"
+#include "FrameSelection.h"
 #include "WorkerThreads.h"
 #include "cpu.h"
 #include "queue.h"
@@ -75,29 +76,6 @@ void help()
 	             "shell approximation. See docs/PairDist.md for details.", 0, 76, out);
 }
 
-struct Range {
-	size_t first, last, stride;
-
-	bool contains(size_t n) const
-	{
-		return first <= n && n <= last && (n - first) % stride == 0;
-	}
-};
-
-bool positive(const char *&text, size_t &value)
-{
-	if (*text < '0' || *text > '9')
-		return false;
-	char *end;
-	errno = 0;
-	const auto number = std::strtoull(text, &end, 10);
-	if (errno || !number || number > std::numeric_limits<size_t>::max())
-		return false;
-	value = number;
-	text = end;
-	return true;
-}
-
 struct TypeFilter {
 	const char *list = nullptr;
 	bool include = false;
@@ -111,7 +89,7 @@ struct TypeFilter {
 		include = keep;
 		for (;;) {
 			size_t id;
-			if (!positive(text, id) || id > std::numeric_limits<unsigned int>::max())
+			if (!readPositiveNumber(text, id) || id > std::numeric_limits<unsigned int>::max())
 				return false;
 			ids.insert(static_cast<unsigned int>(id));
 			if (!*text)
@@ -121,37 +99,6 @@ struct TypeFilter {
 		}
 	}
 };
-
-// Store one interval per term, even for ranges far beyond the end of the dump.
-bool parseFrames(const char *text, std::vector<Range> &ranges)
-{
-	if (std::strcmp(text, "all") == 0)
-		return true;
-	for (;;) {
-		Range range;
-		if (!positive(text, range.first))
-			return false;
-		range.last = range.first;
-		range.stride = 1;
-		if (*text == '-') {
-			++text;
-			if (!positive(text, range.last) || range.last < range.first)
-				return false;
-			if (*text == ':') {
-				++text;
-				if (!positive(text, range.stride))
-					return false;
-				// Only ordinals reached by the stride must exist.
-				range.last -= (range.last - range.first) % range.stride;
-			}
-		}
-		ranges.push_back(range);
-		if (!*text)
-			return true;
-		if (*text++ != ',')
-			return false;
-	}
-}
 
 bool lengthOption(const char *text, long double &value)
 {
@@ -208,7 +155,7 @@ std::string pathLabel(const char *path)
 
 bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
                   const LammpsAtomIndex &index, const LammpsMoleculeMap &membership,
-                  const std::vector<Range> &ranges, const TypeFilter &filter,
+                  const FrameSelection &selection, const TypeFilter &filter,
                   long double width, double cutoff, bool perFrame, bool partials, std::ostream &out)
 {
 	size_t total = 0, selected = 0;
@@ -295,8 +242,7 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 	};
 	const bool ok = ReadLAMMPSFrames(path, atoms, index, [&](LammpsFrame &&frame) {
 		total = frame.number;
-		if (!ranges.empty() && !std::any_of(ranges.begin(), ranges.end(),
-		        [&](const Range &range) { return range.contains(frame.number); }))
+		if (!selection.contains(frame.number))
 			return true;
 		++selected;
 		if (!width) {
@@ -332,13 +278,8 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 		collect();
 	if (!ok || !success)
 		return false;
-	for (const auto &range : ranges) {
-		if (range.last > total) {
-			std::cerr << path << ": --frames requested frame " << range.last
-			          << " but the trajectory contains " << total << " frames.\n";
-			return false;
-		}
-	}
+	if (!selection.complete(path, total))
+		return false;
 	if (width > 0 && !perFrame) {
 		out << "# Mean of " << selected << (selected == 1 ? " frame\n" : " equally weighted frames\n");
 		writeTables(out, slots.front().bins, sums, selected, types, filter.list != nullptr);
@@ -446,8 +387,8 @@ int main(int argc, char **argv)
 		std::cerr << "Use --bin-width and --rmax together. Both are required for --per-frame, --type-partials or type filters.\n";
 		return 1;
 	}
-	std::vector<Range> ranges;
-	if (frames && !parseFrames(frames, ranges)) {
+	FrameSelection selection;
+	if (frames && !selection.parse(frames)) {
 		std::cerr << "Invalid --frames. Use all or positive frame numbers and ascending "
 		             "ranges with positive strides, e.g. 1,5-9,10-50:5.\n";
 		return 1;
@@ -476,7 +417,7 @@ int main(int argc, char **argv)
 		       << "\n# Per-frame density N/V, exact shell volume, G background in inter only\n";
 	}
 	const bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds, &membership)
-	                && selectFrames(dump, atoms, index, membership, ranges, filter, width, cutoff,
+	                && selectFrames(dump, atoms, index, membership, selection, filter, width, cutoff,
 	                                perFrame, partials, output);
 	std::cout.rdbuf(output.rdbuf());
 	if (!output)

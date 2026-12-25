@@ -19,7 +19,7 @@ saveStructure(unsigned int NumFramesInTrajectory,
 	for( TrjIdx = 0 ; TrjIdx != NumFramesInTrajectory; ++TrjIdx )
 	{
 		std::stringstream ofilename;
-		ofilename << ofPrefix << "-Structure" << TrjIdx+1 << ofSuffix;
+		ofilename << ofPrefix << "-Structure" << Cell->sourceNumber(TrjIdx) << ofSuffix;
 
 		std::ofstream out;
 		out.open(ofilename.str().c_str(),std::ios::out);

@@ -5,6 +5,7 @@
  */
 #ifndef _ReadCarMdf_h
 #define _ReadCarMdf_h
+#include "FrameSelection.h"
 #include <boost/iostreams/filtering_stream.hpp>
 // #include <boost/iostreams/device/file.hpp>
 // #include <boost/iostreams/copy.hpp>
@@ -66,6 +67,7 @@ bool ConnectionsMDF(const char *filename,
  * \param[in]  angleCutoff    D–H–A threshold in degrees
  * \param[in]  SaveMemory     Bool stating memory saving routines can be used
  * \param[in]  flags          Forward the angle policy to each frame worker
+ * @param selection File positions to queue after validation.
  * @return False for open, decoding, empty trajectory or frame errors.
  * Earlier complete frames remain queued. See @ref pipeline.
  */
@@ -74,7 +76,8 @@ bool PositionsCAR(const char *filename,
                   struct PBC *Cell,
                   std::vector<struct thbAtom *> *hydrogens,
                   std::vector<struct thbAtom *> *acceptors,
-                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags);
+                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags,
+                  const FrameSelection &selection = {});
 
 #endif
 

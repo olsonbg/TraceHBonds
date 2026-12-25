@@ -36,9 +36,17 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating R22, start [R23 frame selection](TASKS.md#r23-frame-selection-for-freevolume-and-tracehbonds).
-FV17 follows, then [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
+**Next** — Request approval to integrate `feature/r23-frame-selection`
+into local `master`. [FV17](TASKS.md#fv17-single-json-file-for-a-freevolume-trajectory) follows, then [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
 and [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
+
+**R23** — Local `master` includes R22 at `0ac2137`. The feature branch
+includes the signed audit schedule `458aebf`. TraceCore shares one parser
+across PairDist, FreeVolume and TraceHBonds. Both readers validate all
+frames and queue selected snapshots as they load. Lifetime analysis
+uses the first selected slot and rejects gaps before workers start.
+See [R23 validation](TESTING.md#r23-frame-selection) and `build/work/r23/`.
+All 100 archive checksums passed after archiving R22. No push authorized.
 
 **R22** — The [shared code audit](docs/SharedCodeAudit.md) recommends
 extracting PairDist's frame rules first. Keep source positions distinct

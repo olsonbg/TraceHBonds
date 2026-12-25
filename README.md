@@ -121,6 +121,22 @@ For comparisons with results from before [R14](TESTING.md#r14-periodic-hydrogen-
 use TraceHBondsLegacy to retain raw-coordinate angles. Use the same angle
 convention throughout a comparison of bond counts, chains or lifetimes.
 
+**Select frames** in TraceHBonds, FreeVolume and PairDist with `--frames`.
+Omit the option or pass `--frames all` for the entire trajectory. Positions
+start at 1 in file order, independent of the LAMMPS timestep. For example,
+`--frames 2,5-12:3` selects 2, 5, 8 and 11. Ranges include the upper bound
+when the stride reaches it. Overlapping terms count once.
+
+TraceHBonds requires a contiguous selection for `--lifetime` and `--all`.
+Use `--frames 100-500` to start lifetime analysis at frame 100. Gaps can
+hide bond breaks. Other analyses allow gaps. Output filenames and neighbor
+headings retain source numbers. The bond list remains zero-based, so
+`--frames 2,5` gives list labels 1 and 4.
+
+Readers validate skipped frames through EOF. An unavailable frame causes
+failure and earlier FreeVolume results may be partial. TraceHBondsLegacy
+keeps its original options.
+
 For a Discover ARC file and matching MDF file, use
 
 ```bash

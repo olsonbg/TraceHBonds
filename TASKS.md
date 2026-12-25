@@ -1,7 +1,6 @@
 # Executable split roadmap
 
-**Next** — [R23 Frame selection](#r23-frame-selection-for-freevolume-and-tracehbonds),
-followed by [FV17](#fv17-single-json-file-for-a-freevolume-trajectory),
+**Next** — After integrating R23, proceed with [FV17](#fv17-single-json-file-for-a-freevolume-trajectory),
 [R24](#r24-molecule-source-validation) and [R25](#r25-topology-cleanup).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
@@ -1042,7 +1041,7 @@ selection rules first. R24 and R25 follow FV17. No implementation changed.
 
 ### R23 Frame selection for FreeVolume and TraceHBonds
 
-- [ ] R23 — Reuse [PairDist frame selection](docs/PairDist.md#frame-selection)
+- [x] R23 — Reuse [PairDist frame selection](docs/PairDist.md#frame-selection)
   in dedicated FreeVolume and TraceHBonds. Use one-based file positions.
   Preserve all-frame defaults and the legacy CLI.
   1. Allow disjoint selections for independent analyses. Preserve original
@@ -1056,6 +1055,10 @@ selection rules first. R24 and R25 follow FV17. No implementation changed.
   3. Update help and examples. Test LAMMPS in both tools and CAR/ARC in
      TraceHBonds with one and four workers. Check that omitting `--frames`
      preserves existing results.
+
+[R23 checks](TESTING.md#r23-frame-selection) cover the shared TraceCore parser,
+LAMMPS FreeVolume, LAMMPS TraceHBonds and CAR/ARC TraceHBonds, including
+the pre-dispatch lifetime check and original output numbering.
 
 ### FV17 Single JSON file for a FreeVolume trajectory
 

@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Added [frame selection](TESTING.md#r23-frame-selection) to FreeVolume and
+  TraceHBonds using PairDist's syntax. Lifetime analysis rejects gaps.
 - Reviewed [shared code across all five executables](docs/SharedCodeAudit.md)
   and documented regression checks for future extractions.
 - Prefer [Boost package configuration](TESTING.md#r21d-boost-discovery)

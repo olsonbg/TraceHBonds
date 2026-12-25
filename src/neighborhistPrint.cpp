@@ -10,12 +10,12 @@
 
 
 void Print_AllFrames(std::ostream *out,
-                     std::vector<struct Histograms_s> *frame)
+                     std::vector<struct Histograms_s> *frame, const PBC &cell)
 {
 	for(unsigned int f=0; f< frame->size();++f)
 	{
 		if (f!=0) *out << "\t";
-		*out << "\t\tFrame " << frame->at(f).TrjIdx + 1;
+		*out << "\t\tFrame " << cell.sourceNumber(f);
 	}
 	*out << "\n";
 

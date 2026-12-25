@@ -4849,3 +4849,25 @@ See `build/work/m28/` for `fix-audit.log`, `fix-before.refs`,
 `fix-push.log`, `fix-after.refs`, `fix-job.json` and `fix-run.json`.
 The local Doxygen archive matched its original. All 94 checksum
 entries passed.
+
+## M28 Release verification
+
+GitHub published [TraceHBonds 3.2.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
+at 2026-12-25 12:31:36 UTC. Verified the signatures on the existing
+`v3.2.0` tag and commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.
+All remote heads and tags matched before and after publication.
+
+The public release page and API returned HTTP 200. The release was
+neither a draft nor a prerelease and had no uploaded assets. The API
+body matched `RELEASE_NOTES_3.2.0.md` byte for byte. Both Debyer links
+resolved, including the direct-space section anchor.
+
+Compared each archive path and Git blob ID with the tagged tree.
+Both [ZIP](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.2.0.zip)
+and [tar.gz](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.2.0.tar.gz)
+matched all 159 files without extras. Seven public tagged documents
+also matched byte for byte. The archives retain the original
+[manual link issue](#m28-atomic-push-and-hosted-ci).
+
+Local evidence is in `build/work/m28/release/`, including `metadata.json`,
+`verify.py`, `verify.log`, `before.refs` and `after.refs`.

@@ -1,5 +1,10 @@
 # TraceHBonds handoff
 
+[TraceHBonds 3.2.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
+was published on 25 December 2026 UTC. The signed tag `v3.2.0` points to
+`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. [M28 verification](TESTING.md#m28-release-verification)
+confirmed the notes and both source archives.
+
 [TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
 was published on 25 December 2026 UTC. The signed tag `v3.1.0` points to
 the M21-tested commit `b2170c60f307b71dc5b9bab442309e3794e8f23f`.
@@ -25,14 +30,14 @@ as [means or individual tables](docs/PairDist.md#frame-averaging).
 **PairDist complete.** All twelve [PairDist milestones](TASKS.md#pairdist)
 are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
-PairDist is on GitHub. The 3.2.0 GitHub release remains unpublished.
+The release includes PairDist.
 
-**Next** — Await separate approval for the source-only GitHub release.
-Local and GitHub `master` are at `637d550`. [Hosted CI](TESTING.md#m28-atomic-push-and-hosted-ci)
-passed there, including the Doxygen manual checks. The signed `v3.2.0`
-tag remains at `a0c8790`. Its original CI run failed the manual link
-check and the tagged sources lack the later documentation fix.
-No further push or release is authorized.
+[Hosted CI](TESTING.md#m28-atomic-push-and-hosted-ci) passed on GitHub
+`master` at `637d550`. The original tag run failed the manual link check.
+The tagged sources lack the later Doxygen fix.
+
+**Next** — Obtain approval to integrate the M28 publication record
+into local `master` and push only `master` to GitHub.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

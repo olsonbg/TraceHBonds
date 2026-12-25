@@ -1,14 +1,24 @@
 # TraceHBonds handoff
 
-**BL05 complete on `feature/bl05-chemical-overlay`** from `dbb407f`.
+**BL06 complete on `test/bl06-blender-regression`** from `5872073`.
+The [workflow](README.md#blender) includes a small fixture and
+`bash tests/blender.sh`. [Checks](TESTING.md#bl06-blender-workflow) passed
+in Blender 5.3.1 on synthetic, historical and freshly exported inputs.
+Under `build/work/bl06/`, see `run.bvJ10Q/` and `run.k7eA1y/` for PNGs
+and `build.U8ormN/ci.log` for Linux CI. Visual comparison is qualitative.
+
+**Next up** — Obtain local merge approval for BL06 before BL07,
+the FreeVolume point preview. Do not push.
+
+**BL05 merged** at `5872073` from `dbb407f`.
+Archive `build/archives/bl05-5872073.tar.zst` matched the originals and
+checksums passed in `build/work/bl06/archive.LKMJou/check.log`.
 `blender/hbond_structure.py` handles the optional structure file.
 Length collections now sort numerically. [Blender checks](TESTING.md#bl05-chemical-overlay)
 passed on synthetic inputs and the full reference pair. See
 `build/work/bl05/gui.uzchoF/Overlay.blend` and `preview.EZjyTU/view1.png`
 under the same milestone. Periodic images can differ. Hide Structure
 to see obscured chains.
-
-**Next up** — Review BL05 for local merge approval before BL06. Do not push.
 
 **BL04 merged** at `dbb407f` from `a7afdce`.
 Archive `build/archives/bl04-dbb407f.tar.zst` matched the originals and

@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added a small chain and loop example and a [headless Blender suite](TESTING.md#bl06-blender-workflow)
+  that checks mesh geometry and two rendered views.
 - Added a [Blender 5 chain preview](README.md#blender) that imports
   TraceHBonds JSON into a new scene without clearing existing work.
 - Swept smooth tube meshes through chain coordinates with hemispherical

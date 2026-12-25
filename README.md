@@ -965,7 +965,28 @@ The original render below is the visual reference.
 
 ![Figure 1: Hydrogen bond strings, colored by chain length. Rendered with Blender](/images/HydrogenBondStringsB.png?raw=true "Hydrogen Bond strings (Bender)")
 
-Run the importer from the repository root.
+From the repository root, try the included example with three open
+chains and one loop. Each animation frame shows the same molecular
+snapshot from a different angle.
+
+```bash
+blender -P blender/hbchain.py -- -f tests/blender_chains.json
+```
+
+For a headless preview, run `bash tests/blender.sh`. It prints the
+directory containing two PNGs and the [regression logs](TESTING.md#bl06-blender-workflow).
+
+To export your own snapshot, use a matching ARC/MDF pair and a fresh
+output prefix. This example uses the atom types from D4out-NPT331.
+Adjust the executable path, donor hydrogen and acceptor for your system.
+
+```bash
+mkdir -p output
+build/release/src/TraceHBonds --input molecule.arc --frames 1 \
+  -H h1o -A o2h -r 2.5 -a 90.0 --sizehist --json --jsonall -p output/HBonds -s .json
+```
+
+Open the chain file with the importer's `-f` option after `--`.
 
 ```bash
 blender -P blender/hbchain.py -- -f output/HBonds1.json

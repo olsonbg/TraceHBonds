@@ -4,6 +4,41 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL06 Blender workflow
+
+Run from the repository root with Blender 5.3.1 on PATH. The first
+command needs only the repository. The second adds a local reference
+pair. Substitute files from the [export example](README.md#blender)
+to test a new build. Omit the structure argument for chains alone.
+
+```bash
+bash tests/blender.sh
+bash tests/blender.sh build/release/t2/HBonds1.json build/release/t2/HBonds-Structure1.json
+```
+
+The suite runs the BL05 geometry and optional structure checks below.
+For the [fixture](tests/blender_chains.json) and any supplied chain file
+it renders the chains and cell without the overlay at orbit frames 1
+and 31. Use a populated dataset that fills a visible part of the view.
+The PNG checks require 512 × 512 pixels, transparent borders, over 1%
+foreground coverage and a changed silhouette. The fixture also checks
+for red and blue tubes. Inspect both views beside the
+[original](images/HydrogenBondStringsB.png) for shape, lighting and palette.
+
+Results under `build/work/bl06/` with Blender 5.3.1 and eight samples per pixel
+
+- `run.riHfZN/` passed the standalone test. A combined run stopped with
+  status 143 during rendering in `run.sohKz3/`. The full retry in
+  `run.bvJ10Q/` passed for 197 chains and two loops. Both views show
+  rounded ends, blue short chains and warmer long chains like the original.
+  Framing leaves more transparent margin and the path positions differ.
+- A fresh Release build and Linux CI passed in `build.U8ormN/`.
+  The README command on D4out-NPT331-singleframe produced the pair in
+  `export.xMxv1e/`. The suite passed in `run.k7eA1y/` for 175 chains and
+  three loops. Both real pairs passed periodic alignment against 12,192 atoms.
+
+Use commit `5872073` for the historical BL05 instructions below.
+
 ## BL05 chemical overlay
 
 Run the synthetic checks from the repository root with Blender 5.3.1.

@@ -221,7 +221,7 @@ def check(path):
     print("Blender import checks passed")
 
 
-with TemporaryDirectory(dir=root / "build/work/bl05") as directory:
+with TemporaryDirectory(dir=root / "build/work/bl06") as directory:
     check(Path(directory) / "chains.json")
 
 if "--" in sys.argv:

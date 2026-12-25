@@ -22,7 +22,7 @@ as the visual reference. Validate each milestone before starting the next.
   noncubic cell dimensions, configurable white point and rotating views.
 - [x] **BL05** ([checks](TESTING.md#bl05-chemical-overlay)) Restore the optional chemical overlay from --jsonall using
   shared geometry. Check atom IDs, bond orders and alignment.
-- [ ] **BL06** Document the workflow and run headless regressions on
+- [x] **BL06** ([checks](TESTING.md#bl06-blender-workflow)) Document the workflow and run headless regressions on
   synthetic and real inputs. Compare example renders with the reference.
 
 ### FreeVolume pockets

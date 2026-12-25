@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [M32](#m32-clean-build-numerical-regression-and-performance-checks)
-with approval before [M33](#m33-version-400-and-migration-documentation).
+**Next up** — Integrate [M33](#m33-version-400-and-migration-documentation)
+with approval before [M34](#m34-publication-audit-and-signed-tag).
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1334,7 +1334,7 @@ See [M32 results](TESTING.md#m32-dedicated-tool-regression) for comparisons and 
 
 ### M33 Version 4.0.0 and migration documentation
 
-- [ ] M33 — Set the CMake project version to 4.0.0. Update help, README,
+- [x] M33 — Set the CMake project version to 4.0.0. Update help, README,
   changelog, manuals and release notes.
   1. Show both migration paths, required cutoffs, radii, output protection
      and error handling. Explain periodic angles and sampling differences.
@@ -1343,6 +1343,8 @@ See [M32 results](TESTING.md#m32-dedicated-tool-regression) for comparisons and 
   2. Reconfigure and rebuild from a clean checkout. Verify all four versions,
      CLI examples, Release CI, HTML and PDF manuals. Repeat affected M32
      comparisons and identify the exact tested release commit.
+
+See the [tested candidate and M33 results](TESTING.md#m33-version-400-and-migration-documentation).
 
 ### M34 Publication audit and signed tag
 

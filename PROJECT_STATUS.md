@@ -36,9 +36,17 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `test/m32-release-regression`
-into local `master` and start [M33](TASKS.md#m33-version-400-and-migration-documentation).
-No push authorized.
+**Next up** — Obtain approval to merge `docs/m33-version-4` into local
+`master` and start the [M34 publication audit](TASKS.md#m34-publication-audit-and-signed-tag).
+Tag creation requires separate approval. No push authorized.
+
+**M33** — Local `master` fast-forwarded from `3143552` to M32 at `c48957c`.
+All 118 archive checksums passed, including `build/archives/m32.tar.zst`.
+The [4.0.0 release notes](RELEASE_NOTES_4.0.0.md) and migration guidance
+are in the tested, signed candidate `40918ad9a5f9b3650bd06c57bf92df9d363bb849`.
+[Isolated Release CI, manuals and numerical checks](TESTING.md#m33-version-400-and-migration-documentation)
+passed. The subsequent evidence commit is outside the candidate.
+The signed `v3.2.0` tag still resolves to `a0c8790`.
 
 **M32** — Local `master` fast-forwarded from `bcf01fa` to M31 at `3143552`.
 All 117 archive checksums passed, including `build/archives/m31.tar.zst`.

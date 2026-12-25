@@ -5838,3 +5838,53 @@ gave +0.44% (`pinned.log`). All 80 follow-ups passed output checks.
 The small one-worker difference varied with affinity and the ranges
 overlapped. Its cause remains uncertain. These trials cannot establish
 a long-trajectory speed change.
+
+## M33 Version 4.0.0 and migration documentation
+
+The tested source candidate is the GPG-signed commit
+`40918ad9a5f9b3650bd06c57bf92df9d363bb849`. Later handoff changes
+are separate. Use a fresh directory under `build/work/m33/`. From
+a checkout with the candidate on the local M33 branch, run
+
+```bash
+set -e
+W=$(mktemp -d "$PWD/build/work/m33/recheck.XXXXXX")
+B="$W/release"
+git clone --no-local --single-branch --branch docs/m33-version-4 . "$W/source"
+cd "$W/source"
+git switch --detach 40918ad9a5f9b3650bd06c57bf92df9d363bb849
+git fsck --no-dangling
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" -j6
+python3 -B tests/check_version.py "$B" 4.0.0
+bash tests/ci.sh "$B"
+```
+
+Use the [manual procedure](#m25-version-and-release-documentation)
+with the same B and matching TeX tools. Local evidence under
+`build/work/m33/` includes the following checks.
+
+- The isolated clone had no object alternates, external inputs or prior
+  build. The generated header, all four version and help checks and
+  the Doxygen project number showed 4.0.0. Linux CI passed (`ci.log`).
+  Four examples ran in both redirected and terminal modes. The two
+  migration commands in the README, release notes and manual matched
+  the tested examples after joining continuations (`examples.log`).
+- The [historical build](MAINTENANCE.md#historical-combined-tool) from
+  verified tag `v3.2.0` at `a0c8790` produced TraceHBondsLegacy 3.2.0
+  separately. Its old header guard and ignored-return warnings remain
+  in `historical-build.log`. The candidate compiled without warnings.
+- From the original repository root, repeated the [M32 checks](#m32-dedicated-tool-regression)
+  against the isolated binaries. Used the [replay driver](#rerun-for-m32)
+  with one trial per configuration and `build/work/m32/timed` as reference.
+  All 11 configurations and 13 input hashes matched (`replay.log`).
+  The two-frame PIB confidence run matched the M32 one-worker JSON by
+  frame and all sorted warnings at one and four workers. Both full ARC
+  runs matched all 1,007 files, 665,235 bonds and 500 independently
+  recomputed lifetime rows (`arc.log`). These checks overlapped other
+  work and provide no new performance measurements.
+- The manual checker passed 262 HTML pages and 576 LaTeX targets.
+  The 301-page PDF showed 4.0.0 on the cover and both migration commands
+  in section 1.1. The nine Doxygen warnings for undocumented members
+  matched M31. LaTeX retained duplicate labels with no undefined references.
+  See `docs.log`, `pdf.log` and `release/docs/latex/refman.log`.

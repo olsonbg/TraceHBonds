@@ -9,7 +9,7 @@ Tools for analyzing molecular dynamics trajectories from Discover and LAMMPS.
 
 Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
-`TraceHBondsLegacy` retains the original combined command line.
+The combined command has been retired. See [migration examples](#migrating-from-22).
 Use [MolAssign](#molassign) to export assignments, rewrite IDs and extract molecules.
 [TraceHBonds 3.2.0](RELEASE_NOTES_3.2.0.md) adds [PairDist](#pairdist)
 for total, intramolecular and intermolecular pair distributions.
@@ -19,8 +19,8 @@ All executables use the configured project version. Run any
 executable with `--version` alone to print its name and version to stdout
 and exit successfully without input files. Use `--v` for `--verbose`.
 
-For scripts, `-h` and `--help` exit with status 1 on all five tools.
-TraceHBonds and TraceHBondsLegacy print help to stderr. FreeVolume,
+For scripts, `-h` and `--help` exit with status 1 on all four tools.
+TraceHBonds prints help to stderr. FreeVolume,
 MolAssign and PairDist print it to stdout. To capture TraceHBonds help,
 use `TraceHBonds --help 2>help.txt` and account for the exit status.
 
@@ -67,7 +67,6 @@ cmake -DCMAKE_BUILD_TYPE=release ..
 make
 src/TraceHBonds --help
 src/FreeVolume --help
-src/TraceHBondsLegacy --help
 src/MolAssign --help
 src/PairDist --help
 ```
@@ -92,8 +91,13 @@ cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> .
 
 # Migrating from 2.2
 
-For a 2.2 `TraceHBonds --freevolume` command, the compatibility executable
-uses the built-in PIB radii and a molecule range file.
+Current builds provide four tools. Use a fresh build directory to avoid
+leftover executables. For historical reproduction, use the original revision
+and inputs. The signed tag `v3.2.0` is the last release with `TraceHBondsLegacy`.
+Build it separately using [these instructions](MAINTENANCE.md#historical-combined-tool).
+See the [compatibility audit](docs/LegacyRetirement.md) for numerical differences.
+
+The following combined command uses the 3.2.0 executable.
 
 ```bash
 TraceHBondsLegacy --freevolume -i PIB.data \
@@ -117,20 +121,22 @@ beside `molecule.arc`. These examples use the hydrogen and acceptor
 types from the MDF and write lists with different prefixes.
 
 ```bash
+# Historical 3.2.0 build
 TraceHBondsLegacy -i molecule.arc -p old -s .dat \
   -r 2.5 -a 90 -H h1o -A o2h --list
+# Current build
 TraceHBonds -i molecule.arc -p HBonds -s .dat \
   -r 2.5 -a 90 -H h1o -A o2h --list
 ```
 
 Select an analysis such as `--list` or `--all`.
 `TraceHBonds` now uses periodic angles, so results can change near cell
-boundaries. Use `TraceHBondsLegacy` for raw-coordinate angles. Check exit
+boundaries. Use the historical build for raw-coordinate angles. Check exit
 status in scripts. TraceHBonds and FreeVolume return 1 for input or output
 failures. Check stderr for the affected file and, for per-frame files, its
 one-based source frame. Other frames can finish and leave a partial set of results.
 Discard incomplete results and retry in a fresh directory after correcting
-the path, permissions or available space. Legacy retains its exit behavior.
+the path, permissions or available space.
 
 ## Reusing output paths
 
@@ -152,7 +158,7 @@ file there and reports stale output with exit status 1, even with
 
 MolAssign always requires new paths. PairDist writes to stdout, so the
 shell controls replacement with `>`. This also applies to redirected
-FreeVolume tables. TraceHBondsLegacy keeps its historical write behavior.
+FreeVolume tables.
 
 # Usage
 
@@ -178,7 +184,7 @@ relative to the hydrogen in an orthorhombic cell. The H–A distance must
 be strictly below `-r` and the D–H–A angle strictly above `-a` in degrees.
 This applies to every hydrogen-bond mode, even without `--angles`.
 For comparisons with results from before [R14](TESTING.md#r14-periodic-hydrogen-bond-angles),
-use TraceHBondsLegacy to retain raw-coordinate angles. Use the same angle
+use the historical combined tool to retain raw-coordinate angles. Use the same angle
 convention throughout a comparison of bond counts, chains or lifetimes.
 
 **Select frames** in TraceHBonds, FreeVolume and PairDist with `--frames`.
@@ -194,10 +200,9 @@ headings retain source numbers. The bond list remains zero-based, so
 `--frames 2,5` gives list labels 1 and 4.
 
 Readers validate skipped frames through EOF. An unavailable frame causes
-failure and earlier FreeVolume results may be partial. TraceHBondsLegacy
-keeps its original options.
+failure and earlier FreeVolume results may be partial.
 
-**Compressed inputs.** All five tools recognize plain text, gzip, bzip2,
+**Compressed inputs.** All four tools recognize plain text, gzip, bzip2,
 XZ and Zstd by file contents for LAMMPS data, molecule ranges and dumps.
 For example, pass `--trajectory dump.lammpstrj.zst`. The same detection
 applies to CAR/ARC and MDF. Keep the matching filenames, for example
@@ -219,14 +224,13 @@ TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecules mo
 **Recheck older LAMMPS hydrogen-bond results.** Before [R15](TESTING.md#r15-lammps-snapshot-indexing),
 runs without `--sizehist`, `--neighborhist` or `--all` could assign coordinates
 to the wrong atoms or abort, even with sorted one-based IDs. Rerun those
-analyses with a corrected build. Both hydrogen-bond tools now match
+analyses with a corrected build. TraceHBonds now matches
 coordinates by atom ID regardless of dump order.
 
 **Check input status.** TraceHBonds and FreeVolume exit 1 on topology
 or trajectory failure. TraceHBonds exits 0 for a valid run with zero bonds and no stale output,
-prints `No hydrogen bonds found.` and writes no bond list. Neither
-hydrogen-bond tool writes partial bond tables on reader failure.
-TraceHBondsLegacy can still exit 0 on input failure. Check stderr and
+prints `No hydrogen bonds found.` and writes no bond list. TraceHBonds
+writes no partial bond tables on reader failure. Check stderr and
 the expected frame count. A list can omit frames with no bonds.
 
 Trajectory errors retain the frame number and line within that frame.
@@ -575,7 +579,7 @@ stderr and reports the estimate. In JSON the affected frame or group has a `samp
 object with `samples`, `hits` and `converged: false`. Check both levels even
 on exit status zero. Zero hits means no sites were observed in those draws.
 It does not prove that no sites exist. Increase the limit for a longer search.
-Only FreeVolume accepts these options. TraceHBondsLegacy remains uncapped.
+Only FreeVolume accepts these options.
 
 **Migrating scripts** — Replace `TraceHBonds --freevolume` with `FreeVolume`
 and keep the three input options. Add `--atom-radii FILE` to both migrated
@@ -583,11 +587,6 @@ and existing FreeVolume commands. Scripts that use pocket volumes or per-frame J
 now require `--analyze-pockets`. The [PIB example](examples/PIB.radii)
 reproduces the original 1.02975 Å for type 1 and 1.4908 Å for types 2–5.
 Verify that these values suit your data. The probe radius is independent.
-
-To preserve the original parser, including
-mixed options, change only the executable name to `TraceHBondsLegacy` and
-keep `--freevolume`. Legacy uses its built-in PIB values without a file.
-Neither legacy nor TraceHBonds accepts `--atom-radii`.
 
 With `--analyze-pockets` alone FreeVolume writes one JSON file
 per selected frame, such as `fv-FreeVolume1.json`, containing cell dimensions,
@@ -601,7 +600,6 @@ CAR/ARC input does not dispatch free-volume jobs.
 
 ### Known limitations
 
-TraceHBondsLegacy can run indefinitely when no probe fits. Dedicated
 FreeVolume bounds sampling and writes all group volumes with six significant
 digits. See the [sampling checks](TESTING.md#freevolume-sampling-limits).
 
@@ -635,7 +633,6 @@ for fractional values. The H–A distance must be strictly below the positive
 cutoff in degrees, so choose `0 <= angle < 180`. TraceHBonds exits with
 status 1 before starting workers for missing or invalid cutoffs or extra
 positional arguments. Write `--frames 2,5` to select two positions.
-TraceHBondsLegacy retains its original parsing and defaults.
 
 |Long form                                                   | Short form |Option Type    | Required? | Description |
 |:-----------------------------------------------------------|:----------:|:--------------|:---------:|:------------|
@@ -732,7 +729,7 @@ Membership stays fixed across frames. For trajectory analysis the dump needs its
   ignores molecule IDs and calculated hydrogen bonds. It cannot track
   changing connectivity during a trajectory.
 
-TraceHBondsLegacy still requires `-m FILE` for LAMMPS. CAR/ARC uses MDF.
+CAR/ARC uses MDF.
 
 **Migrating from 3.0.0.** Existing files with a unique ID per molecule
 and complete, nonoverlapping ranges need no edits. The older spelling
@@ -744,7 +741,7 @@ Check repeated IDs before comparing `--sizehist` results. TraceHBonds
 IDs matched. TraceHBonds now treats those rows as one molecule. Give
 distinct molecules distinct IDs to keep switches between them.
 Correct reversed ranges, overlaps and missing assignments before running.
-TraceHBondsLegacy retains row-based grouping and can crash if an atom
+The historical combined tool retains row-based grouping and can crash if an atom
 used in a hydrogen-bond report has no assignment.
 
 The following range file defines four molecules.

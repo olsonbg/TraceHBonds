@@ -15,8 +15,8 @@ The published signed tag `v3.0.0` points to
 The verified local signed tag
 `post-roadmap-baseline` still points to `6956135f502d2e8e1af63e7e281d64c54fabc032`.
 
-TraceHBonds (main.cpp),
-TraceHBondsLegacy (legacyMain.cpp) and FreeVolume (freeVolumeMain.cpp)
+TraceHBonds (main.cpp)
+and FreeVolume (freeVolumeMain.cpp)
 link TraceCore. Their entry points select a mode for RunCommandLine in
 [src/CommandLine.cpp](src/CommandLine.cpp), which owns options and workers.
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
@@ -36,15 +36,22 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `docs/m29-compatibility-audit`
-into local `master` and begin [M30](TASKS.md#m30-remove-the-tracehbondslegacy-executable-and-build-target).
+**Next up** — Obtain approval to merge `refactor/m30-retire-legacy`
+into local `master` and begin [M31](TASKS.md#m31-remove-legacy-only-code-from-tracecore).
 No push authorized.
 
+**M30** — Local `master` fast-forwarded from `3b1f713` to `2b6551d`.
+All 115 archive checksums passed, including `build/archives/m29.tar.zst`.
+The task branch removes the combined target and entry point. No TraceCore
+code changed. [Release CI and baseline comparisons](TESTING.md#m30-four-tool-build)
+passed. Keep the historical test script out of active CI. Follow the
+[M31 inventory](docs/LegacyRetirement.md#m31-tracecore-boundaries) for cleanup.
+
 **M29** — Local `master` fast-forwarded from `a6f2e9a` to the 4.0.0
-roadmap at `3b1f713`. All five tools remain intact. The [audit](docs/LegacyRetirement.md)
+roadmap at `3b1f713`. M29 tested all five tools. The [audit](docs/LegacyRetirement.md)
 records the incomplete-assignment crash in both Legacy builds and the
-dedicated validation. Before removing the Legacy probe, switch the help
-fixture to `default-1/dump`. Retain exhaustive grid checks during M31.
+dedicated validation. The help test now uses the
+fixture `default-1/dump`. Retain exhaustive grid checks during M31.
 Release CI, 86 reader comparisons and the [M32 baseline](TESTING.md#m29-compatibility-and-retirement-baseline)
 passed. Keep `build/work/m29/` and its replay inputs available for M32.
 

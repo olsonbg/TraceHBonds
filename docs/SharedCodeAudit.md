@@ -20,7 +20,7 @@ would not increase reuse.
 | --- | --- | --- |
 | [TraceHBonds](../src/main.cpp) | `main` selects HydrogenBonds. Requires an analysis mode, hydrogen and acceptor types. Uses periodic angles. | LAMMPS or CAR/ARC. Workers return bonds. The coordinator starts postprocessing after collection. |
 | [FreeVolume](../src/freeVolumeMain.cpp) | `main` selects FreeVolume. Requires LAMMPS and an explicit radii file. | Workers report cell results. Only `--analyze-pockets` requests grouping and per-frame JSON. A failed trajectory can leave partial results. |
-| [TraceHBondsLegacy](../src/legacyMain.cpp) | `main` selects Combined. Preserves range-file membership, historical angle handling and built-in LAMMPS radii. | LAMMPS dispatches volume jobs when that flag is set. CAR/ARC dispatches hydrogen bonds only. A validated no-mode invocation can stop after topology setup. |
+| TraceHBondsLegacy (`src/legacyMain.cpp` at `8c3bdcd`) | `main` selects Combined. Preserves range-file membership, historical angle handling and built-in LAMMPS radii. | LAMMPS dispatches volume jobs when that flag is set. CAR/ARC dispatches hydrogen bonds only. A validated no-mode invocation can stop after topology setup. |
 | [MolAssign](../src/molAssignMain.cpp) | Its own `main` requires at least one output. Trajectory input and output must be paired. | Map or data operations need no trajectory. Optional trajectory rewriting is synchronous. No worker pool. |
 | [PairDist](../src/pairDistMain.cpp) | Its own `main` requires a trajectory. Width and cutoff must occur together. | `selectFrames` validates and counts without workers when both are omitted. Calculations retire jobs in selected file order and write tables to stdout. |
 

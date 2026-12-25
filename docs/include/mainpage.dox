@@ -12,9 +12,6 @@ the parser policy and the calculations available through @ref ::doArcFile "doArc
   `--atom-radii FILE`. It reports whole-cell fractional free volume (FFV).
   Add `--analyze-pockets` for grouping and per-frame JSON.
   Use `--json FILE` for one trajectory array with or without pockets.
-- @ref legacyMain.cpp "TraceHBondsLegacy" accepts the combined interface.
-  With LAMMPS input, `--freevolume` selects uncapped sampling with built-in
-  PIB radii and grouping. CAR/ARC dispatches hydrogen-bond jobs only.
 
 @ref molAssignMain.cpp "MolAssign" calls @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
 directly without starting workers. Its `--output-map FILE` writes one
@@ -93,8 +90,7 @@ The ID option reads
 the second field of `Atoms # full` and gives each zero-ID atom a separate
 molecule. The bond option numbers connected components by minimum atom ID
 starting at 1 using only the original data file bonds. Crosslinks join
-groups and isolated atoms form separate molecules. TraceHBondsLegacy still
-requires the file and treats each row as a separate molecule. @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
+groups and isolated atoms form separate molecules. @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
 can return the fixed mapping by original atom ID without a trajectory.
 Dump molecule IDs never change membership.
 
@@ -137,10 +133,10 @@ independently so it can write the map after topology cleanup.
 @section geometry Hydrogen bonds and lifetime
 
 @ref ::HBs "HBs()" accepts an H–A distance strictly below the cutoff in angstroms
-and a D–H–A angle strictly above the threshold in degrees. Both programs
-use Point::minimumImage() for H–A. TraceHBonds measures the angle between
+and a D–H–A angle strictly above the threshold in degrees. TraceHBonds
+uses Point::minimumImage() for H–A and measures the angle between
 minimum-image H–A and H–D displacements from the same hydrogen in an
-orthorhombic cell. Legacy uses the original coordinates for the angle.
+orthorhombic cell.
 
 Frame completion order can differ from trajectory order.
 @ref ::TrajectoryIndexIterator "TrajectoryIndexIterator()" maps frame IDs to bond ranges. Removing
@@ -172,8 +168,7 @@ analytic volumes. For larger groups, dedicated FreeVolume accounts for
 periodic wrapping and estimates the sphere union by uniform sampling
 in a bounding box. The hit fraction times box volume gives cubic
 angstroms. Each integrated group has its own draw budget and confidence
-test, independent of the cell stopping rule. Legacy uses a relative
-change threshold of 0.0001 for integration.
+test, independent of the cell stopping rule.
 
 The confidence test applies to a fixed region. It gives no simultaneous
 guarantee across groups or frames. Missed sites can split or merge

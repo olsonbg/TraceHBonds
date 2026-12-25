@@ -48,7 +48,6 @@ For each task try a successful run, a likely mistake and the suggested recovery.
 | FreeVolume | Measure whole-cell fractional free volume (FFV), then add pockets. | Identify missing atom types in the required plain-text `--atom-radii` file. Distinguish `--probe-radius` in Å from a diameter. Separate legacy and confidence stopping, capped estimates, pocket resolution and group integration. |
 | MolAssign | Export a map, rewrite data and dump files, then extract one molecule. | Verify original atom IDs and map readback. Explain existing destination errors and which earlier outputs can survive a later failure. Check malformed rows even for excluded atoms. |
 | PairDist | Validate a trajectory, calculate a mean, then compare per-frame and type-filtered curves. | Omitting both `--bin-width` and `--rmax` validates input. Providing both calculates curves. Explain periodic cutoff limits, partial final bins, population changes and the difference between type partials and molecule components. |
-| TraceHBondsLegacy | Reproduce an older combined command and migrate it to a dedicated tool. | Identify legacy range-file requirements, row grouping, defaults and historical exit behavior. Check that migration examples specify newly required inputs. |
 
 ## Shared contracts and interpretation
 
@@ -79,7 +78,7 @@ For each task try a successful run, a likely mistake and the suggested recovery.
   about partial stdout or files. See [reader status cases](tests/audit_reader_status.py).
 - **Compatibility.** [Version checks](tests/check_version.py) specify
   standalone `--version` on stdout with status 0 and `--v` as verbose.
-  Help currently exits 1 and uses stderr for TraceHBonds and Legacy,
+  Help currently exits 1 and uses stderr for TraceHBonds,
   stdout for the other three. Describe script impact before proposing changes.
 
 ## Priority and reporting

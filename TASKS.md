@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [M29](#m29-compatibility-audit-and-legacy-dependencies)
-with approval before [M30](#m30-remove-the-tracehbondslegacy-executable-and-build-target).
+**Next up** — Integrate [M30](#m30-remove-the-tracehbondslegacy-executable-and-build-target)
+with approval before [M31](#m31-remove-legacy-only-code-from-tracecore).
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1299,12 +1299,14 @@ records the tagged comparison and M32 replay procedure.
 
 ### M30 Remove the TraceHBondsLegacy executable and build target
 
-- [ ] M30 — Remove the entry point, CMake target and any packaging references.
+- [x] M30 — Remove the entry point, CMake target and any packaging references.
   1. Update active CI, linkage, version and CLI checks, agent instructions
      and current build documentation for TraceHBonds, FreeVolume, MolAssign
      and PairDist. Retain historical reproduction instructions.
   2. Verify a fresh build produces the four tools linked to TraceCore and
      passes Linux CI. Leave internal cleanup for M31.
+
+See [M30 results](TESTING.md#m30-four-tool-build) for the linkage and regression checks.
 
 ### M31 Remove Legacy-only code from TraceCore
 

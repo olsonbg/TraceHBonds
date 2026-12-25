@@ -13,7 +13,7 @@ for field, value in zip(("MAJOR", "MINOR", "PATCH"), version.split("."), strict=
     if f"#define TraceHBonds_VERSION_{field} {value}" not in header:
         sys.exit(f"Incorrect {field} in TraceHBondsConfig.h")
 
-for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume", "MolAssign", "PairDist"):
+for name in ("TraceHBonds", "FreeVolume", "MolAssign", "PairDist"):
     binary = build / "src" / name
     banner = f"{name} Version {version}"
     with tempfile.TemporaryDirectory(dir=build) as work:
@@ -40,18 +40,14 @@ for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume", "MolAssign", "Pai
                     sys.exit(f"Unexpected help response: {result}")
                 sources = ("--molecules", "--use-molecule-ids", "--molecules-from-bonds")
                 words = help_text.split()
-                if name == "TraceHBondsLegacy":
-                    if "--molecule" not in words or any(flag in words for flag in sources):
-                        sys.exit(f"Unexpected legacy molecule options in {option}")
-                else:
-                    required = list(sources)
-                    if name == "PairDist":
-                        required.extend(("--input", "--trajectory", "--frames", "--bin-width", "--rmax",
-                                         "--per-frame", "--type-partials", "--include-types", "--exclude-types"))
-                    if name == "MolAssign":
-                        required.extend(("--output-map", "--output-data", "--output-trajectory",
-                                         "--select-molecule"))
-                    for flag in required:
-                        if flag not in words:
-                            sys.exit(f"{name} {option} missing {flag}")
+                required = list(sources)
+                if name == "PairDist":
+                    required.extend(("--input", "--trajectory", "--frames", "--bin-width", "--rmax",
+                                     "--per-frame", "--type-partials", "--include-types", "--exclude-types"))
+                if name == "MolAssign":
+                    required.extend(("--output-map", "--output-data", "--output-trajectory",
+                                     "--select-molecule"))
+                for flag in required:
+                    if flag not in words:
+                        sys.exit(f"{name} {option} missing {flag}")
     print(f"{banner} passed version and help checks")

@@ -39,21 +39,21 @@ def fixture(folder, ids, order):
                 dump.write(f"{ids[i]} 1 {x[i]} 0 0\n")
 
 
-def run(folder, binary, workers, mode, diagnostic=None):
-    out = folder / f"{binary}-{workers}-{mode}"
+def run(folder, workers, mode, diagnostic=None):
+    out = folder / f"TraceHBonds-{workers}-{mode}"
     out.mkdir()
     args = ["-i", "../data", "-m", "../mol", "-t", "../dump", "--verbose",
             "-H", "hydrogen", "-A", "acceptor", "-r", "2.5", "-a", "90",
             "-p", "hb", "-s", ".dat", "--list", "--angles", "--lengths"]
     if mode == "retained":
         args.append("--sizehist")
-    result = subprocess.run([build / "src" / binary, *args], cwd=out, timeout=15,
+    result = subprocess.run([build / "src" / "TraceHBonds", *args], cwd=out, timeout=15,
                             env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
                             capture_output=True, text=True)
     (out / "stdout").write_text(result.stdout)
     (out / "stderr").write_text(result.stderr)
     if diagnostic:
-        if (result.returncode != int(binary == "TraceHBonds") or diagnostic not in result.stderr
+        if (result.returncode != 1 or diagnostic not in result.stderr
                 or any(out.glob("hb*.dat"))):
             sys.exit(f"Unexpected reader failure behavior in {out}")
         return
@@ -87,13 +87,12 @@ for name, (ids, order) in cases.items():
             print(name, mode, "coordinate mismatch", actual)
             failures += 1
     expected_row = f"0 Molecule1 Atom{ids[0]} Molecule2 Atom{ids[1]} Molecule3 Atom{ids[2]}"
-    for binary in ("TraceHBonds", "TraceHBondsLegacy"):
-        for workers in (1, 4):
-            retained = run(folder, binary, workers, "retained")
-            temporary = run(folder, binary, workers, "temporary")
-            if retained != [(expected_row.split(), 2, 180)] or temporary != retained:
-                failures += 1
-                print(name, binary, workers, "retained", retained, "temporary", temporary)
+    for workers in (1, 4):
+        retained = run(folder, workers, "retained")
+        temporary = run(folder, workers, "temporary")
+        if retained != [(expected_row.split(), 2, 180)] or temporary != retained:
+            failures += 1
+            print(name, workers, "retained", retained, "temporary", temporary)
 print(f"{failures} failed comparisons across {len(cases)} fixtures")
 if failures:
     sys.exit(1)
@@ -120,7 +119,6 @@ for error, (bad, diagnostic) in errors.items():
             (folder / f"probe-{mode}.log").write_text(result.stdout + result.stderr)
             if result.returncode or diagnostic not in result.stderr:
                 sys.exit(f"Failed {mode} queue or frame metadata check in {folder}")
-            for binary in ("TraceHBonds", "TraceHBondsLegacy"):
-                for workers in (1, 4):
-                    run(folder, binary, workers, mode, diagnostic)
+            for workers in (1, 4):
+                run(folder, workers, mode, diagnostic)
 print("Malformed first and second frames rejected without publishing incomplete jobs")

@@ -57,6 +57,4 @@ run("TraceHBonds", [*hb, "-p", "my prefix", "-s", ".dat"])
 assert (work / "my prefix-list.dat").stat().st_size
 run("TraceHBonds", [*hb, "-p", "hb", "-s--list"])
 assert (work / "hb-list--list").stat().st_size
-run("TraceHBondsLegacy", [*hb, "-p", "--list", "-s", ".dat"])
-assert (work / "--list-list.dat").stat().st_size
-print("Dedicated filename checks, literal paths, pocket JSON and legacy parsing passed")
+print("Dedicated filename checks, literal paths, pocket JSON passed")

@@ -2,20 +2,19 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
-- Documented [TraceHBondsLegacy migration risks and dependencies](docs/LegacyRetirement.md)
-  ahead of its planned retirement in 4.0.0.
-
+- Removed the TraceHBondsLegacy executable and CMake target. See the
+  [migration examples](README.md#migrating-from-22) and [historical build](MAINTENANCE.md#historical-combined-tool).
+- Documented [TraceHBondsLegacy migration risks and dependencies](docs/LegacyRetirement.md).
 - Run the [CLI regression suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
   independently with `bash tests/cli.sh BUILD_DIRECTORY` or as part of Linux CI.
-- All five tools show [runnable shell examples](TESTING.md#ux06-help-and-migration-examples).
-  PairDist demonstrates frame averaging. TraceHBondsLegacy shows how to
-  migrate both calculations and specifies the ARC extension and matching MDF.
+- All four tools show [runnable shell examples](TESTING.md#ux06-help-and-migration-examples).
+  PairDist demonstrates frame averaging.
 - FreeVolume prints [complete frame summaries](TESTING.md#ux05-freevolume-worker-messages)
   in completion order. The console distinguishes whole-cell FFV percentages
-  from integrated pocket volume fractions. JSON and Legacy formats are unchanged.
+  from integrated pocket volume fractions. JSON formats are unchanged.
 - All four dedicated tools now [report missing filenames](TESTING.md#ux04-required-filename-arguments)
   when another option follows a file argument. FreeVolume rejects
-  `--json --analyze-pockets` before creating a file. Legacy parsing is unchanged.
+  `--json --analyze-pockets` before creating a file.
 - TraceHBonds and FreeVolume [protect existing results](README.md#reusing-output-paths).
   Use fresh paths or explicitly pass `--overwrite`. Stale outputs on empty
   reruns are preserved and reported. MolAssign checks all destinations
@@ -25,8 +24,8 @@
   `-p` and `-s` arguments. A successful zero-bond run can still omit the list.
 - TraceHBonds now [rejects missing or invalid cutoffs and stray arguments](TESTING.md#ux01-tracehbonds-argument-validation)
   before starting workers. Supply both `-r` and `-a` and use comma-separated
-  frame positions. TraceHBondsLegacy keeps its original behavior.
-- All five tools share [topology cleanup](TESTING.md#r25-topology-cleanup)
+  frame positions.
+- All four tools share [topology cleanup](TESTING.md#r25-topology-cleanup)
   in TraceCore, preserving deletion order and worker completion barriers.
 - The four dedicated tools now share [LAMMPS molecule source validation](TESTING.md#r24-molecule-source-validation)
   in TraceCore. Their options and diagnostics are unchanged.

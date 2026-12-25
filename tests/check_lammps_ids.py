@@ -44,28 +44,27 @@ crossing = (dump.replace("11 1 0.05 ", "11 1 0.85 ")
                 .replace("51 1 0.35 ", "51 1 0 "))
 (work / "crossing").write_text(crossing)
 for workers in (1, 4):
-    for binary, frames in [("TraceHBonds", [0, 1]), ("TraceHBondsLegacy", [0])]:
-        folder = work / f"{workers}-{binary}-crossing"
-        folder.mkdir()
-        result = subprocess.run(
-            [build / "src" / binary, "-i", "../atoms", "-m", "../mol",
-             "-t", "../crossing", "-H", "hydrogen", "-A", "acceptor",
-             "-r", "2.5", "-a", "90", "-p", "HBonds", "-s", ".dat",
-             "--sizehist", "--list", "--angles"], cwd=folder, timeout=15,
-            env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
-            capture_output=True, text=True)
-        (folder / "log").write_text(result.stdout + result.stderr)
-        assert result.returncode == 0 and not result.stderr, folder
-        rows = (folder / "HBonds-list.dat").read_text().splitlines()
-        assert sorted(int(row.split()[0]) for row in rows) == frames, folder
-        angles = (folder / "HBonds-angles.dat").read_text().split()
-        assert list(map(float, angles)) == [180] * len(frames), folder
+    frames = [0, 1]
+    folder = work / f"{workers}-TraceHBonds-crossing"
+    folder.mkdir()
+    result = subprocess.run(
+        [build / "src" / "TraceHBonds", "-i", "../atoms", "-m", "../mol",
+         "-t", "../crossing", "-H", "hydrogen", "-A", "acceptor",
+         "-r", "2.5", "-a", "90", "-p", "HBonds", "-s", ".dat",
+         "--sizehist", "--list", "--angles"], cwd=folder, timeout=15,
+        env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
+        capture_output=True, text=True)
+    (folder / "log").write_text(result.stdout + result.stderr)
+    assert result.returncode == 0 and not result.stderr, folder
+    rows = (folder / "HBonds-list.dat").read_text().splitlines()
+    assert sorted(int(row.split()[0]) for row in rows) == frames, folder
+    angles = (folder / "HBonds-angles.dat").read_text().split()
+    assert list(map(float, angles)) == [180] * len(frames), folder
     hb = ["-H", "hydrogen", "-A", "acceptor", "-r", "2.5", "-a", "90",
           "-p", "HBonds", "-s", ".dat", "--sizehist", "--list"]
     for binary, options in [
         ("FreeVolume", ["--atom-radii", "../map", "--max-samples", "10000"]),
         ("TraceHBonds", hb),
-        ("TraceHBondsLegacy", hb),
     ]:
         for case in ("valid", "unspecified", "unknown"):
             folder = work / f"{workers}-{binary}-{case}"
@@ -77,7 +76,7 @@ for workers in (1, 4):
                 capture_output=True, text=True)
             (folder / "log").write_text(result.stdout + result.stderr)
             if case == "unknown":
-                assert result.returncode == (0 if binary == "TraceHBondsLegacy" else 1), folder
+                assert result.returncode == 1, folder
                 assert "Unknown LAMMPS atom ID 4000000000" in result.stderr, folder
                 assert not list(folder.glob("HBonds*.dat")), folder
             else:

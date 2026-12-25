@@ -15,7 +15,9 @@ if __name__ == "__main__":
         sys.exit("Usage: check_archive.py BUILD_DIRECTORY")
     src = Path(sys.argv[1]) / "src"
     archive = src / "libTraceCore.a"
-    targets = {"TraceHBonds": "main.cpp.o", "TraceHBondsLegacy": "legacyMain.cpp.o",
+    if (src / "TraceHBondsLegacy").exists() or (src / "CMakeFiles/TraceHBondsLegacy.dir/link.txt").exists():
+        sys.exit("Unexpected TraceHBondsLegacy executable or link rule. Use a fresh build directory.")
+    targets = {"TraceHBonds": "main.cpp.o",
                "FreeVolume": "freeVolumeMain.cpp.o", "MolAssign": "molAssignMain.cpp.o",
                "PairDist": "pairDistMain.cpp.o"}
     for target, entry in targets.items():

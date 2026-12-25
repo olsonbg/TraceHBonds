@@ -28,17 +28,17 @@ cases = {
 }
 
 
-def check(path, frame, binary, workers, retained):
-    folder = work / f"{path.name}-{binary}-{workers}-{retained}"
+def check(path, frame, workers, retained):
+    folder = work / f"{path.name}-TraceHBonds-{workers}-{retained}"
     folder.mkdir()
-    args = [build / "src" / binary, "--verbose", "-i", path, "-p", "hb", "-s", ".dat",
+    args = [build / "src" / "TraceHBonds", "--verbose", "-i", path, "-p", "hb", "-s", ".dat",
             "--list", "-a", "90", "-r", "2.5", "-H", "h1o", "-A", "o2h", "-A", "o1="]
     if retained:
         args.append("--sizehist")
     with (folder / "stdout").open("w") as out, (folder / "stderr").open("w") as err:
         result = subprocess.run(args, cwd=folder, env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
                                 stdout=out, stderr=err, timeout=10)
-    if (result.returncode != int(binary == "TraceHBonds")
+    if (result.returncode != 1
             or f"Error reading {path}, frame {frame}," not in (folder / "stderr").read_text()
             or f"SaveMemory: {int(not retained)}" not in (folder / "stdout").read_text()
             or list(folder.glob("hb*"))):
@@ -50,8 +50,7 @@ for name, invalid in cases.items():
         path = work / f"{name}-{frame}.{'car' if frame == 1 else 'arc'}"
         path.write_bytes(prefix + invalid)
         path.with_suffix(".mdf").write_bytes(mdf)
-        for tool in ("TraceHBonds", "TraceHBondsLegacy"):
-            for count in (1, 4):
-                for retain in (False, True):
-                    check(path, frame, tool, count, retain)
-print(f"Passed {len(cases) * 16} malformed CAR/ARC checks")
+        for count in (1, 4):
+            for retain in (False, True):
+                check(path, frame, count, retain)
+print(f"Passed {len(cases) * 8} malformed CAR/ARC checks")

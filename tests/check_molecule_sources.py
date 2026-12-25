@@ -17,18 +17,18 @@ invalid = [[], empty, ["--molecules="], *[a + b for a, b in product(choices, rep
 count = 0
 
 
-def check(args, expected="", *, stdout=False):
+def check(args, expected=""):
     global count
     baseline = None
     for root in [build, *references]:
         # Keep argv[0] identical for help wrapping and getopt diagnostics.
         result = subprocess.run([tool, *args], executable=root / "src" / tool,
                                 cwd=work, capture_output=True, timeout=10)
-        # The legacy help footer includes the build date and time.
+        # The TraceHBonds help footer includes the build date and time.
         stderr = re.sub(rb"(?m)^Compiled on .* at .*\.$", b"Compiled on <timestamp>.", result.stderr)
         response = result.returncode, result.stdout, stderr
         assert result.returncode == int(args != ["--version"]), (tool, args, response)
-        assert expected.encode() in (result.stdout if stdout else stderr), (tool, args, response)
+        assert expected.encode() in stderr, (tool, args, response)
         assert b"Starting " not in result.stdout and not any(work.iterdir()), (tool, args)
         if baseline is not None:
             assert response == baseline, (tool, args, baseline, response)
@@ -38,16 +38,10 @@ def check(args, expected="", *, stdout=False):
 
 with tempfile.TemporaryDirectory(dir=build) as folder:
     work = Path(folder)
-    for tool in ("MolAssign", "PairDist", "TraceHBonds", "FreeVolume", "TraceHBondsLegacy"):
+    for tool in ("MolAssign", "PairDist", "TraceHBonds", "FreeVolume"):
         check(["--help"])
         check(["--version"])
         base = ["-i", "atoms", "--verbose"]
-        if tool == "TraceHBondsLegacy":
-            check(base + ["-H", "H", "-A", "O", "-t", "dump"],
-                  "must also specify a molecule file", stdout=True)
-            for source in [ids, bonds]:
-                check(base + source, source[0])
-            continue
         base += ["--output-map", "out"] if tool == "MolAssign" else ["-t", "dump"]
         early = tool in ("FreeVolume", "TraceHBonds")
         for source in invalid:
@@ -56,4 +50,4 @@ with tempfile.TemporaryDirectory(dir=build) as folder:
             check(base + source, "Specify only one nonempty" if early and bad_file else "exactly one of")
         # Only the dedicated analysis tools reject an empty file before help.
         check(base + empty + ["--help"], "Specify only one nonempty" if early else "")
-print(f"Verified {count} molecule source, help and version cases across five tools")
+print(f"Verified {count} molecule source, help and version cases across four tools")

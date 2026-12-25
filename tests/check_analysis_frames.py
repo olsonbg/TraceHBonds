@@ -26,11 +26,10 @@ XXXX_1:A O acc ? 0 0 0 1 0 8 1 0 D
 """
 
 
-def invoke(name, args=(), error=None, root=build, *, binary=None, limits=cutoffs):
+def invoke(name, args=(), error=None, root=build, *, limits=cutoffs):
     folder = work / f"{mode}-{workers}-{name}"
     folder.mkdir()
-    if binary is None:
-        binary = "FreeVolume" if mode == "fv" else "TraceHBonds"
+    binary = "FreeVolume" if mode == "fv" else "TraceHBonds"
     if mode != "fv":
         args = [*limits, *args]
     env = dict(os.environ, SLURM_CPUS_PER_TASK=str(workers), LD_PRELOAD=str(run / "probes/seed.so"))
@@ -78,13 +77,9 @@ def check_arguments():
         valid = invoke(f"limits{index}", ["--frames", "2,5"],
                        limits=["--rcutoff=2.5e0", "--anglecutoff", angle])
         assert [row.split()[0] for row in outputs(valid)["hb-list.dat"]] == [b"1", b"4"]
-    for name, binary, args in [
-        ("small", "TraceHBonds", ["-r", "0.1", "-a", "90"]),
-        ("legacy", "TraceHBondsLegacy", ["-r", "oops", "extra"]),
-    ]:
-        empty_run = invoke(name, binary=binary, limits=args)
-        assert "No hydrogen bonds found" in (empty_run / "stdout").read_text(), empty_run
-        assert not (empty_run / "hb-list.dat").exists()
+    empty_run = invoke("small", limits=["-r", "0.1", "-a", "90"])
+    assert "No hydrogen bonds found" in (empty_run / "stdout").read_text(), empty_run
+    assert not (empty_run / "hb-list.dat").exists()
 
 
 for mode in ("hb", "arc", "fv"):

@@ -8,8 +8,9 @@ Record the compiler and native CPU because CMake enables native optimization
 and LTO. The project leaves the C++ dialect to the toolchain. Preserve its
 extensions, the generated TraceHBondsConfig.h and feature definitions.
 
-See the [shared code audit](docs/SharedCodeAudit.md) for the five entry
-points, reader policies, ownership and output differences.
+TraceHBonds, FreeVolume, MolAssign and PairDist link TraceCore. The
+[shared code audit](docs/SharedCodeAudit.md) describes the pre-retirement
+entry points, reader policies, ownership and output differences.
 
 List implementation sources in TRACE_CORE_SOURCES in
 [src/CMakeLists.txt](src/CMakeLists.txt). Keep each main function in its
@@ -48,7 +49,7 @@ unless the whole axis fits in a single bin. A conservative rounding margin
 and a cap on bins per axis may widen bins. The cap keeps storage proportional
 to atom count even in sparse boxes. Near-boundary atoms wrap for indexing
 only. Coordinates outside [−L, 2L) on any axis trigger an exhaustive frame
-scan to avoid reducing distant images inconsistently. Legacy always scans.
+scan to avoid reducing distant images inconsistently.
 
 [FV05 grouping](TESTING.md#fv05-site-grid) builds a separate PeriodicGrid
 over free sites with a cutoff of twice the probe radius. The bin cap
@@ -60,7 +61,7 @@ the first visits of the exhaustive DFS and the inputs to groupBox.
 
 [FV06 integration](TESTING.md#fv06-integration-grid) uses a nonperiodic
 IntegrationGrid for at least 16 placed centers in dedicated groups with normal
-squared probe radii. Smaller groups and legacy use the direct scan.
+squared probe radii. Smaller groups use the direct scan.
 Each axis uses the box span divided by the probe diameter, rounded down
 with at least one bin and capped at the ceiling of the cube root of
 eight times the site count. Each sphere goes into every bin intersecting
@@ -75,15 +76,15 @@ diameter wide permits a cut with no lost overlap. If none exists, sample
 one full period and include neighboring images that reach into the box.
 Combine the axis choices at edges and corners. The ordinary distance test
 stops at the first hit, so extra images cannot multiply the hit count.
-Keep the original sites for JSON and the volume bound. Preserve the
-legacy predecessor rule. Use the current replay commands in R09 when
+Keep the original sites for JSON and the volume bound.
+Use the current replay commands in R09 when
 checking new work against a historical binary.
 
 [R10 stopping](TESTING.md#r10-integration-stopping) uses cumulative
 hits in src/IntegrationStopping.h for dedicated group integration and
 optional whole-cell confidence stopping. Sampling::confidenceFinished
 applies the cap even on partial batches. Sampling::finished retains the
-default cell and legacy comparisons. Changes to
+default cell comparison. Changes to
 batch size must update the checkpoint number and the tests together.
 
 ## Troubleshooting
@@ -100,10 +101,9 @@ batch size must update the checkpoint number and the tests together.
 
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.
-  Check stderr, stdout and the expected file set. All three analysis entry points call
-  RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp). Both dedicated
-  tools propagate input failures. TraceHBondsLegacy still ignores the
-  coordinator exit status. For valid zero-bond runs expect exit 0 and no
+  Check stderr, stdout and the expected file set. TraceHBonds and FreeVolume
+  call RunCommandLine in [CommandLine.cpp](src/CommandLine.cpp) and propagate
+  input failures. For valid zero-bond runs expect exit 0 and no
   list. See the [status regression](TESTING.md#r18-reader-exit-status).
 - For unexpected worker counts inspect SLURM_CPUS_PER_TASK, then
   SLURM_CPUS_ON_NODE and Linux affinity. The reader uses the worker pool.
@@ -112,8 +112,8 @@ batch size must update the checkpoint number and the tests together.
   RunCommandLine owns the table through worker shutdown. Before dispatch
   doArcFile prepares squared cutoffs in topology order. Use maxCutoff for
   future grid sizing. It excludes unused types and includes the probe.
-  Only TraceHBondsLegacy supplies built-in PIB radii for types 1 through 5.
-  FreeVolume reports FFV on stdout. Only `--analyze-pockets` writes JSON.
+  FreeVolume reports FFV on stdout. Use `--analyze-pockets` for per-frame
+  JSON and `--json FILE` for a trajectory array.
   Check stderr for caps and inspect both JSON levels when available.
   The frame's `cell status` describes only its FFV stopping rule. Keep
   `pocket resolution` independent of this and of group integration caps.
@@ -142,3 +142,27 @@ Record the exact tested commit and validation results before requesting
 tag approval. Verify the approved signed annotated tag with `git verify-tag`
 and compare its peeled commit to the tested commit. Keep local integration,
 tagging, publication and release approvals separate.
+
+## Historical combined tool
+
+Use a separate source tree and build directory for the signed 3.2.0 release.
+From the repository root, verify the tag and export its sources locally.
+
+```bash
+(
+  set -eo pipefail
+  git verify-tag v3.2.0
+  test "$(git rev-parse 'v3.2.0^{commit}')" = a0c87905e87e938d9c3daeb7c3d528433d1d48f1
+  mkdir -p build/work
+  old=$(mktemp -d build/work/v3.2.0.XXXXXX)
+  mkdir "$old/source"
+  git archive v3.2.0 | tar -x -C "$old/source"
+  cmake -S "$old/source" -B "$old/build" -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$old/build" --target TraceHBondsLegacy
+  "$old/build/src/TraceHBondsLegacy" --version
+)
+```
+
+Keep the original command, compiler and inputs for reproducibility. Check
+range coverage before using this tool. The [audit](docs/LegacyRetirement.md)
+documents a crash with incomplete assignments and differences in exit status.

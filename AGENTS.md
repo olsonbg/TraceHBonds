@@ -13,7 +13,7 @@ handoff lists a pending merge, check the latest history and run
 - Keep TraceHBonds usable at each step. Preserve CMake, the current compiler
   dialect and flags, algorithms, precision, random sampling and worker behavior.
   Keep fixes separate from extraction.
-- Keep TraceHBonds (src/main.cpp), TraceHBondsLegacy (src/legacyMain.cpp)
+- Keep TraceHBonds (src/main.cpp)
   and FreeVolume (src/freeVolumeMain.cpp) linked to TraceCore. Follow
   dispatch through RunCommandLine(), doArcFile(), both trajectory readers
   and MyThread::run(). LAMMPS dispatches both calculations.
@@ -28,8 +28,7 @@ handoff lists a pending merge, check the latest history and run
   Preserve [3.0.0 option prefixes](TESTING.md#m19-compatibility-review)
   including `--molecule` in TraceHBonds and FreeVolume. Range files must
   cover every atom exactly once. Repeated molecule IDs join disjoint
-  ranges, affecting `--sizehist` switch counts. Legacy still requires
-  the file and treats each row separately.
+  ranges, affecting `--sizehist` switch counts.
   Keep the raw second `Atoms # full` field in `ResidueNum`. Only data-ID
   mode uses it for membership. Reserve positive IDs, then assign zero-ID
   atoms the lowest unused positive IDs in ascending atom ID order.
@@ -55,8 +54,7 @@ handoff lists a pending merge, check the latest history and run
   when all its atoms survive. Reject unrecognized sections.
   The analysis reader converts coordinates and discards extra columns.
 - Keep new free-volume options and requirements scoped to FreeVolume.
-  Change TraceHBondsLegacy only when necessary. Preserve its combined CLI
-  and defaults when editing shared code in TraceCore. Require an explicit
+  Require an explicit
   `--atom-radii FILE` for dedicated FreeVolume. Validate all used types before
   dispatch. Keep cutoffs in snapshot order and run the [mapping checks](TESTING.md#fv01b-atom-radii).
 - Keep the shared atom, molecule, bond and PBC types in `src/MolecularData.h`
@@ -66,7 +64,7 @@ handoff lists a pending merge, check the latest history and run
   topology order without atom history. Never use an external ID as a slot.
   Run the [indexing audit](TESTING.md#r15-lammps-snapshot-indexing) when
   changing these paths. Preserve
-  retained history for legacy free volume and hydrogen-bond modes that need it.
+  retained history for hydrogen-bond modes that need it.
   Reuse LammpsAtomIndex for direct and retained rows, including shuffled
   dumps. Keep the index alive through reader completion and run
   the [ID checks](TESTING.md#fv11-lammps-atom-lookup) when changing lookup.
@@ -169,9 +167,8 @@ handoff lists a pending merge, check the latest history and run
   lengths and angles together, preserving duplicates across reordered rows.
   Use a post-R03 reference for lifetimes and verify the D4out-NPT331
   fixture with `python3 -B tests/check_lifetimes.py --periodic CANDIDATE_DIRECTORY`
-  for TraceHBonds. Omit `--periodic` for TraceHBondsLegacy. Use separate
-  [R14 references](TESTING.md#r14-periodic-hydrogen-bond-angles) for each
-  angle policy. Both readers must forward the flags to HBs workers.
+  for TraceHBonds. Use a [periodic reference](TESTING.md#r14-periodic-hydrogen-bond-angles)
+  for both readers.
 - Preserve the filename and one-based file line in reader diagnostics.
   Also retain frame and frame line for trajectories. Assemble each
   diagnostic locally and emit it in one stream insertion to reduce
@@ -179,7 +176,7 @@ handoff lists a pending merge, check the latest history and run
   [reader location checks](TESTING.md#r17-reader-errors) for reader changes.
 - Preserve [reader exit status](TESTING.md#r18-reader-exit-status).
   Dedicated tools exit 1 on input failure. Valid zero-bond runs exit 0
-  without a list when no stale output exists. Keep legacy exit behavior separate.
+  without a list when no stale output exists.
 - For lifetime changes, run the [six-frame test](TESTING.md#r03-lifetime-indexing)
   with one and four workers. It covers frame zero finishing last and an
   empty first frame.
@@ -196,7 +193,7 @@ handoff lists a pending merge, check the latest history and run
   Preflight all MolAssign destinations and retain exclusive creation.
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
-  per frame and per integrated group. Zero is internal to the legacy path.
+  per frame and per integrated group.
 - Assemble dedicated FreeVolume frame summaries privately. Use
   `freevolume::console` for complete messages and keep calculations outside
   its lock. Run the [worker message checks](TESTING.md#ux05-freevolume-worker-messages).
@@ -244,7 +241,7 @@ handoff lists a pending merge, check the latest history and run
   FreeVolume must preserve overlaps under translation and count each
   point once, including winding groups. Keep ordinary distances and
   strict sphere membership after placement. Keep the index group-local.
-- Preserve free-site DFS order for output and legacy groupBox placement.
+- Preserve free-site DFS order for output.
   Run the [small-stack regression](TESTING.md#r01-grouping-stack-overflow)
   when changing grouping.
 - Retain failed attempts and partial outputs even when retries pass.
@@ -269,7 +266,9 @@ handoff lists a pending merge, check the latest history and run
 
 ## Git workflow and safety
 
-Keep all five executables and TraceCore in one repository.
+Keep all four executables and TraceCore in one repository. Use the
+[historical build](MAINTENANCE.md#historical-combined-tool) for TraceHBondsLegacy.
+Preserve FreeVolume’s `--cell-stopping legacy` independently of that tool.
 Development, integration and publication require separate authorization.
 Sandbox permissions may still apply to allowed operations.
 

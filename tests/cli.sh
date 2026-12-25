@@ -32,11 +32,10 @@ python3 -B tests/check_help_examples.py "$build" "$run" "$run/help-examples"
 python3 -B tests/check_analysis_output.py "$build" "$run/ids" "$run/output"
 python3 -B tests/check_output_collisions.py "$build" "$run/ids" "$run/collisions"
 python3 -B tests/check_filename_arguments.py "$build" "$run/ids" "$run/filenames"
-bash tests/check_legacy_cleanup.sh "$build" "$run/ids" "$run/legacy-cleanup"
 python3 -B tests/check_pairdist_frames.py "$build/src/PairDist" "$run/ids" "$run/pairdist"
 python3 -B tests/check_analysis_frames.py "$build" "$run" "$run/analysis"
 python3 -B tests/check_pairdist_reference.py
 python3 -B tests/check_pair_distribution.py "$build/src/PairDist" "$run/distributions"
 python3 -B tests/check_pair_partials.py "$build/src/PairDist" "$run/partials"
 
-echo "CLI regression suite passed for all five tools"
+echo "CLI regression suite passed for all four tools"

@@ -49,7 +49,6 @@ for workers in (1, 4):
 
     missing = [*hb, "-p", "absent/hb", "-s", ".dat", "--list"]
     run("parent", missing, "absent/hb-list.dat")
-    run("legacy", missing, "", tool="TraceHBondsLegacy")
     for label in ("list", "angles", "lengths", "lifetimes", "NN-AllFrames", "NN-Combined", "NN-only",
                   "size", "structure"):
         path = {"size": "hb3.dat", "structure": "hb-Structure3.dat"}.get(label, f"hb-{label}.dat")

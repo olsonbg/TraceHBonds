@@ -52,13 +52,11 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
     if limit is not None:
         args = [*args, "--max-samples", str(limit)]
     (directory / "dump").write_text(frame(0, sides[0]) + frame(1, sides[1]))
-    binary = "TraceHBondsLegacy" if name == "legacy" else "FreeVolume"
-    if binary == "FreeVolume":
-        args = [*args, "--atom-radii", pib]
-        if pockets:
-            args.append("--analyze-pockets")
+    args = [*args, "--atom-radii", pib]
+    if pockets:
+        args.append("--analyze-pockets")
     with (directory / "log").open("w") as log:
-        subprocess.run([build / "src" / binary, "--verbose", "-i", "../atom.data",
+        subprocess.run([build / "src" / "FreeVolume", "--verbose", "-i", "../atom.data",
                         "-m", "../mol", "-t", "dump", *args], cwd=directory,
                        env=dict(os.environ, SLURM_CPUS_PER_TASK=str(n), LD_PRELOAD=str(seed)),
                        timeout=15, check=True, stdout=log, stderr=subprocess.STDOUT)
@@ -70,12 +68,9 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
     # In the integration case the cell converges on its last full batch
     # while a pocket independently exhausts its draw budget.
     status = "capped" if blocked or limit in (10001, 20001) else "converged"
-    if binary == "FreeVolume":
-        suffix = ", pocket resolution unverified" if pockets else ""
-        for i in (1, 2):
-            assert log.count(f"Frame {i}: FFV {status} ({rule}){suffix}\n") == 1
-    else:
-        assert ": FFV " not in log
+    suffix = ", pocket resolution unverified" if pockets else ""
+    for i in (1, 2):
+        assert log.count(f"Frame {i}: FFV {status} ({rule}){suffix}\n") == 1
     if not pockets:
         assert "pocket resolution" not in log
         assert not list(directory.glob("*.json"))
@@ -93,12 +88,9 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
         raw = (directory / f"fv-FreeVolume{i}.json").read_bytes()
         results.append(raw)
         data, = json.loads(raw)
-        if binary == "FreeVolume":
-            assert data["cell stopping"] == rule
-            assert data["cell status"] == status
-            assert data["pocket resolution"] == "unverified"
-        else:
-            assert not {"cell stopping", "cell status", "pocket resolution"} & data.keys()
+        assert data["cell stopping"] == rule
+        assert data["cell status"] == status
+        assert data["pocket resolution"] == "unverified"
         assert data["probe"]["size"] == radius
         if blocked or limit == 10001 or name == "sparse":
             hits = 0 if blocked else i * (limit // 10000)
@@ -147,7 +139,6 @@ for workers in (1, 4):
     run(workers, "cell-partial", 0.75, [], limit=10001, pockets=False)
     default = run(workers, "default", 0.75, [])
     explicit = run(workers, "explicit", 0.75, ["--probe-radius", "0.75"])
-    legacy = run(workers, "legacy", 0.75, ["--freevolume"])
     assert run(workers, "legacy-rule", 0.75, ["--cell-stopping=legacy"]) == default
     confidence = ["--cell-stopping", "confidence"]
     run(workers, "open", 0.75, confidence, pockets=False)
@@ -155,19 +146,8 @@ for workers in (1, 4):
     run(workers, "sparse", 0.75, confidence, limit=20001)
     run(workers, "blocked-confidence", 0.75, confidence, limit=20001, blocked=True)
     assert explicit == default
-    def without_status(raw):
-        frame, = json.loads(raw)
-        for key in ("cell stopping", "cell status", "pocket resolution"):
-            del frame[key]
-        return frame
-
-    assert json.loads(legacy[0]) == [without_status(default[0])]
-    # Frame two integrates four sites. Only its stopping rule differs.
-    old, = json.loads(legacy[1])
-    new = without_status(default[1])
-    assert old["freevolume"][0].pop("volume") == 2.00443
-    assert new["freevolume"][0].pop("volume") == 1.99914
-    assert old == new
+    second, = json.loads(default[1])
+    assert second["freevolume"][0]["volume"] == 1.99914
     for r in (0.001, 0.5, 1.123456789):
         run(workers, str(r), r, [f"--probe-radius={r}"])
     run(workers, "partial", 0.75, [], limit=10001)

@@ -86,23 +86,17 @@ if __name__ == "__main__":
     for args in ([], ["--atom-radii"], ["--atom-radii="], ["--atom-radii", "absent"],
                  ["--atom-radii", "a", "--atom-radii", "b"]):
         check(binary, ["--verbose", *inputs, *args], ["--atom-radii"])
-    for name in ("TraceHBonds", "TraceHBondsLegacy"):
-        other = binary.with_name(name)
-        help_result = check(other, ["--help"], [])
-        short = check(other, ["-h"], [])
-        if help_result.stdout or short.stdout or not short.stderr or short.stderr != help_result.stderr:
-            sys.exit(f"{name} help flags must give identical output on stderr only")
-        advertised = help_result.stderr
-        if name == "TraceHBondsLegacy":
-            # Dedicated flags belong only in the FreeVolume migration example.
-            before, migration = advertised.split("For FreeVolume,", 1)
-            example, after = migration.split("OPTIONS:", 1)
-            assert "--atom-radii" in example and "--analyze-pockets" in example
-            advertised = before + after
-        for option in ("--probe-radius", "--max-samples", "--atom-radii", "--analyze-pockets", "--cell-stopping"):
-            check(other, ["--verbose", option, "1"], [option])
-            if option in advertised:
-                sys.exit(f"{name} advertises {option}")
+    name = "TraceHBonds"
+    other = binary.with_name(name)
+    help_result = check(other, ["--help"], [])
+    short = check(other, ["-h"], [])
+    if help_result.stdout or short.stdout or not short.stderr or short.stderr != help_result.stderr:
+        sys.exit(f"{name} help flags must give identical output on stderr only")
+    advertised = help_result.stderr
+    for option in ("--probe-radius", "--max-samples", "--atom-radii", "--analyze-pockets", "--cell-stopping"):
+        check(other, ["--verbose", option, "1"], [option])
+        if option in advertised:
+            sys.exit(f"{name} advertises {option}")
     conflicts = [["--" + name] for name in flags.split()]
     for name, short in values.items():
         conflicts.extend([["--" + name, "1"], ["-" + short, "1"]])

@@ -1,4 +1,4 @@
-"""Run the shell examples printed by all five tools on CI fixtures."""
+"""Run the shell examples printed by all four tools on CI fixtures."""
 from concurrent.futures import ThreadPoolExecutor
 import errno
 import fcntl
@@ -19,7 +19,7 @@ root = Path(__file__).resolve().parents[1]
 probes = fixtures / "probes"
 env = dict(os.environ, PATH=str(build / "src") + os.pathsep + os.environ["PATH"],
            SLURM_CPUS_PER_TASK="1", LD_PRELOAD=str(probes / "seed.so"))
-names = ["TraceHBonds", "TraceHBondsLegacy", "FreeVolume", "MolAssign", "PairDist"]
+names = ["TraceHBonds", "FreeVolume", "MolAssign", "PairDist"]
 
 
 def drain(fd):
@@ -71,7 +71,7 @@ XXXX_1:A O o2h ? 0 0 0 1 0 8 1 0 D
     shutil.copy(fixtures / "ids/valid", folder / "run.dump")
     shutil.copy(probes / "atom.data", folder / "PIB.data")
     shutil.copy(probes / "mol", folder / "molecules.txt")
-    (folder / "dump.lammpstrj.gz").write_bytes(gzip.compress((probes / "legacy-1/dump").read_bytes()))
+    (folder / "dump.lammpstrj.gz").write_bytes(gzip.compress((probes / "default-1/dump").read_bytes()))
     (folder / "examples").mkdir()
     shutil.copy(root / "examples/PIB.radii", folder / "examples")
     assert re.fullmatch(r"[a-zA-Z0-9 ./\\\n-]+", command), command
@@ -89,14 +89,13 @@ XXXX_1:A O o2h ? 0 0 0 1 0 8 1 0 D
         assert "2 atoms" in (folder / "first.data").read_text()
         dump = (folder / "first.dump").read_text()
         assert dump.count("ITEM: NUMBER OF ATOMS\n2\n") == 2 and "\n51 " not in dump
-    elif name == "FreeVolume" or "--freevolume" in command:
+    elif name == "FreeVolume":
         for frame in (1, 2):
             cell, = json.loads((folder / f"fv-FreeVolume{frame}.json").read_text())
             assert cell["fractional free volume"] == frame / 10000
             assert sum(group["count"] for group in cell["freevolume"]) == 2 * frame
     else:
-        prefix = "old" if name.endswith("Legacy") else "HBonds"
-        assert (folder / f"{prefix}-list.dat").read_text().split() == "0 Molecule D Molecule H Molecule A".split()
+        assert (folder / "HBonds-list.dat").read_text().split() == "0 Molecule D Molecule H Molecule A".split()
 
 
 for name in names:
@@ -116,5 +115,5 @@ for name in names:
                 command += "\n" + line
             found.append(command.split()[0])
             exercise(work / f"{name}-{mode}-{len(found)}", command)
-        assert found == ([name, names[0], name, "FreeVolume"] if name.endswith("Legacy") else [name]), found
-print("Passed 16 shell examples from redirected and 80-column terminal help")
+        assert found == [name], found
+print("Passed 8 shell examples from redirected and 80-column terminal help")

@@ -5592,7 +5592,7 @@ CI directory containing `probes/` and `ids/` for `RUN` and a new path for
 ## UX07 Cross-executable CLI regression suite
 
 After the [Linux Release build](#m16-linux-ci), run the following from
-the repository root to check all five tools without the compiled unit tests.
+the repository root to check all four tools without the compiled unit tests.
 
 ```bash
 bash tests/cli.sh build
@@ -5611,13 +5611,13 @@ external trajectories or reference binaries are required.
 | UX04, UX07 | [Collisions](tests/check_output_collisions.py) checks replacement, stale files, partial results and a MolAssign retry that preserves the original map and verifies all three new outputs. |
 | UX05 | [Filename checks](tests/check_filename_arguments.py) cover missing arguments and literal option-like paths. |
 | UX06 | [Worker reports](tests/check_volume_messages.py) and [JSON](tests/check_volume_json.py) check complete messages, units, cell and pocket fields, frame identity and seeded values. |
-| UX08, UX09 | [Help examples](tests/check_help_examples.py) run all 16 terminal and redirected examples including both Legacy migrations. |
+| UX08, UX09 | [Help examples](tests/check_help_examples.py) run eight terminal and redirected examples. |
 
 [Version checks](tests/check_version.py) cover standalone `--version`,
 `--v` versus `--verbose`, help streams and status. [PairDist checks](tests/check_pair_distribution.py)
 compare numeric output to independent enumeration, including component
-sums and means. [Legacy checks](tests/check_legacy_cleanup.sh) compare
-list and no-analysis runs with the sparse topology.
+sums and means. For historical Legacy checks use the tests and fixtures
+from the same revision as the combined executable.
 
 The UX07 review matched all four Legacy migration commands to the README
 after joining continuations. The guide now explains how to capture help.
@@ -5710,3 +5710,30 @@ The external runs used range files. Both PIB cell estimates reached the
 cap. The sparse pocket fixture checks repeatability only. For M32 also
 run the full ARC and lifetime comparisons and check all molecule sources
 in CI. The short M29 timings cannot establish long-trajectory scaling.
+
+## M30 Four-tool build
+
+Use the [Linux CI procedure](#m16-linux-ci) in a new directory. Old build
+trees can still contain a stale TraceHBondsLegacy executable. The archive
+check rejects that executable or its link rule. For earlier milestones
+use the matching revision of the tests and sources. See the
+[historical build](MAINTENANCE.md#historical-combined-tool).
+
+Local evidence under `build/work/m30/` against M29 at `2b6551d` follows.
+
+- The first configure caught a missing FreeVolume target declaration.
+  Restored it and configured `current/` from scratch. Release CI and
+  standalone CLI passed. All four programs reported 3.2.0 and passed
+  help checks. Each linked its own entry point and one 32-member
+  TraceCore archive. No Legacy target or binary remained.
+- `check_arc_frames.py` passed 80 malformed cases. The first six columns
+  of `readers/results.tsv` from `audit_reader_status.py` matched the 50
+  dedicated cases in M29. One [baseline replay](#rerun-for-m32) per
+  configuration matched all 11 output digests. M32 retains the full
+  regression and repeated timing work.
+- The first manual lacked ten formula images because dvips and latex
+  came from different installations. With matching TeX Live tools first
+  on PATH, a fresh build in `manual/` passed 262 HTML pages and 577 LaTeX
+  targets and produced a 299-page PDF. Sorted Doxygen warnings matched
+  the M29 export in `before-docs.log` (11 undocumented members and two
+  unresolved doArcFile references). See `manual.log` and `pdf.log`.

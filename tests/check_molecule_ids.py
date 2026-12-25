@@ -139,26 +139,11 @@ for binary, options in [("TraceHBonds", hb),
         result = execute(f"{binary}-id{n}", [*command[:-1], path, *dump, *from_data], status=1)
         assert f"{path}: Error on line 15." in result.stderr and "molecule ID" in result.stderr
 
-# Equal IDs on separate rows now represent one molecule in the dedicated
-# tools. Legacy still counts a switch between the two row objects.
+# Equal IDs on separate rows represent one molecule.
 repeated = work / "repeated"
 repeated.write_text("1 11 11\n1 29 29\n1 51 51\n")
-for binary, switches in [("TraceHBonds", 0), ("TraceHBondsLegacy", 1)]:
-    label = f"{binary}-switches"
-    execute(label, [build / "src" / binary, "-i", data, *dump, "-m", repeated, *hb, "--sizehist"])
-    # The second frame crosses the boundary and only the dedicated
-    # periodic angle policy finds that bond. Compare the shared first frame.
-    report = (work / label / "hb1.dat").read_text()
-    assert f"(switching) : {switches}\n" in report, label
-
-# The combined parser keeps the last filename, even after an empty one.
-execute("legacy-last", [build / "src/TraceHBondsLegacy", "-i", data, *dump,
-                        "-m", "", "--molecule", repeated, *hb, "--sizehist"])
-assert (work / "legacy-last/hb1.dat").read_bytes() == (
-    work / "TraceHBondsLegacy-switches/hb1.dat").read_bytes()
-
-execute("legacy", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,
-                   *from_data, *hb], status=1)
-execute("legacy-bonds", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,
-                         *from_bonds, *hb], status=1)
+execute("TraceHBonds-switches", [build / "src/TraceHBonds", "-i", data, *dump,
+                                "-m", repeated, *hb, "--sizehist"])
+report = (work / "TraceHBonds-switches/hb1.dat").read_text()
+assert "(switching) : 0\n" in report
 print("Topology maps, molecule sources, reader errors and one/four-worker comparisons passed")

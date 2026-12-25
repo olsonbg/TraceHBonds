@@ -71,7 +71,7 @@ def run(binary, workers, kind, case, path):
     success = case in ("normal", "zero")
     volume = binary == "FreeVolume"
     frames = (2 if kind == "lammps" else 1) if success else int(case.endswith("-later"))
-    assert status == int(not success and binary != "TraceHBondsLegacy"), folder
+    assert status == int(not success), folder
     assert stdout.count("No hydrogen bonds found.") == int(case == "zero"), folder
     assert "No hydrogen bonds found." not in stderr, folder
     if not success:
@@ -83,7 +83,7 @@ def run(binary, workers, kind, case, path):
         assert output == frames, folder
         assert ("results are partial" in stderr) == (not success and frames > 0), folder
     elif case == "normal":
-        assert output == (1 if kind == "lammps" else 649 if binary == "TraceHBonds" else 496), folder
+        assert output == (1 if kind == "lammps" else 649), folder
     else:
         assert not list(folder.glob("hb*")), folder
     if traced:
@@ -112,7 +112,7 @@ with (work / "results.tsv").open("w") as table:
                 path.write_bytes(content)
             if kind == "arc" and case != "missing-topology":
                 path.with_suffix(".mdf").write_bytes(mdf)
-            for binary in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume"):
+            for binary in ("TraceHBonds", "FreeVolume"):
                 if binary == "FreeVolume" and (kind == "arc" or case == "zero"):
                     continue
                 for workers in (1, 4):

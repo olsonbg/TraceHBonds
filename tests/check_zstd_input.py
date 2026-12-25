@@ -39,14 +39,14 @@ def invoke(label, binary, options, files, error=None):
                             capture_output=True, text=True, timeout=15)
     (folder / "stdout").write_text(result.stdout)
     (folder / "stderr").write_text(result.stderr)
-    status = int(error is not None and binary != "TraceHBondsLegacy")
+    status = int(error is not None)
     assert result.returncode == status, (folder, result)
     if error:
         assert error in result.stderr, (folder, result.stderr)
         assert not (folder / "hb-list.dat").exists() and not (folder / "cells.json").exists()
         assert not list(folder.glob(".freevolume-*"))
         return result
-    if binary.startswith("TraceHBonds"):
+    if binary == "TraceHBonds":
         assert not result.stderr, (folder, result.stderr)
     if binary == "FreeVolume":
         return sorted(json.loads((folder / "cells.json").read_bytes()), key=lambda obj: obj["frame"])
@@ -86,9 +86,7 @@ assert invoke("car", "TraceHBonds", ["-i", "box.car.zst", *arc_args[2:]], car) =
 for workers in (1, 4):
     for binary, options, label in [
         ("TraceHBonds", bond_args, "lam"),
-        ("TraceHBondsLegacy", bond_args, "lam"),
         ("TraceHBonds", arc_args, "arc"),
-        ("TraceHBondsLegacy", arc_args, "arc"),
         ("FreeVolume", lam + volume, "cell"),
         ("PairDist", lam + pairs, "pairs"),
         ("MolAssign", rewrite, "rewrite"),
@@ -98,7 +96,7 @@ for workers in (1, 4):
 
     short = dict(compressed, dump=packed[:-1])
     location = "frame 3, frame line 1: input stream failure or incomplete compressed data (file line 25)"
-    for binary, options in [("TraceHBonds", bond_args), ("TraceHBondsLegacy", bond_args),
+    for binary, options in [("TraceHBonds", bond_args),
                             ("FreeVolume", lam + volume), ("PairDist", lam + pairs),
                             ("MolAssign", rewrite)]:
         failure = invoke("trailer", binary, options, short, location)

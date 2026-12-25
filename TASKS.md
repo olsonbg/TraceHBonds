@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — [M27](#m27-publication-audit-and-signed-tag) awaits approval to
-create and verify the signed local `v3.2.0` tag on the tested commit `a0c8790`.
+**Next** — Obtain approval to merge [M27](#m27-publication-audit-and-signed-tag)
+into local `master` before the [M28 audit refresh](#m28-controlled-publication-and-github-release).
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -917,7 +917,7 @@ Local `master` includes M25 at `a0c8790`. This candidate passed the
 
 ### M27 Publication audit and signed tag
 
-- [ ] M27 — Audit all outgoing revisions and prepare the local release tag.
+- [x] M27 — Audit all outgoing revisions and prepare the local release tag.
   1. Verify remote refs and outgoing commit signatures. Inspect intermediate
      revisions for datasets, binaries, secrets and machine-specific paths.
      Account for changes since M26 and resolve blockers.
@@ -926,7 +926,8 @@ Local `master` includes M25 at `a0c8790`. This candidate passed the
      confirm it resolves to the exact M26-tested commit.
 
 Local `master` includes M26 at `acf4282`. The [publication audit](TESTING.md#m27-publication-audit)
-passed through that commit. Tag approval is pending.
+passed through that commit. The verified local signed tag `v3.2.0`
+points to the M26-tested commit `a0c8790`.
 
 ### M28 Controlled publication and GitHub release
 

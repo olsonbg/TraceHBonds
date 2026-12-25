@@ -27,12 +27,12 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — Obtain approval to create and verify the local GPG-signed
-annotated tag `v3.2.0` on the M26-tested commit
-`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. The [M27 audit](TESTING.md#m27-publication-audit)
-covers local `master` through M26 at `acf4282`. The tag is absent locally
-and remotely. Continue on `docs/m27-publication-audit`. Integration,
-dry run, push and release each require separate approval.
+**Next** — Obtain approval to merge `docs/m27-publication-audit` into
+local `master` and begin the [M28 audit refresh](TASKS.md#m28-controlled-publication-and-github-release).
+The verified local GPG-signed tag `v3.2.0` points to the M26-tested
+commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. Local `master`
+includes M26 at `acf4282`. Dry run, push and release each require
+separate approval.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

@@ -4778,3 +4778,9 @@ tested commit.
   original and all 92 manifest entries passed.
 
 Refresh the audit in M28 to include the audit report and release tag.
+
+After approval, created the local GPG-signed annotated tag `v3.2.0`
+with object ID `ab320b1ece79badbb9efa1587b7ecf00a28d8f27`.
+Both `git verify-tag v3.2.0` and `git verify-commit a0c8790` passed.
+`git rev-parse 'refs/tags/v3.2.0^{commit}'` returned the exact M26-tested
+commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.

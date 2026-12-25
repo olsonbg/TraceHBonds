@@ -1,9 +1,9 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge the [PD12 benchmark results](TESTING.md#pd12-pairdist-worker-scaling)
-into local `master`. No further milestone is scheduled.
-Local `master` includes PD01 through [PD11](#pd11-pairdist-atom-type-selection)
-at `a7db854`. See [deferred work](#decisions-and-deferred-work) for open decisions.
+**PairDist roadmap complete.** Local `master` includes PD01 through
+[PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
+No further milestone is scheduled. See [deferred work](#decisions-and-deferred-work)
+for open decisions.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,

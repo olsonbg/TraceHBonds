@@ -2,6 +2,10 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- The four dedicated tools now share [LAMMPS molecule source validation](TESTING.md#r24-molecule-source-validation)
+  in TraceCore. Their options and diagnostics are unchanged.
+- LAMMPS and Zstd errors now print each line in a single write to
+  reduce interference from concurrent FreeVolume sampling warnings.
 - TraceCore reads Zstd-compressed LAMMPS data, molecule ranges, dumps,
   CAR/ARC and MDF files. See [input checks](TESTING.md#r26-shared-zstd-input).
 - Added optional Zstd compression for FreeVolume `--json results.json.zst`.

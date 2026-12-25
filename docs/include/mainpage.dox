@@ -83,7 +83,10 @@ Debyer 0.3 after conversion to its midpoint convention within its printed
 precision. See TESTING.md for the build and numerical tolerances.
 
 For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules FILE`,
-`--use-molecule-ids` or `--molecules-from-bonds`. Cover every atom exactly once with inclusive
+`--use-molecule-ids` or `--molecules-from-bonds`. Each parser records options in
+@ref MoleculeSourceChoice and resolves one @ref LammpsMoleculeSource before
+topology setup. The filename borrows argument storage. CAR/ARC needs no
+LAMMPS source. Cover every atom exactly once with inclusive
 ranges in a molecule file. Repeated IDs join disjoint ranges, which can
 change molecule switch counts in TraceHBonds `--sizehist` compared with 3.0.0.
 The ID option reads

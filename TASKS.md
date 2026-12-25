@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — After integrating R26, proceed with [R24](#r24-molecule-source-validation)
-and [R25](#r25-topology-cleanup), in that order.
+**Next** — After integrating [R24](#r24-molecule-source-validation),
+proceed with [R25](#r25-topology-cleanup).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1145,7 +1145,7 @@ decoder completion, disabled builds and a seeded PIB comparison.
 
 ### R24 Molecule source validation
 
-- [ ] R24 — Share [source validation](docs/SharedCodeAudit.md#proposed-changes-and-regression-gates)
+- [x] R24 — Share [source validation](docs/SharedCodeAudit.md#proposed-changes-and-regression-gates)
   in TraceCore. Keep option letters, help and diagnostics with each CLI.
   1. Start with MolAssign and PairDist. Validate the source kind and
      optional filename. Reject missing, empty, repeated and mixed sources.
@@ -1153,6 +1153,9 @@ decoder completion, disabled builds and a seeded PIB comparison.
      Preserve CAR/ARC, legacy row grouping and existing option prefixes.
   3. Run molecule ID, MolAssign, PD03, FreeVolume exclusion, help and
      version checks across the five tools. Compare errors and exit codes.
+
+[R24 validation](TESTING.md#r24-molecule-source-validation) covers CLI compatibility,
+legacy range selection and concurrent reader diagnostics.
 
 ### R25 Topology cleanup
 

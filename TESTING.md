@@ -5383,3 +5383,35 @@ workers with seed 2, `--analyze-pockets` and `--json pockets.json.zst`.
 Both decompressed objects matched FV19 plain output by frame ID.
 See `build/work/r26/` for `final-build.log`, `ci.log`, `reader.log`,
 `audit/results.tsv`, `test6/`, `test7/`, `docs.log` and `pib/`.
+
+## R24 Molecule source validation
+
+Run [Linux CI](#m16-linux-ci) on a fresh Release build. Set `B` to that
+build directory and `P` to the R26 Release build. Compare the same
+argument vectors in an empty working directory with identical program names.
+
+```bash
+python3 -B tests/check_molecule_sources.py "$B" "$P"
+```
+
+All 77 cases matched in exit code, stdout and stderr across the five
+programs after normalizing the help compilation timestamp. Missing, empty,
+repeated and conflicting choices preserve the original diagnostic order.
+The legacy test in `check_molecule_ids.py` also compares histogram files
+after an empty filename followed by a valid `--molecule` option.
+
+The first CI run caught a sampling warning splitting the LAMMPS filename
+from its error prefix in `release/ci.BhMjyd/zstd/garbage-FreeVolume-4`.
+Repeat that corrupt dump with four workers, seed preload, a 17-sample
+limit and JSON output. Require status 1, no JSON and separate decoder and
+reader lines including frame 3, frame line 1 and file line 25. R26 split
+messages in 16 of 300 runs. The first candidate launch overlapped linking
+and failed to start. After linking, all 300 candidate runs passed.
+See `build/work/r24/` for `ci.log`, `stress.py`, `stress.log` and `repeat.log`.
+
+The final warning-free Release build passed Linux CI, including MolAssign,
+PairDist frame selection, FreeVolume CLI exclusions and Zstd failures.
+Reader locations, 86 exit-status cases, CLI and selected-frame comparisons
+against R26 passed. Doxygen checks covered 251 HTML pages and 562 LaTeX
+reference targets. See `final-build.log`, `final-ci.log`, `reader.log`,
+`audit/results.tsv` and `docs.log` under the same directory.

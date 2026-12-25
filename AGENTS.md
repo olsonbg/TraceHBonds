@@ -23,7 +23,8 @@ handoff lists a pending merge, check the latest history and run
   by normalizing each frame before averaging.
 - For LAMMPS, require exactly one of `--molecules FILE`,
   `--use-molecule-ids` or `--molecules-from-bonds` in dedicated tools.
-  Share option descriptions through `HelpMoleculeSources` in src/help.cpp.
+  Use `MoleculeSourceChoice` in src/ReadLAMMPS.h for [validation](TESTING.md#r24-molecule-source-validation).
+  Keep diagnostics local and share descriptions through `HelpMoleculeSources` in src/help.cpp.
   Preserve [3.0.0 option prefixes](TESTING.md#m19-compatibility-review)
   including `--molecule` in TraceHBonds and FreeVolume. Range files must
   cover every atom exactly once. Repeated molecule IDs join disjoint

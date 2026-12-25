@@ -36,9 +36,15 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — Request approval to integrate `feature/r26-zstd-input` into
-local `master`, then start [R24 molecule source validation](TASKS.md#r24-molecule-source-validation).
-[R25 topology cleanup](TASKS.md#r25-topology-cleanup) follows.
+**Next** — Request approval to integrate `refactor/r24-molecule-source` into
+local `master`, then start [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
+
+**R24** — Local `master` includes R26 at `dbabea0`. All 105 archive
+checksums passed after archiving R26. The four dedicated tools share
+molecule source validation in TraceCore. Legacy parsing stays separate.
+The first CI run exposed interleaved worker and reader messages, fixed
+separately in `128bb89`. See [R24 results](TESTING.md#r24-molecule-source-validation)
+and `build/work/r24/`. No push authorized.
 
 **R26** — Local `master` includes FV19 at `8125ba3`. All 104 archive
 checksums passed after archiving FV19. TraceCore recognizes Zstd input

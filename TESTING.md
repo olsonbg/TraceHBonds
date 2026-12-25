@@ -4015,3 +4015,39 @@ the updated restore guide alone. Its previous contents matched the old
 checksum. After refreshing that entry all 75 checks passed
 (`archives.log`, `archives-retry.log`). Revalidate any revised candidate
 before tagging.
+
+## M22 Publication audit
+
+The authenticated read of GitHub heads and tags found `master` at
+`189bbb6786a9fad3f2824ec7c075c1b003b05e09`, matching `origin/master`.
+All four advertised branch tips and both published tag objects and
+their peeled commits matched local refs. No `v3.1.0` tag existed locally
+or remotely. No remote writes or dry runs were attempted.
+
+The [M21 clone](#m21-clean-build-and-regression-testing) still had a clean
+tree at `b2170c60f307b71dc5b9bab442309e3794e8f23f`. This is the proposed
+tag target. Remote master is its ancestor. The only later commit through
+local master `1fe973dbe4246fa982074e4b53af3d23eca94ae2` updated
+CHANGELOG.md, PROJECT_STATUS.md, TASKS.md and TESTING.md. The release
+notes and all build, test and executable sources match the tested commit.
+
+- `git verify-commit` passed for all 21 outgoing commits including the
+  merge. One signing key and one author and committer identity were used.
+  The address already appears in public history. Git object integrity and
+  diff whitespace checks passed.
+- Enumerated `git rev-list --objects 1fe973d ^189bbb6` with
+  `git cat-file --batch` and compared every recursive tree against the
+  remote base. Reviewed 59 tree objects, 144 distinct file revisions and
+  commit text. Six files were added and 24 modified. All 30 paths remained
+  in the final tree. All changed files were regular non-executable text.
+  The largest revision was TESTING.md at 212,222 bytes.
+- No suspected credentials, private paths, datasets or binaries surfaced.
+  Reviewed matches included safety instructions, disabled credential
+  persistence, public links, Git IDs, the pinned checkout action and three
+  documented SHA-256 digests. Local pattern and entropy checks can miss
+  unfamiliar secrets. Gitleaks and TruffleHog were unavailable.
+- Local evidence is in `build/work/m22/audit.py` and `final.log`.
+  The M21 archive matched the original and all 76 manifest checks passed.
+
+This audit ends at `1fe973d`. Refresh it through final master in M23,
+including the audit report and any tag, before considering publication.

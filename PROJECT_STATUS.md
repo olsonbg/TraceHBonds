@@ -13,12 +13,12 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Obtain approval to merge `test/m21-clean-regression` into
-local `master` and begin the [M22 audit](TASKS.md#m22-publication-audit-and-signed-tag).
-Local `master` advanced from M19 at `3af91ac` to the tested M20 candidate
-`b2170c60f307b71dc5b9bab442309e3794e8f23f`. M21 changes documentation
-only. Review the [3.1.0 draft](RELEASE_NOTES_3.1.0.md) and account for
-later changes before requesting separate tag approval.
+**Next** — Request approval to create and verify a local GPG-signed
+annotated `v3.1.0` tag on the exact M21-tested candidate
+`b2170c60f307b71dc5b9bab442309e3794e8f23f`. Local `master` includes
+the M21 report at `1fe973d`. Continue [M22](TASKS.md#m22-publication-audit-and-signed-tag)
+on `docs/m22-publication-audit`. The [3.1.0 draft](RELEASE_NOTES_3.1.0.md)
+matches the tested revision. No push or release is authorized.
 The published 3.0.0 notes remain in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 **MolAssign complete.** Local `master` fast-forwarded
@@ -33,7 +33,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M22 and M23 remain scheduled in order. Tagging, pushing and publishing
+- M22 is in progress. M23 follows integration. Tagging, pushing and publishing
   each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
@@ -88,6 +88,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M22** — The [audit](TESTING.md#m22-publication-audit) found no blockers
+through `1fe973d`. All 21 outgoing signatures verified. Refresh the audit
+through the final publication refs in M23. The verified M21 archive is
+`build/archives/m21.tar.zst`.
 
 **M21** — [Isolated Release checks](TESTING.md#m21-clean-build-and-regression-testing)
 passed in `build/work/m21/`. All 36 MolAssign outputs matched MA06.

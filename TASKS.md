@@ -1,8 +1,7 @@
 # Executable split roadmap
 
-**Next** — Integrate [M21](#m21-clean-build-and-regression-testing)
-after approval, then continue the [3.1.0 release plan](#release-plan-for-310)
-with M22 and M23 in order.
+**Next** — Obtain separate approval for the local signed tag in
+[M22](#m22-publication-audit-and-signed-tag). Finish M22 before M23.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -702,6 +701,10 @@ passed on that commit. Tag approval remains separate.
   2. Present the exact tested commit and results for separate tag approval.
      Once approved, create a local GPG-signed annotated `v3.1.0` tag.
      Verify its signature and confirm it resolves to the tested commit.
+
+The [publication audit](TESTING.md#m22-publication-audit) passed through
+local master `1fe973d` after the M21 merge. The tested tag target is
+`b2170c6`. Tag creation and verification remain pending.
 
 ### M23 Controlled publication and GitHub release
 

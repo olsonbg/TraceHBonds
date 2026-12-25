@@ -36,15 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain separate approval to create and verify the local
-GPG-signed annotated `v4.0.0` tag on the M33-tested commit
-`40918ad9a5f9b3650bd06c57bf92df9d363bb849`. No push authorized.
+**Next up** — Obtain approval to merge M34 into local `master` and begin
+the M35 audit refresh. No push authorized.
 
-**M34 in progress** — Local `master` fast-forwarded from `c48957c` to
+**M34** — Local `master` fast-forwarded from `c48957c` to
 M33 at `67dd504`. The [publication audit](TESTING.md#m34-publication-audit)
 found no blockers across 50 outgoing commits. All 119 archive checksums
 passed, including `build/archives/m33.tar.zst`. The M34 report stays on
-`docs/m34-publication-audit` pending tag verification and merge approval.
+`docs/m34-publication-audit` pending merge approval. The local signed
+annotated `v4.0.0` tag verified at the M33-tested commit `40918ad`.
+The signed `v3.2.0` tag remains unchanged.
 
 **M33** — Local `master` fast-forwarded from `3143552` to M32 at `c48957c`.
 All 118 archive checksums passed, including `build/archives/m32.tar.zst`.

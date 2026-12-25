@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Obtain tag approval for [M34](#m34-publication-audit-and-signed-tag)
-after the [publication audit](TESTING.md#m34-publication-audit).
+**Next up** — Obtain M34 merge approval before refreshing the
+[publication audit](TESTING.md#m34-publication-audit) for M35.
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1348,7 +1348,7 @@ See the [tested candidate and M33 results](TESTING.md#m33-version-400-and-migrat
 
 ### M34 Publication audit and signed tag
 
-- [ ] M34 — Verify remote refs and outgoing signatures. Review all outgoing
+- [x] M34 — Verify remote refs and outgoing signatures. Review all outgoing
   revisions for secrets, datasets, binaries and local paths. Resolve blockers
   and account for changes since M33.
   1. Present the tested commit and results for separate tag approval.

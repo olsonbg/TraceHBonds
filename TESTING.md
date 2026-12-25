@@ -5924,3 +5924,11 @@ Evidence under `build/work/m34/` includes `audit.refs`, `signatures.log`,
 `audit.py`, `review.log`, `history.paths` and `final.paths`. The M33 archive
 matched its original and all 119 checksums passed. Refresh the audit in
 M35 to cover subsequent commits and the approved tag.
+
+After approval, `git verify-tag v4.0.0` confirmed a good GPG signature
+on local annotated tag object `1e73131edba988ec8c88fe029407ae6ed9e4bdb4`.
+`git rev-parse 'refs/tags/v4.0.0^{commit}'` matched the tested commit
+`40918ad9a5f9b3650bd06c57bf92df9d363bb849` exactly. Only PROJECT_STATUS.md,
+TASKS.md and TESTING.md changed between that commit and audit commit
+`9d1f405`. The v3.2.0 signature verified again and both its object and
+peeled commit matched the values above. No refs were pushed.

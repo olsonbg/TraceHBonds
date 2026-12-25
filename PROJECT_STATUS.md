@@ -36,12 +36,15 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating the R21 report and roadmap, start
-[R21a](TASKS.md#r21a-histogram-header-guard). Follow with R21b pointer
-cleanup, R21c legacy topology cleanup and R21d Boost discovery before
+**Next** — After integrating R21a, start [R21b pointer cleanup](TASKS.md#r21b-pointer-cleanup).
+Follow with R21c legacy topology cleanup and R21d Boost discovery before
 the R22 shared code audit, R23 frame selection and FV17 trajectory JSON.
 
-**R21** — Local `master` includes the roadmap at `c8cdac8`. Release and
+**R21a** — The [histogram header check](TESTING.md#r21a-histogram-header-guard)
+passed with GCC and Clang. The GCC Release build and Linux CI passed.
+All 24 histogram files matched the R21 baseline. See `build/work/r21a/`.
+
+**R21** — Local `master` includes the report and roadmap at `a154a08`. Release and
 Linux CI passed. Both compiler warnings reproduced. LeakSanitizer confirmed
 a separate leak when TraceHBondsLegacy loads topology without selecting a
 calculation. See the [R21 report](TESTING.md#r21-compiler-warning-investigation)

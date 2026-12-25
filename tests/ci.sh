@@ -6,6 +6,18 @@ build=$(realpath "${1:?Pass the CMake build directory}")
 run=$(mktemp -d "$build/ci.XXXXXX")
 echo "Regression outputs in $run"
 
+# Repeated declarations are legal, so syntax checking alone misses a broken guard.
+printf '#include "sizehistPrint.h"\n%.0s' 1 2 > "$run/histogram.cpp"
+header_flags=(-Wall -Wextra -Werror -DPTHREADS -Isrc -I"$build")
+c++ "${header_flags[@]}" -fsyntax-only "$run/histogram.cpp"
+c++ "${header_flags[@]}" -E -P "$run/histogram.cpp" > "$run/histogram.ii"
+for name in PrintHistogramChain PrintHistogramMolecules; do
+    if [[ $(grep -Ec "\\b$name[[:space:]]*\\(" "$run/histogram.ii") != 1 ]]; then
+        echo "Expected one declaration of $name after including sizehistPrint.h twice" >&2
+        exit 1
+    fi
+done
+
 version=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' "$build/CMakeCache.txt")
 python3 -B tests/check_version.py "$build" "$version"
 python3 -B tests/check_archive.py "$build"

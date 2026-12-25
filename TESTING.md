@@ -5042,3 +5042,27 @@ and exited 0 without a leak report. Counts apply to this fixture and build.
 - Independently release bonds and molecules before atoms on the legacy
   early return. Repeat both leak probes and verify unchanged ordinary
   exit status and list output. Neither fix requires suppressing diagnostics.
+
+## R21a Histogram header guard
+
+Run `bash tests/ci.sh "$B"` after a fresh Release build. The script
+includes `src/sizehistPrint.h` twice and checks syntax with warnings
+treated as errors for this probe only. It preprocesses the same file
+and requires one declaration each of `PrintHistogramChain` and
+`PrintHistogramMolecules`. Check the build log for guard warnings too.
+
+The [R21 probe](#header-guard) reproduced two declarations per function
+on `a154a08`. The new test rejected that header at the syntax check.
+A disposable copy without a guard passed syntax but failed the count.
+With `TRACEHBONDS_SIZEHISTPRINT_H`, GCC 16.2.1 and Clang 23.1.6 both
+passed the probe without warnings and produced one declaration each.
+
+The GCC Release build produced all five executables without header guard
+warnings. Linux CI passed. Seven ignored-result warnings remain for R21b and the CMake
+CMP0167 warning remains for R21d. All 24 numbered histogram files from
+the sparse LAMMPS tests matched R21 byte for byte across TraceHBonds
+and TraceHBondsLegacy, with one and four workers.
+
+See `build/work/r21a/` for logs, preprocessed files and the `negative`
+and `unguarded` controls. The R21 baseline archive matched the originals.
+All 95 entries in `build/archives/SHA256SUMS` passed verification.

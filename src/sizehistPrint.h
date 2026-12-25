@@ -2,9 +2,9 @@
  * \file
  * \brief Printout data and information
  */
-#ifndef _sizehistPrint_h
+#ifndef TRACEHBONDS_SIZEHISTPRINT_H
 /// Marker defined by the size histogram output header.
-#define sizehistPrint_h
+#define TRACEHBONDS_SIZEHISTPRINT_H
 #include <iomanip>
 #include "TraceHBonds.h"
 #include "VectorTypes.h"

@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — [R21a Histogram header guard](#r21a-histogram-header-guard).
-Continue with [R21b](#r21b-pointer-cleanup), [R21c](#r21c-legacy-topology-leak),
+**Next** — [R21b Pointer cleanup](#r21b-pointer-cleanup).
+Continue with [R21c](#r21c-legacy-topology-leak),
 [R21d](#r21d-boost-discovery), [R22](#r22-shared-code-audit),
 [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
 and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
@@ -978,11 +978,14 @@ numerical results and threading behavior throughout.
 
 ### R21a Histogram header guard
 
-- [ ] R21a — Use `TRACEHBONDS_SIZEHISTPRINT_H` consistently in
+- [x] R21a — Use `TRACEHBONDS_SIZEHISTPRINT_H` consistently in
   `src/sizehistPrint.h`. Repeat the [double inclusion test](TESTING.md#header-guard).
   Require a warning-free syntax check and exactly one preprocessed
   declaration of each histogram function. Verify the Release build
   no longer emits the header guard warning.
+
+[R21a checks](TESTING.md#r21a-histogram-header-guard) passed with both
+compilers for the probe and GCC for the full Linux CI suite.
 
 ### R21b Pointer cleanup
 

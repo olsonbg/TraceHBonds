@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Removed combined-only parsing, molecule assignment, raw angles, uncapped
+  sampling and unchecked output from TraceCore. FreeVolume still defaults
+  to `--cell-stopping legacy` and supports `confidence` with the same sample cap.
 - Removed the TraceHBondsLegacy executable and CMake target. See the
   [migration examples](README.md#migrating-from-22) and [historical build](MAINTENANCE.md#historical-combined-tool).
 - Documented [TraceHBondsLegacy migration risks and dependencies](docs/LegacyRetirement.md).

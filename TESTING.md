@@ -5737,3 +5737,35 @@ Local evidence under `build/work/m30/` against M29 at `2b6551d` follows.
   targets and produced a 299-page PDF. Sorted Doxygen warnings matched
   the M29 export in `before-docs.log` (11 undocumented members and two
   unresolved doArcFile references). See `manual.log` and `pdf.log`.
+
+## M31 TraceCore cleanup
+
+Use the [M29 inventory](docs/LegacyRetirement.md#m31-tracecore-boundaries)
+to review the removals. Local evidence is under `build/work/m31/`.
+The final Release build tested source commit `6370ba3`.
+
+- After parser and topology cleanup, `bash tests/cli.sh "$B"` passed
+  (`cli.log`). After reader and angle cleanup, Linux CI passed
+  (`reader-ci.log`), including periodic angles, one- and four-worker
+  snapshots and lifetime tests. `check_arc_frames.py` passed all 80 cases.
+  The first six columns of both `reader-matrix/results.tsv` and
+  `final-readers/results.tsv` from `audit_reader_status.py` matched
+  all 50 M30 cases.
+- After sampling cleanup the 128 KiB stack test, explicit draw replay
+  and volume bounds passed in `vol/`. The independent exhaustive DFS in
+  `tests/freevolume_groups.cpp` checks membership and traversal order.
+  The final build passed `check_probe_radius.py` and `check_cell_density.py`
+  (`probe.log`, `density.log`). The [connectivity observer](#r12-sampling-density-and-connectivity)
+  checked both PIB frames at 80,000 and 800,000 draws with seed 47,
+  four workers and the default radius (`connectivity/`).
+- After output cleanup, a fresh [Linux CI run](#m16-linux-ci) in `final/`
+  passed including all four tools, archive linkage, protected output,
+  write failures and compressed JSON (`final-ci.log`). One [M29 replay](#rerun-for-m32)
+  per configuration matched all 11 digests (`replay/digest.json`).
+  `check_snapshot_memory.py` matched M30 on all 501 seeded PIB frames
+  with one and four workers (`long.log`). Reserve repeated timing and
+  full trajectory comparisons for M32.
+- The [manual checks](#m12-api-documentation) passed 262 HTML pages and
+  576 LaTeX reference targets. The PDF has 301 pages. Nine undocumented
+  member warnings remain in `docs.log`. Both M30 doArcFile reference
+  warnings cleared. See `pdf.log` for the manual build.

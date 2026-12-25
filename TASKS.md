@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [M30](#m30-remove-the-tracehbondslegacy-executable-and-build-target)
-with approval before [M31](#m31-remove-legacy-only-code-from-tracecore).
+**Next up** — Integrate [M31](#m31-remove-legacy-only-code-from-tracecore)
+with approval before [M32](#m32-clean-build-numerical-regression-and-performance-checks).
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1310,13 +1310,15 @@ See [M30 results](TESTING.md#m30-four-tool-build) for the linkage and regression
 
 ### M31 Remove Legacy-only code from TraceCore
 
-- [ ] M31 — Use the M29 inventory to remove obsolete dispatch, parsing,
+- [x] M31 — Use the M29 inventory to remove obsolete dispatch, parsing,
   reader and calculation paths in reviewable steps.
   1. Preserve dedicated FreeVolume's default `--cell-stopping legacy`,
      confidence mode and explicit radii. Retain history needed by hydrogen
      bond analyses and preserve frame identity, I/O overlap and barriers.
   2. Check remaining callers and regression coverage after each removal.
      Keep algorithms, precision, sampling and worker behavior unchanged.
+
+See [M31 results](TESTING.md#m31-tracecore-cleanup) for the incremental and baseline checks.
 
 ### M32 Clean build, numerical regression and performance checks
 

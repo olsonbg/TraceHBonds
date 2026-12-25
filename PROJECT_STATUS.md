@@ -36,13 +36,20 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `refactor/m30-retire-legacy`
-into local `master` and begin [M31](TASKS.md#m31-remove-legacy-only-code-from-tracecore).
+**Next up** — Obtain approval to merge `refactor/m31-tracecore-cleanup`
+into local `master` and start [M32](TASKS.md#m32-clean-build-numerical-regression-and-performance-checks).
 No push authorized.
+
+**M31** — Local `master` fast-forwarded from `2b6551d` to M30 at `bcf01fa`.
+All 116 archive checksums passed, including `build/archives/m30.tar.zst`.
+Four commits through `6370ba3` removed combined-only code from TraceCore.
+FreeVolume retains both cell stopping rules. The [M31 checks](TESTING.md#m31-tracecore-cleanup)
+include a single replay per configuration. Keep the M29 baseline and
+inputs for the full M32 regression and repeated timings.
 
 **M30** — Local `master` fast-forwarded from `3b1f713` to `2b6551d`.
 All 115 archive checksums passed, including `build/archives/m29.tar.zst`.
-The task branch removes the combined target and entry point. No TraceCore
+M30 removed the combined target and entry point. No TraceCore
 code changed. [Release CI and baseline comparisons](TESTING.md#m30-four-tool-build)
 passed. Keep the historical test script out of active CI. Follow the
 [M31 inventory](docs/LegacyRetirement.md#m31-tracecore-boundaries) for cleanup.

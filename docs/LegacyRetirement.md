@@ -65,6 +65,9 @@ range files before using a historical binary.
 
 ## M31 TraceCore boundaries
 
+This inventory records the M29 code before retirement. M30 removed the
+executable and M31 completed the cleanup below. See the [regression results](../TESTING.md#m31-tracecore-cleanup).
+
 1. **Dispatch.** In `src/CommandLine.h` and `src/CommandLine.cpp`, only
    `legacyMain.cpp` requests `CommandLineMode::Combined`. Remove the combined
    option-table terminator, permissive parsing, validation bypasses,

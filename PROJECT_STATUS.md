@@ -68,6 +68,8 @@ Preserve legacy behavior and overlap between reading and calculation.
   after normalizing each frame separately.
   Use unit weights throughout, including atom-type partials. Leave X-ray
   and neutron scattering to Debyer.
+  [PD11](TASKS.md#pd11-pairdist-atom-type-selection) follows PD10 and
+  will add atom-type selection while preserving full-topology molecule IDs.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.

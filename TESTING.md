@@ -4743,3 +4743,38 @@ repeated both selections with range files, `--type-partials --bin-width
 gave byte-identical stdout with one and four workers (`workers.log`).
 Reused [PD12 timings](#pd12-pairdist-worker-scaling) because only PairDist
 help changed under `src/` since the timed revision. No new timings were taken.
+
+## M27 Publication audit
+
+GitHub advertised four branches and three annotated tags. All branch
+tips, tag objects and peeled commits matched local tracking refs and
+tags. GitHub master at `c0888a7569514f264e1dcffe02568bd5bd041303` is
+an ancestor of the [M26-tested candidate](#m26-clean-build-and-final-regression-testing)
+`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. Its isolated clone remained
+clean. The proposed tag `v3.2.0` was absent locally and remotely.
+
+Local master at `acf42826b7e9b2831f26fb82cbcc418a741a1a90` adds only
+the M26 report in PROJECT_STATUS.md, TASKS.md and TESTING.md. Sources,
+build files, tests and [release notes](RELEASE_NOTES_3.2.0.md) match the
+tested commit.
+
+- Verified all 28 outgoing commits with `git verify-commit --raw`,
+  including four merges. One signing key and one author and committer
+  identity were used. The address already appears in public history.
+  Git object integrity and whitespace checks passed.
+- Scanned `git rev-list --objects acf4282 ^c0888a7` with
+  `git cat-file --batch` and compared each recursive tree to the base.
+  Reviewed commit text, 82 trees and 179 distinct file revisions.
+  All 37 changed paths remained in the final tree (17 added, 20 modified).
+  All were regular non-executable text. The largest revision was
+  TESTING.md at 249,240 bytes.
+- No suspected secrets, private paths, datasets or binaries surfaced.
+  Reviewed matches included safety guidance, disabled credential
+  persistence, public URLs, Git IDs, the pinned checkout action and
+  three documented SHA-256 digests. Gitleaks and TruffleHog were
+  unavailable. Pattern and entropy checks can miss unfamiliar secrets.
+- Local evidence in `build/work/m27/` includes `audit.py`, `final.log`,
+  `signatures.log` and `archives.log`. The M26 archive matched its
+  original and all 92 manifest entries passed.
+
+Refresh the audit in M28 to include the audit report and release tag.

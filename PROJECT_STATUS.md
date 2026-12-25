@@ -27,11 +27,12 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — Obtain approval to merge `test/m26-release-regression` into
-local `master` before the [M27 publication audit](TASKS.md#m27-publication-audit-and-signed-tag).
-Local `master` includes M25 at `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.
-This is the tested 3.2.0 candidate. Keep the [release notes](RELEASE_NOTES_3.2.0.md)
-in draft. Tagging and publication require separate approval.
+**Next** — Obtain approval to create and verify the local GPG-signed
+annotated tag `v3.2.0` on the M26-tested commit
+`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. The [M27 audit](TESTING.md#m27-publication-audit)
+covers local `master` through M26 at `acf4282`. The tag is absent locally
+and remotely. Continue on `docs/m27-publication-audit`. Integration,
+dry run, push and release each require separate approval.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -101,9 +102,14 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**M27** — All 28 outgoing signatures verified. The audit found no
+publication blockers. Refresh it through final master and the approved
+tag in M28. Evidence is in `build/work/m27/`.
+
 **M26** — [Isolated regression](TESTING.md#m26-clean-build-and-final-regression-testing)
 passed for Linux CI, manuals, 3.1.0 comparisons and independent PairDist
-references. See `build/work/m26/`. The M26 changes are documentation only.
+references. Verified the archive `build/archives/m26.tar.zst`.
+The M26 changes are documentation only.
 Revalidate any revised candidate before tagging.
 
 **M25** — [Version and documentation checks](TESTING.md#m25-version-and-release-documentation)

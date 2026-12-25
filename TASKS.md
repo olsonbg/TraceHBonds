@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [M26](#m26-clean-build-and-final-regression-testing)
-into local `master` before [M27](#m27-publication-audit-and-signed-tag).
+**Next** — [M27](#m27-publication-audit-and-signed-tag) awaits approval to
+create and verify the signed local `v3.2.0` tag on the tested commit `a0c8790`.
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -924,6 +924,9 @@ Local `master` includes M25 at `a0c8790`. This candidate passed the
   2. Present the tested commit and results for tag approval. Once approved,
      create the GPG-signed annotated `v3.2.0` tag, verify its signature and
      confirm it resolves to the exact M26-tested commit.
+
+Local `master` includes M26 at `acf4282`. The [publication audit](TESTING.md#m27-publication-audit)
+passed through that commit. Tag approval is pending.
 
 ### M28 Controlled publication and GitHub release
 

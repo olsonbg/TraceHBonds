@@ -1,12 +1,22 @@
 # TraceHBonds handoff
 
-**BL02 complete on `feature/bl02-capped-tubes`** from local master
+**BL03 complete on `feature/bl03-chain-loops`** from `15f73eb`.
+The Blender importer groups paths by original atom count. `blender/tubes.py`
+joins loop rings without caps. [Checks](TESTING.md#bl03-chain-and-loop-collections)
+passed on 197 chains and two loops in Blender 5.3.1. See
+`build/work/bl03/test.PYkpUI/`. Closure is inferred from matching endpoint
+coordinates and labels. Periodic displacements remain open. A future
+explicit writer flag would require a separate compatibility review.
+
+**Next up** — Review BL03 for local merge approval before BL04. Do not push.
+
+**BL02 merged** at `15f73eb`. Archive `build/archives/bl02-15f73eb.tar.zst`
+matched the original and all checksums passed in `build/work/bl03/archive.S9HLQ6/`.
+BL02 was developed on `feature/bl02-capped-tubes` from local master
 `0458e57`. The Blender 5 importer uses `blender/tubes.py` for smooth
 meshes with shared hemisphere rings. [Geometry checks](TESTING.md#bl02-capped-tubes)
 passed on synthetic paths and all 199 reference meshes. See
 `build/work/bl02/test.hqv92A/`. Loop ends remain capped until BL03.
-
-**Next up** — Review BL02 for local merge approval before BL03. Do not push.
 
 **BL01 merged** by local fast-forward from `ffdb9e5` to `0458e57`.
 Archive `build/archives/bl01-0458e57.tar.zst` compared successfully and

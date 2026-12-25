@@ -14,7 +14,7 @@ as the visual reference. Validate each milestone before starting the next.
 - [x] **BL02** ([checks](TESTING.md#bl02-capped-tubes)) Sweep circular rings through every coordinate. Share vertices
   with hemispherical end caps. Check radius, winding, smooth shading and
   watertight joins on straight and bent chains.
-- [ ] **BL03** Organize selectable objects under HBonds → Chains or Loops →
+- [x] **BL03** ([checks](TESTING.md#bl03-chain-and-loop-collections)) Organize selectable objects under HBonds → Chains or Loops →
   Length### by original atom count. Close loops without caps. Test repeated
   endpoints and periodic ambiguity. Consider an explicit closure field in
   a separate, backward-compatible writer change.

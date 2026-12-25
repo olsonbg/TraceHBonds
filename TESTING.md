@@ -4,6 +4,25 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL03 chain and loop collections
+
+Run from the repository root with Blender 5.3.1.
+
+```bash
+mkdir -p build/work/bl03
+blender -b --factory-startup -t 2 -noaudio --python-exit-code 1 -P tests/check_blender.py
+```
+
+Append `-- build/release/t2/HBonds1.json` for the optional local reference.
+The suite checks both branches and their length collections, unique object
+membership, repeated imports, a nonplanar loop, conflicting endpoint IDs
+and a path displaced by one cell. Expect a closed manifold with Euler
+characteristic zero and only quads for loops, and two for capped chains.
+
+The suite and CLI importer passed with 197 chains and two five-record
+loops (paths 37 and 187). All 199 meshes passed geometry checks.
+Logs are in `build/work/bl03/test.PYkpUI/`. Use `15f73eb` for BL02 below.
+
 ## BL02 capped tubes
 
 Run the synthetic Blender 5 checks from the repository root.

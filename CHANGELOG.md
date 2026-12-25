@@ -6,6 +6,8 @@
   TraceHBonds JSON into a new scene without clearing existing work.
 - Swept smooth tube meshes through chain coordinates with hemispherical
   caps sharing the end rings.
+- Organized Blender meshes by chain or loop and original atom count.
+  Repeated matching endpoints now form a continuous tube without caps.
 - Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
   manuals. The signed tag retains the original documentation.
 

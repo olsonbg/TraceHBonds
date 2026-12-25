@@ -923,16 +923,30 @@ for each chain length.
 
 With Blender 5 (tested on 5.3.1), preview a frame from
 [--sizehist](#sizehist-t) [--json](#json-t) in a new TraceHBonds scene.
-Each import creates an HBonds collection with one editable mesh per
-chain. Coordinates are divided by `--scale` (default 5). The tube
+Each path is an editable mesh in `HBonds → Chains → Length###` or
+`HBonds → Loops → Length###`. Length counts all input atom records,
+including a loop's repeated endpoint. Blender may append a numeric suffix
+such as `.001` to duplicate collection names. Object properties
+`source_index` (one-based path position) and `atom_count` preserve the
+source numbering across collections.
+
+Coordinates are divided by `--scale` (default 5). The tube
 `--radius` is in Blender units (default 0.1). Use Home in the 3D viewport
 to frame all meshes.
 
 Each tube passes through the supplied coordinates with smooth shading
-and hemispherical caps. Consecutive coincident points share a ring.
-A path needs two distinct points and cannot turn back exactly on itself.
-Tight bends or large radii can cause self-intersections. Loops still
-receive two caps until BL03. The box,
+and shares a ring at consecutive coincident points. Open chains have
+hemispherical caps. Loops join the last ring directly to the first.
+A chain needs two distinct points and a loop needs three. Exact reversals
+are unsupported. Tight bends or large radii can cause self-intersections.
+
+TraceHBonds JSON lacks a closure flag. The importer infers a loop when
+the first and last locations match exactly and the atom labels and IDs
+agree where supplied. Indistinguishable atoms can give false matches.
+Periodic images with different coordinates stay open to avoid drawing
+a segment across the box.
+
+The box,
 length colors, camera, animation and chemical overlay are planned in the
 [Blender roadmap](TASKS.md#blender-visualization). Earlier Blender versions
 still use the legacy script, which clears scene objects and materials.

@@ -5,7 +5,7 @@ import math
 
 import bpy
 
-from tubes import capped_tube, path_frames
+from tubes import path_frames, tube
 
 
 def read_chains(filename, scale):
@@ -36,11 +36,21 @@ def read_chains(filename, scale):
                             and abs(x / scale) <= 3.4e38 for x in xyz)):
                 raise ValueError(f"invalid location at record {index}, atom {number}")
             points.append(tuple(x / scale for x in xyz))
+        # Older JSON has no topology flag. Require matching coordinates
+        # and matching atom labels. Never join distant periodic images.
+        keys = ("location", "name", "molecule", "element", "forcefield", "ID")
+        closed = all(atoms[0].get(k) == atoms[-1].get(k) for k in keys)
         try:
-            chains.append(list(path_frames(points)))
+            chains.append((closed, len(atoms), list(path_frames(points, closed))))
         except ValueError as error:
             raise ValueError(f"record {index}: {error}") from error
     return chains
+
+
+def child(parent, name):
+    collection = bpy.data.collections.new(name)
+    parent.children.link(collection)
+    return collection
 
 
 def import_chains(filename, scale, radius):
@@ -48,17 +58,26 @@ def import_chains(filename, scale, radius):
         raise ValueError("radius must be finite and positive")
     chains = read_chains(filename, scale)
     scene = bpy.data.scenes.new("TraceHBonds")
-    collection = bpy.data.collections.new("HBonds")
-    scene.collection.children.link(collection)
-    for index, frames in enumerate(chains, 1):
-        name = f"Chain{index:04d}"
-        vertices, faces = capped_tube(frames, radius)
+    root = child(scene.collection, "HBonds")
+    groups = {False: child(root, "Chains"), True: child(root, "Loops")}
+    lengths = {}
+    loops = 0
+    for index, (closed, count, frames) in enumerate(chains, 1):
+        key = closed, count
+        if key not in lengths:
+            lengths[key] = child(groups[closed], f"Length{count:03d}")
+        loops += closed
+        name = f"Loop{index:04d}" if closed else f"Chain{index:04d}"
+        vertices, faces = tube(frames, radius, closed)
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(vertices, [], faces, shade_flat=False)
         mesh.update()
-        collection.objects.link(bpy.data.objects.new(name, mesh))
+        obj = bpy.data.objects.new(name, mesh)
+        obj["source_index"] = index
+        obj["atom_count"] = count
+        lengths[key].objects.link(obj)
 
     if bpy.context.window:
         bpy.context.window.scene = scene
-    print(f"Imported {len(chains)} chains into {scene.name}")
+    print(f"Imported {len(chains) - loops} chains and {loops} loops into {scene.name}")
     return scene

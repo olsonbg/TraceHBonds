@@ -27,10 +27,11 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — Obtain approval to merge `docs/m25-release-3.2.0` into local
-`master` before [M26 isolated regression testing](TASKS.md#m26-clean-build-and-final-regression-testing).
-Local `master` includes M24 at `99c2be0`. The [3.2.0 release notes](RELEASE_NOTES_3.2.0.md)
-are a draft. Tagging and publication require separate approval.
+**Next** — Obtain approval to merge `test/m26-release-regression` into
+local `master` before the [M27 publication audit](TASKS.md#m27-publication-audit-and-signed-tag).
+Local `master` includes M25 at `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.
+This is the tested 3.2.0 candidate. Keep the [release notes](RELEASE_NOTES_3.2.0.md)
+in draft. Tagging and publication require separate approval.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -100,17 +101,22 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**M26** — [Isolated regression](TESTING.md#m26-clean-build-and-final-regression-testing)
+passed for Linux CI, manuals, 3.1.0 comparisons and independent PairDist
+references. See `build/work/m26/`. The M26 changes are documentation only.
+Revalidate any revised candidate before tagging.
+
 **M25** — [Version and documentation checks](TESTING.md#m25-version-and-release-documentation)
 passed for all five tools, Linux CI, both manual formats and the PairDist
-example. See `build/work/m25/` for logs and example output. Only the
+example. Verified the archive
+`build/archives/m25.tar.zst` including logs and example output. Only the
 version and PairDist help changed in the executables.
 
 **M24** — [Compatibility checks](TESTING.md#m24-compatibility-review)
 against signed `v3.1.0` passed for all four existing tools. Added coverage
 for unspecified LAMMPS boundaries and legacy failure status. No production
 code changed. Verified the comparison archive
-`build/archives/m24.tar.zst`. M26 will test
-the exact release candidate in isolation.
+`build/archives/m24.tar.zst`.
 
 **PD12** — [Worker scaling](TESTING.md#pd12-pairdist-worker-scaling)
 and Linux CI passed. All 18 runs matched the corresponding one-worker

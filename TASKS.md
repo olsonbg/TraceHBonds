@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [M25](#m25-version-and-release-documentation)
-into local `master` before [M26](#m26-clean-build-and-final-regression-testing).
+**Next** — Obtain approval to merge [M26](#m26-clean-build-and-final-regression-testing)
+into local `master` before [M27](#m27-publication-audit-and-signed-tag).
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -899,7 +899,7 @@ and [M25 checks](TESTING.md#m25-version-and-release-documentation) are ready for
 
 ### M26 Clean build and final regression testing
 
-- [ ] M26 — Test the exact candidate in an [isolated clone](TESTING.md#m21-clean-build-and-regression-testing).
+- [x] M26 — Test the exact candidate in an [isolated clone](TESTING.md#m21-clean-build-and-regression-testing).
   1. Build Release from scratch. Run `bash tests/ci.sh "$B"`, verify TraceCore
      linkage and version reports, check HTML and LaTeX and build the PDF manual.
   2. Compare TraceHBonds bonds, chains and lifetimes, TraceHBondsLegacy
@@ -911,6 +911,9 @@ and [M25 checks](TESTING.md#m25-version-and-release-documentation) are ready for
      unless calculation or threading code changes.
   4. Record the tested commit, environment, commands, results and limitations.
      Revalidate a revised candidate before tagging.
+
+Local `master` includes M25 at `a0c8790`. This candidate passed the
+[M26 checks](TESTING.md#m26-clean-build-and-final-regression-testing).
 
 ### M27 Publication audit and signed tag
 

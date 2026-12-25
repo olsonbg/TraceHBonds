@@ -4663,3 +4663,83 @@ with `--per-frame` and a separate output file. Verified 40 mean rows and
 totals and means matched the two-frame arithmetic averages with relative
 tolerance 1e-9 and absolute tolerance 1e-12. Logs and example files are
 in `build/work/m25/`. M26 covers the isolated candidate regression.
+
+## M26 Clean build and final regression testing
+
+Tested the signed M25 commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`
+on Gentoo x86-64 with GCC 16.2.1, CMake 4.3.6, Python 3.14.10, SciPy
+1.18.0, Doxygen 1.16.1 and TeX Live 2026. The clone had no object
+alternates, prior build or datafiles and stayed clean.
+
+```bash
+D=$PWD/build/work/m26
+mkdir "$D"
+git clone --no-local --single-branch --branch master . "$D/source"
+B=$D/source/build
+(
+  cd "$D/source" || exit 1
+  git switch --detach a0c87905e87e938d9c3daeb7c3d528433d1d48f1
+  git fsck --no-dangling
+  cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$B" -j5
+  python3 -B tests/check_version.py "$B" 3.2.0
+  bash tests/ci.sh "$B"
+  kpsewhich listofitems.sty
+  cmake --build "$B" --target docs
+  python3 -B tests/check_docs.py "$B"
+  make -C "$B/docs/latex" LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+  git status --short
+)
+```
+
+Linux CI passed, including 30 archive members, linkage and shared state
+for all five tools. All version and help checks passed. Doxygen logged
+no errors or warnings. Checked 218 HTML pages, 530 LaTeX targets and
+the 277-page PDF with 3.2.0 on its cover. The [M25 warnings](#m25-version-and-release-documentation)
+persisted without undefined references. See `build.log`, `ci.log`,
+`docs.log` and `pdf.log` in `build/work/m26/`.
+
+### Comparisons with 3.1.0
+
+From the original checkout, the local drivers used the [M21 fixtures](#external-comparisons)
+and build at signed `v3.1.0` (`b2170c6`), plus the M24 reference outputs.
+Keep each run in a fresh directory. The logs share the driver names.
+
+- `python3 -B "$D/replay.py"` ran BigTest with `--all` and one and four
+  workers. Sorted bond identities with lengths, angles and duplicates
+  matched within each molecule source (4,793 TraceHBonds rows for each
+  source, 4,539 Legacy rows with ranges). Seeded PIB FreeVolume matched
+  for all three sources with 736 and 762 hits in 10,000 draws per frame.
+- `python3 -B "$D/compare.py"` matched neighbor and lifetime files exactly.
+  Chain files matched after ignoring only the scheduling marker
+  `# Current Element` as in the ARC comparison. All 60 CI probe JSON
+  files matched M24's 3.1.0 reference byte for byte.
+- `python3 -B "$D/maps.py"` matched 36 MolAssign map, data and dump
+  files against M21 across full and subset exports for both fixtures and
+  all three sources. All 12 map readbacks matched. Inputs were unchanged.
+- The first reader audit could not find the external ARC fixture in
+  the isolated clone. Reran the identical script from the original tree
+  with the isolated binaries and a fresh output directory. All 86 records
+  matched M24's 3.1.0 reference after normalizing fixture paths, including
+  legacy success exits on reader errors. See `candidate-retry/results.tsv`.
+
+### PairDist release checks
+
+Use the [PD10 strict C11 reference](#reference-build-and-boundary-diagnosis)
+from the original checkout.
+
+```bash
+DEBYER=$PWD/build/work/pd10/strict/debyer
+python3 -B "$D/source/tests/compare_debyer.py" "$B/src/PairDist" "$DEBYER" datafiles "$D/full"
+python3 -B "$D/source/tests/compare_debyer.py" "$B/src/PairDist" "$DEBYER" datafiles "$D/filtered" --exclude-types 2
+```
+
+All four snapshots passed both selections at [PD10 tolerances](#pd10-independent-pairdist-validation).
+Independent neighbor counts matched exactly. Molecular components and
+212 type tables passed. Debyer totals agreed after midpoint conversion
+(`full.log`, `filtered.log`). The local `python3 -B "$D/workers.py"`
+repeated both selections with range files, `--type-partials --bin-width
+0.125 --rmax 4`, with and without `--per-frame`. All eight comparisons
+gave byte-identical stdout with one and four workers (`workers.log`).
+Reused [PD12 timings](#pd12-pairdist-worker-scaling) because only PairDist
+help changed under `src/` since the timed revision. No new timings were taken.

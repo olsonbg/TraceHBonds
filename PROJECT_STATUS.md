@@ -37,13 +37,13 @@ The release includes PairDist.
 The tagged sources lack the later Doxygen fix.
 
 **Next** — After integrating R22, start [R23 frame selection](TASKS.md#r23-frame-selection-for-freevolume-and-tracehbonds).
-FV17 follows.
+FV17 follows, then [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
+and [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
 
 **R22** — The [shared code audit](docs/SharedCodeAudit.md) recommends
 extracting PairDist's frame rules first. Keep source positions distinct
 from selected slots and check lifetime continuity for `--all` as well as
-`--lifetime`. No executable behavior changed. Source validation and
-topology cleanup are optional follow-ups.
+`--lifetime`. No executable behavior changed.
 
 Focused checks using the R21d Release binaries passed for linkage, CLI,
 molecule sources, MolAssign rewrites, PairDist selection and job ordering,

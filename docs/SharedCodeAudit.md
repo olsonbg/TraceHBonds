@@ -132,8 +132,9 @@ completion queue. The consumers assume different job types.
 
 ## Proposed changes and regression gates
 
-Only R23 and FV17 are already scheduled. The remaining suggestions are
-independent candidates for review.
+Recommendations 1–3 belong to R23. After FV17, schedule 4 as
+[R24](../TASKS.md#r24-molecule-source-validation) and 5 as
+[R25](../TASKS.md#r25-topology-cleanup).
 
 1. **Extract selection rules in R23.** Move `Range::contains`,
    `parseFrames`, union membership and the last-required-frame check

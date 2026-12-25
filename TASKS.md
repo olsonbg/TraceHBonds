@@ -1,7 +1,8 @@
 # Executable split roadmap
 
 **Next** — [R23 Frame selection](#r23-frame-selection-for-freevolume-and-tracehbonds),
-followed by [FV17](#fv17-single-json-file-for-a-freevolume-trajectory).
+followed by [FV17](#fv17-single-json-file-for-a-freevolume-trajectory),
+[R24](#r24-molecule-source-validation) and [R25](#r25-topology-cleanup).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1037,8 +1038,7 @@ Both local CMake 4.3.6 builds were warning-free.
   separate from implementation.
 
 The [R22 audit](docs/SharedCodeAudit.md) recommends sharing PairDist's
-selection rules first. Source validation and topology cleanup remain
-unscheduled suggestions. No implementation changed.
+selection rules first. R24 and R25 follow FV17. No implementation changed.
 
 ### R23 Frame selection for FreeVolume and TraceHBonds
 
@@ -1079,6 +1079,28 @@ unscheduled suggestions. No implementation changed.
      with its original number and compare seeded results
      by frame ID against stdout and the existing pocket JSON. Cover capped
      estimates, zero hits and failed reads and writes.
+
+### R24 Molecule source validation
+
+- [ ] R24 — Share [source validation](docs/SharedCodeAudit.md#proposed-changes-and-regression-gates)
+  in TraceCore. Keep option letters, help and diagnostics with each CLI.
+  1. Start with MolAssign and PairDist. Validate the source kind and
+     optional filename. Reject missing, empty, repeated and mixed sources.
+  2. Adopt the helper for dedicated LAMMPS analyses where compatible.
+     Preserve CAR/ARC, legacy row grouping and existing option prefixes.
+  3. Run molecule ID, MolAssign, PD03, FreeVolume exclusion, help and
+     version checks across the five tools. Compare errors and exit codes.
+
+### R25 Topology cleanup
+
+- [ ] R25 — Consolidate [topology cleanup](docs/SharedCodeAudit.md#proposed-changes-and-regression-gates)
+  for the three owning vectors of atoms, molecules and bonds in TraceCore.
+  1. Preserve deletion order and each caller's cleanup point. Keep broader
+     ownership changes separate.
+  2. Repeat pointer cleanup and [legacy leak checks](TESTING.md#r21c-legacy-topology-leak).
+     Run all five tools under sanitizers with valid and malformed input.
+  3. Include a missing radius, ARC failure, PairDist failure with queued
+     jobs and MolAssign map output after cleanup. Check outputs and exits.
 
 ## Decisions and deferred work
 

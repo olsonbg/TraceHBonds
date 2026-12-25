@@ -48,7 +48,10 @@ Developers can start with the [project handoff](PROJECT_STATUS.md),
 Use CMake 3.10 or later, a C++ compiler, pthreads and Boost.Iostreams.
 For compressed input or FreeVolume JSON output, install the corresponding
 zlib, BZip2 or LibLZMA development libraries and Boost.Iostreams with
-support for the chosen codec. Doxygen is optional.
+support for the chosen codec. For Zstd JSON output, install the Zstd
+development library and Boost.Iostreams with Zstd support. CMake checks
+for both automatically. Use `-DENABLE_ZSTD=OFF` to disable this check
+and Zstd output. Doxygen is optional.
 
 To compile the program in a fresh checkout
 
@@ -394,10 +397,11 @@ FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
   --atom-radii examples/PIB.radii --frames 2,5-12:3 --analyze-pockets --json pockets.json.gz
 ```
 
-**Compression** — A final `.gz`, `.bz2` or `.xz` selects gzip, bzip2 or XZ.
-Use `.json.gz` for general use. On the [two-frame PIB test](TESTING.md#fv18-compressed-trajectory-json)
-gzip reduced pocket output by 74% with the lowest elapsed time of the
-three compressors. For cells alone, plain `.json` is usually small.
+**Compression** — A final `.gz`, `.bz2`, `.xz` or `.zst` selects gzip,
+bzip2, XZ or Zstd. Use `.json.gz` for general use. For faster compression,
+try `--json pockets.json.zst`. On the [two-frame PIB test](TESTING.md#fv19-zstd-json-output)
+Zstd reduced pocket output by 73% with elapsed time close to plain JSON.
+For cells alone, plain `.json` is usually small.
 Other suffixes retain plain output. A requested codec that was unavailable
 at build time produces an error. Compression applies only to `--json FILE`.
 

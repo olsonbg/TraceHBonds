@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Added optional Zstd compression for FreeVolume `--json results.json.zst`.
+  See the [five-format comparison](TESTING.md#fv19-zstd-json-output).
 - FreeVolume streams compressed trajectory JSON for `--json` filenames
   ending in `.gz`, `.bz2` or `.xz`. See the [PIB comparison](TESTING.md#fv18-compressed-trajectory-json).
 - Added [FreeVolume trajectory JSON](README.md#free-volume) with `--json FILE`.

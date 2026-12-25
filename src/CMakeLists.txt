@@ -68,6 +68,37 @@ if(NOT Boost_FOUND)
 endif()
 target_link_libraries(TraceCore PUBLIC Boost::iostreams)
 
+# The Boost headers can provide the filter even when the library lacks it.
+option(ENABLE_ZSTD "Enable Zstd JSON output when available" ON)
+set(TRACE_ZSTD OFF)
+if(ENABLE_ZSTD)
+	find_path(ZSTD_INCLUDE_DIR zstd.h)
+	find_library(ZSTD_LIBRARY NAMES zstd)
+	if(ZSTD_INCLUDE_DIR AND ZSTD_LIBRARY)
+		include(CheckCXXSourceCompiles)
+		include(CMakePushCheckState)
+		cmake_push_check_state(RESET)
+		set(CMAKE_REQUIRED_INCLUDES ${ZSTD_INCLUDE_DIR})
+		set(CMAKE_REQUIRED_LIBRARIES Boost::iostreams ${ZSTD_LIBRARY})
+		check_cxx_source_compiles("
+			#include <zstd.h>
+			#include <boost/iostreams/filter/zstd.hpp>
+			int main() {
+				boost::iostreams::zstd_compressor compressor;
+				return ZSTD_versionNumber() == 0;
+			}" HAVE_BOOST_ZSTD)
+		cmake_pop_check_state()
+		if(HAVE_BOOST_ZSTD)
+			set(TRACE_ZSTD ON)
+			target_compile_definitions(TraceCore PRIVATE USE_ZSTD)
+			target_include_directories(TraceCore PRIVATE ${ZSTD_INCLUDE_DIR})
+			target_link_libraries(TraceCore PUBLIC ${ZSTD_LIBRARY})
+		endif()
+	endif()
+endif()
+set(TRACE_ZSTD ${TRACE_ZSTD} CACHE INTERNAL "Zstd output enabled for regression checks")
+message(STATUS "FreeVolume Zstd output: ${TRACE_ZSTD}")
+
 FIND_PACKAGE( Threads )
 IF( Threads_FOUND )
 	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DPTHREADS")

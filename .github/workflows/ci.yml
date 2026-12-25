@@ -22,13 +22,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential cmake python3 libboost-iostreams-dev zlib1g-dev libbz2-dev liblzma-dev \
-            doxygen graphviz ghostscript texlive-latex-extra texlive-fonts-recommended \
+            libzstd-dev zstd doxygen graphviz ghostscript texlive-latex-extra texlive-fonts-recommended \
             texlive-science texlive-plain-generic
           kpsewhich listofitems.sty
 
       - name: Build all executables
         run: |
           cmake -S . -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+          grep -qx 'TRACE_ZSTD:INTERNAL=ON' build/CMakeCache.txt
           cmake --build build --parallel 2
 
       - name: Check CLIs, TraceCore and calculations

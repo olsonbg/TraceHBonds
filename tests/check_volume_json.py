@@ -15,6 +15,9 @@ import sys
 build, probes, work = (Path(arg).resolve() for arg in sys.argv[1:])
 work.mkdir()
 decoders = {".gz": gzip.decompress, ".bz2": bz2.decompress, ".xz": lzma.decompress}
+if "TRACE_ZSTD:INTERNAL=ON" in (build / "CMakeCache.txt").read_text().splitlines():
+    decoders[".zst"] = lambda raw: subprocess.run(
+        ["zstd", "-dc"], input=raw, stdout=subprocess.PIPE, check=True, timeout=30).stdout
 radii = Path(__file__).resolve().parents[1] / "examples/PIB.radii"
 args = [build / "src/FreeVolume", "-i", probes / "atom.data", "-m", probes / "mol",
         "--atom-radii", radii, "-t", work / "dump"]
@@ -81,6 +84,8 @@ def run(name, options, error=None, path="frames.json", lengths=sides):
 for workers in (1, 4):
     (work / "dump").write_text(dump)
     limit = ["--max-samples", "17"]
+    if ".zst" not in decoders:
+        run("disabled", limit, "lacks .zst compression", "frames.json.zst")
     cells = run("cells", limit)
     assert set(cells) == set(range(1, 10))
     assert all(obj["cell status"] == "capped" for obj in cells.values())
@@ -128,4 +133,5 @@ for workers in (1, 4):
     run("corrupt", pockets, "results are partial")
     for suffix in decoders:
         run("corrupt", pockets, "results are partial", "frames.json" + suffix)
-print("Verified plain and compressed cell and pocket JSON, selected frames, sampling and output failures")
+print("Verified plain and compressed cell and pocket JSON, selected frames, sampling and output failures",
+      *decoders)

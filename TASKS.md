@@ -1,6 +1,6 @@
 # Executable split roadmap
 
-**Next** — After integrating FV18, proceed with [FV19](#fv19-zstd-json-output),
+**Next** — After integrating FV19, proceed with
 [R26](#r26-shared-zstd-input), [R24](#r24-molecule-source-validation)
 and [R25](#r25-topology-cleanup), in that order.
 
@@ -1113,7 +1113,7 @@ availability, read and write failures, and 24 seeded PIB runs.
 
 ### FV19 Zstd JSON output
 
-- [ ] FV19 — Add optional Zstd compression for FreeVolume `--json results.json.zst`.
+- [x] FV19 — Add optional Zstd compression for FreeVolume `--json results.json.zst`.
   1. Detect usable Zstd support in CMake. Keep builds without it working
      and reject a requested `.zst` output clearly without creating a file.
   2. Use the default compression level and the FV18 streaming writer.
@@ -1124,6 +1124,9 @@ availability, read and write failures, and 24 seeded PIB runs.
      write and finalization failures.
   4. Update help and examples. Repeat the two-frame PIB comparison against
      plain JSON, gzip, bzip2 and XZ for file size and elapsed time.
+
+[FV19 checks](TESTING.md#fv19-zstd-json-output) cover enabled and disabled
+builds, failure handling and 30 seeded PIB trials.
 
 ### R26 Shared Zstd input
 

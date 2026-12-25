@@ -40,7 +40,7 @@ def check_help(text):
         if not description or any(len(line) - len(line.lstrip()) != 16 for line in description):
             sys.exit(f"Incorrect description indentation for {option}")
         if option == "--json FILE":
-            if any(ext not in " ".join(description) for ext in (".json.gz", ".json.bz2", ".json.xz")):
+            if any(ext not in " ".join(description) for ext in (".json.gz", ".json.bz2", ".json.xz", ".json.zst")):
                 sys.exit("Missing compressed JSON extensions")
         if option == "--analyze-pockets":
             details = " ".join(line.strip() for line in description)

@@ -5312,3 +5312,38 @@ All 24 results matched plain JSON by source frame, with no exclusions.
 Plain cells and pockets matched the FV17 size trial. CI ran concurrently,
 so treat small elapsed differences as indicative. The local driver and
 trial records are `build/work/fv18/bench.py`, `timing.log` and `timing/`.
+
+## FV19 Zstd JSON output
+
+Install the Zstd development library, Boost.Iostreams with Zstd support
+and the `zstd` command for independent decoding. Run [Linux CI](#m16-linux-ci)
+and confirm `TRACE_ZSTD:INTERNAL=ON` in `CMakeCache.txt`. Repeat the
+[JSON test](#fv17-trajectory-json) with a second Release build configured
+with `-DENABLE_ZSTD=OFF`, reusing the first run's probes. The disabled
+build must reject `.zst` with exit 1 and no output while preserving all
+other formats. The enabled build must pass the [FV18 checks](#fv18-compressed-trajectory-json)
+including independent decompression and short writes.
+
+Both builds were warning-free. Linux CI, the disabled test and the FV18
+CLI and frame comparisons passed. CMake 3.10.3 also detected Zstd. A
+separate configure with an invalid library path disabled the codec.
+The first manual run used mismatched TeX tools and missed ten formula
+images. A fresh run with matching TeX Live 2026 tools passed without
+warnings (230 HTML pages and 553 LaTeX targets). See `build/work/fv19/`,
+including `docs.log` and `docs2.log`.
+
+Repeat the [two-frame PIB comparison](#two-frame-pib-comparison) with
+Zstd at its default level. Each row reports medians of three four-worker
+runs per mode. All 30 outputs matched FV18 plain JSON by source frame.
+
+| Format | Cell bytes | Cell seconds | Pocket bytes | Pocket seconds |
+|---|---:|---:|---:|---:|
+| Plain | 657 | 0.238 | 4,876,342 | 1.704 |
+| gzip | 240 | 0.236 | 1,255,860 | 1.777 |
+| bzip2 | 291 | 0.236 | 859,535 | 1.862 |
+| XZ | 292 | 0.236 | 1,148,120 | 2.023 |
+| Zstd | 237 | 0.244 | 1,321,695 | 1.697 |
+
+Zstd saved 73% of pocket bytes. The final trial overlapped CI startup,
+so small timing differences are inconclusive. No runs were excluded.
+See `build/work/fv19/bench.py`, `timing.log` and `timing/`.

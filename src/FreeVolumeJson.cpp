@@ -3,6 +3,9 @@
  */
 #include "FreeVolumeJson.h"
 #include <boost/iostreams/concepts.hpp>
+#ifdef USE_ZSTD
+#include <boost/iostreams/filter/zstd.hpp>
+#endif
 #ifdef USE_ZLIB
 #include <boost/iostreams/filter/gzip.hpp>
 #endif
@@ -62,8 +65,12 @@ bool FreeVolumeJson::open(const char *path)
 	const auto suffix = dot == std::string::npos ? "" : target.substr(dot);
 	try
 	{
-		if (suffix == ".gz" || suffix == ".bz2" || suffix == ".xz")
+		if (suffix == ".gz" || suffix == ".bz2" || suffix == ".xz" || suffix == ".zst")
 		{
+#ifdef USE_ZSTD
+			if (suffix == ".zst")
+				filters.push(boost::iostreams::zstd_compressor());
+#endif
 #ifdef USE_ZLIB
 			if (suffix == ".gz")
 				filters.push(boost::iostreams::gzip_compressor());

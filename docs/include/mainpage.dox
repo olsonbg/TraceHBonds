@@ -116,7 +116,7 @@ It waits for both the reader's final count and that many frame completions,
 in either order. On reader failure it drains published work and skips
 hydrogen-bond postprocessing. Earlier FreeVolume reports may remain.
 For combined JSON, FreeVolumeJson serializes one object per worker completion.
-A final `.gz`, `.bz2` or `.xz` selects one Boost.Iostreams compressor for
+A final `.gz`, `.bz2`, `.xz` or `.zst` selects one Boost.Iostreams compressor for
 the array. RunCommandLine publishes the file only after successful input,
 compressor finalization and file close. The one-based frame field identifies the original file position.
 See worker_data_s for borrowed data and @ref ::RunCommandLine "RunCommandLine()" for exit status.

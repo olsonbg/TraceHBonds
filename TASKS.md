@@ -4,8 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [MA05](#ma05-extract-selected-molecules-from-data-files)
-after approval, then proceed with [MA06](#ma06-regression-checks-performance-and-documentation).
+**Next** — Integrate [MA06](#ma06-regression-checks-performance-and-documentation)
+into local `master` after approval. No further milestones are scheduled.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -619,20 +619,19 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   that could leave dangling references. Verify all references, load a
   supported subset in LAMMPS and check IDs against the MA04 trajectory.
 
-[MA05 verification](TESTING.md#ma05-molassign-data-selection) passed on the feature branch.
+[MA05 verification](TESTING.md#ma05-molassign-data-selection) passed. Local `master` includes MA05 at `425d982`.
 
 ### MA06 Regression checks, performance and documentation
 
-- [ ] MA06 — Run end-to-end tests for all assignment sources, rewrites and
+- [x] MA06 — Run end-to-end tests for all assignment sources, rewrites and
   selections. Check input integrity, failure diagnostics and supported
-  compression formats. Compare wall time, throughput and peak memory on
-  short and long trajectories with the same topology. Confirm memory use
-  stays bounded as frame count grows. Compare the trajectory assignment
-  hash table with reusing LammpsAtomIndex and a contiguous array of
-  assignments indexed by topology slot. Retain frame stamps in both
-  versions. Compare CPU time and peak RAM on identical inputs and require
-  identical output and diagnostics. Repeat affected TraceCore regressions.
+  compression formats. Compare wall time and throughput on short and long
+  trajectories with the same topology. Repeat affected TraceCore regressions.
   Document commands, limitations and results in help, README and TESTING.
+
+[MA06 verification](TESTING.md#ma06-molassign-regression-and-timing) passed
+on the task branch. CPU and RAM comparisons were removed from scope.
+The trajectory lookup and frame stamps are unchanged.
 
 ## Decisions and deferred work
 

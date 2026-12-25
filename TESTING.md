@@ -3794,3 +3794,64 @@ status audit passed (`ci.log`, `regression.log`, `audit/results.tsv`).
 After documenting two members flagged by Doxygen, 173 HTML pages and
 469 LaTeX reference targets passed. The PDF built with 257 pages
 (`docs-final.log`, `pdf.log`).
+
+## MA06 MolAssign regression and timing
+
+Run `bash tests/ci.sh "$B"` on a fresh Release build. It generates the
+R19/R20 fixtures before running `tests/check_molassign.py`. Each of the
+three sources runs with and without selection on plain, gzip, bzip2 and
+xz inputs. All 24 combined exports passed. The tests compare dump and
+map bytes, reconstruct the map from the exported data, compare compressed
+input results with plain input and check that the inputs are unchanged.
+Truncating each compressed data, range or dump file produced nine failures
+with status 1 and the input filename. Dump errors included frame and file
+locations. A failed command may leave a partial trajectory.
+
+Local evidence in `build/work/ma06/` includes the following checks.
+
+- `check.py` compared two-frame PIB and BigTest runs for all three sources.
+  All 36 files matched the full MA03 and selected MA05 references byte for
+  byte. All 12 data files reproduced their maps. Original inputs were unchanged.
+- Release CI, CLI comparisons, reader errors, diagnostic locations and all
+  86 exit-status cases passed (`ci.log`, `regression.log`, `audit/results.tsv`).
+  Doxygen checks covered 173 HTML pages and 469 LaTeX targets. The PDF
+  built with 257 pages (`docs.log`, `pdf.log`).
+
+For the local wall-clock check, set B to the build directory and D to a
+fresh run directory. The PIB dump has nine header lines and 18,772 atoms
+per frame. Extract the first two complete frames from the same input.
+
+```bash
+xz -dc datafiles/PIB/dump-000000.lammpstrj.xz > "$D/long.dump"
+head -n 37562 "$D/long.dump" > "$D/short.dump"
+TIMEFORMAT="%3R seconds"
+for trial in 1 2 3; do
+  for mode in full subset; do
+    opts=()
+    if [ "$mode" = subset ]; then opts=(--select-molecule 1,3-5); fi
+    for length in short long; do
+      time "$B/src/MolAssign" -i datafiles/PIB/4000000-final.data \
+        --molecules-from-bonds -t "$D/$length.dump" "${opts[@]}" \
+        --output-trajectory "$D/$trial-$mode-$length.dump"
+    done
+  done
+done
+```
+
+Use Bash and record elapsed time only. The local script `isolated.py`
+used a monotonic clock around each process, including topology setup and
+output close. The table gives medians of three trials from `isolated.log`.
+The preliminary series in `time.log` was excluded because it overlapped
+the reader audit. Output hashes agreed across repetitions and each short
+output matched the corresponding long output prefix.
+
+| Output atoms per frame | Frames | Seconds | Frames/s | Million input atoms/s |
+|---:|---:|---:|---:|---:|
+| 18,772 | 2 | 0.0537 | 37.2 | 0.70 |
+| 18,772 | 501 | 1.6444 | 304.7 | 5.72 |
+| 2,888 | 2 | 0.0521 | 38.4 | 0.72 |
+| 2,888 | 501 | 1.2176 | 411.5 | 7.72 |
+
+Every input atom is checked even for subsets. These are local uncompressed
+runs with normal filesystem caching. They exclude decompression and do
+not predict NFS performance. CPU and memory use were outside scope.

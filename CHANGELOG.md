@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a combined MolAssign example to help and [regression coverage](TESTING.md#ma06-molassign-regression-and-timing)
+  for full and selected outputs with plain, gzip, bzip2 and xz inputs.
+
 - MolAssign now [extracts selected molecules from data files](README.md#extract-molecules-from-a-data-file).
   Use the same selection for data, trajectory and map output. Interactions
   referencing excluded atoms are dropped.

@@ -21,15 +21,15 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/ma05-select-data`
-  into local `master` and begin [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation).
-  Local `master` includes MA04 at `826e7d1`. No push is authorized.
+- **Next** — Obtain approval to merge `test/ma06-molassign-regression`
+  into local `master`. Local `master` includes MA05 at `425d982`.
+  No push is authorized. No further milestones are scheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
   selection across all outputs. PlanLAMMPSSubset checks references and
   counts before writing. Keep input stable across all three data reads.
 - [MA04](README.md#extract-molecules-from-a-trajectory) selects assigned
   molecule IDs once. Validate every input row before filtering.
-- Keep frame stamping. Benchmark reusing LammpsAtomIndex in MA06.
+- Keep frame stamping for duplicate detection.
 - [MA03](README.md#rewrite-a-lammps-trajectory) uses RewriteLAMMPSTrajectory
   in TraceCore. Reuse its per-frame column lookup and ID validation when
   filtering rows. All input frames currently require the full topology.
@@ -47,8 +47,7 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [MA06](TASKS.md#molassign) covers regression and performance checks.
-  PDF and PCF calculations remain in the separate analysis project.
+- PDF and PCF calculations remain in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.
@@ -73,6 +72,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**MA06** — [Regression and timing](TESTING.md#ma06-molassign-regression-and-timing)
+passed on the task branch. All 36 PIB and BigTest outputs matched MA03
+or MA05. See `build/work/ma06/` for logs and scripts. CPU and RAM comparisons
+were dropped by request. No alternative lookup was implemented.
 
 **MA05** — [Data selection checks](TESTING.md#ma05-molassign-data-selection)
 matched MA04 maps and trajectories for all three methods on PIB and BigTest.

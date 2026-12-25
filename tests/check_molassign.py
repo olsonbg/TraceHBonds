@@ -1,4 +1,7 @@
 """Check standalone export against the R19 and R20 fixtures generated in CI."""
+import bz2
+import gzip
+import lzma
 from itertools import permutations
 from pathlib import Path
 import resource
@@ -292,3 +295,51 @@ for n, (before, after, reason) in enumerate([
     assert f"{broken}:{location}:" in result.stderr and reason in result.stderr, result.stderr
     assert not out.exists() and not list(work.glob("invalid-subset.*"))
 print("MolAssign data subsets, interaction counts, retained references and preflight errors passed")
+
+# Request all three outputs together, then reconstruct the map from data alone.
+for codec, encode in [("plain", bytes), ("gz", gzip.compress), ("bz2", bz2.compress),
+                      ("xz", lzma.compress)]:
+    topology, frames, assignments = [work / f"input.{kind}.{codec}"
+                                     for kind in ("data", "dump", "ranges")]
+    inputs = {topology: encode(raw), frames: encode(original_dump), assignments: encode(custom.read_bytes())}
+    for path, content in inputs.items():
+        path.write_bytes(content)
+    for label, options, selection in [("bonds", sources[2], "1"), ("ids", sources[1], "888,1"),
+                                      ("ranges", ["-m", assignments], "4000000000")]:
+        for filtered in (False, True):
+            ref = f"selected-{label}-{selection}" if filtered else label
+            name = f"{codec}-{ref}"
+            extra = ["--select-molecule", selection] if filtered else []
+            invoke(name, ["-i", topology, *options, "-t", frames, *extra,
+                          "--output-data", name + ".data", "--output-map", name + ".map",
+                          "--output-trajectory", name + ".dump"], 0)
+            invoke(name + "-read", ["-i", name + ".data", *sources[1], "--output-map", name + ".read"], 0)
+            expected_map = (work / (ref + ".map")).read_bytes()
+            for ext in (".map", ".read"):
+                assert (work / (name + ext)).read_bytes() == expected_map, name
+            expected_dump = dest if ref == "bonds" else work / (ref + ".dump")
+            content = expected_dump.read_bytes()
+            if filtered:
+                # The selection fixture used a padded count, this input uses plain digits.
+                count = str(len(expected_map.splitlines()) - 1).encode()
+                content = content.replace(b"\n\t" + count + b"  \r\n", b"\n" + count + b"\n")
+            assert (work / (name + ".dump")).read_bytes() == content, name
+            if not filtered or codec != "plain":
+                expected_data = work / (("plain-" if filtered else "") + ref + ".data")
+                assert (work / (name + ".data")).read_bytes() == expected_data.read_bytes(), name
+    assert all(path.read_bytes() == content for path, content in inputs.items())
+    if codec == "plain":
+        continue
+    for path in (topology, frames, assignments):
+        broken = work / ("truncated-" + path.name)
+        broken.write_bytes(inputs[path][:-6])
+        data_in, dump_in, ranges_in = [broken if p == path else p for p in inputs]
+        name = "fail-" + path.name
+        result = invoke(name, ["-i", data_in, "-t", dump_in, "-m", ranges_in,
+                               "--output-trajectory", name + ".dump", "--output-map", name + ".map",
+                               "--output-data", name + ".data"], 1)
+        assert str(broken) in result.stderr, result.stderr
+        if path == frames:
+            assert "frame line" in result.stderr and "file line" in result.stderr, result.stderr
+        assert not (work / (name + ".map")).exists() and not (work / (name + ".data")).exists()
+print("MolAssign combined rewrites, selections, readback and compressed input checks passed")

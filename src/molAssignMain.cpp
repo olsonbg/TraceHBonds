@@ -46,6 +46,14 @@ void help()
 	HelpOption("--verbose", nullptr, "Report topology setup.", out);
 	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
 	HelpOption("--help", "-h", "Show this help.", out);
+	out << "\nExample\n";
+	HelpIndented("MolAssign -i system.data --molecules-from-bonds --select-molecule 1 "
+	             "--output-data first.data -t run.dump --output-trajectory first.dump", 2, 76, out);
+	HelpIndented("Keep inputs unchanged. Data selection reads the data file three times, "
+	             "rejects unsupported sections and keeps interactions only when all atoms "
+	             "are selected. Use --use-molecule-ids to preserve the assigned IDs on readback. "
+	             "Discard partial outputs after failure. See TESTING.md (MA06) for regression "
+	             "and timing results.", 0, 76, out);
 }
 
 bool readID(const char *&text, unsigned int &id)

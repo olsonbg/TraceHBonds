@@ -275,6 +275,16 @@ Use `--molecules-from-bonds` to retain whole connected components. To reuse
 the assigned numbers when reading the subset, use `--use-molecule-ids`.
 Computing components again can renumber them.
 
+Data, range and dump inputs may be plain text, gzip, bzip2 or xz.
+For a trajectory error, use the reported frame and file line to check
+the original dump, including rows outside your selection. A compressed
+stream error can also indicate a truncated file.
+
+In the [local PIB timing check](TESTING.md#ma06-molassign-regression-and-timing),
+rewriting 501 uncompressed frames took 1.64 seconds for all atoms and
+1.22 seconds for molecules `1,3-5` assigned by bonds. Storage speed and
+decompression can change these times considerably.
+
 ## Free volume
 
 Run from an empty output directory with absolute input paths. Use a LAMMPS

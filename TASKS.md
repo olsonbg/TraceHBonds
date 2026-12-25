@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD03](#pd03-standalone-executable-and-frame-selection)
-into local `master`. Then continue [PairDist](#pairdist) with PD04 through PD10 in order.
+**Next** — Obtain approval to merge [PD04](#pd04-reference-pair-counting)
+into local `master`. Then continue [PairDist](#pairdist) with PD05 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -761,12 +761,14 @@ scattering data, weight files or weighting options.
 
 ### PD04 Reference pair counting
 
-- [ ] PD04 — Implement a single-frame reference calculation for R(r), g(r)
+- [x] PD04 — Implement a single-frame reference calculation for R(r), g(r)
   and G(r) from one histogram. Visit each distinct unordered atom pair once,
   account for both directions and exclude self-pairs. Use minimum-image
   distances in fully periodic orthorhombic cells. Validate `--bin-width`
   and `--rmax` and reject unsupported cells or cutoffs exceeding half the
   shortest box length in any selected frame. Verify the PD01 cases.
+  See [per-frame totals](docs/PairDist.md#per-frame-totals) and
+  [regression checks](TESTING.md#pd04-reference-pair-counting).
 
 ### PD05 Intramolecular and intermolecular contributions
 

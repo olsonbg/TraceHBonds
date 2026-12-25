@@ -36,7 +36,11 @@ times and rejects unsupported sections. Read rewritten data with
 @ref ::ReadLAMMPSFrames "ReadLAMMPSFrames()" and reports the number selected.
 Use `--frames 1,5-10,20-50:5` for one-based frame ordinals or omit the
 option for all frames. Overlaps count once. Use `--verbose` to see the
-corresponding timesteps. Distribution calculations are planned for PD04.
+corresponding timesteps. Supply both `--bin-width H` and `--rmax C` to
+run @ref PairDistribution on each selected frame. One histogram counts
+both directions of each distinct pair within the exclusive cutoff.
+The output columns are radius, R(r), g(r) and G(r). Each frame uses its
+own density. Discard partial tables on failure.
 
 For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. Cover every atom exactly once with inclusive

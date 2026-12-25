@@ -14,7 +14,7 @@ Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
 adds [MolAssign](#molassign)
 for exporting assignments, rewriting IDs and extracting molecules.
-The development build also includes [PairDist](#pairdist) for frame selection.
+The development build also includes [PairDist](#pairdist) for pair distributions.
 All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
 All executables use the configured project version. Run any
@@ -168,12 +168,18 @@ that those results are partial.
 
 ## PairDist
 
-PairDist currently validates LAMMPS input and reports how many frames
-were selected. Pair distribution calculations are planned for PD04.
+PairDist calculates total R(r), g(r) and G(r) separately for each selected
+frame of a fully periodic orthorhombic LAMMPS dump. Start with one frame
+because the reference calculation visits every unordered atom pair.
 
 ```bash
-PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1,5-9,10-50:5 --verbose
+PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1 \
+  --bin-width 0.1 --rmax 10 > frame1.dat
 ```
+
+Use coordinate units for both lengths. The exclusive cutoff must be at
+most half the shortest selected box side. Omit both length options for a
+selection-only check. Discard partial output on failure.
 
 Omit `--frames` to select all frames. Use one-based frame numbers
 independent of the dump timesteps. See the [selection rules](docs/PairDist.md#frame-selection)

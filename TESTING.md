@@ -4212,3 +4212,30 @@ build flagged an undocumented entry point. After documenting it, checks
 passed for 201 HTML pages and 480 LaTeX targets without warnings.
 Local evidence is in `build/work/pd03/` under `ci.log`, `docs-final.log`
 and `pib/`. Pair counting is scheduled for PD04.
+
+## PD04 Reference pair counting
+
+Run [Linux CI](#m16-linux-ci) or repeat the focused checks with a Release
+build in B and a new output directory in R.
+
+```bash
+python3 -B tests/check_pairdist_reference.py
+python3 -B tests/check_pair_distribution.py "$B/src/PairDist" "$R"
+```
+
+The [CLI check](tests/check_pair_distribution.py) compares bin centers,
+R(r), g(r) and G(r) with independent ordered-pair enumeration over periodic
+images. Relative and absolute tolerances are both 1e-12. It covers all
+11 [PD01 bins](docs/PairDist.md#hand-derived-reference-cases), decimal
+edges, a 32-atom system, changing density, oversize cutoffs in selected
+and skipped frames, invalid lengths, excessive bin counts and invalid cells.
+
+PD04 passed these checks and Linux CI. Doxygen checks passed for 206 HTML
+pages and 491 LaTeX reference targets. Logs are in `build/work/pd04/`.
+
+For a local check, use the [PD03 PIB command](#pd03-standalone-executable-and-frame-selection)
+with `--frames 1 --bin-width 0.1 --rmax 10` in place of its selection and
+verbose options. Frame 1 had 18,772 atoms and timestep 2000000. All 100
+shells gave integral unordered counts from R(r) and consistent g(r) and
+G(r) using the frame density. This checks normalization on a real input.
+Independent comparison with Debyer remains scheduled for PD10.

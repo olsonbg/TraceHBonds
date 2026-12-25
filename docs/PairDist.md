@@ -3,8 +3,30 @@
 [PD01](../TASKS.md#pd01-mathematical-conventions-and-reference-cases)
 specifies the reference calculation for one selected LAMMPS frame.
 [PD03](../TASKS.md#pd03-standalone-executable-and-frame-selection)
-provides input validation and frame selection. It produces a count on
-standard output. Distribution calculations begin in PD04.
+provides input validation and frame selection.
+[PD04](../TASKS.md#pd04-reference-pair-counting) implements the
+[reference calculation](../src/PairDistribution.cpp) in TraceCore.
+
+## Per-frame totals
+
+```bash
+PairDist -i system.data -t run.dump --use-molecule-ids --frames 1 \
+  --bin-width 0.1 --rmax 10 > frame1.dat
+```
+
+Provide both lengths to calculate the curves. Omit both to validate input
+and count selected frames. Each calculation writes a separate table per
+selected frame to standard output, with comment lines beginning with
+`#` for the frame, timestep, column names and final selection count.
+The four columns are bin center, R(r), g(r) and G(r). Setup messages go
+to standard error during calculations. Discard partial output on failure.
+
+The reference loop runs on one thread and examines N(N−1)/2 pairs per
+selected frame. It reuses histogram storage and limits it to 1,000,000
+bins to bound memory use. Bin edges use integer multiples of the width
+rounded to coordinate precision. No tolerance shifts an edge or cutoff.
+Molecule labels do not affect these totals. Components and averaging
+are planned for PD05 and PD06.
 
 ## Frame selection
 
@@ -160,4 +182,4 @@ atoms leaves one atom and only the background term (**Solo**).
 | Solo | 0 | 4 | 2 | 0 | 0 | 0 | 0 | 1/64 |
 
 Run the [reference check](../TESTING.md#pd01-pairdist-reference-cases)
-before using these cases to validate the PD04 implementation.
+and the [executable checks](../TESTING.md#pd04-reference-pair-counting) together.

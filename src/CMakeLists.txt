@@ -5,6 +5,7 @@ set(TRACE_CORE_SOURCES
 	ListOfHBonds.cpp
 	MagicNumber.cpp
 	OpenFile.cpp
+	PairDistribution.cpp
 	Point.cpp
 	ReadCarMdf.cpp
 	ReadLAMMPS.cpp

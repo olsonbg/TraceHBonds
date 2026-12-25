@@ -46,7 +46,7 @@ for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume", "MolAssign", "Pai
                 else:
                     required = list(sources)
                     if name == "PairDist":
-                        required.extend(("--input", "--trajectory", "--frames"))
+                        required.extend(("--input", "--trajectory", "--frames", "--bin-width", "--rmax"))
                     if name == "MolAssign":
                         required.extend(("--output-map", "--output-data", "--output-trajectory",
                                          "--select-molecule"))

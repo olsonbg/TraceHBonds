@@ -17,13 +17,13 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-[PairDist](src/pairDistMain.cpp) uses TraceCore to validate and select
-LAMMPS frames. Distribution calculations begin in PD04.
+[PairDist](src/pairDistMain.cpp) uses TraceCore to select LAMMPS frames
+and calculate [per-frame totals](docs/PairDist.md#per-frame-totals).
 
-**Next** — Obtain approval to merge `feature/pd03-pairdist-frames`
-into local `master` and start [PD04](TASKS.md#pd04-reference-pair-counting)
-from the updated branch. Local `master` fast-forwarded from `3b734cf`
-to PD02 at `27d04e1`. No push is authorized.
+**Next** — Obtain approval to merge `feature/pd04-reference-pairs`
+into local `master` and start [PD05](TASKS.md#pd05-intramolecular-and-intermolecular-contributions)
+from the updated branch. Local `master` fast-forwarded from `27d04e1`
+to PD03 at `daabb71`. No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -93,6 +93,11 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**PD04** — [Reference checks](TESTING.md#pd04-reference-pair-counting)
+passed for all 11 analytical bins, decimal edges and changing boxes.
+Linux CI and manuals passed. Frame 1 of the 501-frame PIB dump produced
+100 bins. See `build/work/pd04/`.
+
 **PD03** — [Selection checks](TESTING.md#pd03-standalone-executable-and-frame-selection)
 passed with all three molecule sources. The 501-frame PIB dump yielded
 43 distinct requested frames. Linux CI, all five version and linkage
@@ -105,8 +110,8 @@ matched the M21 reference with one and four workers. See
 `build/work/pd02/final-*.log`.
 
 **PD01** — The [independent reference check](TESTING.md#pd01-pairdist-reference-cases)
-matched all 11 bins in six cases exactly. Implementation and comparison
-with Debyer remain scheduled for PD04 and PD10 respectively.
+matched all 11 bins in six cases exactly. Comparison with Debyer
+remains scheduled for PD10.
 
 **M23** — The [refreshed audit](TESTING.md#m23-publication-audit)
 covered the signed tag and all 23 commits through the M22 merge at

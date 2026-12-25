@@ -30,7 +30,10 @@ struct OutputPolicy
 class ResultFile
 {
 	std::string directory, temporary, target;
+	// Doxygen 1.9.8 mistakes the braced initializer for a nested type.
+	/// @cond
 	struct stat previous{};
+	/// @endcond
 	bool replace = false;
 
 	static bool same(const struct stat &a, const struct stat &b)

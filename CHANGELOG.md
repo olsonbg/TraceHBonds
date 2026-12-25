@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased changes after the v4.0.0 tag
+
+- Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
+  manuals. The signed tag retains the original documentation.
+
 ## [4.0.0](RELEASE_NOTES_4.0.0.md) — Unreleased
 
 - Verified all four tools against the [pre-retirement baseline](TESTING.md#m32-dedicated-tool-regression), including full ARC lifetimes and seeded FreeVolume pockets.

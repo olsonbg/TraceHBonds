@@ -5932,3 +5932,44 @@ on local annotated tag object `1e73131edba988ec8c88fe029407ae6ed9e4bdb4`.
 TASKS.md and TESTING.md changed between that commit and audit commit
 `9d1f405`. The v3.2.0 signature verified again and both its object and
 peeled commit matched the values above. No refs were pushed.
+
+## M35 manual compatibility
+
+The approved atomic push updated GitHub master from `6586a5b` to
+`771a998` and created signed tag `v4.0.0` (object
+`1e73131edba988ec8c88fe029407ae6ed9e4bdb4`, commit `40918ad`).
+The remote refs matched the dry run. All 52 outgoing commit signatures
+and the tag verified. The scan included 389 file revisions and 125 trees.
+All 120 archive checksums passed. See `build/work/m35/audit-summary.txt`
+and `build/work/m35/push.ae7a61/` for the pre-push audit and hosted logs.
+
+- [Master CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51838968018)
+  passed the build and calculation tests, then failed the HTML link check.
+- [Tag CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51838964661)
+  passed the same tests and failed on the same two links before PDF generation.
+  The signed tag remains unchanged and excludes this fix.
+
+Doxygen 1.9.8 reproduced both missing `#nested-classes` anchors locally.
+A minimal header reproduced the broken link for a private nested struct
+and for `struct stat previous{};` but not for `struct stat previous;`.
+Retain the initializer. Limit `@cond` to the private Range definition in
+FrameSelection and the previous member in ResultFile. Preprocessing each
+header with `g++ -E -P -x c++` produced byte-identical output before and
+after the change.
+
+Repeat the [manual checks](#m12-api-documentation) in fresh builds.
+The checker requires public method declarations in HTML and LaTeX.
+Removing only the HTML declaration of `all()` and the LaTeX declaration of
+`publish()` in disposable copies triggered both expected failures.
+
+- Doxygen 1.9.8 passed 261 HTML pages and 581 LaTeX reference targets.
+  Its nine undocumented-member and two graph-size warnings persisted.
+- Doxygen 1.16.1 passed 262 pages and 576 targets. TeX Live 2026 built a
+  301-page PDF with existing duplicate labels and no undefined references.
+- The fresh Release build and `bash tests/ci.sh` passed. See
+  `build/work/m35/doxygen/` for the reproducer, logs and generated manuals.
+- A disposable Ubuntu 24.04 container with the CI dependencies passed
+  the same 261-page HTML and 581-target LaTeX checks and built a 307-page
+  PDF with Doxygen 1.9.8 and TeX Live 2023. The first container ran the
+  checker from the wrong directory. See `ubuntu.log` for that failure
+  and `ubuntu-retry.log` for the successful run from the source root.

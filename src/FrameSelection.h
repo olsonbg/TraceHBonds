@@ -10,6 +10,8 @@ bool readPositiveNumber(const char *&text, std::size_t &value);
 
 /// A union of inclusive ranges. An empty list denotes all frames.
 class FrameSelection {
+	// Doxygen 1.9.8 links this private type to a missing nested-classes section.
+	/// @cond
 	struct Range {
 		std::size_t first, last, stride;
 		bool contains(std::size_t n) const
@@ -17,6 +19,7 @@ class FrameSelection {
 			return first <= n && n <= last && (n - first) % stride == 0;
 		}
 	};
+	/// @endcond
 	std::vector<Range> ranges;
 
 public:

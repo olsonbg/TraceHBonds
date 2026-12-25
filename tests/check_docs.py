@@ -60,10 +60,12 @@ tex = "\n".join(path.read_text(encoding="utf-8") for path in latex.glob("*.tex")
 labels = set(re.findall(r"\\label\{([^}]+)", tex))
 targets = set(re.findall(r"\\(?:doxylink|ref|pageref|hyperlink)\{([^}]+)", tex))
 errors.extend(f"Missing LaTeX label {key}" for key in sorted(targets - labels))
-# Keep the grid visitors visible while hiding the private Axis definition.
+# Keep public methods visible when hiding private declarations from Doxygen.
 for stem, names in {
     "index": ("RunCommandLine", "HBs()", "integrationConverged", "groupFreeVolume"),
     "classperiodic_1_1PeriodicGrid": ("visitBins", "visitUntil"),
+    "classFrameSelection": ("parse", "all", "contains", "contiguous", "complete"),
+    "classResultFile": ("discard", "prepare", "stagingPath", "publish"),
 }.items():
     for path in (html / (stem + ".html"), latex / (stem + ".tex")):
         if not path.is_file():
@@ -71,7 +73,13 @@ for stem, names in {
             continue
         text = path.read_text(encoding="utf-8").replace(r"\+", "")
         for name in names:
-            if name not in text:
+            # Match method declarations even when "all" also occurs in prose.
+            if stem == "index":
+                found = name in text
+            else:
+                # Skip closing HTML tags or LaTeX braces before the arguments.
+                found = re.search(r"\b" + re.escape(name) + r"(?:</\w+>|})*\s*\(", text)
+            if not found:
                 errors.append(f"{path.name} missing {name}")
 
 print(f"Checked {len(pages)} HTML pages and {len(targets)} LaTeX reference targets")

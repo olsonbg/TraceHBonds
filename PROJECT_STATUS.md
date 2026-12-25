@@ -36,14 +36,19 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge M34 into local `master` and begin
-the M35 audit refresh. No push authorized.
+**Next up** — Review the [M35 manual fix](TESTING.md#m35-manual-compatibility)
+on `fix/m35-doxygen-private-types`. Integration, another push and GitHub
+release publication each require approval.
+
+**M35 in progress** — M34 fast-forwarded local `master` to `771a998`.
+The approved atomic push updated GitHub `master` and created `v4.0.0`
+at `40918ad`. Both CI runs passed builds and calculation tests but failed
+the manual link check. The local fix is outside the signed tag.
 
 **M34** — Local `master` fast-forwarded from `c48957c` to
 M33 at `67dd504`. The [publication audit](TESTING.md#m34-publication-audit)
 found no blockers across 50 outgoing commits. All 119 archive checksums
-passed, including `build/archives/m33.tar.zst`. The M34 report stays on
-`docs/m34-publication-audit` pending merge approval. The local signed
+passed, including `build/archives/m33.tar.zst`. The signed
 annotated `v4.0.0` tag verified at the M33-tested commit `40918ad`.
 The signed `v3.2.0` tag remains unchanged.
 

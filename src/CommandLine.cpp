@@ -437,8 +437,6 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 		if (!radii.load(options.atomRadiiFile))
 			return EXIT_FAILURE;
 	}
-	if (mode == CommandLineMode::HydrogenBonds)
-		options.flags = options.flags | Flags::PERIODIC_ANGLES;
 	OutputPolicy policy;
 	policy.overwrite = options.overwrite;
 	policy.protect(options.fileData);

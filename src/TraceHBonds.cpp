@@ -382,15 +382,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 		return 1;
 	}
 
-	if ( (flags & (Flags::LIFETIME|Flags::SIZE_HIST|Flags::NEIGHBOR_HIST|Flags::LENGTHS|Flags::ANGLES|Flags::LIST|Flags::FREEVOLUME)) == 0 )
-	{
-		VERBOSE_MSG("All calculation done. Ending.");
-		releaseTopology(topology);
-		return(0);
-	}
-
-	// Legacy mixed CAR/ARC runs never dispatch free-volume jobs.
-	const bool volumeJobs = fileTrj && (flags & Flags::FREEVOLUME);
+	const bool volumeJobs = flags & Flags::FREEVOLUME;
 	if (volumeJobs)
 	{
 		if (!radii.prepare(topology.atom, volume.probeRadius))
@@ -399,8 +391,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 			return EXIT_FAILURE;
 		}
 		volume.radii = &radii;
-		if (volume.maxSamples)
-			VERBOSE_MSG("Maximum atom-probe cutoff (A): " << radii.maxCutoff);
+		VERBOSE_MSG("Maximum atom-probe cutoff (A): " << radii.maxCutoff);
 	}
 
 	VERBOSE_MSG("Max Distance (A): " << rCutoff);
@@ -421,7 +412,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 		std::cerr << "Trajectory read failed. Free-volume results are partial ("
 		          << Cell->frames << " completed frames).\n";
 #ifdef THB_PROFILE_FREEVOLUME
-	if ((flags & Flags::FREEVOLUME) && volume.maxSamples)
+	if (volumeJobs)
 		std::fprintf(stderr, "\nFV_POOL workers=%u topology_s=%.9f window_s=%.9f\n",
 		             NumberOfCPUs(), fvprofile::Seconds(dispatch - setup).count(),
 		             fvprofile::Seconds(fvprofile::Clock::now() - dispatch).count());

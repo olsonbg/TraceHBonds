@@ -464,7 +464,7 @@ bool PositionsCAR(const char *filename,
                   struct PBC *Cell,
                   std::vector<struct thbAtom *> *hydrogens,
                   std::vector<struct thbAtom *> *acceptors,
-                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags,
+                  double rCutoff, double angleCutoff, bool SaveMemory,
                   const FrameSelection &selection)
 {
 	// Read coordinates from CAR files.
@@ -487,7 +487,7 @@ bool PositionsCAR(const char *filename,
 
 		while ( 1 ) {
 
-			struct worker_data_s wd;
+			struct worker_data_s wd{};
 			// Workers must not read atom->p while the reader appends later
 			// frames. collectFrames releases this snapshot after HBs finishes.
 			wd.coordinates = new std::vector<Point>;
@@ -533,7 +533,6 @@ bool PositionsCAR(const char *filename,
 			wd.TrjIdx = Cell->frames - 1;
 			wd.rCutoff = rCutoff;
 			wd.angleCutoff = angleCutoff;
-			wd.flags = flags;
 			wd.hb = new HBVec;
 			wd.hb->reserve(acceptors->size()*2);
 

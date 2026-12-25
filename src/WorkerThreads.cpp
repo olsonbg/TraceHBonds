@@ -84,7 +84,7 @@ void *MyThread::run()
 				     wd.coordinates, wd.saveMemory,
 				     wd.TrjIdx,
 				     wd.rCutoff,
-				     wd.angleCutoff, (wd.flags & Flags::PERIODIC_ANGLES) != 0 );
+				     wd.angleCutoff );
 				break;
 			case THREAD_JOB_RMDUPS:
 				RemoveDuplicatesThread( *wd.HBit );
@@ -117,7 +117,7 @@ void *MyThread::run()
 				wd.readerOK = PositionsCAR( wd.filename, wd.atom, wd.Cell,
 				              wd.hydrogens, wd.acceptors,
 				              wd.rCutoff, wd.angleCutoff,
-				              wd.saveMemory, wd.flags, *wd.selection);
+				              wd.saveMemory, *wd.selection);
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_POSITIONS_LAMMPS:
@@ -145,7 +145,7 @@ void *MyThread::run()
 
 #ifdef THB_PROFILE_FREEVOLUME
 		if ((wd.jobtype == THREAD_JOB_FREEVOLUME || wd.jobtype == THREAD_JOB_POSITIONS_LAMMPS)
-		    && (wd.flags & Flags::FREEVOLUME) && wd.volume.maxSamples)
+		    && (wd.flags & Flags::FREEVOLUME))
 			std::fprintf(stderr, "\nFV_JOB reader=%d busy_s=%.9f\n",
 			             wd.jobtype == THREAD_JOB_POSITIONS_LAMMPS,
 			             fvprofile::Seconds(fvprofile::Clock::now() - start).count());

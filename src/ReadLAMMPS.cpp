@@ -793,7 +793,7 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 template<class Visit>
 bool streamFrames(const char *path, const std::vector<thbAtom *> &atoms,
                   const LammpsAtomIndex &index, FramePolicy policy,
-                  bool dedicatedVolume, Visit visit)
+                  bool volumeJobs, Visit visit)
 {
 	std::ifstream file;
 	boost::iostreams::filtering_istream in;
@@ -822,14 +822,14 @@ bool streamFrames(const char *path, const std::vector<thbAtom *> &atoms,
 		lookupTime = storeTime = fvprofile::Clock::duration::zero();
 		const auto start = fvprofile::Clock::now();
 #else
-		(void)dedicatedVolume;
+		(void)volumeJobs;
 #endif
 		const auto result = ReadLAMMPSFrame(in, index, frame, policy, path, fileLine);
 		if (result != FrameResult::Frame)
 			return result == FrameResult::End;
 #ifdef THB_PROFILE_FREEVOLUME
 		const auto loaded = fvprofile::Clock::now();
-		if (dedicatedVolume)
+		if (volumeJobs)
 			std::fprintf(stderr, "\nFV_READ frame=%zu input_s=%.9f lookup_s=%.9f history_s=0 snapshot_s=%.9f\n",
 			             number, fvprofile::Seconds(loaded - start - lookupTime - storeTime).count(),
 			             fvprofile::Seconds(lookupTime).count(),
@@ -907,25 +907,25 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          unsigned int flags, FreeVolumeOptions volume,
                          const FrameSelection &selection) {
 
-	const bool dedicatedVolume = (flags & Flags::FREEVOLUME) && volume.maxSamples;
-	const bool retain = !SaveMemory && !dedicatedVolume;
+	const bool volumeJobs = flags & Flags::FREEVOLUME;
+	const bool retain = !SaveMemory && !volumeJobs;
 	time_t timer = time(NULL);
 	size_t total = 0;
 	const bool ok = streamFrames(fileTrj, *atom, index, FramePolicy::ExistingAnalysis,
-	                             dedicatedVolume, [&](LammpsFrame &&frame) {
+	                             volumeJobs, [&](LammpsFrame &&frame) {
 		total = frame.number;
 		if (!selection.contains(total))
 			return true;
-		if (dedicatedVolume && total > UINT_MAX) {
+		if (volumeJobs && total > UINT_MAX) {
 			std::cerr << fileTrj << ": FreeVolume frame " << total << " exceeds output limit.\n";
 			return false;
 		}
-		if (!dedicatedVolume && !selection.all())
+		if (!volumeJobs && !selection.all())
 			Cell->sourceFrames.push_back(total);
 		struct worker_data_s wd;
 		wd.coordinates = new std::vector<Point>(std::move(frame.coordinates));
 		wd.saveMemory = SaveMemory;
-		wd.jobtype = (flags & Flags::FREEVOLUME) ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
+		wd.jobtype = volumeJobs ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
 
 		if (retain)
 			for (auto *a : *atom)
@@ -937,7 +937,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		// Do not update message more often then once per second.
 		if ( difftime(time(NULL), timer) > 1.0 )
 		{
-			if (dedicatedVolume) {
+			if (volumeJobs) {
 				if (THB_VERBOSE)
 					freevolume::console(std::cout, "Frames Read: " + std::to_string(Cell->frames) + "\n");
 			} else
@@ -959,7 +959,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		wd.cell = Cell->p.back();
 		wd.hydrogens = hydrogens;
 		wd.acceptors = acceptors;
-		wd.TrjIdx = dedicatedVolume ? total - 1 : Cell->frames - 1;
+		wd.TrjIdx = volumeJobs ? total - 1 : Cell->frames - 1;
 		wd.rCutoff = rCutoff;
 		wd.angleCutoff = angleCutoff;
 		wd.volume = volume;
@@ -970,7 +970,7 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 	if (!ok || !selection.complete(fileTrj, total))
 		return false;
 
-	if (dedicatedVolume) {
+	if (volumeJobs) {
 		if (THB_VERBOSE)
 			freevolume::console(std::cout, "Frames Read: " + std::to_string(Cell->frames) + "\n");
 	} else

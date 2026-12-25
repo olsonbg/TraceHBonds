@@ -70,7 +70,6 @@ bool ConnectionsMDF(const char *filename,
  * \param[in]  rCutoff        H–A cutoff in angstroms
  * \param[in]  angleCutoff    D–H–A threshold in degrees
  * \param[in]  SaveMemory     Bool stating memory saving routines can be used
- * \param[in]  flags          Forward the angle policy to each frame worker
  * @param selection File positions to queue after validation.
  * @return False for open, decoding, empty trajectory or frame errors.
  * Earlier complete frames remain queued. See @ref pipeline.
@@ -80,7 +79,7 @@ bool PositionsCAR(const char *filename,
                   struct PBC *Cell,
                   std::vector<struct thbAtom *> *hydrogens,
                   std::vector<struct thbAtom *> *acceptors,
-                  double rCutoff, double angleCutoff, bool SaveMemory, unsigned int flags,
+                  double rCutoff, double angleCutoff, bool SaveMemory,
                   const FrameSelection &selection = {});
 
 #endif

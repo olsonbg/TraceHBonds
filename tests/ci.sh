@@ -49,8 +49,7 @@ for workers in 1 4; do
 done
 python3 -B tests/audit_lammps_indexing.py "$build" "$run/lammps_snapshot" "$run/index"
 "$run/minimum_image_distance"
-"$run/angle_controls" raw
-"$run/angle_controls" periodic
+"$run/angle_controls"
 (ulimit -s 128 && "$run/freevolume_groups")
 
 # Explicit draws exercise the grid and pocket geometry without a trajectory.

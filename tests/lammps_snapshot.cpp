@@ -22,7 +22,7 @@ static bool check(const char *path, bool volume, bool direct)
     FreeVolumeOptions settings;
     settings.probeRadius = 1.25;
     const bool temporary = direct && !volume;
-    settings.maxSamples = direct && volume ? 12345 : 0;
+    settings.maxSamples = 12345;
     donor.AtomTypeID = 1;
     hydrogen.AtomTypeID = 2;
     acceptor.AtomTypeID = 3;
@@ -136,7 +136,7 @@ int main(int argc, char **argv)
         return inspect(argv[3], std::string(argv[1]) == "reject", argc - 4, argv + 4, std::stoul(argv[2]));
     if (argc >= 4 && (std::string(argv[1]) == "temporary" || std::string(argv[1]) == "retained"))
         return inspect(argv[2], std::string(argv[1]) == "temporary", argc - 3, argv + 3);
-    if (argc != 2 || !check(argv[1], true, true) || !check(argv[1], true, false) ||
+    if (argc != 2 || !check(argv[1], true, true) ||
         !check(argv[1], false, false) || !check(argv[1], false, true)) {
         std::cerr << "LAMMPS snapshot check failed\n";
         return 1;

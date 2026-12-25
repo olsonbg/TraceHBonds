@@ -29,11 +29,9 @@ enum class Flags : unsigned int {
 	LIST          = 1 <<11, /**< Generate list of hydrogen bonds          */
 	FREEVOLUME    = 1 <<12, /**< Calculate Free volume, no HB calcs        */
 
-	PERIODIC_ANGLES = 1 << 13, /**< Internal to the dedicated TraceHBonds executable */
-
 	/** Do all possible calculations, except freevolume */
 	ALL           = (SIZE_HIST|LENGTHS|NEIGHBOR_HIST|LIFETIME|ANGLES|LIST),
-	COUNT         = 15 ///< Size of the command-line flag array.
+	COUNT         = 13 ///< Size of the command-line flag array.
 };
 
 /// Intersect the two masks and preserve the left operand type.

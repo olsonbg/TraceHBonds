@@ -197,7 +197,7 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
  * @param rCutoff H–A cutoff in angstroms.
  * @param angleCutoff D–H–A threshold in degrees.
  * @param SaveMemory Skip atom history. Dedicated FreeVolume always skips it.
- * @param flags Select the calculation and angle policy.
+ * @param flags Select the calculation.
  * @param selection File positions to queue after validation.
  * @param volume Frame settings with prepared radii for free-volume jobs.
  * @return False on open, decoding, empty input or malformed frame errors.

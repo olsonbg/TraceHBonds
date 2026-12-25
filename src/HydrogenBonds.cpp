@@ -106,7 +106,7 @@ void HBs( HBVec *hb,
           std::vector<struct thbAtom *>*acceptors,
           const std::vector<Point> *Coordinates, bool SaveMemory,
           double TrjIdx,
-          double rCutoff, double angleCutoff, bool periodicAngles)
+          double rCutoff, double angleCutoff)
 {
 
 	std::vector<struct thbAtom *>::iterator it_h;
@@ -151,11 +151,8 @@ void HBs( HBVec *hb,
 				// Hydrogen.
 				D = Coordinates->at( donors.at(0)->snapshotIndex );
 
-				// Use the same H-to-A image as the distance test. The
-				// combined legacy executable keeps its raw-coordinate angle.
-				const double angle = periodicAngles
-					? Point().angle(r, H.minimumImage(D, cell))
-					: H.angle(A,D);
+				// Use the same H-to-A image as the distance test.
+				const double angle = Point().angle(r, H.minimumImage(D, cell));
 				if ( angle > angleCutoff )
 				{
 					struct HydrogenBond *NewHB;

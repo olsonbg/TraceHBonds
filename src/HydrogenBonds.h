@@ -62,7 +62,6 @@ void getHydrogenBondElements( std::vector<struct thbAtom *> *atom,
  * \param[in]  TrjIdx       Trajectory index to operate on (Frame number)
  * \param[in]  rCutoff      H–A cutoff in angstroms
  * \param[in]  angleCutoff  D–H–A threshold in degrees
- * \param[in]  periodicAngles Use minimum-image vectors from H for the angle
  *
  */
 void HBs( std::vector<struct HydrogenBond *> *hb,
@@ -71,6 +70,6 @@ void HBs( std::vector<struct HydrogenBond *> *hb,
           std::vector<struct thbAtom *>*acceptors,
           const std::vector<Point> *Coordinates, bool SaveMemory,
           double TrjIdx,
-          double rCutoff, double angleCutoff, bool periodicAngles);
+          double rCutoff, double angleCutoff);
 
 #endif // _HydrogenBonds_h

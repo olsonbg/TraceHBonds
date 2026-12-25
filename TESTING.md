@@ -5973,3 +5973,28 @@ Removing only the HTML declaration of `all()` and the LaTeX declaration of
   PDF with Doxygen 1.9.8 and TeX Live 2023. The first container ran the
   checker from the wrong directory. See `ubuntu.log` for that failure
   and `ubuntu-retry.log` for the successful run from the source root.
+
+## M35 release verification
+
+Only `master` advanced from `771a998` to signed fix `a80766d`.
+[Master CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51841879042)
+passed every step, including the manuals. The original
+[tag run](https://github.com/olsonbg/TraceHBonds/actions/runs/51838964661)
+remains failed for the [Doxygen 1.9.8 links](#m35-manual-compatibility).
+The source archives retain those links.
+
+GitHub published [TraceHBonds 4.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v4.0.0)
+at 2026-12-25 20:28:32 UTC. The signatures on `v4.0.0` and commit
+`40918ad9a5f9b3650bd06c57bf92df9d363bb849` verified. All remote heads
+and tags matched before and after publication.
+
+The public release was neither a draft nor a prerelease and had no
+uploaded assets. Its body matched RELEASE_NOTES_4.0.0.md byte for byte.
+The [ZIP](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v4.0.0.zip)
+and [tar.gz](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v4.0.0.tar.gz)
+each matched all 182 tagged files by path and content with no extras.
+The tagged [migration examples](https://github.com/olsonbg/TraceHBonds/blob/v4.0.0/README.md#migrating-from-22)
+and [historical build](https://github.com/olsonbg/TraceHBonds/blob/v4.0.0/MAINTENANCE.md#historical-combined-tool)
+anchors resolved. Five public documents and the PIB radii example also
+matched. See `build/work/m35/fix-a80766d/` and `build/work/m35/release/`
+for CI results, remote refs, metadata and archive comparisons.

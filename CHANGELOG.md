@@ -5,7 +5,9 @@
 - Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
   manuals. The signed tag retains the original documentation.
 
-## [4.0.0](RELEASE_NOTES_4.0.0.md) — Unreleased
+## [4.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v4.0.0) — 2026-12-25
+
+See the [release notes](RELEASE_NOTES_4.0.0.md) for migration examples.
 
 - Verified all four tools against the [pre-retirement baseline](TESTING.md#m32-dedicated-tool-regression), including full ARC lifetimes and seeded FreeVolume pockets.
 - Removed combined-only parsing, molecule assignment, raw angles, uncapped

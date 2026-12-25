@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Review the [M35 manual fix](TESTING.md#m35-manual-compatibility)
-before an approved master-only CI rerun. Release publication remains pending.
+**4.0.0 roadmap complete.** [M35 verification](TESTING.md#m35-release-verification)
+confirmed the published notes, migration links and both source archives.
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1358,13 +1358,13 @@ See the [tested candidate and M33 results](TESTING.md#m33-version-400-and-migrat
 
 ### M35 Controlled publication and GitHub release
 
-- [ ] M35 — Refresh the audit through final local `master` and `v4.0.0`.
+- [x] M35 — Refresh the audit through final local `master` and `v4.0.0`.
   1. After dry-run approval, review an atomic push dry run with explicit
      refspecs for only those two refs and `--no-follow-tags`. Recheck any changes.
   2. After separate push approval, push those refs atomically. Verify the
      remote branch, tag object, peeled commit and hosted CI for both refs.
      The push and verification succeeded. Both refs failed the manual
-     check. Preserve the signed tag and verify the fix on `master`.
+     check. The follow-up run passed on `master` with the signed tag unchanged.
   3. After separate release approval, publish the source-only GitHub release.
      Verify the notes, migration links and both source archives against the
      tagged tree. Record the release URL and results.

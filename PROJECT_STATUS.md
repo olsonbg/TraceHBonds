@@ -1,5 +1,14 @@
 # TraceHBonds handoff
 
+**M35 complete.** [TraceHBonds 4.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v4.0.0)
+was published on 25 December 2026 UTC. [Release verification](TESTING.md#m35-release-verification)
+confirmed the notes and both source archives. The signed tag at `40918ad`
+retains the Doxygen 1.9.8 link issue. GitHub master passed CI after
+the [manual fix](TESTING.md#m35-manual-compatibility) at `a80766d`.
+
+**Next up** — Review `docs/m35-release-verification` for separate merge
+and push approval.
+
 [TraceHBonds 3.2.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
 was published on 25 December 2026 UTC. The signed tag `v3.2.0` points to
 `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. [M28 verification](TESTING.md#m28-release-verification)
@@ -36,14 +45,10 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Review the [M35 manual fix](TESTING.md#m35-manual-compatibility)
-on `fix/m35-doxygen-private-types`. Integration, another push and GitHub
-release publication each require approval.
-
-**M35 in progress** — M34 fast-forwarded local `master` to `771a998`.
+**M35 publication** — M34 fast-forwarded local `master` to `771a998`.
 The approved atomic push updated GitHub `master` and created `v4.0.0`
 at `40918ad`. Both CI runs passed builds and calculation tests but failed
-the manual link check. The local fix is outside the signed tag.
+the manual link check. Only `master` received the subsequent fix.
 
 **M34** — Local `master` fast-forwarded from `c48957c` to
 M33 at `67dd504`. The [publication audit](TESTING.md#m34-publication-audit)

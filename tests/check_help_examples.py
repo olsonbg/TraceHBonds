@@ -100,6 +100,8 @@ XXXX_1:A O o2h ? 0 0 0 1 0 8 1 0 D
 
 for name in names:
     redirected = capture(name, False)
+    if name in ("TraceHBonds", "FreeVolume"):
+        assert "TraceHBondsLegacy" in redirected, name
     for mode, output in (("redirect", redirected), ("tty", capture(name, True))):
         (work / f"{name}-{mode}.txt").write_text(output)
         assert output == redirected, name

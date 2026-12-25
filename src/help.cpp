@@ -113,6 +113,8 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	HelpIndented("Usage: FreeVolume -i DATA (-m MOLS | --use-molecule-ids | --molecules-from-bonds) -t DUMP --atom-radii FILE [options]", 0, 76, out);
 	out << "\n";
 	HelpIndented("By default, report fractional free volume (FFV) for each frame without writing JSON.", 8, 76, out);
+	HelpIndented("When replacing TraceHBondsLegacy, supply --atom-radii and add "
+	             "--analyze-pockets for pocket files. Both cell rules use the sample limit.", 8, 76, out);
 	out << "\nRequired inputs\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file.", out);
 	HelpMoleculeSources(out);
@@ -204,7 +206,8 @@ void Help(char *name)
 	           "Required positive cutoff in angstroms. The H-A distance must be less than Rc.");
 	HelpOption("--anglecutoff <Ac>",
 	           "-a <Ac>",
-	           "Required cutoff in degrees (0 <= Ac < 180). The D-H-A angle must exceed Ac.");
+	           "Required cutoff in degrees (0 <= Ac < 180). The D-H-A angle must exceed Ac. "
+	           "Angles use periodic images and can differ from TraceHBondsLegacy near cell boundaries.");
 	HelpOption("--hydrogen <force field>",
 	           "-H <force field>",
 	           "Set the force field of donor hydrogens for hydrogen bonding (e.g. -H h1o). More than one force field may be used by specifying additional -H force field parameters.  **NOTE** the short option is a capital 'H.'");

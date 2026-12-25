@@ -9,9 +9,10 @@ Tools for analyzing molecular dynamics trajectories from Discover and LAMMPS.
 
 Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
-The combined command has been retired. See [migration examples](#migrating-from-22).
+[Version 4.0.0](RELEASE_NOTES_4.0.0.md) removes TraceHBondsLegacy.
+See [migration examples](#migrating-from-22) for both calculations.
 Use [MolAssign](#molassign) to export assignments, rewrite IDs and extract molecules.
-[TraceHBonds 3.2.0](RELEASE_NOTES_3.2.0.md) adds [PairDist](#pairdist)
+Use [PairDist](#pairdist)
 for total, intramolecular and intermolecular pair distributions.
 All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
@@ -91,7 +92,8 @@ cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> .
 
 # Migrating from 2.2
 
-Current builds provide four tools. Use a fresh build directory to avoid
+The combined program was called `TraceHBonds` in 2.2 and
+`TraceHBondsLegacy` in 3.x. Version 4.0.0 provides four tools. Use a fresh build directory to avoid
 leftover executables. For historical reproduction, use the original revision
 and inputs. The signed tag `v3.2.0` is the last release with `TraceHBondsLegacy`.
 Build it separately using [these instructions](MAINTENANCE.md#historical-combined-tool).
@@ -115,6 +117,10 @@ FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
 ```
 
 Omit `--analyze-pockets` for whole-cell FFV only.
+The default `--cell-stopping legacy` retains the whole-cell stability
+test. Both cell stopping modes enforce a sample cap. Pocket integration
+uses periodic placement and a separate confidence rule. Check warnings
+for capped estimates before comparing volumes with older runs.
 
 For hydrogen bonds, use the full ARC filename and keep `molecule.mdf`
 beside `molecule.arc`. These examples use the hydrogen and acceptor
@@ -129,8 +135,9 @@ TraceHBonds -i molecule.arc -p HBonds -s .dat \
   -r 2.5 -a 90 -H h1o -A o2h --list
 ```
 
-Select an analysis such as `--list` or `--all`.
-`TraceHBonds` now uses periodic angles, so results can change near cell
+Supply a positive H–A cutoff in angstroms (`-r`), a D–H–A cutoff (`-a`)
+from 0 inclusive to 180 exclusive in degrees and an analysis such as `--list` or `--all`.
+Unlike the combined program, `TraceHBonds` uses periodic angles, so results can change near cell
 boundaries. Use the historical build for raw-coordinate angles. Check exit
 status in scripts. TraceHBonds and FreeVolume return 1 for input or output
 failures. Check stderr for the affected file and, for per-frame files, its

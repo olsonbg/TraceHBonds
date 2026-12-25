@@ -3,6 +3,31 @@
 
 Run any executable with `--version` alone to print its name and version without reading data.
 
+@section migration4 Moving from the combined executable
+
+Version 4.0.0 removes TraceHBondsLegacy. With the four tools on PATH,
+use these commands in a fresh directory with the named inputs.
+
+@code{.sh}
+TraceHBonds -i molecule.arc -p HBonds -s .dat \
+  -r 2.5 -a 90 -H h1o -A o2h --list
+FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
+  --atom-radii examples/PIB.radii --analyze-pockets
+@endcode
+
+Keep molecule.mdf beside the ARC file. Supply both distance and angle
+cutoffs. Periodic donor and acceptor images can change bond identities
+near boundaries compared with raw angles. Check the example radii against
+all atom types. Omit `--analyze-pockets` for whole-cell FFV alone.
+Both cell stopping rules cap draws. Pocket integration uses its own budget.
+
+Both commands protect existing results unless you request `--overwrite`.
+Check exit status and discard partial results on failure. To reproduce
+past studies use the original revision and inputs. The historical build
+instructions in MAINTENANCE.md isolate the last combined release, v3.2.0.
+
+@section commands Command lines and shared code
+
 The hydrogen-bond and free-volume executables call @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
 the parser policy and the calculations available through @ref ::doArcFile "doArcFile()".
 

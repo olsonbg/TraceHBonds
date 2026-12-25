@@ -24,6 +24,23 @@
 #include "cpu.h"
 #include "flags.h"
 
+bool MoleculeSourceChoice::addRanges(const char *file)
+{
+	++count;
+	if (selected.file || !file || !*file)
+		return false;
+	selected.file = file;
+	return true;
+}
+
+bool MoleculeSourceChoice::resolve(LammpsMoleculeSource &source) const
+{
+	if (count != 1 || (selected.kind == LammpsMoleculeSource::Ranges && !selected.file))
+		return false;
+	source = selected;
+	return true;
+}
+
 // %u accepts negative and overflowing values. Validate whole ID tokens.
 static bool readID(const char *&row, unsigned int &value)
 {

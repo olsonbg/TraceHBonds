@@ -248,8 +248,7 @@ int main(int argc, char **argv)
 	const char *outputTrajectory = nullptr;
 	const char *selection = nullptr;
 	const char *outputData = nullptr;
-	LammpsMoleculeSource source;
-	unsigned int sources = 0;
+	MoleculeSourceChoice sources;
 	int c;
 	while ((c = getopt_long(argc, argv, "i:m:t:h", options, nullptr)) != -1) {
 		switch (c) {
@@ -292,16 +291,13 @@ int main(int argc, char **argv)
 			output = optarg;
 			break;
 		case 'm':
-			++sources;
-			source.file = optarg;
+			sources.addRanges(optarg);
 			break;
 		case 'd':
-			++sources;
-			source.kind = LammpsMoleculeSource::DataIds;
+			sources.addDataIds();
 			break;
 		case 'b':
-			++sources;
-			source.kind = LammpsMoleculeSource::Bonds;
+			sources.addBonds();
 			break;
 		case 'v':
 			THB_VERBOSE = true;
@@ -321,9 +317,10 @@ int main(int argc, char **argv)
 		std::cerr << "Use --trajectory FILE and --output-trajectory FILE together.\n";
 		return 1;
 	}
-	if (!data || !*data || (!output && !outputData && !outputTrajectory) || sources != 1 ||
+	LammpsMoleculeSource source;
+	if (!data || !*data || (!output && !outputData && !outputTrajectory) ||
 	    (output && !*output) || (outputData && !*outputData) ||
-	    (source.file && !*source.file) || optind != argc) {
+	    !sources.resolve(source) || optind != argc) {
 		std::cerr << "MolAssign requires --input FILE, at least one output and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
 		return 1;

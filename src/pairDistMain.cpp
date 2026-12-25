@@ -319,8 +319,7 @@ int main(int argc, char **argv)
 	TypeFilter filter;
 	bool perFrame = false, partials = false;
 	long double width = 0, cutoff = 0;
-	LammpsMoleculeSource source;
-	unsigned int sources = 0;
+	MoleculeSourceChoice sources;
 	int c;
 	while ((c = getopt_long(argc, argv, "i:m:t:h", options, nullptr)) != -1) {
 		switch (c) {
@@ -346,13 +345,13 @@ int main(int argc, char **argv)
 			break;
 		}
 		case 'm':
-			++sources;
-			source.file = optarg;
+			sources.addRanges(optarg);
 			break;
 		case 'd':
+			sources.addDataIds();
+			break;
 		case 'b':
-			++sources;
-			source.kind = c == 'd' ? LammpsMoleculeSource::DataIds : LammpsMoleculeSource::Bonds;
+			sources.addBonds();
 			break;
 		case 'I':
 		case 'E':
@@ -378,7 +377,8 @@ int main(int argc, char **argv)
 			return 1;
 		}
 	}
-	if (!data || !dump || sources != 1 || (source.file && !*source.file) || optind != argc) {
+	LammpsMoleculeSource source;
+	if (!data || !dump || !sources.resolve(source) || optind != argc) {
 		std::cerr << "PairDist requires --input FILE, --trajectory FILE and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
 		return 1;

@@ -104,7 +104,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{0, 0, 0, 0}
 	};
 
-	unsigned int moleculeSources = 0;
+	MoleculeSourceChoice sources;
 	int c;
 	while(1)
 	{
@@ -220,21 +220,19 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				options.fileTrj = optarg;
 				break;
 			case MoleculeBondsOption:
-				++moleculeSources;
-				options.moleculeSource.kind = LammpsMoleculeSource::Bonds;
+				sources.addBonds();
 				break;
 			case MoleculeIdsOption:
-				++moleculeSources;
-				options.moleculeSource.kind = LammpsMoleculeSource::DataIds;
+				sources.addDataIds();
 				break;
 			case 'm':
-				if (mode != CommandLineMode::Combined && (options.moleculeSource.file || !*optarg))
+				if (mode == CommandLineMode::Combined)
+					options.moleculeSource.file = optarg;
+				else if (!sources.addRanges(optarg))
 				{
 					std::cerr << "Specify only one nonempty --molecules FILE.\n";
 					return EXIT_FAILURE;
 				}
-				++moleculeSources;
-				options.moleculeSource.file = optarg;
 				break;
 			case 'p':
 				options.ofPrefix = optarg;
@@ -270,7 +268,8 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 
 	if (mode == CommandLineMode::Combined)
 		options.moleculeSource.kind = LammpsMoleculeSource::LegacyRanges;
-	else if ((options.fileTrj || moleculeSources) && (!options.fileTrj || moleculeSources != 1))
+	else if ((options.fileTrj || !sources.empty()) &&
+	         (!options.fileTrj || !sources.resolve(options.moleculeSource)))
 	{
 		std::cerr << "LAMMPS requires --trajectory FILE and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";

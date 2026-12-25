@@ -151,6 +151,12 @@ for binary, switches in [("TraceHBonds", 0), ("TraceHBondsLegacy", 1)]:
     report = (work / label / "hb1.dat").read_text()
     assert f"(switching) : {switches}\n" in report, label
 
+# The combined parser keeps the last filename, even after an empty one.
+execute("legacy-last", [build / "src/TraceHBondsLegacy", "-i", data, *dump,
+                        "-m", "", "--molecule", repeated, *hb, "--sizehist"])
+assert (work / "legacy-last/hb1.dat").read_bytes() == (
+    work / "TraceHBondsLegacy-switches/hb1.dat").read_bytes()
+
 execute("legacy", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,
                    *from_data, *hb], status=1)
 execute("legacy-bonds", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,

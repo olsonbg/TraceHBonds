@@ -71,6 +71,27 @@ struct LammpsMoleculeSource {
 	const char *file = nullptr; ///< Range file, null for DataIds or Bonds.
 };
 
+/// Collect dedicated CLI choices without depending on option letters or diagnostics.
+class MoleculeSourceChoice
+{
+	LammpsMoleculeSource selected;
+	unsigned int count = 0;
+
+public:
+	/// Return false for a missing, empty or repeated filename so callers can report it early.
+	bool addRanges(const char *file);
+
+	/// Request molecule IDs from the topology.
+	void addDataIds() { ++count; selected.kind = LammpsMoleculeSource::DataIds; }
+	/// Request connected components from topology bonds.
+	void addBonds() { ++count; selected.kind = LammpsMoleculeSource::Bonds; }
+	/// CAR/ARC permits no molecule source.
+	bool empty() const { return count == 0; }
+
+	/// Only publish a single valid choice. The caller keeps the filename alive.
+	bool resolve(LammpsMoleculeSource &source) const;
+};
+
 /// Borrow atoms from the topology. IDs need not be dense or in dump order.
 class LammpsAtomIndex
 {

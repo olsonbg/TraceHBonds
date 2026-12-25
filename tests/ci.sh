@@ -24,6 +24,7 @@ if [[ -z $version ]]; then
     version=$(sed -n 's/^#define TraceHBonds_VERSION "\(.*\)"$/\1/p' "$build/TraceHBondsConfig.h")
 fi
 python3 -B tests/check_version.py "$build" "$version"
+python3 -B tests/check_molecule_sources.py "$build"
 python3 -B tests/check_archive.py "$build"
 python3 -B tests/check_freevolume_cli.py "$build/src/FreeVolume"
 python3 -B tests/check_atom_radii.py "$build/src/FreeVolume" "$run/maps"

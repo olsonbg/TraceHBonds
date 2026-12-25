@@ -12,6 +12,8 @@ namespace periodic {
 /// Index positions by cell. Visitors apply the exact distance test.
 class PeriodicGrid
 {
+	// Doxygen 1.9.8 otherwise links to a missing section for this private type.
+	/// @cond
 	struct Axis
 	{
 		double length;
@@ -54,6 +56,7 @@ class PeriodicGrid
 			return value >= -length && value < 2 * length;
 		}
 	};
+	/// @endcond
 
 protected:
 	const size_t count; ///< Number of points, also the end of each list.

@@ -49,7 +49,7 @@ for path, page in pages.items():
             errors.append(f"{path.name} missing anchor {link}")
 
 # A title page alone can succeed even if an include or a declaration disappeared.
-for stem in ("index", "main_8cpp", "legacyMain_8cpp", "freeVolumeMain_8cpp", "molAssignMain_8cpp",
+for stem in ("main_8cpp", "legacyMain_8cpp", "freeVolumeMain_8cpp", "molAssignMain_8cpp",
              "pairDistMain_8cpp", "CommandLine_8h", "structAtomRadii", "structFreeVolumeOptions",
              "classWorkerPool", "structworker__data__s", "namespacefreevolume"):
     for path in (html / (stem + ".html"), latex / (stem + ".tex")):
@@ -60,10 +60,17 @@ tex = "\n".join(path.read_text(encoding="utf-8") for path in latex.glob("*.tex")
 labels = set(re.findall(r"\\label\{([^}]+)", tex))
 targets = set(re.findall(r"\\(?:doxylink|ref|pageref|hyperlink)\{([^}]+)", tex))
 errors.extend(f"Missing LaTeX label {key}" for key in sorted(targets - labels))
-for path in (html / "index.html", latex / "index.tex"):
-    if path.is_file():
+# Keep the grid visitors visible while hiding the private Axis definition.
+for stem, names in {
+    "index": ("RunCommandLine", "HBs()", "integrationConverged", "groupFreeVolume"),
+    "classperiodic_1_1PeriodicGrid": ("visitBins", "visitUntil"),
+}.items():
+    for path in (html / (stem + ".html"), latex / (stem + ".tex")):
+        if not path.is_file():
+            errors.append(f"Missing {path}")
+            continue
         text = path.read_text(encoding="utf-8").replace(r"\+", "")
-        for name in ("RunCommandLine", "HBs()", "integrationConverged", "groupFreeVolume"):
+        for name in names:
             if name not in text:
                 errors.append(f"{path.name} missing {name}")
 

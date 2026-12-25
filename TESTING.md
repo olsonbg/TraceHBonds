@@ -3289,6 +3289,41 @@ passed (regression/build.log and regression/checks.log). Existing guard
 and ignored return warnings remain. No full trajectory or timing reruns
 were needed for these documentation changes.
 
+### PeriodicGrid manual compatibility
+
+Run the M12 commands in separate fresh build directories with Doxygen
+1.9.8 (Ubuntu 24.04 CI) and 1.16.1. To select a local executable, add
+`-DDOXYGEN_EXECUTABLE=/absolute/path/to/doxygen` when configuring CMake.
+Confirm the chosen version in the log. Keep the local link checks enabled.
+
+On `5fe0447`, Doxygen 1.9.8 generated a link to `#nested-classes` on
+`classperiodic_1_1PeriodicGrid.html` without a corresponding section.
+The private `Axis` definition alone triggered the link in a minimal
+header test. Excluding the symbol by name still produced the link.
+Wrapping just its definition in `@cond` and `@endcond` prevents the
+dangling link. The checker requires both `visitBins` and `visitUntil`
+in HTML and LaTeX so the workaround cannot silently hide the grid API.
+
+The original page failed the updated checker. Removing one visitor
+name per format in a disposable copy also failed as expected. The
+corrected manuals passed with 217 HTML pages and 535 LaTeX targets
+on 1.9.8 and 218 pages and 530 targets on 1.16.1. The preprocessed
+header was byte-identical before and after the comment change.
+The fresh Release build and `bash tests/ci.sh "$B"` passed.
+
+A fresh Ubuntu 24.04 container with the workflow packages passed the
+manual step using stock Doxygen 1.9.8 and TeX Live 2023, including the
+275-page PDF. See `build/work/m28-doxygen/` for `ubuntu.log`, the original
+failure in `before-check.log`, both local builds and the negative checks.
+
+With TeX Live 2026, use Doxygen 1.16.1 (277-page PDF). Mixing Doxygen
+1.9.8 with that TeX installation failed at the first parameter table.
+The generated preamble requests the 2016 `array` package, while
+`colortbl` 1.0l uses an unavailable `\insert@pcolumn`. Changing the
+LaTeX release date or preloading the current `array` failed. Selecting
+only Ubuntu's `colortbl` 1.0f via a temporary `TEXINPUTS` directory
+produced a 275-page PDF without changing any installed packages.
+
 ## M13 version and release preparation
 
 The tested candidate is `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.

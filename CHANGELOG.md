@@ -1,8 +1,8 @@
 # Changelog
 
-## 3.1.0 — Unreleased
+## [3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0) — 2026-12-25
 
-See the [draft release notes](RELEASE_NOTES_3.1.0.md) for an extraction
+See the [release notes](RELEASE_NOTES_3.1.0.md) for an extraction
 example and migration guidance.
 
 - TraceHBonds, FreeVolume and the new [MolAssign](README.md#molassign)
@@ -25,7 +25,8 @@ example and migration guidance.
   in a clean clone against 3.0.0 numerical results and MA06 exports.
 - [Audited unpublished history](TESTING.md#m22-publication-audit) through
   the M21 report, including signatures and intermediate file revisions.
-  Verified the local signed tag `v3.1.0` on the tested commit `b2170c6`.
+  Verified the signed tag `v3.1.0` on the tested commit `b2170c6`.
+- [Verified the published notes and source archives](TESTING.md#m23-release-verification).
 
 ## [3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) — 2026-12-24
 

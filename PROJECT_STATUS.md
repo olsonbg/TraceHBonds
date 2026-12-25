@@ -1,5 +1,9 @@
 # TraceHBonds handoff
 
+[TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
+was published on 25 December 2026 UTC. The signed tag `v3.1.0` points to
+the M21-tested commit `b2170c60f307b71dc5b9bab442309e3794e8f23f`.
+
 [TraceHBonds 3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) was published on 24 December 2026.
 The published signed tag `v3.0.0` points to
 `74ed28ba807115e1449aba7a4001a5debb7e3f0f`.
@@ -13,19 +17,17 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Await separate approval for the source-only GitHub release
-of `v3.1.0` using the [reviewed notes](RELEASE_NOTES_3.1.0.md).
-Continue [M23](TASKS.md#m23-controlled-publication-and-github-release)
-on `docs/m23-publication`. The release remains unpublished.
-GitHub `master` is at `1568fd2`. The verified signed tag points to
-the M21-tested commit `b2170c60f307b71dc5b9bab442309e3794e8f23f`.
-The published 3.0.0 notes remain in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+**Next** — Obtain approval to merge `docs/m23-publication` into local
+`master`. The branch records [M23 verification](TESTING.md#m23-release-verification)
+and updates the release documentation. Local and GitHub master are at
+`1568fd2`. A further push requires approval.
+The next development milestone is [PD01](TASKS.md#pd01-mathematical-conventions-and-reference-cases).
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
-(`17729fc`). The MolAssign changes remain local. No push is authorized.
+(`17729fc`). The 3.1.0 release includes these changes.
 
-**Published release.** [M18 verification](TESTING.md#m18-release-verification)
+**Previous release.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
 after the manual dependency fix for 3.0.0.
 
@@ -33,7 +35,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M23 is in progress. Release approval is pending. [Deferred work](TASKS.md#decisions-and-deferred-work)
+- M23 is complete. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
   selection across all outputs. PlanLAMMPSSubset checks references and

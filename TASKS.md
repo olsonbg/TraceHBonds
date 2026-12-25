@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval for the [M23](#m23-controlled-publication-and-github-release)
-source-only GitHub release of `v3.1.0`.
+**Next** — Integrate the [M23](#m23-controlled-publication-and-github-release)
+documentation into local `master` after approval.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -708,7 +708,7 @@ local master `1fe973d` after the M21 merge. The verified local signed tag
 
 ### M23 Controlled publication and GitHub release
 
-- [ ] M23 — Publish only the reviewed branch and release tag.
+- [x] M23 — Publish only the reviewed branch and release tag.
   1. Refresh the audit through final local `master`. Obtain approval for a
      dry run targeting only `master` and `v3.1.0`. Review the proposed refs.
   2. With separate push approval, push those two refs atomically. Verify
@@ -720,7 +720,8 @@ local master `1fe973d` after the M21 merge. The verified local signed tag
 Local `master` fast-forwarded to M22 at `1568fd2`. The
 [refreshed audit](TESTING.md#m23-publication-audit) and atomic dry run passed.
 The [atomic push and hosted CI](TESTING.md#m23-atomic-push-and-hosted-ci)
-passed for both refs. Release publication and verification remain pending.
+passed for both refs. The [3.1.0 release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
+passed [source archive and release checks](TESTING.md#m23-release-verification).
 
 ## PairDist
 

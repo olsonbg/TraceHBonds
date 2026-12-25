@@ -11,7 +11,8 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
 `TraceHBondsLegacy` retains the original combined command line.
-The [3.1.0 candidate](RELEASE_NOTES_3.1.0.md) adds [MolAssign](#molassign)
+[TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
+adds [MolAssign](#molassign)
 for exporting assignments, rewriting IDs and extracting molecules.
 All three dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.

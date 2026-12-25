@@ -4106,3 +4106,19 @@ tested `b2170c6`. Both built all four executables, passed CLI, TraceCore
 and calculation checks and generated the HTML, LaTeX and PDF manuals.
 Local evidence in `build/work/m23/` includes `prepush.refs`, `postpush.refs`,
 `ci-1568fd2.json` and `ci-b2170c6.json`.
+
+## M23 Release verification
+
+GitHub published [TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
+at 02:34:18 UTC on 25 December 2026. The public page returned HTTP 200.
+The release body matched RELEASE_NOTES_3.1.0.md exactly. GitHub reported
+a published release with no prerelease flag and no uploaded assets.
+
+Both the [ZIP](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.1.0.zip)
+and [tar.gz](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.1.0.tar.gz)
+contained exactly 142 files. Every file matched its Git blob at the
+signed tag's commit `b2170c6`. The public README, release notes, changelog,
+testing guide, maintenance guide, roadmap and handoff all matched the
+tagged files. The tagged documentation predates publication.
+Local evidence is in `build/work/m23/release/` under `verify.py`,
+`verify.log` and `metadata.json`.

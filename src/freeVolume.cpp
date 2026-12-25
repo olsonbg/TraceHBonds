@@ -131,7 +131,7 @@ struct Sampling
 	unsigned int batch(unsigned int limit) const
 	{
 		const auto size = freevolume::samplingBatchSize;
-		return limit ? std::min(size, limit - total) : size;
+		return std::min(size, limit - total);
 	}
 
 	bool confidenceFinished(unsigned int count, unsigned int limit)
@@ -151,7 +151,7 @@ struct Sampling
 		const bool converged = count == freevolume::samplingBatchSize && previous > 0 &&
 		                       std::fabs((current - previous) / previous) < tolerance;
 		previous = current;
-		capped = limit && total == limit && !converged;
+		capped = total == limit && !converged;
 		return converged || capped;
 	}
 
@@ -221,10 +221,9 @@ void saveFreeVolume(std::ostream &out, bool combined, Point Cell, unsigned int T
 
 	out << "\n    \"fractional free volume\": "
 	    << frameSampling.fraction() << ",\n";
-	if (cellRule)
-		out << "    \"cell stopping\": \"" << cellRule << "\",\n"
-		    << "    \"cell status\": \"" << frameSampling.status() << "\",\n";
-	if (groups && cellRule)
+	out << "    \"cell stopping\": \"" << cellRule << "\",\n"
+	    << "    \"cell status\": \"" << frameSampling.status() << "\",\n";
+	if (groups)
 		out << "    \"pocket resolution\": \"unverified\",\n";
 	if (combined)
 	{
@@ -254,8 +253,7 @@ void saveFreeVolume(std::ostream &out, bool combined, Point Cell, unsigned int T
 		const auto index = groupIt - groups->begin();
 		groupSampling.at(index).report(out, TrjIdx, index);
 		// Coordinate formatting leaves the stream in fixed-point mode.
-		if (cellRule)
-			out << std::defaultfloat << std::setprecision(6);
+		out << std::defaultfloat << std::setprecision(6);
 		out << "      \"volume\": "
 		    << volumes.at(index) << ",\n";
 
@@ -343,7 +341,7 @@ public:
 // Monte Carlo Integration
 /// Estimate the fraction of the box from Min to Max covered by spheres
 /// of radius r at the supplied images g. Record draws and hits in sampling.
-/// A positive limit selects the confidence rule. Zero selects legacy stability.
+/// Apply the confidence rule independently to each sampled group.
 /// @return Hit fraction, including a partial final batch if capped.
 double MonteCarloIntegration(Point Min,
                              Point Max,
@@ -355,7 +353,7 @@ double MonteCarloIntegration(Point Min,
 	// Small groups are cheaper to scan directly. Bound bin storage even
 	// when the integration box spans distant images.
 	std::unique_ptr<IntegrationGrid> grid;
-	if (limit && g.size() >= 16 && std::isnormal(rSquared))
+	if (g.size() >= 16 && std::isnormal(rSquared))
 	{
 		const size_t cap = std::ceil(std::cbrt(8.0 * g.size()));
 		grid.reset(new IntegrationGrid(Min, Max, r, g, cap));
@@ -371,7 +369,6 @@ double MonteCarloIntegration(Point Min,
 	std::uniform_real_distribution<> disY(Min.y(), Max.y());
 	std::uniform_real_distribution<> disZ(Min.z(), Max.z());
 
-	double volumePrevious = 0.01;
 	bool goodEnough = false;
 
 	while (!goodEnough) {
@@ -401,8 +398,7 @@ double MonteCarloIntegration(Point Min,
 		if (occupiedSite)
 			sampling.hits++;
 	}
-	goodEnough = limit ? sampling.confidenceFinished(throwsPerCheck, limit)
-	                   : sampling.finished(throwsPerCheck, limit, volumePrevious, 0.0001);
+	goodEnough = sampling.confidenceFinished(throwsPerCheck, limit);
 	}
 	return sampling.fraction();
 }
@@ -479,8 +475,7 @@ struct GroupAxis
 } // namespace
 
 /// Return the estimated sphere union volume in cubic angstroms.
-/// With a positive limit, include the periodic images intersecting the box.
-/// Legacy placement depends on consecutive points in traversal order.
+/// Include the periodic images intersecting the box.
 double groupBox(Point Cell,
                 double rProbe,
                 std::vector<Point> group, unsigned int limit, Sampling &sampling,
@@ -489,54 +484,21 @@ double groupBox(Point Cell,
 	std::vector<Point> groupMinImage;
 
 	Point Min, Max;
-	if (limit)
+	GroupAxis x(Cell.x(), rProbe, group, &Point::x);
+	GroupAxis y(Cell.y(), rProbe, group, &Point::y);
+	GroupAxis z(Cell.z(), rProbe, group, &Point::z);
+	Min = Point(x.low, y.low, z.low);
+	Max = Point(x.high, y.high, z.high);
+	for (Point p : group)
 	{
-		GroupAxis x(Cell.x(), rProbe, group, &Point::x);
-		GroupAxis y(Cell.y(), rProbe, group, &Point::y);
-		GroupAxis z(Cell.z(), rProbe, group, &Point::z);
-		Min = Point(x.low, y.low, z.low);
-		Max = Point(x.high, y.high, z.high);
-		for (Point p : group)
-		{
-			double xs[3], ys[3], zs[3];
-			const size_t nx = x.images(p.x(), xs);
-			const size_t ny = y.images(p.y(), ys);
-			const size_t nz = z.images(p.z(), zs);
-			for (size_t i = 0; i < nx; ++i)
-				for (size_t j = 0; j < ny; ++j)
-					for (size_t k = 0; k < nz; ++k)
-						groupMinImage.emplace_back(xs[i], ys[j], zs[k]);
-		}
-	}
-	else
-	{
-		// Preserve the original predecessor-based placement for legacy.
-		groupMinImage.push_back(group.at(0));
-
-		for(unsigned int i=1; i < group.size(); i++)
-		{
-			Point prevPoint=group.at(i-1);
-			Point thisPoint=group.at(i);
-			groupMinImage.push_back(prevPoint + prevPoint.minimumImage(thisPoint, Cell));
-		}
-
-		// Find minimum and maximum x, y, and z.
-		Min = groupMinImage.at(0);
-		Max = groupMinImage.at(0);
-		for(auto g: groupMinImage)
-		{
-			if (g.x() < Min.x()) Min = Point(g.x(),   Min.y(), Min.z());
-			if (g.y() < Min.y()) Min = Point(Min.x(),   g.y(), Min.z());
-			if (g.z() < Min.z()) Min = Point(Min.x(), Min.y(),   g.z());
-
-			if (g.x() > Max.x()) Max = Point(g.x(),   Max.y(), Max.z());
-			if (g.y() > Max.y()) Max = Point(Max.x(),   g.y(), Max.z());
-			if (g.z() > Max.z()) Max = Point(Max.x(), Max.y(),   g.z());
-		}
-
-		// Account for size of spheres on Min and Max values
-		Min = Min - Point(rProbe, rProbe, rProbe);
-		Max = Max + Point(rProbe, rProbe, rProbe);
+		double xs[3], ys[3], zs[3];
+		const size_t nx = x.images(p.x(), xs);
+		const size_t ny = y.images(p.y(), ys);
+		const size_t nz = z.images(p.z(), zs);
+		for (size_t i = 0; i < nx; ++i)
+			for (size_t j = 0; j < ny; ++j)
+				for (size_t k = 0; k < nz; ++k)
+					groupMinImage.emplace_back(xs[i], ys[j], zs[k]);
 	}
 
 	// Now do Monte Carlo Integration of Box from Min to Max with sites in
@@ -588,7 +550,7 @@ void groupVolume(Point Cell,
 }
 
 
-// Keep DFS order for output and the legacy predecessor-based groupBox.
+// Keep DFS order for output.
 // Store each suspended neighbor scan on the heap, off the worker stack.
 static void collectGroup(unsigned int start,
                          std::vector<unsigned char> &visited,
@@ -679,29 +641,6 @@ public:
 
 using Neighbors = std::vector<std::vector<unsigned int>>;
 
-void legacyNeighbors(Point Cell, double rProbe, std::vector<Point> *fv, Neighbors &neighbors)
-{
-	double dSquared;
-	for(auto fvIt1 = std::begin(*fv) ; fvIt1 < std::end(*fv); ++fvIt1)
-	{
-		int a=fvIt1-std::begin(*fv);
-		for(auto fvIt2 = std::begin(*fv) ; fvIt2 < std::end(*fv); ++fvIt2)
-		{
-			// Do not include self in group
-			if (fvIt1 == fvIt2)
-				continue;
-
-			dSquared=(*fvIt1).minimumImage(*fvIt2, Cell).magnitudeSquared();
-			if ( dSquared <= 2*rProbe*2*rProbe )
-			{
-				int b=fvIt2-std::begin(*fv);
-				neighbors.at(a).push_back(b);
-				neighbors.at(b).push_back(a);
-			}
-		}
-	}
-}
-
 unsigned long long siteNeighbors(Point cell, double probe, std::vector<Point> &sites,
                                  Neighbors &neighbors)
 {
@@ -733,14 +672,10 @@ unsigned long long siteNeighbors(Point cell, double probe, std::vector<Point> &s
 } // namespace
 
 unsigned long long groupFreeVolume(Point Cell, double rProbe, std::vector<Point> *fv,
-                                   std::vector<std::vector<Point>> *groups, bool indexed)
+                                   std::vector<std::vector<Point>> *groups)
 {
 	Neighbors neighbors(fv->size());
-	unsigned long long checks = 0;
-	if (indexed)
-		checks = siteNeighbors(Cell, rProbe, *fv, neighbors);
-	else
-		legacyNeighbors(Cell, rProbe, fv, neighbors);
+	const auto checks = siteNeighbors(Cell, rProbe, *fv, neighbors);
 
 	std::vector<unsigned char> visited(fv->size(), false);
 
@@ -803,7 +738,7 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 	const auto gridStart = Clock::now();
 #endif
 	const AtomGrid grid(Cell, coordinates, atom->size(),
-	                    options.maxSamples ? options.radii->maxCutoff : 0,
+	                    options.radii->maxCutoff,
 	                    binCap(atom->size()), cutoffSquared);
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto samplingStart = Clock::now();
@@ -845,16 +780,13 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto sampled = Clock::now();
 	std::ostringstream row;
-	if (options.maxSamples)
-	{
-		row << "FV_PROFILE frame=" << TrjIdx + 1
-		    << " samples=" << sampling.total << " capped=" << sampling.capped
-		    << " atom_checks=" << sampling.checks << " sites=" << sampling.hits
-		    << " grid_s=" << Seconds(samplingStart - gridStart).count()
-		    << " sampling_s=" << Seconds(sampled - samplingStart).count();
-		if (!options.analyzePockets)
-			std::fprintf(stderr, "\n%s\n", row.str().c_str());
-	}
+	row << "FV_PROFILE frame=" << TrjIdx + 1
+	    << " samples=" << sampling.total << " capped=" << sampling.capped
+	    << " atom_checks=" << sampling.checks << " sites=" << sampling.hits
+	    << " grid_s=" << Seconds(samplingStart - gridStart).count()
+	    << " sampling_s=" << Seconds(sampled - samplingStart).count();
+	if (!options.analyzePockets)
+		std::fprintf(stderr, "\n%s\n", row.str().c_str());
 #endif
 	double fractionalFreeVolume = sampling.fraction();
 
@@ -863,24 +795,16 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 	          << "Free-volume found "
 	          << sampling.hits << " times out of "
 	          << sampling.total << " samples -- "
-	          << 100.0*fractionalFreeVolume << (options.maxSamples ? "% (whole-cell FFV)\n" : "%\n");
-	// The legacy executable retains its original console and JSON formats.
-	const char *cellRule = options.maxSamples == 0 ? nullptr :
-	                       (options.cellConfidence ? "confidence" : "legacy");
-	if (cellRule)
-	{
-		summary << "Frame " << TrjIdx + 1 << ": FFV " << sampling.status()
-		        << " (" << cellRule << ")";
-		if (options.analyzePockets)
-			summary << ", pocket resolution unverified";
-		summary << "\n";
-	}
-	else
-		std::cout << summary.str();
+	          << 100.0*fractionalFreeVolume << "% (whole-cell FFV)\n";
+	const char *cellRule = options.cellConfidence ? "confidence" : "legacy";
+	summary << "Frame " << TrjIdx + 1 << ": FFV " << sampling.status()
+	        << " (" << cellRule << ")";
+	if (options.analyzePockets)
+		summary << ", pocket resolution unverified";
+	summary << "\n";
 	if (!options.analyzePockets)
 	{
-		if (cellRule)
-			freevolume::console(std::cout, summary.str());
+		freevolume::console(std::cout, summary.str());
 		if (options.json)
 			options.json->append([&](std::ostream &out) {
 				saveFreeVolume(out, true, Cell, TrjIdx, rProbe, sampling, cellRule);
@@ -894,8 +818,7 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 	const auto grouping = Clock::now();
 #endif
 	std::vector<std::vector<Point>> groups;
-	const auto pairChecks = groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups,
-	                                        options.maxSamples != 0);
+	const auto pairChecks = groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups);
 #ifndef THB_PROFILE_FREEVOLUME
 	(void)pairChecks;
 #endif
@@ -905,51 +828,37 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 #endif
 	std::vector<double> freeVolumes;
 	std::vector<Sampling> groupSampling(groups.size());
-	groupVolume(Cell, rProbe, &groups, &freeVolumes, options.maxSamples, groupSampling,
-	            cellRule ? summary : std::cout);
+	groupVolume(Cell, rProbe, &groups, &freeVolumes, options.maxSamples, groupSampling, summary);
 
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto integrated = Clock::now();
-	if (options.maxSamples) // Dedicated FreeVolume only.
+	std::uint64_t draws = 0, checks = 0;
+	size_t largest = 0, capped = 0;
+	for (size_t i = 0; i < groups.size(); ++i)
 	{
-		std::uint64_t draws = 0, checks = 0;
-		size_t largest = 0, capped = 0;
-		for (size_t i = 0; i < groups.size(); ++i)
-		{
-			largest = std::max(largest, groups[i].size());
-			draws += groupSampling[i].total;
-			checks += groupSampling[i].checks;
-			capped += groupSampling[i].capped;
-		}
-		row << " pair_checks=" << pairChecks
-		    << " largest=" << largest << " integration_samples=" << draws
-		    << " site_checks=" << checks << " capped_groups=" << capped
-		    << " grouping_s=" << Seconds(grouped - grouping).count()
-		    << " integration_s=" << Seconds(integrated - grouped).count();
-		// One write per frame so concurrent workers cannot mix fields.
-		std::fprintf(stderr, "\n%s\n", row.str().c_str());
+		largest = std::max(largest, groups[i].size());
+		draws += groupSampling[i].total;
+		checks += groupSampling[i].checks;
+		capped += groupSampling[i].capped;
 	}
+	row << " pair_checks=" << pairChecks
+	    << " largest=" << largest << " integration_samples=" << draws
+	    << " site_checks=" << checks << " capped_groups=" << capped
+	    << " grouping_s=" << Seconds(grouped - grouping).count()
+	    << " integration_s=" << Seconds(integrated - grouped).count();
+	// One write per frame so concurrent workers cannot mix fields.
+	std::fprintf(stderr, "\n%s\n", row.str().c_str());
 #endif
 	double vFV=0.0;
 	for ( double v: freeVolumes )
 		vFV += v;
 	const double fraction = vFV/Cell.x()/Cell.y()/Cell.z();
 	const double cellVolume = Cell.x()*Cell.y()*Cell.z();
-	if (cellRule)
-	{
-		summary << "Frame " << TrjIdx+1 << ": Pockets found: " << groups.size() << "\n"
-		        << "Frame " << TrjIdx+1 << ": Total pocket volume: " << vFV << " A^3\n"
-		        << "Frame " << TrjIdx+1 << ": Integrated pocket volume fraction: " << fraction << "\n"
-		        << "Frame " << TrjIdx+1 << ": Cell volume: " << cellVolume << " A^3\n";
-		freevolume::console(std::cout, summary.str());
-	}
-	else
-	{
-		std::cout << "Groups found in " << TrjIdx+1 << ": " << groups.size() << "\n";
-		std::cout << "   Volume of all groups in " << TrjIdx+1 << ": " << vFV << "\n";
-		std::cout << "                    ffv in " << TrjIdx+1 << ": " << fraction << "\n";
-		std::cout << "Volume PBC Cell of " << TrjIdx+1 << ": " << cellVolume << "\n";
-	}
+	summary << "Frame " << TrjIdx+1 << ": Pockets found: " << groups.size() << "\n"
+	        << "Frame " << TrjIdx+1 << ": Total pocket volume: " << vFV << " A^3\n"
+	        << "Frame " << TrjIdx+1 << ": Integrated pocket volume fraction: " << fraction << "\n"
+	        << "Frame " << TrjIdx+1 << ": Cell volume: " << cellVolume << " A^3\n";
+	freevolume::console(std::cout, summary.str());
 
 #ifdef THB_REPLAY_FREEVOLUME
 	replay::results(groups, freeVolumes);

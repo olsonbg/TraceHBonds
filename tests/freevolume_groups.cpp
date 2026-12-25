@@ -24,15 +24,35 @@ static bool same(Groups &groups, const Groups &expected)
 static bool check(double length, Sites sites, const Groups &expected)
 {
     Groups groups;
-    groupFreeVolume(Point(length, length, length), 0.75, &sites, &groups, true);
+    groupFreeVolume(Point(length, length, length), 0.75, &sites, &groups);
     return same(groups, expected);
 }
 
 static bool compare(Point cell, double radius, Sites sites, bool allPairs)
 {
     Groups reference, indexed;
-    groupFreeVolume(cell, radius, &sites, &reference, false);
-    const auto checks = groupFreeVolume(cell, radius, &sites, &indexed, true);
+    // Exhaustive DFS for small fixtures, independent of the production grid.
+    std::vector<bool> visited(sites.size());
+    for (size_t root = 0; root < sites.size(); ++root) {
+        if (visited[root])
+            continue;
+        reference.emplace_back();
+        std::vector<size_t> stack{root};
+        while (!stack.empty()) {
+            const auto i = stack.back();
+            stack.pop_back();
+            if (visited[i])
+                continue;
+            visited[i] = true;
+            reference.back().push_back(sites[i]);
+            // Reverse pushes visit neighbors in ascending site order.
+            for (size_t j = sites.size(); j-- > 0; )
+                if (!visited[j] && sites[i].minimumImage(sites[j], cell).magnitudeSquared()
+                                   <= 2 * radius * 2 * radius)
+                    stack.push_back(j);
+        }
+    }
+    const auto checks = groupFreeVolume(cell, radius, &sites, &indexed);
     const auto pairs = sites.size() * (sites.size() - 1) / 2;
     return (allPairs ? checks == pairs : checks < pairs) && same(indexed, reference);
 }

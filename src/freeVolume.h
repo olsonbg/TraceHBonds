@@ -40,8 +40,7 @@ struct AtomRadii
 };
 
 /**
- * Frame settings. Defaults here support the legacy executable.
- * Dedicated FreeVolume defaults to 10,000,000 draws and cell-only output.
+ * FreeVolume defaults to 10,000,000 draws and cell-only output.
  * Its positive limit (1 through INT_MAX) applies separately to each
  * cell and each numerically integrated group. See @ref sampling.
  */
@@ -51,9 +50,10 @@ struct FreeVolumeOptions
 	class FreeVolumeJson *json = nullptr; ///< Borrowed synchronized output for selected frames.
 	const AtomRadii *radii = nullptr; ///< Borrowed from RunCommandLine(), immutable during frame processing.
 	double probeRadius = 0.75; ///< Finite positive radius in angstroms. Values outside 0.1–3.0 trigger a warning.
-	unsigned int maxSamples = 0; ///< Draw budget per estimate. Zero means uncapped legacy sampling.
+	static constexpr unsigned int defaultMaxSamples = 10000000; ///< Default draw budget.
+	unsigned int maxSamples = defaultMaxSamples; ///< Positive draw budget per estimate.
 	bool cellConfidence = false; ///< Use the Chernoff test for FFV instead of relative change.
-	bool analyzePockets = true; ///< Group sites and write JSON. Dedicated users opt in with --analyze-pockets.
+	bool analyzePockets = false; ///< Group sites and write JSON. Dedicated users opt in with --analyze-pockets.
 };
 
 /**
@@ -63,11 +63,10 @@ struct FreeVolumeOptions
  * @param probe Probe radius in angstroms.
  * @param sites Accessible centers in sampling order.
  * @param[out] groups Destination for copies of grouped sites.
- * @param indexed Use the periodic index when possible, or request legacy scanning with false.
- * @return Candidate pair checks in indexed mode, zero for legacy scanning.
+ * @return Number of site pairs checked.
  */
 unsigned long long groupFreeVolume(Point cell, double probe, std::vector<Point> *sites,
-                                   std::vector<std::vector<Point>> *groups, bool indexed);
+                                   std::vector<std::vector<Point>> *groups);
 
 /**
  * Estimate @ref sampling "whole-cell FFV" and optionally integrate pockets.

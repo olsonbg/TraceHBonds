@@ -23,7 +23,6 @@ static constexpr int MoleculeBondsOption = 262;
 static constexpr int FramesOption = 263;
 static constexpr int OverwriteOption = 265;
 static constexpr int JsonFileOption = 264;
-static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static bool FreeVolumeOption(int c, const option *entry)
 {
@@ -57,11 +56,6 @@ static bool ParseCutoff(int option, const char *text, double &cutoff)
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
 {
 	bool framesSpecified = false;
-	if (mode == CommandLineMode::FreeVolume)
-	{
-		options.volume.maxSamples = DefaultMaxSamples;
-		options.volume.analyzePockets = false;
-	}
 	int flag[(unsigned int)Flags::COUNT] = {};
 	struct option long_options[] =
 	{
@@ -294,7 +288,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			case '?':
 			default:
 				if (mode == CommandLineMode::FreeVolume)
-					FreeVolumeHelp(DefaultMaxSamples);
+					FreeVolumeHelp(FreeVolumeOptions::defaultMaxSamples);
 				else
 					Help(argv[0]);
 				return(1);
@@ -314,7 +308,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		std::cerr << "LAMMPS requires --trajectory FILE and exactly one of "
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
 		if (mode == CommandLineMode::FreeVolume)
-			FreeVolumeHelp(DefaultMaxSamples);
+			FreeVolumeHelp(FreeVolumeOptions::defaultMaxSamples);
 		return EXIT_FAILURE;
 	}
 
@@ -324,7 +318,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{
 			std::cerr << "FreeVolume requires LAMMPS input (-i), a molecule source "
 			             "and trajectory (-t) with no positional arguments.\n";
-			FreeVolumeHelp(DefaultMaxSamples);
+			FreeVolumeHelp(FreeVolumeOptions::defaultMaxSamples);
 			return EXIT_FAILURE;
 		}
 		if (!options.atomRadiiFile)

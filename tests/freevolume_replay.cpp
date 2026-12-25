@@ -48,6 +48,7 @@ int main()
     replay::trace.exceptions(std::ios::failbit | std::ios::badbit);
     replay::trace.open("trace");
     FreeVolumeOptions options;
+    options.analyzePockets = true;
     AtomRadii radii;
     Point cell = replay::point();
     size_t count;

@@ -46,7 +46,7 @@ replace("""if (options.cellConfidence)
     goodEnough = n == options.maxSamples || (current && candidate && n >= 2 * candidate);
     if (n == 80000 || n == current || n == candidate || n == 2 * candidate || goodEnough) {
         std::vector<std::vector<Point>> groups;
-        groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups, true);
+        groupFreeVolume(Cell, rProbe, &freeVolumeCoord, &groups);
         size_t largest = 0, singles = 0, count = 0;
         for (const auto &group : groups) {
             largest = std::max(largest, group.size());

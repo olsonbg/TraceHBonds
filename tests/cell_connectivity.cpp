@@ -42,7 +42,7 @@ struct Components {
 void verify(Point cell, double radius, std::vector<Point> sites, Components &sets)
 {
     std::vector<std::vector<Point>> groups;
-    groupFreeVolume(cell, radius, &sites, &groups, true);
+    groupFreeVolume(cell, radius, &sites, &groups);
     std::map<Key, Index> indices;
     for (Index i = 0; i < sites.size(); ++i)
         indices.emplace(key(sites[i]), i);

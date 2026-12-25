@@ -4837,3 +4837,15 @@ across 217 HTML pages and 535 LaTeX targets. Neither run reached PDF
 compilation. The local M26 check passed with Doxygen 1.16.1. Reproduce
 with the hosted version before attributing the failure to a specific cause.
 See `job-160080006478.log` and `job-160080002946.log` in the same directory.
+
+The signed Doxygen fix `637d55027ec3d1e9bd34957c2e9ca6cc3f0e0750`
+fast-forwarded local and GitHub `master` from `5fe0447`. The follow-up
+push changed only that branch. The tag object and peeled commit still
+match the audit table. The [new master run](https://github.com/olsonbg/TraceHBonds/actions/runs/51783723893)
+passed all steps, including the manual checks. The original tag run
+remains failed. The fix is absent from the tagged sources.
+
+See `build/work/m28/` for `fix-audit.log`, `fix-before.refs`,
+`fix-push.log`, `fix-after.refs`, `fix-job.json` and `fix-run.json`.
+The local Doxygen archive matched its original. All 94 checksum
+entries passed.

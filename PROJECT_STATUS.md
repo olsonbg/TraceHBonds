@@ -27,13 +27,12 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist is on GitHub. The 3.2.0 GitHub release remains unpublished.
 
-**Next** — Obtain approval to merge `fix/doxygen-periodic-grid` at
-`637d550` into local `master`. The [hosted CI failure](TESTING.md#m28-atomic-push-and-hosted-ci)
-was reproduced and fixed locally. The Ubuntu 24.04 manual step passed
-with Doxygen 1.9.8. Local Doxygen 1.16.1 and Linux CI also passed.
-See `build/work/m28-doxygen/`. GitHub still has `master` at `5fe0447`
-and signed `v3.2.0` at `a0c8790`. Preserve the tag. A master-only push
-and release each require separate approval.
+**Next** — Await separate approval for the source-only GitHub release.
+Local and GitHub `master` are at `637d550`. [Hosted CI](TESTING.md#m28-atomic-push-and-hosted-ci)
+passed there, including the Doxygen manual checks. The signed `v3.2.0`
+tag remains at `a0c8790`. Its original CI run failed the manual link
+check and the tagged sources lack the later documentation fix.
+No further push or release is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

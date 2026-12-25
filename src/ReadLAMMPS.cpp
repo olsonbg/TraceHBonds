@@ -3,6 +3,7 @@
  */
 #include <climits>
 #include "FreeVolumeProfile.h"
+#include "freeVolume.h"
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -953,7 +954,11 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		// Do not update message more often then once per second.
 		if ( difftime(time(NULL), timer) > 1.0 )
 		{
-			VERBOSE_RMSG("Frames Read: " << Cell->frames);
+			if (dedicatedVolume) {
+				if (THB_VERBOSE)
+					freevolume::console(std::cout, "Frames Read: " + std::to_string(Cell->frames) + "\n");
+			} else
+				VERBOSE_RMSG("Frames Read: " << Cell->frames);
 			timer = time(NULL);
 		}
 
@@ -982,7 +987,11 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 	if (!ok || !selection.complete(fileTrj, total))
 		return false;
 
-	VERBOSE_MSG("Frames Read: " << Cell->frames);
+	if (dedicatedVolume) {
+		if (THB_VERBOSE)
+			freevolume::console(std::cout, "Frames Read: " + std::to_string(Cell->frames) + "\n");
+	} else
+		VERBOSE_MSG("Frames Read: " << Cell->frames);
 	return(true);
 }
 

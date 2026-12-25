@@ -5541,3 +5541,26 @@ path, then run `python3 -B tests/check_filename_arguments.py "$B" "$RUN/ids" "$O
   values worked. An unrecognized double-dash filename remained valid.
 - [Frame comparisons](#r23-frame-selection) matched UX03 for LAMMPS and ARC,
   lifetime origins and seeded pockets. See `build/work/ux04/compare/`.
+
+## UX05 FreeVolume worker messages
+
+Run `bash tests/ci.sh "$B"` after a fresh Release build. To compare against
+UX04, set `RUN` to the CI output directory, `OUT` to a fresh directory and
+`REF` to the UX04 build. Run
+`python3 -B tests/check_volume_messages.py "$B" "$RUN/probes" "$OUT" "$REF"`.
+Without `REF` the test uses the candidate with one worker as its reference.
+
+- Five repetitions of 80 seeded frames in each mode at one and four workers
+  produced 1,600 intact reports with stdout and stderr redirected together.
+  The test checks cell percentages, pocket fractions, volumes, frame
+  boundaries and exact cell and group cap warnings. All combined JSON
+  records matched UX04 by frame. In `build/work/ux05/compare/pockets-4-0/log`,
+  frame 6 reported before frame 4 and before the final reader message.
+- Release CI passed, including seeded sampling, selected frames, compression,
+  replay, output failures and version checks. All 98 individual JSON files
+  under the CI probe and frame selection directories matched UX04 byte for
+  byte. See `build/work/ux05/ci.log` and `compare/`.
+- [Reader checks](#r17-reader-errors) passed. The initial status audit
+  in `audit_reader_status/` stopped because UX01 rejects a zero distance
+  cutoff. With the zero-bond control set to 0.1 Å, all 86 exit statuses
+  and output counts agreed in `audit-ux04/` and `audit-ux05/`.

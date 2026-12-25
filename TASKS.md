@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX04](#ux04-required-filename-arguments) with approval
-before starting [UX05 FreeVolume worker messages](#ux05-freevolume-worker-messages).
+**Next up** — Integrate [UX05](#ux05-freevolume-worker-messages) with approval
+before starting [UX06 help and migration examples](#ux06-help-and-migration-examples).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1234,12 +1234,15 @@ including literal filenames and the unchanged Legacy path.
 
 ### UX05 FreeVolume worker messages
 
-- [ ] UX05 — Publish complete frame summaries without interleaving worker
+- [x] UX05 — Publish complete frame summaries without interleaving worker
   messages (finding UX06). Distinguish whole-cell FFV percentages from
   integrated pocket-volume fractions.
   1. Preserve asynchronous frame completion and overlap with trajectory I/O.
   2. Stress one and four workers repeatedly. Check message boundaries,
      warnings and seeded JSON results by frame, including capped estimates.
+
+[UX05 checks](TESTING.md#ux05-freevolume-worker-messages) cover merged
+console streams, warning counts, units and seeded JSON comparisons.
 
 ### UX06 Help and migration examples
 

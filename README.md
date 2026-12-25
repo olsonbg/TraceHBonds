@@ -434,6 +434,19 @@ hit count and draw count on stdout. It discards the sampled coordinates.
 Add `--analyze-pockets` to retain accessible sites, group them into
 pockets and estimate pocket volumes. By default this writes a file per frame.
 
+**Reading the frame report.** The whole-cell FFV percentage is 100 times
+the accessible probe hits divided by the number of draws. JSON stores the
+same estimate as a fraction. With `--analyze-pockets`, the integrated
+pocket volume fraction is the sum of estimated pocket volumes divided by
+cell volume. For example, 30 Å³ of pockets in an 8,000 Å³ cell gives
+0.00375 (0.375%). These estimates can differ, especially with sparse
+sampling. The console uses `A^3` for cubic angstroms.
+
+FreeVolume prints each frame's summary together once its calculation
+finishes. Frames can finish out of order. Match warnings on stderr to
+the original frame number and, where given, the group ID. Scripts using
+the old `ffv in` line should read `Integrated pocket volume fraction`.
+
 **Single trajectory file** — Use `--json FILE` to write one array of
 whole-cell estimates. Add `--analyze-pockets` to include pocket data in
 the same file and suppress per-frame files. Both forms retain stdout.

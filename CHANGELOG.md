@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- FreeVolume prints [complete frame summaries](TESTING.md#ux05-freevolume-worker-messages)
+  in completion order. The console distinguishes whole-cell FFV percentages
+  from integrated pocket volume fractions. JSON and Legacy formats are unchanged.
 - All four dedicated tools now [report missing filenames](TESTING.md#ux04-required-filename-arguments)
   when another option follows a file argument. FreeVolume rejects
   `--json --analyze-pockets` before creating a file. Legacy parsing is unchanged.

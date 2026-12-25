@@ -15,6 +15,7 @@
 #include <sstream>
 #include <random>
 #include <memory>
+#include <mutex>
 #include <algorithm>
 #include "freeVolume.h"
 #include "FreeVolumeJson.h"
@@ -32,6 +33,14 @@ void check(bool occupied);
 void results(const std::vector<std::vector<Point>> &groups, const std::vector<double> &volumes);
 }
 #endif
+
+void freevolume::console(std::ostream &stream, const std::string &message)
+{
+	// stdout and stderr can share a redirected destination. Flush before unlocking.
+	static std::mutex consoleMutex;
+	std::lock_guard<std::mutex> lock(consoleMutex);
+	stream << message << std::flush;
+}
 
 bool AtomRadii::load(const char *path)
 {
@@ -159,7 +168,7 @@ struct Sampling
 			message << ", group " << group;
 		message << " reached --max-samples " << total << " without convergence ("
 		        << hits << " hits).\n";
-		std::cerr << message.str();
+		freevolume::console(std::cerr, message.str());
 	}
 
 	void writeCounts(std::ostream &out) const
@@ -474,7 +483,8 @@ struct GroupAxis
 /// Legacy placement depends on consecutive points in traversal order.
 double groupBox(Point Cell,
                 double rProbe,
-                std::vector<Point> group, unsigned int limit, Sampling &sampling)
+                std::vector<Point> group, unsigned int limit, Sampling &sampling,
+                std::ostream &details)
 {
 	std::vector<Point> groupMinImage;
 
@@ -535,7 +545,7 @@ double groupBox(Point Cell,
 	double volBox  = (Max.x()-Min.x()) * (Max.y()-Min.y()) * (Max.z()-Min.z());
 
 	if (volFrac > 0.9)
-		std::cout << "volFrac: " << volFrac << ".\n";
+		details << "volFrac: " << volFrac << ".\n";
 
 	// Calculate the actual volume
 	return volFrac*volBox;
@@ -546,7 +556,7 @@ void groupVolume(Point Cell,
                  double rProbe,
                  std::vector<std::vector<Point>> *groups,
                  std::vector<double> *volumes,
-                 unsigned int limit, std::vector<Sampling> &sampling)
+                 unsigned int limit, std::vector<Sampling> &sampling, std::ostream &details)
 {
 	// Volume of a single probe.
 	double v1=(4.0/3.0)*M_PI*pow(rProbe,3.0);
@@ -563,14 +573,14 @@ void groupVolume(Point Cell,
 			                    rProbe,
 			                    g->at(0).minimumImage(g->at(1), Cell).magnitude());
 		else
-			vol = groupBox(Cell, rProbe, *g, limit, sampling.at(g - groups->begin()));
+			vol = groupBox(Cell, rProbe, *g, limit, sampling.at(g - groups->begin()), details);
 
 		// Show a message if the calculated volume is larger than expected.
 		if (vol > g->size()*v1)
 		{
-			std::cout << "Vol(" << g-groups->begin() << ") = " << vol;
-			std::cout << "  Maximum Possible: " << g->size()*v1;
-			std::cout << "\n";
+			details << "Vol(" << g-groups->begin() << ") = " << vol;
+			details << "  Maximum Possible: " << g->size()*v1;
+			details << "\n";
 		}
 
 		volumes->push_back(vol);
@@ -853,7 +863,7 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 	          << "Free-volume found "
 	          << sampling.hits << " times out of "
 	          << sampling.total << " samples -- "
-	          << 100.0*fractionalFreeVolume << "%\n";
+	          << 100.0*fractionalFreeVolume << (options.maxSamples ? "% (whole-cell FFV)\n" : "%\n");
 	// The legacy executable retains its original console and JSON formats.
 	const char *cellRule = options.maxSamples == 0 ? nullptr :
 	                       (options.cellConfidence ? "confidence" : "legacy");
@@ -865,9 +875,12 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 			summary << ", pocket resolution unverified";
 		summary << "\n";
 	}
-	std::cout << summary.str();
+	else
+		std::cout << summary.str();
 	if (!options.analyzePockets)
 	{
+		if (cellRule)
+			freevolume::console(std::cout, summary.str());
 		if (options.json)
 			options.json->append([&](std::ostream &out) {
 				saveFreeVolume(out, true, Cell, TrjIdx, rProbe, sampling, cellRule);
@@ -892,7 +905,8 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 #endif
 	std::vector<double> freeVolumes;
 	std::vector<Sampling> groupSampling(groups.size());
-	groupVolume(Cell, rProbe, &groups, &freeVolumes, options.maxSamples, groupSampling);
+	groupVolume(Cell, rProbe, &groups, &freeVolumes, options.maxSamples, groupSampling,
+	            cellRule ? summary : std::cout);
 
 #ifdef THB_PROFILE_FREEVOLUME
 	const auto integrated = Clock::now();
@@ -916,14 +930,26 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 		std::fprintf(stderr, "\n%s\n", row.str().c_str());
 	}
 #endif
-	std::cout << "Groups found in " << TrjIdx+1 << ": " << groups.size() << "\n";
 	double vFV=0.0;
 	for ( double v: freeVolumes )
 		vFV += v;
-
-	std::cout << "   Volume of all groups in " << TrjIdx+1 << ": " << vFV << "\n";
-	std::cout << "                    ffv in " << TrjIdx+1 << ": " << vFV/Cell.x()/Cell.y()/Cell.z() << "\n";
-	std::cout << "Volume PBC Cell of " << TrjIdx+1 << ": " << Cell.x()*Cell.y()*Cell.z() << "\n";
+	const double fraction = vFV/Cell.x()/Cell.y()/Cell.z();
+	const double cellVolume = Cell.x()*Cell.y()*Cell.z();
+	if (cellRule)
+	{
+		summary << "Frame " << TrjIdx+1 << ": Pockets found: " << groups.size() << "\n"
+		        << "Frame " << TrjIdx+1 << ": Total pocket volume: " << vFV << " A^3\n"
+		        << "Frame " << TrjIdx+1 << ": Integrated pocket volume fraction: " << fraction << "\n"
+		        << "Frame " << TrjIdx+1 << ": Cell volume: " << cellVolume << " A^3\n";
+		freevolume::console(std::cout, summary.str());
+	}
+	else
+	{
+		std::cout << "Groups found in " << TrjIdx+1 << ": " << groups.size() << "\n";
+		std::cout << "   Volume of all groups in " << TrjIdx+1 << ": " << vFV << "\n";
+		std::cout << "                    ffv in " << TrjIdx+1 << ": " << fraction << "\n";
+		std::cout << "Volume PBC Cell of " << TrjIdx+1 << ": " << cellVolume << "\n";
+	}
 
 #ifdef THB_REPLAY_FREEVOLUME
 	replay::results(groups, freeVolumes);

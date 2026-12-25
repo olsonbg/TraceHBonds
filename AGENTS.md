@@ -191,6 +191,9 @@ handoff lists a pending merge, check the latest history and run
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
+- Assemble dedicated FreeVolume frame summaries privately. Use
+  `freevolume::console` for complete messages and keep calculations outside
+  its lock. Run the [worker message checks](TESTING.md#ux05-freevolume-worker-messages).
 - Dedicated FreeVolume reports cell FFV without retaining sites by default.
   Pass `--analyze-pockets` for grouping and integration. For
   [trajectory JSON](TESTING.md#fv17-trajectory-json), serialize complete

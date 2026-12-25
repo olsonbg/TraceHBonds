@@ -79,7 +79,7 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
     if not pockets:
         assert "pocket resolution" not in log
         assert not list(directory.glob("*.json"))
-        assert "Groups found" not in log and "Volume of all groups" not in log
+        assert "Pockets found" not in log and "Total pocket volume" not in log
         for frame_id in (1, 2):
             draws = limit or (10000 if name == "open" else 20000)
             hits = draws if name == "open" else frame_id * (draws // 10000)
@@ -114,9 +114,8 @@ def run(n, name, radius, args, limit=None, blocked=False, pockets=True):
         groups = data["freevolume"]
         assert sum(g["count"] for g in groups) == 2*i
         sphere = 4 * math.pi * radius**3 / 3
-        if radius == 0.001 and n == 1:
-            # Concurrent frames can interleave their console output.
-            total = float(log.split(f"Volume of all groups in {i}: ")[1].split()[0])
+        if radius == 0.001:
+            total = float(log.split(f"Frame {i}: Total pocket volume: ")[1].split()[0])
             assert math.isclose(total, sphere*2*i, rel_tol=1e-5)
         for g in groups:
             sites = g["locations"]

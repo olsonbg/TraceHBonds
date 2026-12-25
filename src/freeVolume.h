@@ -9,7 +9,14 @@
 #define _freevolume_h
 
 #include <map>
+#include <ostream>
+#include <string>
 #include "MolecularData.h"
+
+namespace freevolume {
+/// Publish one complete reader or worker message without holding a lock during calculation.
+void console(std::ostream &stream, const std::string &message);
+}
 
 /// Per-run LAMMPS type mapping. Complete setup before publishing frame jobs.
 struct AtomRadii

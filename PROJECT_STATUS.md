@@ -36,9 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `fix/ux04-filename-arguments`
-into local `master` before [UX05 FreeVolume worker messages](TASKS.md#ux05-freevolume-worker-messages).
+**Next up** — Obtain approval to merge `fix/ux05-worker-messages`
+into local `master` before [UX06 help and migration examples](TASKS.md#ux06-help-and-migration-examples).
 No push authorized.
+
+**UX05** — Local `master` fast-forwarded from `4ea69ec` to UX04 at
+`25cd528`. All 111 archive checksums passed after archiving UX04.
+FreeVolume publishes complete summaries and labels cell percentages
+and pocket fractions separately. Release CI and [UX05 checks](TESTING.md#ux05-freevolume-worker-messages)
+passed. The reader audit now uses a valid positive cutoff for zero bonds.
+See `build/work/ux05/` for comparisons and the original failed control.
 
 **UX04** — Local `master` fast-forwarded from `1faaf6b` to UX03 at
 `4ea69ec`. All 110 archive checksums passed after archiving UX03.

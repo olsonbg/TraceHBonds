@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Fixed a [topology leak](TESTING.md#r21c-legacy-topology-leak) when
+  TraceHBondsLegacy loads input without a calculation selected.
 - [Pointer cleanup](TESTING.md#r21b-pointer-cleanup) now empties the
   caller's vector after deleting its objects and avoids a temporary copy.
 - Fixed the [histogram header guard](TESTING.md#r21a-histogram-header-guard)

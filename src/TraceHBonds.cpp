@@ -51,6 +51,14 @@ struct Topology
 	std::vector<struct thbAtom *> acceptors;
 };
 
+/// Release owned objects after all jobs borrowing the topology have finished.
+void releaseTopology(Topology &topology)
+{
+	DeleteVectorPointers(topology.bonds);
+	DeleteVectorPointers(topology.molecules);
+	DeleteVectorPointers(topology.atom);
+}
+
 /// Read connectivity and prepare selections before the reader can publish frames.
 bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
                      LammpsMoleculeSource moleculeSource, HydrogenBondMatching *match, unsigned int flags)
@@ -361,16 +369,14 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	const auto setup = fvprofile::Clock::now();
 #endif
 	if ( !prepareTopology(topology, ifilename, fileTrj, moleculeSource, match, flags) ) {
-		DeleteVectorPointers(topology.bonds);
-		DeleteVectorPointers(topology.molecules);
-		DeleteVectorPointers(topology.atom);
+		releaseTopology(topology);
 		return 1;
 	}
 
 	if ( (flags & (Flags::LIFETIME|Flags::SIZE_HIST|Flags::NEIGHBOR_HIST|Flags::LENGTHS|Flags::ANGLES|Flags::LIST|Flags::FREEVOLUME)) == 0 )
 	{
 		VERBOSE_MSG("All calculation done. Ending.");
-		DeleteVectorPointers(topology.atom);
+		releaseTopology(topology);
 		return(0);
 	}
 
@@ -380,9 +386,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	{
 		if (!radii.prepare(topology.atom, volume.probeRadius))
 		{
-			DeleteVectorPointers(topology.bonds);
-			DeleteVectorPointers(topology.molecules);
-			DeleteVectorPointers(topology.atom);
+			releaseTopology(topology);
 			return EXIT_FAILURE;
 		}
 		volume.radii = &radii;
@@ -426,9 +430,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 
 	//Cleanup
 	delete Cell;
-	DeleteVectorPointers(topology.bonds);
-	DeleteVectorPointers(topology.molecules);
-	DeleteVectorPointers(topology.atom);
+	releaseTopology(topology);
 	DeleteVectorPointers(hb);
 
 	return readerOK ? EXIT_SUCCESS : EXIT_FAILURE;

@@ -5127,3 +5127,37 @@ mixed TeX installations and failed to render formulas. With TeX Live 2026
 first on PATH, the fresh manual check passed for 220 HTML pages and 531
 LaTeX targets. The R21a archive matched its originals and all 96 checksum
 entries passed.
+
+## R21c Legacy topology leak
+
+Linux CI runs `tests/check_legacy_cleanup.sh` with the sparse topology
+from `check_lammps_ids.py`. The legacy command loads the bond and returns
+0 both without a calculation and with `--list`. Only the latter writes
+the expected one-bond list. To repeat the [original probes](#separate-legacy-leak)
+with GCC LeakSanitizer and process inspection available, use a fresh
+Release build B after one Linux CI run.
+
+```bash
+ids=("$B"/ci.*/ids)
+lsan=$(c++ -print-file-name=liblsan.so)
+test -f "$lsan" && LEGACY_LSAN="$lsan" bash tests/check_legacy_cleanup.sh \
+  "$B" "$ids" "$(mktemp -d "$B/lsan.XXXXXX")/runs"
+```
+
+R21b (`fef053a`) leaked 304 bytes in eight allocations without a
+calculation. Both R21c probes exited 0 with empty stderr. The private
+`releaseTopology` helper releases bonds, molecules and atoms in order.
+It runs at the original cleanup sites, after all borrowed work finishes
+if jobs were dispatched.
+
+The fresh Release build and Linux CI passed. CMP0167 remains for R21d.
+Ordinary stdout, stderr, files and exit status matched R21b for both
+legacy probes, an unknown trajectory atom (legacy 0, TraceHBonds 1),
+a malformed molecule range (TraceHBonds 1) and a missing radius
+(FreeVolume 1). All 40 hydrogen-bond data files from the one- and
+four-worker sparse tests matched byte for byte.
+
+See `build/work/r21c/` for `control.log`, `lsan/`, `final-ci.log`, and
+`checked.log`. The initial comparison stopped on a fixture and directory
+name collision. The rerun used separate output directories. All 97
+archive checksums passed, including the new R21b archive.

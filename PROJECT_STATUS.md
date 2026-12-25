@@ -36,11 +36,15 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating R21b, start [R21c](TASKS.md#r21c-legacy-topology-leak).
-The legacy early return still skips bond and molecule cleanup. R21d Boost
-discovery, R22, R23 and FV17 follow.
+**Next** — After integrating R21c, start [R21d Boost discovery](TASKS.md#r21d-boost-discovery).
+R22, R23 and FV17 follow.
 
-**R21b** — [Pointer cleanup](TESTING.md#r21b-pointer-cleanup) now empties
+**R21c** — All four exits from doArcFile now release the owned topology
+in the same order. Both [legacy leak probes](TESTING.md#r21c-legacy-topology-leak)
+and Linux CI passed. Output and exit status matched R21b. See
+`build/work/r21c/`.
+
+**R21b** — Local `master` includes `fef053a`. [Pointer cleanup](TESTING.md#r21b-pointer-cleanup) now empties
 the owning vector. Release, Linux CI, sanitizer and manual checks passed.
 The separate sanitizer build reproduced an existing MDF reader warning.
 Evidence is in `build/work/r21b/`.

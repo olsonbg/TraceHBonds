@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — [R21c Legacy topology leak](#r21c-legacy-topology-leak).
-Continue with [R21d](#r21d-boost-discovery), [R22](#r22-shared-code-audit),
+**Next** — [R21d Boost discovery](#r21d-boost-discovery).
+Continue with [R22](#r22-shared-code-audit),
 [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
 and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
 
@@ -1004,13 +1004,16 @@ The Release build emitted no compiler warnings.
 
 ### R21c Legacy topology leak
 
-- [ ] R21c — Centralize topology cleanup in a private helper in
+- [x] R21c — Centralize topology cleanup in a private helper in
   `src/TraceHBonds.cpp`. Release bonds, molecules and atoms in that order
   at all four cleanup sites in `doArcFile`, including the early return
   when no calculation is selected. Preserve worker completion barriers.
   Repeat both [legacy leak probes](TESTING.md#separate-legacy-leak) and
   require no reported leaks. Check successful runs and input failures
   for unchanged output and ordinary exit status.
+
+Both [R21c leak probes](TESTING.md#r21c-legacy-topology-leak) passed.
+Six ordinary cases matched R21b, including failures at each cleanup stage.
 
 ### R21d Boost discovery
 

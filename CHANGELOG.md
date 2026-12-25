@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Reviewed [shared code across all five executables](docs/SharedCodeAudit.md)
+  and documented regression checks for future extractions.
 - Prefer [Boost package configuration](TESTING.md#r21d-boost-discovery)
   to avoid the CMP0167 warning while retaining CMake 3.10 support.
 - Fixed a [topology leak](TESTING.md#r21c-legacy-topology-leak) when

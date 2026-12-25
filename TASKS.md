@@ -1,8 +1,7 @@
 # Executable split roadmap
 
-**Next** — [R22 Shared code audit](#r22-shared-code-audit).
-Continue with [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
-and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
+**Next** — [R23 Frame selection](#r23-frame-selection-for-freevolume-and-tracehbonds),
+followed by [FV17](#fv17-single-json-file-for-a-freevolume-trajectory).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1029,13 +1028,17 @@ Both local CMake 4.3.6 builds were warning-free.
 
 ### R22 Shared code audit
 
-- [ ] R22 — Audit similar code in two or more executables for possible reuse
+- [x] R22 — Audit similar code in two or more executables for possible reuse
   through TraceCore. Compare CLI parsing, validation, topology setup,
   frame selection and output handling. Cite files and functions, identify
   intentional differences (including legacy behavior), and recommend
   what to share or keep local and why. Propose small follow-up changes
   with regression checks for each affected executable. Keep the audit
   separate from implementation.
+
+The [R22 audit](docs/SharedCodeAudit.md) recommends sharing PairDist's
+selection rules first. Source validation and topology cleanup remain
+unscheduled suggestions. No implementation changed.
 
 ### R23 Frame selection for FreeVolume and TraceHBonds
 

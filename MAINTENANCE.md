@@ -8,6 +8,9 @@ Record the compiler and native CPU because CMake enables native optimization
 and LTO. The project leaves the C++ dialect to the toolchain. Preserve its
 extensions, the generated TraceHBondsConfig.h and feature definitions.
 
+See the [shared code audit](docs/SharedCodeAudit.md) for the five entry
+points, reader policies, ownership and output differences.
+
 List implementation sources in TRACE_CORE_SOURCES in
 [src/CMakeLists.txt](src/CMakeLists.txt). Keep each main function in its
 executable target and link that target privately to TraceCore. Declare

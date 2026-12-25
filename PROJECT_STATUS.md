@@ -36,11 +36,24 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating R21d, start [R22 Shared code audit](TASKS.md#r22-shared-code-audit).
-R23 and FV17 follow.
+**Next** — After integrating R22, start [R23 frame selection](TASKS.md#r23-frame-selection-for-freevolume-and-tracehbonds).
+FV17 follows.
 
-**R21d** — TraceCore now links Boost.Iostreams publicly through its CMake
-target. The [Boost discovery checks](TESTING.md#r21d-boost-discovery)
+**R22** — The [shared code audit](docs/SharedCodeAudit.md) recommends
+extracting PairDist's frame rules first. Keep source positions distinct
+from selected slots and check lifetime continuity for `--all` as well as
+`--lifetime`. No executable behavior changed. Source validation and
+topology cleanup are optional follow-ups.
+
+Focused checks using the R21d Release binaries passed for linkage, CLI,
+molecule sources, MolAssign rewrites, PairDist selection and job ordering,
+FreeVolume radii, legacy cleanup, reader diagnostics and 160 malformed
+CAR/ARC cases. The initial molecule check lacked the test driver. The
+rerun used the R21d driver and seed shim in a fresh directory. See
+`build/work/r22/`. All 99 local archive checksums passed.
+
+**R21d** — Local `master` includes `8c3bdcd`. TraceCore now links
+Boost.Iostreams publicly through its CMake target. The [Boost discovery checks](TESTING.md#r21d-boost-discovery)
 cover current CMake, 3.10.3 and Ubuntu 24.04. The local Release build
 has no compiler or CMP0167 warnings. The forced CMake 3.10.3 fallback
 warns about Boost 1.91. See `build/work/r21d/`.

@@ -21,6 +21,8 @@ example and migration guidance.
 - Replaced Travis with [Linux CI](TESTING.md#m16-linux-ci), now covering
   four executables and the API manuals. Added the Ubuntu TeX dependency
   and lookup check for `listofitems.sty`.
+- Verified the [3.1.0 candidate](TESTING.md#m21-clean-build-and-regression-testing)
+  in a clean clone against 3.0.0 numerical results and MA06 exports.
 
 ## [3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) — 2026-12-24
 

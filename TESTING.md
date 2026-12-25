@@ -3951,3 +3951,67 @@ return value warnings. Doxygen logged no warnings or errors. Checks covered
 173 HTML pages and 470 LaTeX targets. The 257-page PDF built with duplicate
 label warnings but no undefined references in the final LaTeX log.
 M21 covers the isolated checkout and external numerical regressions.
+
+## M21 Clean build and regression testing
+
+The signed 3.1.0 candidate `b2170c60f307b71dc5b9bab442309e3794e8f23f`
+passed on Gentoo x86-64 with GCC 16.2.1, CMake 4.3.6, Python 3.14.10,
+Doxygen 1.16.1 and TeX Live 2026. Verify the commit before cloning.
+Use a fresh directory and check out that exact revision if master has
+advanced. The local clone had no object alternates, datafiles or prior
+build and stayed clean after testing.
+
+```bash
+D=$PWD/build/work/m21
+mkdir "$D"
+git clone --no-local --single-branch --branch master . "$D/source"
+cd "$D/source"
+git switch --detach b2170c60f307b71dc5b9bab442309e3794e8f23f
+git fsck --no-dangling
+B=$PWD/build
+mkdir build
+(cd build && cmake -DCMAKE_BUILD_TYPE=Release .. && make -j4)
+bash tests/ci.sh "$B"
+cmake --build "$B" --target docs
+python3 -B tests/check_docs.py "$B"
+kpsewhich listofitems.sty
+make -C "$B/docs/latex" LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+git status --short
+```
+
+Local Linux CI passed, including 29 archive members, TraceCore linkage,
+shared state and 3.1.0 version and help checks for all four tools.
+Doxygen reported no errors or warnings. The checks covered 173 HTML
+pages and 470 LaTeX targets. The 257-page PDF had no undefined references.
+The [M20 warnings](#m20-version-and-release-documentation) persisted.
+See `build.log`, `ci.log`, `docs.log` and `pdf.log` under `build/work/m21/`.
+
+### External comparisons
+
+From the original repository root, the local drivers ran with
+`python3 -B "$D/check.py"` and `python3 -B "$D/recheck.py"`. They use
+the clone's binaries, read-only two-frame BigTest and PIB fixtures and
+separate output directories. Use new directories on repeat runs.
+
+- All 36 data, dump and map files matched [MA06](#ma06-molassign-regression-and-timing)
+  byte for byte across both datasets, all three sources and full and
+  selected exports. All 12 map readbacks matched. Inputs were unchanged
+  (`check.log`). CPU and RAM comparisons were excluded.
+- With `SLURM_CPUS_PER_TASK` set to 1 and 4, the [M19](#numerical-and-file-checks)
+  3.0.0 reference and candidate agreed on 4,793 BigTest TraceHBonds records
+  and 4,539 Legacy records. Dedicated tools ran all three sources.
+  Legacy and 3.0.0 used range files. Seeded PIB FreeVolume gave 736 and
+  762 hits in 10,000 samples per frame with capped legacy stopping
+  (`recheck.log`).
+- The first comparison (`external.log`) incorrectly expected identical
+  molecule labels across sources. BigTest atom 7841 belongs to molecule
+  37 by range and 479 by data ID. The repeat checked every reported
+  molecule against the corresponding MA06 map, then compared sorted
+  tuples of frame, three atom IDs, length and angle including duplicates.
+  This checks geometry independently of the choice of grouping.
+
+The M20 archive matched its original. The first manifest check flagged
+the updated restore guide alone. Its previous contents matched the old
+checksum. After refreshing that entry all 75 checks passed
+(`archives.log`, `archives-retry.log`). Revalidate any revised candidate
+before tagging.

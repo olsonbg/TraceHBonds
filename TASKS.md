@@ -1,8 +1,8 @@
 # Executable split roadmap
 
-**Next** — Integrate [M20](#m20-version-and-release-documentation)
+**Next** — Integrate [M21](#m21-clean-build-and-regression-testing)
 after approval, then continue the [3.1.0 release plan](#release-plan-for-310)
-with M21 through M23 in order.
+with M22 and M23 in order.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -677,7 +677,7 @@ The [3.1.0 draft](RELEASE_NOTES_3.1.0.md) includes the M19 migration guidance.
 
 ### M21 Clean build and regression testing
 
-- [ ] M21 — Validate the exact candidate commit in an isolated checkout.
+- [x] M21 — Validate the exact candidate commit in an isolated checkout.
   1. Follow the documented Release build without existing build artifacts.
      Run `bash tests/ci.sh "$B"` and confirm TraceCore linkage and version
      reporting for TraceHBonds, TraceHBondsLegacy, FreeVolume and MolAssign.
@@ -688,6 +688,10 @@ The [3.1.0 draft](RELEASE_NOTES_3.1.0.md) includes the M19 migration guidance.
   3. Generate and check HTML and LaTeX documentation and build the PDF.
      Record the tested commit, environment, commands, results and limitations.
      Revalidate any revised candidate before tagging.
+
+Local `master` fast-forwarded to M20 at `b2170c6`. The
+[isolated checks](TESTING.md#m21-clean-build-and-regression-testing)
+passed on that commit. Tag approval remains separate.
 
 ### M22 Publication audit and signed tag
 

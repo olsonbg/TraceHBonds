@@ -55,7 +55,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- PDF and PCF calculations remain in the separate analysis project.
+- [PairDist](TASKS.md#pairdist) follows M23 in order from PD01 through PD10.
+  The planned TraceCore executable will average R(r), g(r) and G(r) over
+  selected LAMMPS frames and separate intra- and intermolecular contributions.
+  Use unit weights throughout, including atom-type partials. Leave X-ray
+  and neutron scattering to Debyer.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.

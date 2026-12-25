@@ -2,6 +2,7 @@
 
 **Next** — [M19](#m19-code-review-and-backward-compatibility) starts the
 [3.1.0 release plan](#release-plan-for-310). Complete M19 through M23 in order.
+Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -701,6 +702,94 @@ Scheduling these milestones grants no approval to tag, push or publish.
   3. With separate release approval, publish a source-only GitHub release
      using the reviewed notes. Verify both source archives, the release page
      and documentation links. Record the release URL and verification results.
+
+## PairDist
+
+Begin after M23. Build a standalone executable linked to TraceCore for
+number-based LAMMPS pair distributions. Every atom has unit weight,
+including in atom-type partials. Leave X-ray and neutron scattering to
+[Debyer](https://debyer.readthedocs.io/en/latest/). PairDist needs no
+scattering data, weight files or weighting options.
+
+### PD01 Mathematical conventions and reference cases
+
+- [ ] PD01 — Specify Debyer's radial distribution R(r), pair distribution
+  g(r) and reduced distribution G(r) for unit weights. Define distance units,
+  bin edges, centers, shell normalization, cutoff and pair multiplicity.
+  Use the frame density ρ = N/V. Document the finite-bin approximation and
+  derive expected results for small systems, including periodic boundary pairs.
+
+### PD02 Reusable LAMMPS frame reader
+
+- [ ] PD02 — Expose validated, topology-ordered coordinates, box geometry
+  and timestep from TraceCore independently of analysis dispatch. Preserve
+  streaming, compressed input checks, diagnostics and clean EOF handling.
+  Test shuffled IDs and rerun existing reader and snapshot regressions.
+
+### PD03 Standalone executable and frame selection
+
+- [ ] PD03 — Add PairDist to CMake with help, version and input checks.
+  Reuse the three molecule sources from TraceCore. Support one-based
+  `--frames` selections such as `100`, `1,25,50`, `100-500`, `100-500:10`
+  and combinations. Default to `all`. Count each selected frame once.
+  Test invalid and unavailable selections and distinguish frame numbers
+  from LAMMPS timesteps.
+
+### PD04 Reference pair counting
+
+- [ ] PD04 — Implement a single-frame reference calculation for R(r), g(r)
+  and G(r) from one histogram. Visit each distinct unordered atom pair once,
+  account for both directions and exclude self-pairs. Use minimum-image
+  distances in fully periodic orthorhombic cells. Validate `--bin-width`
+  and `--rmax` and reject unsupported cells or cutoffs exceeding half the
+  shortest box length in any selected frame. Verify the PD01 cases.
+
+### PD05 Intramolecular and intermolecular contributions
+
+- [ ] PD05 — Classify pairs by equality of fixed topology molecule IDs.
+  Normalize both contributions using the same total density. Assign the
+  uniform background subtraction in G(r) to the intermolecular term alone.
+  Verify that the components sum to the total in every bin for all three
+  functions and all three assignment methods.
+
+### PD06 Frame averaging and output
+
+- [ ] PD06 — Normalize each frame using its own volume before averaging
+  each function and component equally over selected frames. Write a text
+  table with radius and nine distribution columns, input and selection
+  metadata, frame count and conventions. Support optional per-frame output.
+  Compare against independent single-frame runs with changing cell volumes.
+
+### PD07 Periodic grid acceleration
+
+- [ ] PD07 — Use periodic cell lists to restrict the pair search to nearby
+  bins. Check wrapped neighbors and cutoff boundaries for omissions and
+  duplicates. Match PD04 pair counts exactly and measure elapsed time on
+  representative systems.
+
+### PD08 Concurrent frame processing
+
+- [ ] PD08 — Queue selected frames as they load. Bound in-flight snapshots,
+  keep histograms private to workers and accumulate results in frame order.
+  Release completed snapshots and drain jobs on error. Check reproducibility
+  with one and four workers and deliberately reordered completion.
+
+### PD09 Atom-type partial distributions
+
+- [ ] PD09 — Group pairs by unordered LAMMPS atom types, including like
+  and unlike types. Report total, intra- and intermolecular partials for
+  R(r), g(r) and G(r). Specify how each partial contributes to the overall
+  normalization and background. Test reconstruction of the all-atom curves
+  with unequal type populations and unchanged unit weights.
+
+### PD10 Independent validation and documentation
+
+- [ ] PD10 — Compare total curves with Debyer on equivalent unit-weight
+  snapshots using matched periodic geometry, binning and density. Validate
+  components and partials against independent pair counts. Exercise PIB and
+  BigTest, record tolerances and investigate discrepancies. Add small
+  self-contained CI cases. Document usage, equations, averaging, limitations
+  and validation results in help, README, API documentation and TESTING.
 
 ## Decisions and deferred work
 

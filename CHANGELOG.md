@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- TraceHBonds now [rejects missing or invalid cutoffs and stray arguments](TESTING.md#ux01-tracehbonds-argument-validation)
+  before starting workers. Supply both `-r` and `-a` and use comma-separated
+  frame positions. TraceHBondsLegacy keeps its original behavior.
 - All five tools share [topology cleanup](TESTING.md#r25-topology-cleanup)
   in TraceCore, preserving deletion order and worker completion barriers.
 - The four dedicated tools now share [LAMMPS molecule source validation](TESTING.md#r24-molecule-source-validation)

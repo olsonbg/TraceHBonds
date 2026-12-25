@@ -1,8 +1,7 @@
 # Executable split roadmap
 
-**Next up** — [UX01 TraceHBonds argument validation](#ux01-tracehbonds-argument-validation)
-starts the [CLI usability roadmap](#cli-usability) after
-[R25 topology cleanup](#r25-topology-cleanup), merged at `c928a22`.
+**Next up** — Integrate [UX01](#ux01-tracehbonds-argument-validation)
+with approval before starting [UX02 output failure reporting](#ux02-output-failure-reporting).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1181,7 +1180,7 @@ concurrency and Legacy behavior. Add focused regression tests at each step.
 
 ### UX01 TraceHBonds argument validation
 
-- [ ] UX01 — Reject missing or malformed cutoffs and stray arguments in
+- [x] UX01 — Reject missing or malformed cutoffs and stray arguments in
   dedicated TraceHBonds before worker startup (findings UX01 and UX02).
   1. Require explicit `-r` and `-a`. Check the entire token, finiteness and
      physical range. Report the option, offending value and expected units.
@@ -1189,6 +1188,9 @@ concurrency and Legacy behavior. Add focused regression tests at each step.
      Verify `--frames 2,5` produces list labels 1 and 4.
   3. Compare valid ARC and LAMMPS runs, including successful zero-bond
      cases. Keep lifetime selections contiguous.
+
+[UX01 checks](TESTING.md#ux01-tracehbonds-argument-validation) cover both input
+formats, Legacy compatibility and comparisons with the pre-UX01 build.
 
 ### UX02 Output failure reporting
 

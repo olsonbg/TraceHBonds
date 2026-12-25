@@ -181,10 +181,12 @@ void Help(char *name, bool hydrogenOnly)
 	           "All output will have this string as a suffix to the filenames. For example, to save data as 'HBonds1.dat', use `-s .dat` as the suffix");
 	HelpOption("--rcutoff <Rc>",
 	           "-r <Rc>",
-	           "Set the cutoff length, in angstroms, for the determination of a hydrogen bond. ");
+	           hydrogenOnly ? "Required positive cutoff in angstroms. The H-A distance must be less than Rc."
+	                        : "Set the cutoff length, in angstroms, for the determination of a hydrogen bond. ");
 	HelpOption("--anglecutoff <Ac>",
 	           "-a <Ac>",
-	           "Set the cutoff angle, in degrees, for the determination of a hydrogen bond.");
+	           hydrogenOnly ? "Required cutoff in degrees (0 <= Ac < 180). The D-H-A angle must exceed Ac."
+	                        : "Set the cutoff angle, in degrees, for the determination of a hydrogen bond.");
 	HelpOption("--hydrogen <force field>",
 	           "-H <force field>",
 	           "Set the force field of donor hydrogens for hydrogen bonding (e.g. -H h1o). More than one force field may be used by specifying additional -H force field parameters.  **NOTE** the short option is a capital 'H.'");

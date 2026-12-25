@@ -548,12 +548,17 @@ if a later frame had more bonds than frame zero.
 
 The output naming, cutoff and force-field requirements below apply to
 hydrogen-bond analysis. Free volume uses fixed filenames and skips matching.
-The long
-form options are preceded with `--`, and short form a single `-`. For
+Long options start with `--` and short options with a single `-`. For
 options with both a long and short form, either one may be used on the
 command line.
 
-
+TraceHBonds requires both cutoffs. Use finite numbers with a decimal point
+for fractional values. The H–A distance must be strictly below the positive
+`-r` cutoff in angstroms. The D–H–A angle must strictly exceed the `-a`
+cutoff in degrees, so choose `0 <= angle < 180`. TraceHBonds exits with
+status 1 before starting workers for missing or invalid cutoffs or extra
+positional arguments. Write `--frames 2,5` to select two positions.
+TraceHBondsLegacy retains its original parsing and defaults.
 
 |Long form                                                   | Short form |Option Type    | Required? | Description |
 |:-----------------------------------------------------------|:----------:|:--------------|:---------:|:------------|

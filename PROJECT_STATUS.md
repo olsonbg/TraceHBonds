@@ -36,12 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — [UX01 TraceHBonds argument validation](TASKS.md#ux01-tracehbonds-argument-validation)
-starts the [seven CLI usability milestones](TASKS.md#cli-usability) after R25.
-The review at `ed7cd98` found that invalid cutoffs and stray frame arguments
-can silently change results. UX01 through UX07 are scheduled. Implementation
-has not started. Integrate the roadmap into local `master` with approval
-before starting UX01. No push authorized.
+**Next up** — Obtain approval to merge `fix/ux01-tracehbonds-arguments`
+into local `master` before [UX02 output failure reporting](TASKS.md#ux02-output-failure-reporting).
+No push authorized.
+
+**UX01** — Local `master` includes the [CLI roadmap](TASKS.md#cli-usability)
+at `5d5b1e7`. Dedicated TraceHBonds rejects missing and malformed cutoffs
+and positional arguments before worker startup. The strict angle comparison
+requires a cutoff below 180 degrees. Legacy parsing is unchanged.
+Release CI and [UX01 checks](TESTING.md#ux01-tracehbonds-argument-validation)
+passed. See `build/work/ux01/`.
 
 **R25** — The [topology cleanup](TASKS.md#r25-topology-cleanup) merge
 fast-forwarded local `master` from R24 at `b228af5` to the verified,

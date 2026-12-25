@@ -34,6 +34,24 @@ static bool FreeVolumeOption(int c, const option *entry)
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
 }
 
+static bool ParseCutoff(int option, const char *text, double &cutoff)
+{
+	char *end;
+	errno = 0;
+	const double value = std::strtod(text, &end);
+	const bool distance = option == 'r';
+	if (errno == ERANGE || end == text || *end || !std::isfinite(value) ||
+	    (distance ? value <= 0 : value < 0 || value >= 180))
+	{
+		std::cerr << "Invalid -" << char(option) << " value '" << text << "'. "
+		          << (distance ? "Expected a finite positive distance in angstroms.\n"
+		                       : "Expected a finite angle in degrees (0 <= angle < 180).\n");
+		return false;
+	}
+	cutoff = value;
+	return true;
+}
+
 int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, CommandLineMode mode)
 {
 	bool framesSpecified = false;
@@ -244,11 +262,15 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				options.NumBins = atoi(optarg);
 				break;
 			case 'r':
-				options.rCutoff = atof(optarg);
-				break;
 			case 'a':
-				options.angleCutoff = atof(optarg);
+			{
+				double &cutoff = c == 'r' ? options.rCutoff : options.angleCutoff;
+				if (mode == CommandLineMode::Combined)
+					cutoff = atof(optarg);
+				else if (!ParseCutoff(c, optarg, cutoff))
+					return EXIT_FAILURE;
 				break;
+			}
 			case 'H':
 				options.match.Hydrogens.push_back(optarg);
 				break;
@@ -266,6 +288,13 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		}
 	}
 
+	if (mode == CommandLineMode::HydrogenBonds && optind != argc)
+	{
+		std::cerr << "Unexpected argument '" << argv[optind] << "'. TraceHBonds takes no positional arguments.\n";
+		if (framesSpecified)
+			std::cerr << "Use a comma-separated selection such as --frames 2,5.\n";
+		return EXIT_FAILURE;
+	}
 	if (mode == CommandLineMode::Combined)
 		options.moleculeSource.kind = LammpsMoleculeSource::LegacyRanges;
 	else if ((options.fileTrj || !sources.empty()) &&
@@ -354,6 +383,16 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options, Co
 	{
 		Help(programName, hydrogenOnly);
 		BRIEF_MSG("\nError: When specifying a molecule file, must also specify an trajectory file.");
+		return EXIT_FAILURE;
+	}
+
+	// The legacy defaults are outside both dedicated cutoff ranges.
+	if (hydrogenOnly && (options.rCutoff == 0 || options.angleCutoff == 180))
+	{
+		if (options.rCutoff == 0)
+			std::cerr << "Missing -r (--rcutoff). Specify a positive H-A distance in angstroms.\n";
+		if (options.angleCutoff == 180)
+			std::cerr << "Missing -a (--anglecutoff). Specify a D-H-A angle in degrees (0 <= angle < 180).\n";
 		return EXIT_FAILURE;
 	}
 

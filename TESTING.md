@@ -5450,3 +5450,21 @@ source and selected-frame comparisons matched R24. Manual validation
 covered 251 HTML pages and 564 LaTeX targets. See `build/work/r25/`
 for `ci.log`, `compare.log`, `lsan-repeat/`, `asan-build.log`,
 `checks.xhUy96/` and `docs.log`.
+
+## UX01 TraceHBonds argument validation
+
+Run the [R23 analysis checks](#r23-frame-selection) with the pre-UX01 build
+as `OLD` after Linux CI. The [driver](tests/check_analysis_frames.py)
+checks each invalid command for status 1, an actionable diagnostic,
+no worker startup message and no output files. It tests both readers at
+one and four workers. Invalid numeric tokens precede valid cutoffs to
+ensure later options cannot mask a malformed value.
+
+Release CI passed. After reorganizing the test helper, the first comparison
+stopped on a Python indentation error before launching any executable.
+The corrected driver passed all 96 rejection cases. Long options with
+0 and 179.99 degrees selected list labels 1 and 4 for `--frames 2,5`.
+Small positive cutoffs allowed legitimate zero-bond runs. Legacy retained
+permissive parsing. Lifetime gap checks passed and default ARC, LAMMPS
+and seeded FreeVolume comparisons matched the Release build of `ed7cd98`.
+See `build/work/ux01/ci.log` and `build/work/ux01/comparison/`.

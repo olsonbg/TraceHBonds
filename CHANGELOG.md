@@ -4,6 +4,8 @@
 
 - Added a [Blender 5 chain preview](README.md#blender) that imports
   TraceHBonds JSON into a new scene without clearing existing work.
+- Swept smooth tube meshes through chain coordinates with hemispherical
+  caps sharing the end rings.
 - Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
   manuals. The signed tag retains the original documentation.
 

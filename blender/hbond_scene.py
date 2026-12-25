@@ -5,6 +5,8 @@ import math
 
 import bpy
 
+from tubes import capped_tube, path_frames
+
 
 def read_chains(filename, scale):
     """Validate the entire input before creating any Blender data."""
@@ -34,7 +36,10 @@ def read_chains(filename, scale):
                             and abs(x / scale) <= 3.4e38 for x in xyz)):
                 raise ValueError(f"invalid location at record {index}, atom {number}")
             points.append(tuple(x / scale for x in xyz))
-        chains.append(points)
+        try:
+            chains.append(list(path_frames(points)))
+        except ValueError as error:
+            raise ValueError(f"record {index}: {error}") from error
     return chains
 
 
@@ -45,17 +50,13 @@ def import_chains(filename, scale, radius):
     scene = bpy.data.scenes.new("TraceHBonds")
     collection = bpy.data.collections.new("HBonds")
     scene.collection.children.link(collection)
-    for index, points in enumerate(chains, 1):
+    for index, frames in enumerate(chains, 1):
         name = f"Chain{index:04d}"
-        curve = bpy.data.curves.new(name, "CURVE")
-        curve.dimensions = "3D"
-        curve.bevel_depth = radius
-        curve.use_fill_caps = True
-        spline = curve.splines.new("POLY")
-        spline.points.add(len(points) - 1)
-        for point, xyz in zip(spline.points, points):
-            point.co = (*xyz, 1.0)
-        collection.objects.link(bpy.data.objects.new(name, curve))
+        vertices, faces = capped_tube(frames, radius)
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(vertices, [], faces, shade_flat=False)
+        mesh.update()
+        collection.objects.link(bpy.data.objects.new(name, mesh))
 
     if bpy.context.window:
         bpy.context.window.scene = scene

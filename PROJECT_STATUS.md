@@ -1,14 +1,21 @@
 # TraceHBonds handoff
 
-**BL01 complete on `feature/bl01-blender-import`**, based on `ffdb9e5`.
+**BL02 complete on `feature/bl02-capped-tubes`** from local master
+`0458e57`. The Blender 5 importer uses `blender/tubes.py` for smooth
+meshes with shared hemisphere rings. [Geometry checks](TESTING.md#bl02-capped-tubes)
+passed on synthetic paths and all 199 reference meshes. See
+`build/work/bl02/test.hqv92A/`. Loop ends remain capped until BL03.
+
+**Next up** — Review BL02 for local merge approval before BL03. Do not push.
+
+**BL01 merged** by local fast-forward from `ffdb9e5` to `0458e57`.
+Archive `build/archives/bl01-0458e57.tar.zst` compared successfully and
+the full checksum check passed in `build/work/bl02/archive.ZjpYow/`.
 The [Blender roadmap](TASKS.md#blender-visualization) covers BL01–BL12.
 The Blender 5 path in `blender/hbchain.py` uses `blender/hbond_scene.py`
 for isolated curve previews. [Headless checks](TESTING.md#bl01-blender-import)
 and the 199-chain import passed on 5.3.1. See `build/work/bl01/verify.yUKazJ/`.
 The separate agent-guidance branch remains independent.
-
-**Next up** — Review BL01 for merge approval before starting BL02 from
-updated master. No push approved.
 
 **M35 complete.** [TraceHBonds 4.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v4.0.0)
 was published on 25 December 2026 UTC. [Release verification](TESTING.md#m35-release-verification)

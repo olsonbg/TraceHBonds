@@ -11,7 +11,7 @@ as the visual reference. Validate each milestone before starting the next.
 - [x] **BL01** ([checks](TESTING.md#bl01-blender-import)) Import existing TraceHBonds JSON through the existing
   [command](README.md#blender) in a separate scene. Check valid, empty,
   invalid and repeated imports in background mode. Preserve user data.
-- [ ] **BL02** Sweep circular rings through every coordinate. Share vertices
+- [x] **BL02** ([checks](TESTING.md#bl02-capped-tubes)) Sweep circular rings through every coordinate. Share vertices
   with hemispherical end caps. Check radius, winding, smooth shading and
   watertight joins on straight and bent chains.
 - [ ] **BL03** Organize selectable objects under HBonds → Chains or Loops →

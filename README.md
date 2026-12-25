@@ -923,12 +923,16 @@ for each chain length.
 
 With Blender 5 (tested on 5.3.1), preview a frame from
 [--sizehist](#sizehist-t) [--json](#json-t) in a new TraceHBonds scene.
-Each import creates an HBonds collection with one editable curve per
+Each import creates an HBonds collection with one editable mesh per
 chain. Coordinates are divided by `--scale` (default 5). The tube
 `--radius` is in Blender units (default 0.1). Use Home in the 3D viewport
-to frame all curves.
+to frame all meshes.
 
-This preview uses flat caps and treats loops as ordinary paths. The box,
+Each tube passes through the supplied coordinates with smooth shading
+and hemispherical caps. Consecutive coincident points share a ring.
+A path needs two distinct points and cannot turn back exactly on itself.
+Tight bends or large radii can cause self-intersections. Loops still
+receive two caps until BL03. The box,
 length colors, camera, animation and chemical overlay are planned in the
 [Blender roadmap](TASKS.md#blender-visualization). Earlier Blender versions
 still use the legacy script, which clears scene objects and materials.

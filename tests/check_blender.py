@@ -5,11 +5,44 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
+import bmesh
 import bpy
+from mathutils import Vector
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "blender"))
 from hbond_scene import import_chains
+from tubes import CAP_STEPS, SIDES
+
+
+def check_mesh(obj, points, radius):
+    assert obj.type == "MESH"
+    mesh = obj.data
+    assert not mesh.validate()
+    assert all(face.use_smooth for face in mesh.polygons)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    assert all(edge.is_manifold and edge.is_contiguous for edge in bm.edges)
+    assert all(v.is_manifold for v in bm.verts)
+    assert all(face.calc_area() > 0 for face in bm.faces)
+    assert len(bm.verts) - len(bm.edges) + len(bm.faces) == 2
+    assert bm.calc_volume(signed=True) > 0
+    bm.free()
+
+    coords = [v.co for v in mesh.vertices]
+    offset = 1 + (CAP_STEPS - 1) * SIDES
+    assert len(coords) == 2 * offset + len(points) * SIDES
+    for i, point in enumerate(points):
+        start = offset + i * SIDES
+        ring = coords[start:start + SIDES]
+        assert (sum(ring, Vector()) / SIDES - point).length < 1e-5
+        assert all(abs((v - point).length - radius) < 1e-5 for v in ring)
+    for vertices, end, neighbor in [(coords[:offset], points[0], points[1]),
+                                    (coords[:-offset-1:-1], points[-1], points[-2])]:
+        axis = (end - neighbor).normalized()
+        assert (vertices[0] - end - radius * axis).length < 1e-5
+        assert all((v - end).dot(axis) > 0 and
+                   abs((v - end).length - radius) < 1e-5 for v in vertices)
 
 
 def check(path):
@@ -32,10 +65,14 @@ def check(path):
         collection, = scene.collection.children
         assert collection.name.startswith("HBonds") and collection != collision
         obj, = collection.objects
-        assert obj.type == "CURVE" and obj.data.bevel_depth == 0.25
-        spline, = obj.data.splines
-        assert [tuple(p.co[:3]) for p in spline.points] == [
-            (0, 0, 0), (1, 2, 3), (2, 3, 4)]
+        check_mesh(obj, [Vector(p) for p in [(0, 0, 0), (1, 2, 3), (2, 3, 4)]], 0.25)
+
+    for points in [[(0, 0, 3), (0, 0, 0)],
+                   [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)]]:
+        atoms = [{"location": xyz} for xyz in points]
+        path.write_text(json.dumps([{"hbchain": [atoms[0], *atoms]}]))
+        scene = import_chains(path, 1, 0.1)
+        check_mesh(scene.objects[0], list(map(Vector, points)), 0.1)
 
     path.write_text(json.dumps([box]))
     empty = import_chains(path, 2, 0.25)
@@ -44,6 +81,7 @@ def check(path):
     for records, scale, radius in [
             ([chain, {"hbchain": [{}, {}]}], 2, 1),
             ([{"PBC": {}, "probe": {"size": 1}}], 2, 1),
+            ([{"hbchain": [{"location": [0, 0, 0]}] * 2}], 1, 1),
             ([chain], 0, 1), ([chain], 1, float("nan"))]:
         path.write_text(json.dumps(records))
         try:
@@ -59,5 +97,14 @@ def check(path):
     print("Blender import checks passed")
 
 
-with TemporaryDirectory(dir=root / "build/work/bl01") as directory:
+with TemporaryDirectory(dir=root / "build/work/bl02") as directory:
     check(Path(directory) / "chains.json")
+
+if "--" in sys.argv:
+    filename = sys.argv[sys.argv.index("--") + 1]
+    scene = import_chains(filename, 5, 0.1)
+    chains = [d["hbchain"] for d in json.loads(Path(filename).read_text()) if "hbchain" in d]
+    assert len(scene.objects) == len(chains)
+    for obj, chain in zip(scene.objects, chains):
+        check_mesh(obj, [Vector(atom["location"]) / 5 for atom in chain], 0.1)
+    print(f"Checked {len(chains)} reference meshes")

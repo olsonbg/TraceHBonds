@@ -4,7 +4,29 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL02 capped tubes
+
+Run the synthetic Blender 5 checks from the repository root.
+
+```bash
+mkdir -p build/work/bl02
+blender -b --factory-startup -t 2 -noaudio --python-exit-code 1 -P tests/check_blender.py
+```
+
+Append `-- build/release/t2/HBonds1.json` for the optional local reference.
+Blender 5.3.1 passed the import checks and verified 199 meshes in
+`build/work/bl02/test.hqv92A/run.log`. The CLI import also passed in
+`build/work/bl02/real.LU25II/run.log`. Both ran outside the audio-restricted
+sandbox. Checks cover straight and bent paths, repeated points, ring centers,
+radii, hemisphere positions, smooth faces, manifold edges and vertices,
+consistent winding and positive signed volume. They do not detect geometric
+self-intersections. Repeated endpoints still produce separate caps.
+
 ## BL01 Blender import
+
+Use revision `0458e57` for the original curve checks. The current suite
+above retains the scene isolation checks with mesh assertions.
+
 
 Blender is optional. From the project root with Blender 5.3.1, run
 

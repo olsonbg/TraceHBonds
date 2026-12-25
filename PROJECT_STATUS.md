@@ -25,14 +25,12 @@ as [means or individual tables](docs/PairDist.md#frame-averaging).
 **PairDist complete.** All twelve [PairDist milestones](TASKS.md#pairdist)
 are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
-PairDist remains unpublished. No push is authorized.
+PairDist is on GitHub. The 3.2.0 GitHub release remains unpublished.
 
-**Next** — The [M28 dry run](TESTING.md#m28-publication-audit) passed.
-Obtain approval for the atomic push
-of only local `master` at `5fe0447` and the signed `v3.2.0` tag on the
-M26-tested commit `a0c8790`. Keep `docs/m28-publication` separate from
-the reviewed refs. Refresh the audit if either ref changes. The actual
-push and GitHub release each require separate approval.
+**Next** — Investigate the [hosted CI failure](TESTING.md#m28-atomic-push-and-hosted-ci)
+with Doxygen 1.9.8 before publication. GitHub has `master` at `5fe0447`
+and the signed `v3.2.0` tag on `a0c8790`. Keep the published tag intact.
+No further push or release is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

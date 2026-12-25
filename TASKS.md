@@ -1,7 +1,8 @@
 # Executable split roadmap
 
-**Next** — [M28](#m28-controlled-publication-and-github-release) awaits
-approval for the atomic push of only `master` and `v3.2.0` after a successful dry run.
+**Next** — [M28](#m28-controlled-publication-and-github-release) is blocked
+on the [hosted manual checks](TESTING.md#m28-atomic-push-and-hosted-ci).
+Investigate the missing PeriodicGrid anchor before publishing the release.
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.

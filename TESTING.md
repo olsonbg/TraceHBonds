@@ -4820,3 +4820,20 @@ byte. See `dry-run.log` for the proposed updates.
 git push --dry-run --atomic --porcelain --no-follow-tags --recurse-submodules=no origin \
   refs/heads/master:refs/heads/master refs/tags/v3.2.0:refs/tags/v3.2.0
 ```
+
+## M28 Atomic push and hosted CI
+
+The approved atomic push updated only `master` and `v3.2.0`. GitHub
+reported the audited branch and tag objects and the expected peeled
+commit. All other advertised refs were unchanged. See `prepush.refs`,
+`push.log` and `postpush.refs` in `build/work/m28/`.
+
+Both [master CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51780940934)
+and [tag CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51780940264)
+passed the build, CLI, TraceCore and calculation steps. Both failed
+in `tests/check_docs.py` after Doxygen 1.9.8 generated the manuals.
+The checker reported `classperiodic_1_1PeriodicGrid.html missing anchor #nested-classes`
+across 217 HTML pages and 535 LaTeX targets. Neither run reached PDF
+compilation. The local M26 check passed with Doxygen 1.16.1. Reproduce
+with the hosted version before attributing the failure to a specific cause.
+See `job-160080006478.log` and `job-160080002946.log` in the same directory.

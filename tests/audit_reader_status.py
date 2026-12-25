@@ -52,7 +52,7 @@ def run(binary, workers, kind, case, path):
         args += ["--atom-radii", ids / "map", "--max-samples", "10000"]
     else:
         args += ["--list", "-p", "hb", "-s", ".dat", "-a", "90",
-                 "-r", "0" if case == "zero" else "2.5"]
+                 "-r", "0.1" if case == "zero" else "2.5"]
         args += (["-H", "h1o", "-A", "o2h", "-A", "o1="] if kind == "arc"
                  else ["-H", "hydrogen", "-A", "acceptor"])
     with (folder / "stdout").open("w") as out, (folder / "stderr").open("w") as err:

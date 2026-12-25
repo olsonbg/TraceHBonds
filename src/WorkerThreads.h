@@ -62,6 +62,7 @@ const unsigned int THREAD_JOB_SIZEHIST         =  9; /**< makeHistograms().     
 const unsigned int THREAD_JOB_NEIGHBORHIST     = 10; /**< getNeighbors().            */
 const unsigned int THREAD_JOB_POSITIONS_LAMMPS = 11; /**< ReadLAMMPSPositions().     */
 const unsigned int THREAD_JOB_FREEVOLUME       = 12; /**< freeVolume().              */
+const unsigned int THREAD_JOB_PAIRDIST         = 13; /**< PairJob::run().            */
 const unsigned int THREAD_JOB_PAUSE            = 90; /**< Pause thread.              */
 const unsigned int THREAD_JOB_FAILURE          = 98; /**< stop on failure.           */
 const unsigned int THREAD_JOB_EXIT             = 99; /**< Exit thread.               */
@@ -85,6 +86,7 @@ struct worker_data_s
 	 * See the job constants in WorkerThreads.h.
 	 */
 	unsigned int jobtype;
+	struct PairJob *pairJob = nullptr; ///< Borrowed PairDist slot, returned through outQueue.
 	//**@}*/
 
 	/**

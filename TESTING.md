@@ -4323,3 +4323,28 @@ header. After documenting them, the fresh build in `manual/` passed
 212 HTML pages and 508 LaTeX targets with a clean Doxygen log and
 generated a 269-page PDF. Rebuilt pair checks and FreeVolume replay
 passed again after the header comments and declaration formatting.
+
+## PD08 Concurrent frame processing
+
+Run [Linux CI](#m16-linux-ci). [check_pair_workers.py](tests/check_pair_workers.py)
+compares one and four workers and a separate four-worker test build.
+Only that build uses [pair_order.cpp](tests/pair_order.cpp) with
+`THB_TEST_PAIR_ORDER` to hold the first result until the second has
+entered the completion queue. It checks that coordinates are released
+before publication. Compare complete stdout for mean and per-frame
+modes over 17 distinct selected frames from 33, including overlapping
+selections and changing box volumes. Repeat with a malformed eighth
+frame and an excessive cutoff on frame 2. Require exit 1, ordered
+earlier results, no mean or final count and completion within the timeout.
+
+PD08 passed Linux CI including the shared worker, indexing, snapshot and
+FreeVolume checks. For the [PD07 PIB command](#pd07-periodic-grid-acceleration)
+omit `--frames 1` to calculate both frames. Compare stdout with PD07 using
+`SLURM_CPUS_PER_TASK=1` and `4`, with and without `--per-frame`.
+Both modes matched byte for byte. Repeating the 33-frame fixture 32 times
+also matched PD07 for all 1,056 frames. A verbose selection-only run
+started no pool. Redirecting per-frame output to `/dev/full` returned
+status 1 with one and four workers. Local evidence is in
+`build/work/pd08/` including `ci.log`, `pib/` and `long.dump`.
+Doxygen checks passed for 216 HTML pages and 522 LaTeX targets.
+The PDF build produced 275 pages.

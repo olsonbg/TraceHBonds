@@ -175,6 +175,10 @@ handoff lists a pending merge, check the latest history and run
 - For integration stopping changes run the [R10 trials](TESTING.md#r10-integration-stopping).
   Preserve the error budget across repeated checks. Keep frame search and
   legacy stopping separate from dedicated group integration.
+- PairDist reads on the coordinator thread. Keep one stable PairJob slot
+  per worker, release coordinates before returning each job, and consume
+  results in selected frame order. Drain all queued work before releasing
+  slots or molecule IDs. Run the [worker checks](TESTING.md#pd08-concurrent-frame-processing).
 - PairDist and FreeVolume share [PeriodicGrid](src/PeriodicGrid.h).
   When changing it, run both the [pair count checks](TESTING.md#pd07-periodic-grid-acceleration)
   and the FreeVolume replay. PairDist uses an exclusive distance cutoff.

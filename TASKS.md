@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD07](#pd07-periodic-grid-acceleration)
-into local `master`. Then continue [PairDist](#pairdist) with PD08 through PD10 in order.
+**Next** — Obtain approval to merge [PD08](#pd08-concurrent-frame-processing)
+into local `master`. Then continue [PairDist](#pairdist) with PD09 and PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -797,10 +797,11 @@ scattering data, weight files or weighting options.
 
 ### PD08 Concurrent frame processing
 
-- [ ] PD08 — Queue selected frames as they load. Bound in-flight snapshots,
+- [x] PD08 — Queue selected frames as they load. Bound in-flight snapshots,
   keep histograms private to workers and accumulate results in frame order.
   Release completed snapshots and drain jobs on error. Check reproducibility
   with one and four workers and deliberately reordered completion.
+  See [worker checks](TESTING.md#pd08-concurrent-frame-processing).
 
 ### PD09 Atom-type partial distributions
 

@@ -23,6 +23,10 @@ for unit in pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimu
         -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/$unit"
 done
 "$run/pair_grid"
+c++ "${flags[@]}" -DPTHREADS -DTHB_TEST_PAIR_ORDER -I"$build" \
+    src/pairDistMain.cpp src/WorkerThreads.cpp tests/pair_order.cpp "$build/src/libTraceCore.a" \
+    -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/pair_order"
+python3 -B tests/check_pair_workers.py "$build/src/PairDist" "$run/pair_order" "$run/ids" "$run/workers"
 python3 -B tests/check_lammps_frames.py "$run/lammps_frames" "$run/ids/atoms" "$run/frames"
 python3 -B tests/check_molecule_ids.py "$build" "$run"
 python3 -B tests/check_molassign.py "$build" "$run"

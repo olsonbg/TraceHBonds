@@ -7,7 +7,12 @@
 #include <cmath>
 #include <cstdlib>
 #include <iomanip>
-#include "PairDistribution.h"
+#include "PairJob.h"
+#include "WorkerThreads.h"
+#include "cpu.h"
+#include "queue.h"
+#include <memory>
+#include <utility>
 #include <cstring>
 #include <getopt.h>
 #include <limits>
@@ -15,6 +20,9 @@
 #include "ReadLAMMPS.h"
 #include "deleteVectorPointers.h"
 #include "help.h"
+
+extern Queue<worker_data_s> inQueue;
+extern Queue<worker_data_s> outQueue;
 
 namespace {
 void help()
@@ -153,46 +161,86 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 		for (const auto *atom : atoms)
 			moleculeIds.push_back(membership.at(atom->ID));
 	}
-	std::vector<PairBin> bins;
+	// One stable slot per worker plus the frame currently being read.
+	// Only this thread touches ready, sums, output and the ring indices.
+	std::vector<PairJob> slots(width > 0 ? NumberOfCPUs() : 0);
 	std::vector<Columns> sums;
+	std::unique_ptr<WorkerPool> workers;
+	if (width > 0)
+		workers.reset(new WorkerPool(0));
+	size_t front = 0, pending = 0;
+	bool success = true;
+	auto consume = [&](const PairJob &job) {
+		const auto &frame = job.frame;
+		const auto &bins = job.bins;
+		if (job.error) {
+			std::cerr << path << ", frame " << frame.number << ": " << job.error << "\n";
+			return false;
+		}
+		if (perFrame || THB_VERBOSE)
+			out << "# Frame " << frame.number << " timestep " << frame.timestep << "\n";
+		if (perFrame) {
+			writeTable(out, bins, sums, 1);
+		} else {
+			// Fixed edges across frames. Accumulate normalized curves, never raw counts.
+			if (sums.empty()) {
+				try {
+					sums.resize(bins.size());
+				} catch (const std::bad_alloc &) {
+					std::cerr << "Cannot allocate PairDist averages. Increase --bin-width.\n";
+					return false;
+				}
+			}
+			for (size_t k = 0; k < bins.size(); ++k) {
+				const auto row = values(bins[k]);
+				for (size_t c = 0; c < row.size(); ++c)
+					sums[k][c] += row[c];
+			}
+		}
+		return static_cast<bool>(out);
+	};
+	// Pop in completion order, but retire exactly the oldest selected frame.
+	auto collect = [&] {
+		PairJob &oldest = slots[front];
+		while (!oldest.ready)
+			outQueue.pop().pairJob->ready = true;
+		if (success)
+			success = consume(oldest);
+		oldest.ready = false;
+		front = (front + 1) % slots.size();
+		--pending;
+	};
 	const bool ok = ReadLAMMPSFrames(path, atoms, index, [&](LammpsFrame &&frame) {
 		total = frame.number;
 		if (!ranges.empty() && !std::any_of(ranges.begin(), ranges.end(),
 		        [&](const Range &range) { return range.contains(frame.number); }))
 			return true;
 		++selected;
-		if (width > 0) {
-			if (const char *error = PairDistribution(frame, moleculeIds, width, cutoff, bins)) {
-				std::cerr << path << ", frame " << frame.number << ": " << error << "\n";
-				return false;
-			}
-			if (perFrame || THB_VERBOSE)
-				out << "# Frame " << frame.number << " timestep " << frame.timestep << "\n";
-			if (perFrame) {
-				writeTable(out, bins, sums, 1);
-			} else {
-				// Fixed edges across frames. Accumulate normalized curves, never raw counts.
-				if (sums.empty()) {
-					try {
-						sums.resize(bins.size());
-					} catch (const std::bad_alloc &) {
-						std::cerr << "Cannot allocate PairDist averages. Increase --bin-width.\n";
-						return false;
-					}
-				}
-				for (size_t k = 0; k < bins.size(); ++k) {
-					const auto row = values(bins[k]);
-					for (size_t c = 0; c < row.size(); ++c)
-						sums[k][c] += row[c];
-				}
-			}
-			if (!out)
-				return false;
-		} else if (THB_VERBOSE)
-			out << "Frame " << frame.number << " timestep " << frame.timestep << "\n";
+		if (!width) {
+			if (THB_VERBOSE)
+				out << "Frame " << frame.number << " timestep " << frame.timestep << "\n";
+			return true;
+		}
+		if (pending == slots.size())
+			collect();
+		if (!success)
+			return false;
+		PairJob &job = slots[(front + pending) % slots.size()];
+		job.frame = std::move(frame);
+		job.ids = &moleculeIds;
+		job.width = width;
+		job.cutoff = cutoff;
+		worker_data_s work{};
+		work.jobtype = THREAD_JOB_PAIRDIST;
+		work.pairJob = &job;
+		inQueue.push(work);
+		++pending;
 		return true;
 	});
-	if (!ok)
+	// Even on input, calculation or output failure, reclaim every queued slot.
+	while (pending)
+		collect();
+	if (!ok || !success)
 		return false;
 	for (const auto &range : ranges) {
 		if (range.last > total) {
@@ -203,7 +251,7 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 	}
 	if (width > 0 && !perFrame) {
 		out << "# Mean of " << selected << (selected == 1 ? " frame\n" : " equally weighted frames\n");
-		writeTable(out, bins, sums, selected);
+		writeTable(out, slots.front().bins, sums, selected);
 	}
 	if (width > 0)
 		out << "# ";
@@ -212,7 +260,7 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 }
 }
 
-/// Parse PairDist options and validate the requested frames without analysis workers.
+/// Parse PairDist options and run selection or concurrent frame analysis.
 int main(int argc, char **argv)
 {
 	if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {

@@ -21,9 +21,9 @@ ReadLAMMPSConnections directly without starting analysis workers.
 and calculate [molecular components](docs/PairDist.md#molecular-components)
 and totals as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**Next** — Obtain approval to merge `perf/pd07-periodic-grid`
-into local `master` and start [PD08](TASKS.md#pd08-concurrent-frame-processing).
-Local `master` fast-forwarded to PD06 (`f41fffa`). No push is authorized.
+**Next** — Obtain approval to merge `perf/pd08-frame-workers`
+into local `master` and start [PD09](TASKS.md#pd09-atom-type-partial-distributions).
+Local `master` fast-forwarded to PD07 (`2148f41`). No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -92,6 +92,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD08** — [Worker checks](TESTING.md#pd08-concurrent-frame-processing)
+and Linux CI passed, including forced out-of-order returns and failures.
+PIB and the 1,056-frame fixture matched PD07 byte for byte with one and
+four workers. See `build/work/pd08/`.
 
 **PD07** — [Grid checks and timings](TESTING.md#pd07-periodic-grid-acceleration)
 passed with exact integer counts, identical FreeVolume replays and Linux CI.

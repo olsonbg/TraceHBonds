@@ -25,10 +25,29 @@ The first four columns are bin center, R(r), g(r) and G(r).
 intramolecular pairs, then for intermolecular pairs. Setup messages go
 to standard error during calculations. Discard partial output on failure.
 
-PairDist runs on one thread. It reuses histogram storage and limits it to 1,000,000
+PairDist reuses histogram storage and limits each histogram to 1,000,000
 bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
 Molecule labels do not affect these totals.
+
+## Concurrent frames
+
+For calculations the main thread reads and validates the trajectory.
+It queues selected frames as they arrive using the same [worker pool](../src/WorkerThreads.cpp)
+as FreeVolume and TraceHBonds. On Linux, [NumberOfCPUs](../src/cpu.h)
+checks `SLURM_CPUS_PER_TASK`, then `SLURM_CPUS_ON_NODE`, then CPU affinity
+and online CPU count. Selection-only checks start no workers.
+
+There is one [job slot](../src/PairJob.h) per worker plus the snapshot being
+read. Each job has its own coordinates, grid and histogram. Workers share
+read-only molecule IDs and release coordinates before returning a result.
+When the slots fill, the reader waits for the earliest outstanding frame
+before reusing its slot. More workers can increase memory use, particularly
+with fine radial bins.
+
+The coordinator writes tables or accumulates sums in trajectory order even
+when a later job finishes first. It drains every queued job on error and
+suppresses the mean and final count. Discard partial per-frame tables.
 
 ## Periodic pair search
 
@@ -64,7 +83,7 @@ different results when the box changes.
 
 The mean uses nine long-double sums per bin and retains no frame history.
 Only emit the mean after validating the entire trajectory and selection.
-With `--per-frame`, emit each table immediately and omit the mean.
+With `--per-frame`, emit tables in trajectory order and omit the mean.
 A later error can leave partial tables. Check the exit status before use.
 
 ## Frame selection

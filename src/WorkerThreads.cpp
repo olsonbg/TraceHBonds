@@ -7,6 +7,7 @@
 #include "queue.h"
 #include "cpu.h"
 #include "WorkerThreads.h"
+#include "PairJob.h"
 
 #ifdef PTHREADS
 
@@ -130,6 +131,9 @@ void *MyThread::run()
 			case THREAD_JOB_FREEVOLUME:
 				freeVolume( wd.atom, *wd.coordinates, wd.cell, wd.TrjIdx, wd.volume );
 				break;
+			case THREAD_JOB_PAIRDIST:
+				wd.pairJob->run();
+				break;
 			case THREAD_JOB_FAILURE:
 				break;
 			case THREAD_JOB_EXIT:
@@ -146,8 +150,13 @@ void *MyThread::run()
 			             wd.jobtype == THREAD_JOB_POSITIONS_LAMMPS,
 			             fvprofile::Seconds(fvprofile::Clock::now() - start).count());
 #endif
-		// Put the job in the outQueue
+#ifdef THB_TEST_PAIR_ORDER
+		// Standalone regression driver forces frame two to return before frame one.
+		extern void publishPairResult(worker_data_s);
+		publishPairResult(wd);
+#else
 		outQueue.push(wd);
+#endif
 	}
 	return NULL;
 }

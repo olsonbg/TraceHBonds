@@ -181,6 +181,10 @@ For example, change `--frames 1` to `--frames 1-101:10` to average 11
 frames. PairDist [normalizes each frame](docs/PairDist.md#frame-averaging)
 using its own volume and gives every selected frame equal weight.
 Add `--per-frame` to write one table per selected frame instead.
+PairDist [processes frames concurrently](docs/PairDist.md#concurrent-frames)
+while reading the trajectory. Tables and sums follow file order. On Linux,
+prefix the command with `SLURM_CPUS_PER_TASK=4` to request four workers.
+Each worker can hold a private histogram, so lower the count to save memory.
 
 Each row gives the bin center followed by three sets of R(r), g(r) and G(r)
 for all pairs, pairs within molecules and pairs between molecules. The

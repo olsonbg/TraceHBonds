@@ -42,6 +42,10 @@ share @ref periodic::PeriodicGrid for candidate lookup. PairDist checks
 only earlier atoms in nearby cells and applies the exact minimum-image
 distance test to each candidate. One histogram counts
 both directions of each distinct pair within the exclusive cutoff.
+The PairDist coordinator reads frames itself and sends selected snapshots
+to @ref WorkerPool as @ref PairJob tasks. Each worker releases the coordinates
+before returning its result. The coordinator consumes histograms in selection
+order and drains all outstanding jobs even after input or calculation errors.
 Average the normalized columns with equal weight per selected frame.
 Use `--per-frame` for individual tables in trajectory order instead.
 After radius, each row gives R(r), g(r) and G(r) for all pairs, then
@@ -71,7 +75,7 @@ exclusive to the reader while it assigns slots and visits frames. Move
 the frame to retain its coordinates. Check the return value after the last
 visit because compressed input can fail during final decoding.
 
-The coordinator owns topology and selections. WorkerPool starts workers
+For hydrogen bonds and free volume the coordinator owns topology and selections. WorkerPool starts workers
 before @ref ::doArcFile "doArcFile()" queues the reader. @ref ::PositionsCAR "PositionsCAR()" and @ref ::ReadLAMMPSPositions "ReadLAMMPSPositions()"
 publish complete frames immediately so analysis can overlap input.
 Only the reader appends to retained coordinate history. Each frame job

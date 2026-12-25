@@ -5630,3 +5630,83 @@ every shell, concurrent writers or external production datasets.
 On the UX06 base `60c7311` with UX07 tests, both the standalone suite
 and full Release CI passed. The runner rejected reuse of a populated
 directory. See `build/work/ux07/final-cli.log`, `ci.log` and `reuse.log`.
+
+## M29 Compatibility and retirement baseline
+
+See the [dependency and migration audit](docs/LegacyRetirement.md).
+The verified signed tag `v3.2.0` resolves to `a0c8790`. Its remote tag
+object and commit matched the local references. Built an export of the
+tag and the clean five-tool tree at `3b1f713` in separate directories
+under `build/work/m29/` (W below). Both used CMake 4.3.6, Unix Makefiles,
+GCC 16.2.1, Release, native optimization, LTO, pthreads and six build jobs.
+The tag emitted the historical header guard and ignored-return warnings.
+The current build enabled Zstd and had no compiler warnings.
+
+### Compatibility evidence
+
+- `bash tests/ci.sh "$W/release"` passed, including the CLI suite.
+  `audit.py` ran 45 commands per build with one worker, core dumps
+  disabled and the CI seed shim. See `cases.log` and `cases/` for exact
+  arguments, statuses, stdout, stderr and file sizes. The case named
+  `reader` used a nonexistent path ending in `truncated`. The separate
+  reader matrix below includes actual truncation.
+- In each build, `python3 -B tests/audit_reader_status.py "$B" "$CI/ids" "$OUT"`
+  passed with a fresh output directory. The first six TSV columns matched
+  for all 86 cases across `reader-ref/` and `reader-release/`. Both builds
+  reproduced the historical Legacy SIGSEGV separately in the missing
+  assignment case. Dedicated TraceHBonds rejected it before writing.
+- `legacy.py` compared the combined tool on both builds with one worker.
+  `measure.py` compared the four dedicated tools across both builds.
+  Identity, length and angle tuples were sorted together with duplicates.
+  Dedicated neighbor, lifetime and chain outputs matched after ignoring
+  only the scheduling-dependent Current Element marker in chain files.
+  MolAssign map, data and trajectory bytes, PairDist stdout and per-frame
+  pocket JSON matched. Cell hit counts matched by source frame.
+
+### Rerun for M32
+
+Local drivers, raw outputs, logs and manifests stay under W and in the
+milestone archive after integration. Restore the archive under a fresh
+directory if necessary. If restored, set W to the restored `m29` directory. Use the
+same checkout and external input paths, since PairDist echoes filenames.
+Build a fresh candidate B and set OUT to a new directory under M32.
+From the repository root run
+
+```bash
+W=${W:-build/work/m29}
+CI="$W/release/ci.yD1rPW"
+timeout 180 python3 -B "$W/replay.py" "$B" "$CI" "$OUT" 3 "$W/base"
+```
+
+The driver uses the original probe fixtures and seed-2 shim from
+`tests/check_probe_radius.py`. It verifies input hashes before and after
+the run against `base/inputs.json`. If W moved, keep the external paths
+unchanged and compare the four relocated probe files by hash, updating
+their path keys only in a disposable copy of the baseline manifest.
+`base/digest.json` records the expected outputs. Each trial stores
+arguments, worker count, exit code and elapsed time in `run.json`.
+Use the M29 `timed.log` for wall times. The initial `base.log` and
+`tag-compare.log` runs used Python timeout polling, which rounded short
+times upward. Retain those results for correctness only. All 33 retimed
+runs passed. No retimed runs were excluded.
+
+### M29 measurements
+
+Median process wall seconds and observed range over three trials per
+configuration on an i5-8400, affinity 0–5. Worker order alternated using
+`SLURM_CPUS_PER_TASK`. MolAssign is serial. The small inputs include
+startup and I/O, so use these as regression checks only.
+
+| Case | One worker | Four workers |
+| --- | --- | --- |
+| BigTest two-frame LAMMPS `--all`, 4,793 bonds | 1.4236 (1.4097–1.4278) | 0.8608 (0.8553–0.9042) |
+| D4out-NPT331 single-frame ARC `--all`, 649 bonds | 0.3640 (0.3635–0.3721) | 0.3431 (0.3092–0.3652) |
+| PIB two-frame cell, 736 and 762 hits in 10,000 draws each | 0.0882 (0.0875–0.0884) | 0.0865 (0.0858–0.0866) |
+| Sparse two-frame pockets, 2 and 4 sites | 0.0073 (0.0071–0.0148) | 0.0070 (0.0060–0.0157) |
+| PIB MolAssign full map and both rewrites | 0.0777 (0.0766–0.0785) | — |
+| PIB PairDist mean, type partials, width 0.125, cutoff 4 | 0.1632 (0.1618–0.1636) | 0.1339 (0.1333–0.1473) |
+
+The external runs used range files. Both PIB cell estimates reached the
+cap. The sparse pocket fixture checks repeatability only. For M32 also
+run the full ARC and lifetime comparisons and check all molecule sources
+in CI. The short M29 timings cannot establish long-trajectory scaling.

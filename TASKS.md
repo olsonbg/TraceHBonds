@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Begin [M29](#m29-compatibility-audit-and-legacy-dependencies)
-after the [4.0.0 roadmap](#release-plan-for-400) merges into local `master`.
+**Next up** — Integrate [M29](#m29-compatibility-audit-and-legacy-dependencies)
+with approval before [M30](#m30-remove-the-tracehbondslegacy-executable-and-build-target).
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
@@ -1283,7 +1283,7 @@ M35 in order, merging each approved milestone before starting the next.
 
 ### M29 Compatibility audit and Legacy dependencies
 
-- [ ] M29 — Establish a reproducible baseline before removing the combined tool.
+- [x] M29 — Establish a reproducible baseline before removing the combined tool.
   1. Compare current commands with v3.2.0. Record affected scripts, defaults,
      exit statuses, output collisions and scientific differences. Document
      the known Legacy crash on incomplete molecule assignments.
@@ -1292,6 +1292,10 @@ M35 in order, merging each approved milestone before starting the next.
      Legacy-only behavior from features still used by the four dedicated tools.
   3. Record the pre-removal commit, build settings, fixtures, seeded outputs
      and timings for M32. Keep the five-tool build working through this audit.
+
+The [M29 audit](docs/LegacyRetirement.md) identifies the affected callers,
+migration risks and test dependencies. The [five-tool baseline](TESTING.md#m29-compatibility-and-retirement-baseline)
+records the tagged comparison and M32 replay procedure.
 
 ### M30 Remove the TraceHBondsLegacy executable and build target
 

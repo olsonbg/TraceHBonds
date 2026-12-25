@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Documented [TraceHBondsLegacy migration risks and dependencies](docs/LegacyRetirement.md)
+  ahead of its planned retirement in 4.0.0.
+
 - Run the [CLI regression suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
   independently with `bash tests/cli.sh BUILD_DIRECTORY` or as part of Linux CI.
 - All five tools show [runnable shell examples](TESTING.md#ux06-help-and-migration-examples).

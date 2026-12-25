@@ -36,11 +36,17 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `docs/4.0-retirement-roadmap`
-into local `master` and begin [M29](TASKS.md#m29-compatibility-audit-and-legacy-dependencies).
-The [4.0.0 plan](TASKS.md#release-plan-for-400) schedules M29 through M35
-to retire TraceHBondsLegacy. Keep all five tools during M29 and preserve
-the signed v3.2.0 release for historical use. No push authorized.
+**Next up** — Obtain approval to merge `docs/m29-compatibility-audit`
+into local `master` and begin [M30](TASKS.md#m30-remove-the-tracehbondslegacy-executable-and-build-target).
+No push authorized.
+
+**M29** — Local `master` fast-forwarded from `a6f2e9a` to the 4.0.0
+roadmap at `3b1f713`. All five tools remain intact. The [audit](docs/LegacyRetirement.md)
+records the incomplete-assignment crash in both Legacy builds and the
+dedicated validation. Before removing the Legacy probe, switch the help
+fixture to `default-1/dump`. Retain exhaustive grid checks during M31.
+Release CI, 86 reader comparisons and the [M32 baseline](TESTING.md#m29-compatibility-and-retirement-baseline)
+passed. Keep `build/work/m29/` and its replay inputs available for M32.
 
 **CLI usability roadmap complete.** Local `master` includes all seven
 [CLI milestones](TASKS.md#cli-usability). The UX07 merge fast-forwarded

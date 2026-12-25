@@ -18,6 +18,9 @@ handoff lists a pending merge, check the latest history and run
   dispatch through RunCommandLine(), doArcFile(), both trajectory readers
   and MyThread::run(). LAMMPS dispatches both calculations.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
+- [PairDist](src/pairDistMain.cpp) links TraceCore and selects LAMMPS
+  frames by one-based position. Preserve [equal frame weighting](docs/PairDist.md#frame-averaging)
+  by normalizing each frame before averaging.
 - For LAMMPS, require exactly one of `--molecules FILE`,
   `--use-molecule-ids` or `--molecules-from-bonds` in dedicated tools.
   Share option descriptions through `HelpMoleculeSources` in src/help.cpp.
@@ -123,7 +126,7 @@ handoff lists a pending merge, check the latest history and run
   in the top-level CMake `PROJECT` declaration. After a version change,
   reconfigure to regenerate TraceHBondsConfig.h and the Doxygen project
   number. Rebuild the executables and manuals and run the
-  [release checks](TESTING.md#m20-version-and-release-documentation).
+  [release checks](TESTING.md#m25-version-and-release-documentation).
   For CLI changes, also check version reporting with
   `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
   Preserve standalone `--version` and the `--v` abbreviation for `--verbose`.
@@ -179,6 +182,10 @@ handoff lists a pending merge, check the latest history and run
   per worker, release coordinates before returning each job, and consume
   results in selected frame order. Drain all queued work before releasing
   slots, molecule IDs or type ranks. Run the [worker checks](TESTING.md#pd08-concurrent-frame-processing).
+- For [PairDist scaling](TESTING.md#pd12-pairdist-worker-scaling), set
+  `SLURM_CPUS_PER_TASK` on Linux. Rotate one, two and four workers across
+  rounds. Compare stdout byte for byte with the one-worker reference
+  for each input before reporting median wall times.
 - For [PairDist type selection](TESTING.md#pd11-atom-type-selection) determine
   membership from the complete topology. Validate full frames before
   compacting coordinates in the same order as retained IDs and type ranks.
@@ -215,6 +222,10 @@ handoff lists a pending merge, check the latest history and run
 - On Ubuntu 24.04 with `--no-install-recommends`, include
   `texlive-plain-generic` and check `kpsewhich listofitems.sty` before
   building the [PDF manual](TESTING.md#m18-ubuntu-manual-dependency).
+- Check [PeriodicGrid manual compatibility](TESTING.md#periodicgrid-manual-compatibility)
+  with Ubuntu 24.04's Doxygen 1.9.8 and TeX Live 2023. For TeX Live 2026,
+  use Doxygen 1.16.1. Keep `@cond` and `@endcond` around only the private
+  `Axis` definition so `visitBins` and `visitUntil` appear in both manuals.
 
 ## Git workflow and safety
 
@@ -267,18 +278,21 @@ Sandbox permissions may still apply to allowed operations.
 
 ### Source releases
 
-- Test the exact candidate in an [isolated clone](TESTING.md#m21-clean-build-and-regression-testing).
+- Test the exact candidate in an [isolated clone](TESTING.md#m26-clean-build-and-final-regression-testing).
   Keep versioned release notes with the source. Audit
-  [all outgoing revisions](TESTING.md#m23-publication-audit), including
+  [all outgoing revisions](TESTING.md#m28-publication-audit), including
   intermediate files, signatures and the tag. Refresh the audit if the
   proposed refs change.
 - Obtain separate approval for the atomic dry run. Limit it and the
   separately approved push to explicit branch and tag refspecs with
   `--no-follow-tags`. Verify the remote branch, tag object and peeled
-  commit. Check [hosted CI](TESTING.md#m23-atomic-push-and-hosted-ci) for both refs.
+  commit. Check [hosted CI](TESTING.md#m28-atomic-push-and-hosted-ci) for both refs.
+  Record tag and branch results separately. List fixes made after tagging
+  under unreleased changes and identify any failed tag checks when
+  requesting release approval.
 - For an approved source-only release, use `gh release create` with
   `--verify-tag` and `--notes-file`. Compare the
-  [public release](TESTING.md#m23-release-verification) with the prepared
+  [public release](TESTING.md#m28-release-verification) with the prepared
   notes and both source archives with the tagged tree byte for byte.
 
 ### Hard stops

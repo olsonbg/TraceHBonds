@@ -21,13 +21,14 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/ma04-select-molecules`
-  into local `master` and begin [MA05](TASKS.md#ma05-extract-selected-molecules-from-data-files).
-  Local `master` includes MA03 at `a9f6935`. No push is authorized.
+- **Next** — Obtain approval to merge `feature/ma05-select-data`
+  into local `master` and begin [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation).
+  Local `master` includes MA04 at `826e7d1`. No push is authorized.
+- [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
+  selection across all outputs. PlanLAMMPSSubset checks references and
+  counts before writing. Keep input stable across all three data reads.
 - [MA04](README.md#extract-molecules-from-a-trajectory) selects assigned
-  molecule IDs once for the trajectory and optional map. Validate every
-  input row before filtering. MA05 should reuse selectMolecules and
-  replace the current guard against selected data output.
+  molecule IDs once. Validate every input row before filtering.
 - Keep frame stamping. Benchmark reusing LammpsAtomIndex in MA06.
 - [MA03](README.md#rewrite-a-lammps-trajectory) uses RewriteLAMMPSTrajectory
   in TraceCore. Reuse its per-frame column lookup and ID validation when
@@ -46,8 +47,7 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [MA05 and MA06](TASKS.md#molassign) cover extracting molecules from
-  LAMMPS data files, then regression and performance checks.
+- [MA06](TASKS.md#molassign) covers regression and performance checks.
   PDF and PCF calculations remain in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
@@ -73,6 +73,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**MA05** — [Data selection checks](TESTING.md#ma05-molassign-data-selection)
+matched MA04 maps and trajectories for all three methods on PIB and BigTest.
+LAMMPS loaded all six data files. Local scripts and logs are in
+`build/work/ma05/`. The isolated LAMMPS and MPI tools there are for
+local validation only.
 
 **MA04** — [Trajectory selection checks](TESTING.md#ma04-molassign-trajectory-selection)
 passed for all sources on fixtures, PIB and BigTest. Filtered rows and

@@ -3740,3 +3740,57 @@ CLI comparisons, reader errors and locations and the 86-case status
 audit passed (`ci.log`, `regression.log`, `audit/results.tsv`). Doxygen
 checked 171 HTML pages and 464 LaTeX reference targets. The PDF built
 with 255 pages (`docs.log`, `pdf.log`).
+
+## MA05 MolAssign data selection
+
+Run [Linux CI](#m16-linux-ci) with a fresh Release build. The MolAssign
+fixtures check combined and data-only selection, sparse IDs, velocities,
+counts, coefficients, all four interaction sections, cross-boundary
+interactions and an isolated atom. Invalid references even in discarded
+rows, duplicate velocities, inconsistent counts and unsupported sections
+must report the file and line before any selected output is created.
+
+Repeat [MA04](#ma04-molassign-trajectory-selection) with `--output-data subset.data`.
+Compare the map and dump to MA04 and export a fresh map from the subset
+using `--use-molecule-ids`. Check each interaction against the original
+rows whose atom references all occur in the map. Compare the velocity
+rows by ID and the complete mass and coefficient sections byte for byte.
+
+For a separate load test, run `lmp -in in.load` in each output directory.
+Use these commands for PIB with a LAMMPS build supporting CLASS2.
+
+```text
+units real
+atom_style full
+pair_style lj/class2/coul/cut 10.0
+bond_style class2
+angle_style class2
+dihedral_style class2
+improper_style class2
+read_data subset.data
+```
+
+For BigTest use `lj/cut/coul/cut 10.0`, harmonic bonds, angles and
+dihedrals, and cvff impropers. These checks load data without running dynamics.
+
+LAMMPS 22 Jul 2025 Update 4 loaded all six outputs with matching counts.
+Local evidence is under `build/work/ma05/` in `load.sh`, the individual
+`load.log` files, `compare.log` and `recheck.log`. The initial `verify.py`
+misread blank section separators and reported zero interactions. Use
+`compare.py` for the corrected row comparisons. The final data files matched
+the loaded files byte for byte. Gzip, bzip2 and xz inputs matched plain
+input and truncated versions failed (`compressed.py`).
+
+| Dataset | Source | Atoms | Bonds | Angles | Dihedrals | Impropers |
+|---|---|---:|---:|---:|---:|---:|
+| PIB | Ranges | 18772 | 18746 | 37440 | 55926 | 24960 |
+| PIB | Bonds | 2888 | 2884 | 5760 | 8604 | 3840 |
+| PIB | Data IDs | 1274 | 1222 | 2262 | 2730 | 1430 |
+| BigTest | Ranges or bonds | 852 | 848 | 1528 | 2160 | 48 |
+| BigTest | Data IDs | 62 | 61 | 114 | 150 | 3 |
+
+Release CI, CLI comparisons, reader errors and locations and the 86-case
+status audit passed (`ci.log`, `regression.log`, `audit/results.tsv`).
+After documenting two members flagged by Doxygen, 173 HTML pages and
+469 LaTeX reference targets passed. The PDF built with 257 pages
+(`docs-final.log`, `pdf.log`).

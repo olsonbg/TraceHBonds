@@ -201,8 +201,8 @@ MolAssign -i assigned.data --use-molecule-ids --output-map check.map
 cmp assigned.map check.map
 ```
 
-Keep the input unchanged while MolAssign reads it twice. The new file
-is uncompressed. Only the second field of each `Atoms # full` row changes.
+Without a selection, MolAssign reads the input twice and writes an
+uncompressed copy. Only the second field of each `Atoms # full` row changes.
 Spacing, line endings, comments, coordinates and other sections are preserved.
 Use positive molecule IDs in range files for rewrites. A literal zero is
 valid for map export alone, but a data reader assigns each zero-ID atom
@@ -248,9 +248,32 @@ Overlapping selections include each atom once.
 
 Each input frame must still contain the entire topology. MolAssign updates
 the output atom count and keeps the original atom IDs and row order.
-The optional map contains only retained atoms. The dump is a subset and
-cannot be paired with the full data file in the analysis tools. Selection
-currently requires trajectory output and cannot be used with `--output-data`.
+The optional map contains only retained atoms. Pair a filtered trajectory
+with a matching data file in the analysis tools.
+
+### Extract molecules from a data file
+
+To produce a matching data file, trajectory and map in one run, use
+
+```bash
+MolAssign -i system.data --molecules-from-bonds --select-molecule 2,5-8 \
+  --output-data selected.data -t original.dump --output-trajectory selected.dump \
+  --output-map selected.map
+```
+
+For a data file alone, omit `-t`, `--output-trajectory` and `--output-map`.
+Keep the input unchanged throughout all three reads. MolAssign assigns
+molecules, checks references and counts, then streams the selected data.
+It accepts numeric full-style atom and interaction records. Atom IDs,
+interaction IDs, types, masses, coefficients and box dimensions are preserved.
+Velocities follow their atoms. A bond, angle, dihedral or improper survives
+only if **all** its atoms survive. MolAssign updates the counts and omits
+empty interaction sections. It rejects unknown sections before writing.
+
+Selecting by ranges or data IDs can cut bonds across molecule boundaries.
+Use `--molecules-from-bonds` to retain whole connected components. To reuse
+the assigned numbers when reading the subset, use `--use-molecule-ids`.
+Computing components again can renumber them.
 
 ## Free volume
 

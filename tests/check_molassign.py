@@ -220,7 +220,6 @@ gap = invoke("gap", ["-i", original_data, *sources[1], "-t", trajectory,
                      "--output-trajectory", out, "--select-molecule", "2-888"], 1)
 assert "Unknown molecule ID 3" in gap.stderr and not out.exists()
 for n, args in enumerate([[*select, "1", "--select-molecule", "2"],
-                          [*select, "1", "--output-data", "subset.data"],
                           [*base, "--select-molecule", "1", "--output-map", out]]):
     invoke(f"selection-options-{n}", args, 1)
     assert not out.exists() and not (work / "subset.data").exists()
@@ -232,3 +231,64 @@ result = invoke("excluded-duplicate", [*base, "-t", excluded, "--output-trajecto
                                        "--select-molecule", "1"], 1)
 assert f"{excluded}, frame 2, frame line 11: duplicate atom ID 51 (file line 23)" in result.stderr
 print("MolAssign molecule selections, filtered bytes, counts and full input validation passed")
+
+# The same assigned IDs must survive in all three outputs.
+invoke("combined-subset", [*base, "-t", padded, "--select-molecule", "1",
+                            "--output-trajectory", "subset.dump", "--output-data", "subset.data",
+                            "--output-map", "subset.map"], 0)
+for ext in ("dump", "map"):
+    assert (work / f"subset.{ext}").read_bytes() == (work / f"selected-bonds-1.{ext}").read_bytes()
+invoke("read-subset", ["-i", "subset.data", "--use-molecule-ids", "--output-map", "subset.read"], 0)
+assert (work / "subset.read").read_bytes() == (work / "subset.map").read_bytes()
+assert b"51 3.000" not in (work / "subset.data").read_bytes()
+
+# Keep the second interaction in every section, including its original ID.
+types = (b"1 atom types\n1 bond types\n1 angle types\n1 dihedral types\n1 improper types\n\n"
+         b"0 10 xlo xhi\n0 10 ylo yhi\n0 10 zlo zhi\n\nMasses\n\n1 12.01 # carbon\n\n"
+         b"Pair Coeffs\n\n1 0.021 3.2\n\nBondBond Coeffs\n\n1 0 1 1\n\n")
+atoms = (b"Atoms # full\n\n51 7 1 -0.0 0 1 2 0 0 0 # keep\n11 7 1 0 0 2 2 0 0 0\n"
+         b"29 7 1 0 0 3 2 0 0 0\n73 7 1 0 0 4 2 0 0 0\n")
+vels = b"Velocities\n\n11 0 1 2\n51 0 1 0\n73 2 1 2\n29 0 2 3\n"
+links = [(b"Bonds", b"11 29"), (b"Angles", b"11 29 51"),
+         (b"Dihedrals", b"11 29 51 73"), (b"Impropers", b"29 51 73 11")]
+full = b"Subset\n\n 5\tatoms # total\r\n"
+subset = b"Subset\n\n 4\tatoms # total\r\n"
+for section, refs in links:
+    full += b"2 " + section.lower() + b"\n"
+    subset += b"1 " + section.lower() + b"\n"
+full += types + atoms + b"91 9 1 0 0 5 2 0 0 0\n\n" + vels + b"91 1 1 2\n"
+subset += types + atoms + b"\n" + vels
+for section, refs in links:
+    title = b"\n" + section + b"\n\n"
+    kept = b"2 1 " + refs + b" # preserve\n"
+    full += title + b"1 1 91 " + refs.split(b" ", 1)[1] + b"\n" + kept
+    subset += title + kept
+top = work / "full.data"
+top.write_bytes(full)
+for number in ("7", "9"):
+    invoke("filter-" + number, ["-i", top, "--use-molecule-ids", "--select-molecule", number,
+                               "--output-data", number + ".data"], 0)
+assert (work / "7.data").read_bytes() == subset and top.read_bytes() == full
+isolated = (work / "9.data").read_bytes()
+assert b" 1\tatoms" in isolated and b"91 1 1 2" in isolated and types in isolated
+for section, refs in links:
+    assert b"0 " + section.lower() + b"\n" in isolated and b"\n" + section + b"\n" not in isolated
+
+for n, (before, after, reason) in enumerate([
+    (b"1 1 91 29 51 73", b"1 1 91 29 51 999", "Unknown atom ID 999"),
+    (b"91 1 1 2", b"11 1 1 2", "Duplicate velocity"),
+    (b"91 1 1 2", b"91 1 1", "Invalid field count"),
+    (b"2 angles", b"3 angles", "inconsistent count"),
+    (b"1 1 91 51 73 11", b"1 1 91 51 73", "Invalid atom ID"),
+    (b"Velocities", b"CustomSection", "Unsupported section"),
+]):
+    assert full.count(before) == 1
+    broken = work / f"bad-subset-{n}"
+    broken.write_bytes(full.replace(before, after))
+    result = invoke(f"bad-subset-{n}", ["-i", broken, "--use-molecule-ids", "--select-molecule", "7",
+                                        "--output-data", out, "--output-map", "invalid-subset.map",
+                                        "-t", trajectory, "--output-trajectory", "invalid-subset.dump"], 1)
+    location = full[:full.index(before)].count(b"\n") + 1
+    assert f"{broken}:{location}:" in result.stderr and reason in result.stderr, result.stderr
+    assert not out.exists() and not list(work.glob("invalid-subset.*"))
+print("MolAssign data subsets, interaction counts, retained references and preflight errors passed")

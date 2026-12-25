@@ -39,6 +39,19 @@
 /// Fixed numeric membership, keyed by original atom ID independently of row order.
 using LammpsMoleculeMap = std::map<unsigned int, unsigned int>;
 
+/// One-based source lines to omit or update when streaming a selected data file.
+struct LammpsDataSubset {
+	/// True for excluded records and empty interaction section headings.
+	std::vector<bool> omit;
+	/// Replacement counts keyed by their source header line.
+	std::map<size_t, size_t> counts;
+};
+
+/// Validate full-style sections and references before creating any selected output.
+bool PlanLAMMPSSubset(const char *path, const LammpsMoleculeMap &ids,
+                      const std::set<unsigned int> &selected, const std::vector<int> &atomLines,
+                      LammpsDataSubset &plan);
+
 /// Validate every input atom. An empty selection writes all assigned molecules.
 bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsMoleculeMap &ids,
                              const std::set<unsigned int> &selected = {});

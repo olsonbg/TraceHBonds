@@ -20,7 +20,7 @@ void help()
 	auto &out = std::cout;
 	out << "MolAssign Version " << TraceHBonds_VERSION << "\n\n";
 	HelpIndented("Usage: MolAssign -i DATA [--output-map FILE] [--output-data FILE] "
-	             "[-t DUMP --output-trajectory FILE [--select-molecule IDS]] "
+	             "[-t DUMP --output-trajectory FILE] [--select-molecule IDS] "
 	             "(-m RANGES | --use-molecule-ids | --molecules-from-bonds)", 0, 76, out);
 	out << "\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full. No trajectory required.", out);
@@ -29,11 +29,12 @@ void help()
 	out << "Choose one or more outputs. Each path must be new.\n";
 	HelpOption("--output-trajectory FILE", nullptr, "Write an uncompressed dump with assigned molecule IDs. "
 	           "Each input frame must contain every topology atom exactly once.", out);
-	HelpOption("--select-molecule IDS", nullptr, "Keep assigned molecule IDs in the dump and optional map. "
+	HelpOption("--select-molecule IDS", nullptr, "Keep assigned molecule IDs in data, dump and optional map. "
 	           "Specify once, e.g. 2,5-8. All IDs in inclusive ranges must exist. "
-	           "Requires trajectory output and excludes --output-data.", out);
-	HelpOption("--output-data FILE", nullptr, "Write an uncompressed copy changing only molecule IDs "
-	           "in Atoms # full. Use positive IDs in a range file.", out);
+	           "Requires data or trajectory output.", out);
+	HelpOption("--output-data FILE", nullptr, "Write uncompressed data with assigned molecule IDs "
+	           "in Atoms # full. Selection also filters velocities and interactions. "
+	           "Use positive IDs in a range file.", out);
 	HelpOption("--output-map FILE", nullptr, "Write a new text file with header # AtomID MoleculeID "
 	           "and one row per atom in ascending atom ID order.", out);
 	out << "Choose one molecule source\n";
@@ -145,7 +146,8 @@ bool replaceMolecule(std::string &row, unsigned int atom, unsigned int molecule)
 }
 
 bool writeData(const char *data, const char *path, const std::vector<int> &lines,
-               const std::vector<thbAtom *> &atoms, const LammpsMoleculeMap &ids)
+               const std::vector<thbAtom *> &atoms, const LammpsMoleculeMap &ids,
+               const LammpsDataSubset &plan)
 {
 	std::ifstream file;
 	boost::iostreams::filtering_istream input;
@@ -162,6 +164,27 @@ bool writeData(const char *data, const char *path, const std::vector<int> &lines
 	bool ok = true;
 	while (std::getline(input, row)) {
 		++line;
+		if (!plan.omit.empty()) {
+			if (static_cast<size_t>(line) >= plan.omit.size()) {
+				std::cerr << data << ":" << line << ": Data file changed during extraction\n";
+				ok = false;
+				break;
+			}
+			if (plan.omit[line]) {
+				if (next < lines.size() && line == lines[next])
+					++next;
+				continue;
+			}
+			const auto count = plan.counts.find(line);
+			if (count != plan.counts.end()) {
+				const auto first = row.find_first_not_of(" \t\r");
+				if (first == std::string::npos) {
+					ok = false;
+					break;
+				}
+				row.replace(first, row.find_first_of(" \t", first) - first, std::to_string(count->second));
+			}
+		}
 		if (next < lines.size() && line == lines[next]) {
 			const auto id = atoms[next]->ID;
 			if (!replaceMolecule(row, id, ids.at(id))) {
@@ -179,7 +202,8 @@ bool writeData(const char *data, const char *path, const std::vector<int> &lines
 			break;
 		}
 	}
-	if (ok && (!completeInputStream(input) || next != lines.size())) {
+	if (ok && (!completeInputStream(input) || next != lines.size() ||
+	           (!plan.omit.empty() && static_cast<size_t>(line) + 1 != plan.omit.size()))) {
 		std::cerr << data << ":" << line + 1 << ": Incomplete input during rewrite\n";
 		ok = false;
 	}
@@ -284,8 +308,8 @@ int main(int argc, char **argv)
 			return 1;
 		}
 	}
-	if (selection && (!outputTrajectory || outputData)) {
-		std::cerr << "--select-molecule requires --output-trajectory and cannot be used with --output-data.\n";
+	if (selection && !outputTrajectory && !outputData) {
+		std::cerr << "--select-molecule requires --output-trajectory or --output-data.\n";
 		return 1;
 	}
 	if ((trajectory == nullptr) != (outputTrajectory == nullptr)) {
@@ -315,11 +339,14 @@ int main(int argc, char **argv)
 	std::vector<int> lines;
 	bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds,
 	                                &ids, outputData ? &lines : nullptr);
+	std::set<unsigned int> selected;
+	if (ok && selection)
+		ok = selectMolecules(selection, ids, selected);
 	// A zero in a range file is a literal label. In a data file it would
 	// instead request an independent molecule for every such atom.
 	if (ok && outputData && source.file) {
 		for (const auto &entry : ids) {
-			if (!entry.second) {
+			if (!entry.second && (selected.empty() || selected.count(0))) {
 				std::cerr << source.file << ": Molecule ID zero for atom " << entry.first
 				          << " cannot be preserved with --output-data. Use positive range IDs.\n";
 				ok = false;
@@ -327,13 +354,13 @@ int main(int argc, char **argv)
 			}
 		}
 	}
-	std::set<unsigned int> selected;
-	if (ok && selection)
-		ok = selectMolecules(selection, ids, selected);
+	LammpsDataSubset plan;
+	if (ok && outputData && selection)
+		ok = PlanLAMMPSSubset(data, ids, selected, lines, plan);
 	if (ok && outputTrajectory)
 		ok = RewriteLAMMPSTrajectory(trajectory, outputTrajectory, ids, selected);
 	if (ok && outputData)
-		ok = writeData(data, outputData, lines, atoms, ids);
+		ok = writeData(data, outputData, lines, atoms, ids, plan);
 	DeleteVectorPointers(bonds);
 	DeleteVectorPointers(molecules);
 	DeleteVectorPointers(atoms);

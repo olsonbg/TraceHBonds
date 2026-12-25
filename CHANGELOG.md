@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- MolAssign now [extracts selected molecules from data files](README.md#extract-molecules-from-a-data-file).
+  Use the same selection for data, trajectory and map output. Interactions
+  referencing excluded atoms are dropped.
+
 - MolAssign now [extracts molecules from trajectories](README.md#extract-molecules-from-a-trajectory)
   with `--select-molecule`. The optional output map uses the same selection.
 

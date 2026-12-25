@@ -87,6 +87,9 @@ batch size must update the checkpoint number and the tests together.
   stderr for the frame and line, and retain failed attempts separately.
   For an unknown selection, export the full map with the same assignment
   method. Every ID in a range must appear in the second column.
+  A selected data file requires an extra input pass before output. If
+  PlanLAMMPSSubset rejects a section, check for atom references before
+  considering support. See the [LAMMPS load checks](TESTING.md#ma05-molassign-data-selection).
 
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.

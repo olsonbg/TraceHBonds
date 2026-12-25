@@ -24,6 +24,8 @@ With `--trajectory FILE --output-trajectory FILE`, @ref RewriteLAMMPSTrajectory
 locates the id and mol columns in each dump frame and replaces only mol.
 Each topology atom must occur exactly once per input frame, even when
 `--select-molecule` limits the output rows and optional map to selected IDs.
+For data subsets, @ref PlanLAMMPSSubset checks references and computes counts
+before output. Interactions survive only when all their atoms are retained.
 
 For LAMMPS, TraceHBonds, FreeVolume and MolAssign require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. The ID option reads

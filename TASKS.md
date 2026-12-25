@@ -4,8 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [MA04](#ma04-extract-selected-molecules-from-trajectories)
-after approval, then proceed with [MA05](#ma05-extract-selected-molecules-from-data-files).
+**Next** — Integrate [MA05](#ma05-extract-selected-molecules-from-data-files)
+after approval, then proceed with [MA06](#ma06-regression-checks-performance-and-documentation).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -609,15 +609,17 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   and frame metadata. Test changing row order and reject invalid selections.
   Compare retained rows with the corresponding MA03 output.
 
-[MA04 verification](TESTING.md#ma04-molassign-trajectory-selection) passed on the feature branch.
+[MA04 verification](TESTING.md#ma04-molassign-trajectory-selection) passed. Local `master` includes MA04 at `826e7d1`.
 
 ### MA05 Extract selected molecules from data files
 
-- [ ] MA05 — Apply the same selection to data files. Update counts and
+- [x] MA05 — Apply the same selection to data files. Update counts and
   filter atoms, velocities, bonds, angles, dihedrals and impropers. Preserve
   required type definitions and coefficients. Reject unsupported sections
   that could leave dangling references. Verify all references, load a
   supported subset in LAMMPS and check IDs against the MA04 trajectory.
+
+[MA05 verification](TESTING.md#ma05-molassign-data-selection) passed on the feature branch.
 
 ### MA06 Regression checks, performance and documentation
 

@@ -5,6 +5,8 @@
 #include <vector>
 #include <set>
 #include <cerrno>
+#include <cctype>
+#include <fstream>
 #include <cstdlib>
 #include <cmath>
 #include <cstring>
@@ -33,6 +35,154 @@ static bool readID(const char *&row, unsigned int &value)
 		return false;
 	value = static_cast<unsigned int>(number);
 	row = end;
+	return true;
+}
+
+// Count before writing: interaction counts precede the rows that determine them.
+// The output plan uses one bit per line plus the few changed header values.
+bool PlanLAMMPSSubset(const char *path, const LammpsMoleculeMap &ids,
+                      const std::set<unsigned int> &selected, const std::vector<int> &atomLines,
+                      LammpsDataSubset &plan)
+{
+	std::ifstream file;
+	boost::iostreams::filtering_istream input;
+	if (!openfile(path, &input, &file))
+		return false;
+
+	struct Section {
+		size_t header = 0, countLine = 0, declared = 0, rows = 0, kept = 0;
+	};
+	std::map<std::string, Section> sections;
+	const std::map<std::string, unsigned int> references = {
+		{"Atoms", 1}, {"Velocities", 1}, {"Bonds", 2}, {"Angles", 3},
+		{"Dihedrals", 4}, {"Impropers", 4}
+	};
+	// These contain type information only. Unknown sections may refer to atoms.
+	const std::set<std::string> types = {
+		"Masses", "Pair Coeffs", "PairIJ Coeffs", "Bond Coeffs", "Angle Coeffs",
+		"Dihedral Coeffs", "Improper Coeffs", "BondBond Coeffs", "BondAngle Coeffs",
+		"MiddleBondTorsion Coeffs", "EndBondTorsion Coeffs", "AngleTorsion Coeffs",
+		"AngleAngleTorsion Coeffs", "BondBond13 Coeffs", "AngleAngle Coeffs",
+		"Atom Type Labels", "Bond Type Labels", "Angle Type Labels",
+		"Dihedral Type Labels", "Improper Type Labels"
+	};
+	std::set<unsigned int> velocities;
+	std::string row, name;
+	size_t line = 0;
+	auto error = [&](size_t where, const std::string &reason) {
+		std::cerr << path << ":" << where << ": " << reason << "\n";
+		return false;
+	};
+	plan.omit.assign(1, false);
+	plan.counts.clear();
+	while (std::getline(input, row)) {
+		++line;
+		plan.omit.push_back(false);
+		if (line == 1)
+			continue; // Title
+		const auto comment = row.find('#');
+		if (comment != std::string::npos)
+			row.resize(comment);
+		const auto start = row.find_first_not_of(" \t\r");
+		if (start == std::string::npos)
+			continue;
+		row = row.substr(start, row.find_last_not_of(" \t\r") - start + 1);
+		if (std::isalpha(static_cast<unsigned char>(row.front()))) {
+			if (!references.count(row) && !types.count(row))
+				return error(line, "Unsupported section for molecule selection: " + row);
+			name = row;
+			auto &section = sections[name];
+			if (section.header)
+				return error(line, "Duplicate section " + name);
+			section.header = line;
+			continue;
+		}
+
+		const char *field = row.c_str();
+		unsigned int id;
+		if (name.empty()) {
+			// Leave box dimensions, type counts and extra capacities untouched.
+			if (!readID(field, id))
+				continue;
+			field += std::strspn(field, " \t\r");
+			std::string key(field);
+			if (id && (key == "ellipsoids" || key == "lines" || key == "triangles" || key == "bodies"))
+				return error(line, "Unsupported atom representation: " + key);
+			if (key.empty())
+				continue;
+			key[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(key[0])));
+			if (!references.count(key) || key == "Velocities")
+				continue;
+			auto &section = sections[key];
+			if (section.countLine)
+				return error(line, "Duplicate count for " + key);
+			section.countLine = line;
+			section.declared = id;
+			continue;
+		}
+		if (types.count(name))
+			continue;
+		auto &section = sections[name];
+		const auto width = references.at(name);
+		if (width > 1) {
+			unsigned int type;
+			if (!readID(field, id) || !id || !readID(field, type) || !type)
+				return error(line, "Invalid record ID or type in " + name);
+		}
+		bool keep = true;
+		for (unsigned int i = 0; i < width; ++i) {
+			if (!readID(field, id) || !id)
+				return error(line, "Invalid atom ID in " + name);
+			const auto atom = ids.find(id);
+			if (atom == ids.end())
+				return error(line, "Unknown atom ID " + std::to_string(id) + " in " + name);
+			if (!selected.count(atom->second))
+				keep = false;
+		}
+		if (width > 1 && field[std::strspn(field, " \t\r")])
+			return error(line, "Extra fields in " + name);
+		if (width == 1) {
+			unsigned int columns = 1;
+			while (*(field += std::strspn(field, " \t\r"))) {
+				++columns;
+				field += std::strcspn(field, " \t\r");
+			}
+			if ((name == "Velocities" && columns != 4) ||
+			    (name == "Atoms" && columns != 7 && columns != 10))
+				return error(line, "Invalid field count in " + name);
+		}
+		if (name == "Atoms" && (section.rows >= atomLines.size() ||
+		    static_cast<size_t>(atomLines[section.rows]) != line))
+			return error(line, "Atom row does not match topology");
+		if (name == "Velocities" && !velocities.insert(id).second)
+			return error(line, "Duplicate velocity for atom " + std::to_string(id));
+		++section.rows;
+		if (keep)
+			++section.kept;
+		else
+			plan.omit[line] = true;
+	}
+	if (!completeInputStream(input))
+		return error(line + 1, "Incomplete data file during molecule selection");
+	for (const auto &entry : sections) {
+		const auto &key = entry.first;
+		const auto &section = entry.second;
+		if (types.count(key))
+			continue;
+		if (key == "Velocities") {
+			if (section.rows != ids.size())
+				return error(section.header, "Expected one velocity per atom");
+			continue;
+		}
+		if (!section.countLine || section.declared != section.rows ||
+		    (key == "Atoms" && section.rows != ids.size()))
+			return error(section.countLine ? section.countLine : section.header,
+			             "Missing or inconsistent count for " + key);
+		if (section.kept != section.declared)
+			plan.counts[section.countLine] = section.kept;
+		if (!section.kept && section.header)
+			plan.omit[section.header] = true;
+	}
 	return true;
 }
 

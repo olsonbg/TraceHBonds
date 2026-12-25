@@ -172,6 +172,11 @@ PairDist averages R(r), g(r) and G(r) over selected frames of a fully
 periodic orthorhombic LAMMPS dump. A [periodic grid](docs/PairDist.md#periodic-pair-search)
 limits the search to nearby cells. Large cutoffs can still require all pairs.
 
+PairDist follows the [direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
+documented by Marcin Wojdyr for [Debyer](https://github.com/wojdyr/debyer).
+We used Debyer 0.3 as a separate reference program to validate the total
+curves. PairDist builds and runs without Debyer.
+
 ```bash
 PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1 \
   --bin-width 0.1 --rmax 10 > frame1.dat

@@ -168,8 +168,18 @@ incomplete compressed trailers can invalidate a run after earlier visits.
 
 ## Continuous definitions
 
-Use [Debyer's direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
-with unit weights for every atom. Let $N$ be the number of atoms,
+PairDist uses the notation and continuous definitions in Marcin Wojdyr's
+[Debyer documentation, “Direct-space patterns”](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
+with unit weights for every atom. Debyer credits *Underneath the Bragg
+Peaks* for the names and symbols.
+
+We ran [Debyer 0.3](https://github.com/wojdyr/debyer) separately to
+validate the total R(r), g(r) and G(r) curves. PairDist implements the
+calculation in [TraceCore](../src/PairDistribution.cpp) using its own
+[finite-bin normalization](#finite-bins). Its molecular components and
+type contributions were checked against independent pair counts.
+
+Let $N$ be the number of atoms,
 $V=L_x L_y L_z$ the frame volume and $\rho=N/V$ its mean number density.
 For positive radius, using the distance $d_{ij}$ between distinct atoms,
 

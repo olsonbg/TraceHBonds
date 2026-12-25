@@ -27,8 +27,10 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — No milestone is scheduled. Review
-[deferred work](TASKS.md#decisions-and-deferred-work) when choosing the next priority.
+**Next** — [M24](TASKS.md#m24-code-review-and-backward-compatibility)
+opens the proposed 3.2.0 release cycle. Review shared code and compatibility
+with `v3.1.0` before changing the version. M25–M28 cover release documentation,
+regression testing, the publication audit and controlled publication.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

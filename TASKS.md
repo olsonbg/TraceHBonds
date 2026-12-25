@@ -1,9 +1,11 @@
 # Executable split roadmap
 
+**Next** — [M24 Code review and backward compatibility](#m24-code-review-and-backward-compatibility)
+begins the proposed 3.2.0 release cycle. Complete M24–M28 in order.
+
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
-No further milestone is scheduled. See [deferred work](#decisions-and-deferred-work)
-for open decisions.
+See [deferred work](#decisions-and-deferred-work) for open decisions.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -861,6 +863,71 @@ scattering data, weight files or weighting options.
      Identify where additional workers stop improving elapsed time, if observed.
 
 All 18 trials passed. See [PD12 results](TESTING.md#pd12-pairdist-worker-scaling).
+
+## PairDist release preparation
+
+Target 3.2.0 under the [versioning policy](MAINTENANCE.md#versioning-and-release-preparation)
+if M24 confirms compatibility. Each local merge, tag creation, push dry run,
+push and GitHub release requires separate approval.
+
+### M24 Code review and backward compatibility
+
+- [ ] M24 — Review changes since `v3.1.0` before finalizing the version.
+  1. Review the LAMMPS reader, shared periodic grid and worker dispatch.
+     Check frame ownership, memory lifetime, ordered results, error reporting
+     and draining pending jobs on failure.
+  2. Compare existing CLI behavior and numerical results with `v3.1.0`.
+     Include legacy defaults and seeded FreeVolume calculations.
+  3. Review PairDist implementation provenance and Debyer attribution for
+     mathematical definitions and validation. Record findings, resolve
+     regressions and reassess the version if compatibility changes.
+
+### M25 Version and release documentation
+
+- [ ] M25 — Prepare the 3.2.0 candidate after M24.
+  1. Update the top-level CMake project version, regenerate the configuration
+     header and Doxygen version, and verify all five `--version` reports.
+  2. Consolidate the changelog and align the README, CLI help and API manuals.
+     Draft `RELEASE_NOTES_3.2.0.md` covering PairDist conventions, limitations,
+     validation, measured scaling and any migration guidance from M24.
+
+### M26 Clean build and final regression testing
+
+- [ ] M26 — Test the exact candidate in an [isolated clone](TESTING.md#m21-clean-build-and-regression-testing).
+  1. Build Release from scratch. Run `bash tests/ci.sh "$B"`, verify TraceCore
+     linkage and version reports, check HTML and LaTeX and build the PDF manual.
+  2. Compare TraceHBonds bonds, chains and lifetimes, TraceHBondsLegacy
+     behavior, seeded FreeVolume cell and pocket results, and MolAssign maps,
+     rewrites and subsets against 3.1.0. Check one and four workers where applicable.
+  3. Repeat PairDist [reference comparisons](TESTING.md#pd10-independent-pairdist-validation),
+     molecular components, type partials, filters and one-/four-worker output
+     checks. Reuse [PD12 timings](TESTING.md#pd12-pairdist-worker-scaling)
+     unless calculation or threading code changes.
+  4. Record the tested commit, environment, commands, results and limitations.
+     Revalidate a revised candidate before tagging.
+
+### M27 Publication audit and signed tag
+
+- [ ] M27 — Audit all outgoing revisions and prepare the local release tag.
+  1. Verify remote refs and outgoing commit signatures. Inspect intermediate
+     revisions for datasets, binaries, secrets and machine-specific paths.
+     Account for changes since M26 and resolve blockers.
+  2. Present the tested commit and results for tag approval. Once approved,
+     create the GPG-signed annotated `v3.2.0` tag, verify its signature and
+     confirm it resolves to the exact M26-tested commit.
+
+### M28 Controlled publication and GitHub release
+
+- [ ] M28 — Publish only the approved branch and tag.
+  1. Refresh the [publication audit](TESTING.md#m23-publication-audit)
+     through final local `master` and the tag. After dry-run approval, review
+     an atomic push dry run using explicit refspecs for `master` and `v3.2.0`
+     with `--no-follow-tags`. Repeat the audit if either ref changes.
+  2. After push approval, push those same refs atomically. Verify the remote
+     branch, tag object and peeled commit. Confirm hosted CI passes for both refs.
+  3. After release approval, publish a source-only release using the reviewed
+     notes and verified tag. Check the release page and links, compare both
+     source archives with the tagged tree, and record the URL and results.
 
 ## Decisions and deferred work
 

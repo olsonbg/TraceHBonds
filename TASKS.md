@@ -821,6 +821,21 @@ scattering data, weight files or weighting options.
   self-contained CI cases. Document usage, equations, averaging, limitations
   and validation results in help, README, API documentation and TESTING.
 
+### PD11 PairDist atom-type selection
+
+- [ ] PD11 — After PD10, add mutually exclusive `--include-types 1,3,4`
+  and `--exclude-types 2,5` options using LAMMPS data-file atom type IDs.
+  Preserve all-atom output when neither option is given. Validate the full
+  trajectory and determine molecule membership from the complete topology.
+  Filter atoms before building each periodic grid. Excluding a connecting
+  atom must leave the original molecule assignments intact.
+  Use the retained population and original frame volume for density,
+  normalization and G(r) background shares. Keep unit weights and restrict
+  `--type-partials` to retained types. Document the options and test malformed
+  lists, conflicting flags and empty selections. Check equivalent include
+  and exclude lists against independent counts and rescaled PD09 partials
+  for all nine columns, both per frame and averaged over changing volumes.
+
 ## Decisions and deferred work
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible

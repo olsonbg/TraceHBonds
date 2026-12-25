@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- All four dedicated tools now [report missing filenames](TESTING.md#ux04-required-filename-arguments)
+  when another option follows a file argument. FreeVolume rejects
+  `--json --analyze-pockets` before creating a file. Legacy parsing is unchanged.
 - TraceHBonds and FreeVolume [protect existing results](README.md#reusing-output-paths).
   Use fresh paths or explicitly pass `--overwrite`. Stale outputs on empty
   reruns are preserved and reported. MolAssign checks all destinations

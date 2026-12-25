@@ -149,6 +149,8 @@ handoff lists a pending merge, check the latest history and run
   For CLI changes, also check version reporting with
   `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
   Preserve standalone `--version` and the `--v` abbreviation for `--verbose`.
+  Check new dedicated filename options with `MissingFilename` immediately
+  after parsing and extend the [filename cases](TESTING.md#ux04-required-filename-arguments).
 - See [split validation](TESTING.md#m10-final-validation) for archive and CLI
   checks. The original combined TraceHBonds reference is tagged
   `pre-split-baseline`. The current TraceHBonds is hydrogen-bond only.

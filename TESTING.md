@@ -5521,3 +5521,23 @@ directory in `OUT`, use
   separately. [Frame comparisons](#r23-frame-selection) matched UX02 on
   LAMMPS and ARC selection, lifetime origins and seeded pockets. See
   `build/work/ux03/ci.log`, `check3/` and `compare/`.
+
+## UX04 Required filename arguments
+
+Run `bash tests/ci.sh "$B"` after a fresh Release build. To repeat just the
+argument checks, set `RUN` to the generated CI directory and `OUT` to a fresh
+path, then run `python3 -B tests/check_filename_arguments.py "$B" "$RUN/ids" "$OUT"`.
+
+- The UX03 binary accepted `--json --analyze-pockets` and wrote cell-only
+  results to a file named `--analyze-pockets`. UX04 returned 1, identified
+  `--json` and created no file. See `build/work/ux04/repro-ux03/` and
+  `repro-ux04/` for the comparison.
+- All four dedicated commands rejected recognized options supplied as
+  separate filename arguments. Checks included input and output paths,
+  TraceHBonds prefixes and suffixes, abbreviated options, short options
+  and `--version`. The Legacy prefix case still accepted a literal switch.
+- `--json results.json --analyze-pockets` included pockets in both frames.
+  Quoted paths with spaces, gzip, explicit relative paths and attached
+  values worked. An unrecognized double-dash filename remained valid.
+- [Frame comparisons](#r23-frame-selection) matched UX03 for LAMMPS and ARC,
+  lifetime origins and seeded pockets. See `build/work/ux04/compare/`.

@@ -142,6 +142,18 @@ one or more of `--lifetime`, `--lengths`, `--angles`, `--list`, `--sizehist`
 and `--neighborhist`, or use `--all` for all six. Output modifiers alone
 do not select a calculation.
 
+**Filename arguments.** TraceHBonds, FreeVolume, MolAssign and PairDist
+report a missing filename when the next argument is a recognized option.
+For example, use `--json results.json --analyze-pockets` to include pockets
+in one FreeVolume file. Omitting `results.json` would leave `--json`
+without a filename.
+
+Quote paths with spaces, such as `--json "my results.json.gz"`. For a
+literal filename that looks like an option, use `--json ./--analyze-pockets`
+or `--json=--analyze-pockets`. Quoting alone leaves the same argument
+for the parser. This check also covers TraceHBonds output prefixes and
+suffixes. Use `--outsuffix=--list` for a literal `--list` suffix.
+
 TraceHBonds uses the nearest periodic images of both donor and acceptor
 relative to the hydrogen in an orthorhombic cell. The H–A distance must
 be strictly below `-r` and the D–H–A angle strictly above `-a` in degrees.

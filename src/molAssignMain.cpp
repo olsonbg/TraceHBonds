@@ -12,7 +12,7 @@
 #include <tuple>
 #include <sys/stat.h>
 #include <unistd.h>
-#include <getopt.h>
+#include "FilenameArgument.h"
 #include "deleteVectorPointers.h"
 #include "help.h"
 #include "ReadLAMMPS.h"
@@ -288,7 +288,11 @@ int main(int argc, char **argv)
 	const char *outputData = nullptr;
 	MoleculeSourceChoice sources;
 	int c;
-	while ((c = getopt_long(argc, argv, "i:m:t:h", options, nullptr)) != -1) {
+	const char *shortOptions = "i:m:t:h";
+	while ((c = getopt_long(argc, argv, shortOptions, options, nullptr)) != -1) {
+		if ((c == 'i' || c == 't' || c == 'm' || c == 'T' || c == 'D' || c == 'o') &&
+		    MissingFilename(argv, shortOptions, options))
+			return 1;
 		switch (c) {
 		case 'i':
 			if (data) {

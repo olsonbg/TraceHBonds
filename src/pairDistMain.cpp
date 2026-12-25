@@ -16,7 +16,7 @@
 #include <set>
 #include <utility>
 #include <cstring>
-#include <getopt.h>
+#include "FilenameArgument.h"
 #include <limits>
 #include <new>
 #include "ReadLAMMPS.h"
@@ -321,7 +321,11 @@ int main(int argc, char **argv)
 	long double width = 0, cutoff = 0;
 	MoleculeSourceChoice sources;
 	int c;
-	while ((c = getopt_long(argc, argv, "i:m:t:h", options, nullptr)) != -1) {
+	const char *shortOptions = "i:m:t:h";
+	while ((c = getopt_long(argc, argv, shortOptions, options, nullptr)) != -1) {
+		if ((c == 'i' || c == 't' || c == 'm') &&
+		    MissingFilename(argv, shortOptions, options))
+			return 1;
 		switch (c) {
 		case 'i':
 		case 't':

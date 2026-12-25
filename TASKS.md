@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX03](#ux03-output-collisions-and-partial-results) with approval
-before starting [UX04 required filename arguments](#ux04-required-filename-arguments).
+**Next up** — Integrate [UX04](#ux04-required-filename-arguments) with approval
+before starting [UX05 FreeVolume worker messages](#ux05-freevolume-worker-messages).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1222,12 +1222,15 @@ See [migration guidance](README.md#reusing-output-paths) and
 
 ### UX04 Required filename arguments
 
-- [ ] UX04 — Detect recognized options consumed as missing filenames
+- [x] UX04 — Detect recognized options consumed as missing filenames
   across dedicated tools (finding UX05). Name the option missing its value.
   1. Reject FreeVolume `--json --analyze-pockets` without creating a file.
      Verify `--json results.json --analyze-pockets` includes pockets.
   2. Cover filenames with spaces, compression suffixes and explicit paths
      such as `./--analyze-pockets`.
+
+[UX04 checks](TESTING.md#ux04-required-filename-arguments) cover each parser,
+including literal filenames and the unchanged Legacy path.
 
 ### UX05 FreeVolume worker messages
 

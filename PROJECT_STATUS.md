@@ -36,9 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `fix/ux03-output-collisions`
-into local `master` before [UX04 required filename arguments](TASKS.md#ux04-required-filename-arguments).
+**Next up** — Obtain approval to merge `fix/ux04-filename-arguments`
+into local `master` before [UX05 FreeVolume worker messages](TASKS.md#ux05-freevolume-worker-messages).
 No push authorized.
+
+**UX04** — Local `master` fast-forwarded from `1faaf6b` to UX03 at
+`4ea69ec`. All 110 archive checksums passed after archiving UX03.
+All four dedicated tools reject recognized options used as separate
+filename values. Explicit paths and attached values remain available.
+Legacy parsing is unchanged. Both Release CI runs and [UX04 checks](TESTING.md#ux04-required-filename-arguments)
+passed. See `build/work/ux04/final-ci.log` and `compare/`.
 
 **UX03** — Local `master` fast-forwarded from `529e8d3` to UX02 at
 `1faaf6b`. All 109 archive checksums passed after archiving UX02.

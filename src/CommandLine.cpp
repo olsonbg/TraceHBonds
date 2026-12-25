@@ -6,7 +6,7 @@
 #include <cstring>
 #include <cmath>
 #include <cstdlib>
-#include <getopt.h>
+#include "FilenameArgument.h"
 #include "CommandLine.h"
 #include "ReadCarMdf.h"
 #include "FreeVolumeJson.h"
@@ -126,13 +126,14 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 	};
 
 	MoleculeSourceChoice sources;
+	const char *shortOptions = "i:t:m:p:s:f:l:b:r:a:H:A:h";
 	int c;
 	while(1)
 	{
 		/* getopt_long stores the option index here. */
 		int option_index = -1;
 
-		c = getopt_long (argc, argv, "i:t:m:p:s:f:l:b:r:a:H:A:h",
+		c = getopt_long (argc, argv, shortOptions,
 		                 long_options, &option_index);
 
 		/* Detect the end of the options. */
@@ -157,6 +158,12 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			std::cerr << ". For hydrogen-bond options use TraceHBonds.\n";
 			return EXIT_FAILURE;
 		}
+
+		if (mode != CommandLineMode::Combined &&
+		    (c == 'i' || c == 't' || c == 'm' || c == 'p' || c == 's' ||
+		     c == JsonFileOption || c == AtomRadiiOption) &&
+		    MissingFilename(argv, shortOptions, long_options))
+			return EXIT_FAILURE;
 
 		switch (c)
 		{

@@ -1014,6 +1014,33 @@ For help with the Blender script, try
 blender -P blender/hbchain.py -- --help
 ```
 
+#### FreeVolume point preview
+
+Use Blender 5.3.1 and plain JSON from FreeVolume with `--analyze-pockets`.
+From the repository root, choose one of these commands. The first opens
+a separate snapshot. The second selects source frame 6 from a trajectory
+written with `--json frames.json`.
+
+```bash
+blender -P blender/freevolume.py -- -f fv-FreeVolume1.json
+blender -P blender/freevolume.py -- -f frames.json --frame 6
+```
+
+For multiple frames, `--frame` is required and matches the one-based
+source ID regardless of worker completion order. Separate snapshot
+files have no frame ID, so omit the option. Decompress compressed inputs
+first. Cell-only output lacks probe locations. A valid empty frame
+shows the cell with an empty Groups collection.
+
+Expand `FreeVolume → Groups → Probes` in the new scene. One point cloud
+holds the entire frame. Inspect its `group_id` point attribute in the
+Spreadsheet. The FreeVolume collection stores counts, the original
+probe radius in Å and available sampling statuses. Coordinates, cell
+lengths and radii are divided by `--scale` (default 5). The preview
+uses the exported positions, including groups split across cell faces.
+The viewport markers show sample sites. Pocket surfaces and periodic
+unwrapping are planned separately. See the [preview checks](TESTING.md#bl07-freevolume-preview).
+
 #### <a name="povray"></a>Using POV-Ray
 
 The program [POV-Ray](http://www.povray.org) can be used to convert the

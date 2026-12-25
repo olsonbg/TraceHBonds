@@ -27,7 +27,7 @@ as the visual reference. Validate each milestone before starting the next.
 
 ### FreeVolume pockets
 
-- [ ] **BL07** Preview a selected frame of --analyze-pockets JSON using
+- [x] **BL07** ([checks](TESTING.md#bl07-freevolume-preview)) Preview a selected frame of --analyze-pockets JSON using
   points or instances. Check frame IDs, empty groups and cell-only input.
   Avoid creating a Blender object for every probe.
 - [ ] **BL08** Compare Geometry Nodes volume conversion with sparse

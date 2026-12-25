@@ -338,6 +338,10 @@ def main():
     else:
         argv = argv[argv.index("--") + 1:]  # get all args after "--"
 
+    if bpy.app.version >= (5, 0, 0):
+        from freevolume_preview import main as preview
+        return preview(argv)
+
     # When --help or no args are given, print this help
     usage_text = "  blender --python " + __file__ + " -- [options]"
 

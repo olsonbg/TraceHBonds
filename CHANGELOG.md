@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added a [FreeVolume preview](README.md#freevolume-point-preview) in Blender
+  5.3.1 with source frame selection and one point cloud carrying group IDs.
 - Added a small chain and loop example and a [headless Blender suite](TESTING.md#bl06-blender-workflow)
   that checks mesh geometry and two rendered views.
 - Added a [Blender 5 chain preview](README.md#blender) that imports

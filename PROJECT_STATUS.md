@@ -1,14 +1,24 @@
 # TraceHBonds handoff
 
-**BL06 complete on `test/bl06-blender-regression`** from `5872073`.
+**BL07 complete on `feature/bl07-freevolume-preview`** from `b11a45d`.
+The [FreeVolume importer](README.md#freevolume-point-preview) dispatches
+to `blender/freevolume_preview.py` on Blender 5. It streams plain JSON
+and stores group IDs on one point cloud. [Checks](TESTING.md#bl07-freevolume-preview)
+passed on 5.3.1 including a million probes. See `build/work/bl07/test.7JUw9u/`
+for the saved scene, screenshots and logs. The preview uses exported
+positions and requires native PointCloud.resize support.
+
+**Next up** — Obtain local merge approval for BL07 before BL08,
+the pocket surface method comparison. Do not push.
+
+**BL06 merged** at `b11a45d` from `5872073`.
+Archive `build/archives/bl06-b11a45d.tar.zst` matched the originals and
+checksums passed in `build/work/bl07/archive.s1RrSe/check.log`.
 The [workflow](README.md#blender) includes a small fixture and
 `bash tests/blender.sh`. [Checks](TESTING.md#bl06-blender-workflow) passed
 in Blender 5.3.1 on synthetic, historical and freshly exported inputs.
 Under `build/work/bl06/`, see `run.bvJ10Q/` and `run.k7eA1y/` for PNGs
 and `build.U8ormN/ci.log` for Linux CI. Visual comparison is qualitative.
-
-**Next up** — Obtain local merge approval for BL06 before BL07,
-the FreeVolume point preview. Do not push.
 
 **BL05 merged** at `5872073` from `dbb407f`.
 Archive `build/archives/bl05-5872073.tar.zst` matched the originals and

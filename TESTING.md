@@ -4,6 +4,38 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL07 FreeVolume preview
+
+Run the optional checks from the repository root with Blender 5.3.1.
+
+```bash
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 -P tests/check_freevolume_preview.py
+```
+
+Check source IDs out of order, sparse group IDs, coordinate and radius
+scaling, empty groups and frames, repeated imports and 100,000 locations
+across multiple read buffers. Duplicate IDs, missing selections, malformed
+locations, count mismatches and cell-only JSON must fail before scene creation.
+
+Under `build/work/bl07/test.7JUw9u/`, `log` records the passing suite.
+The [CLI](README.md#freevolume-point-preview) loaded the BL06 CI periodic
+file (six probes in three groups) and source frame 6 from
+`volume-json/pockets-4/frames.json` (15 probes in 13 groups). In Xvfb
+at scale 1, the entire cell was visible and the collapsed Outliner
+screenshots matched byte for byte before and after reopening `Preview.blend`.
+Earlier attempts exposed a class-level API check error in `cli.hcjlpu/`
+and cropped views in `gui.fxs9UO/` and `test.F5jIFE/`.
+
+For a separate headless smoke test, `stress.8uY24c/million.json` contains
+one group on a 100 × 100 × 100 integer grid with radius 0.5. The importer
+took 2.49 s and created two objects including the cell. Linux
+`resource.getrusage(0).ru_maxrss` rose from 349,360 to 385,008 KiB
+around the script (see `test.7JUw9u/stress`). This single measurement
+excludes viewport drawing and surface generation. The reader scans
+the whole file for duplicate IDs. Coordinate and ID buffers grow with
+the selected frame for writer-ordered JSON. Group and frame ID sets
+also require space proportional to their respective counts.
+
 ## BL06 Blender workflow
 
 Run from the repository root with Blender 5.3.1 on PATH. The first

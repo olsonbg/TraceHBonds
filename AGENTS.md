@@ -172,7 +172,8 @@ handoff lists a pending merge, check the latest history and run
   Pass `--analyze-pockets` for grouping and integration. For
   [trajectory JSON](TESTING.md#fv17-trajectory-json), serialize complete
   objects by source frame and publish only after both completion barriers
-  and a successful close. Preserve
+  and a successful close. Finalize the [output compressor](TESTING.md#fv18-compressed-trajectory-json)
+  before publication. Compare decompressed results by frame ID. Preserve
   `--cell-stopping legacy` (default) and the independent cap in both modes.
   Run the [R11 trials](TESTING.md#r11-whole-cell-ffv-stopping)
   and compare seeded draws, sites and groups with one and four workers.

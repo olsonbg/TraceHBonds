@@ -111,7 +111,8 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	           "Choose legacy (default) or confidence (2% relative error at "
 	           "95% confidence). This rule applies only to whole-cell FFV.", out);
 	HelpOption("--json FILE", nullptr,
-	           "Write one JSON array to a new file. Each selected frame includes "
+	           "Write one JSON array to a new file. Use .json.gz (recommended), "
+	           ".json.bz2 or .json.xz for compression. Each selected frame includes "
 	           "its original number and sampling counts. Order can vary. "
 	           "With --analyze-pockets, include pockets instead of separate files.", out);
 	HelpOption("--analyze-pockets", nullptr,

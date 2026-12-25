@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- FreeVolume streams compressed trajectory JSON for `--json` filenames
+  ending in `.gz`, `.bz2` or `.xz`. See the [PIB comparison](TESTING.md#fv18-compressed-trajectory-json).
 - Added [FreeVolume trajectory JSON](README.md#free-volume) with `--json FILE`.
   Include pockets with `--analyze-pockets`. Existing files are preserved.
 - Added [frame selection](TESTING.md#r23-frame-selection) to FreeVolume and

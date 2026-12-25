@@ -5271,3 +5271,44 @@ completion-order difference in two ARC histogram comments. See
 comment when comparing size histograms. Twelve R23 comparisons then passed,
 as did the fresh warning-free Release build, full suite in `retry-ci.log`,
 CLI comparisons and Doxygen checks (229 HTML pages and 552 LaTeX targets).
+
+## FV18 Compressed trajectory JSON
+
+Run `bash tests/ci.sh "$B"` on a fresh Release build with zlib, BZip2 and
+LibLZMA. The [FV17 command](#fv17-trajectory-json) now checks gzip, bzip2
+and XZ with Python's independent readers. Compare complete objects by
+frame ID at one and four workers. Exercise selection, zero hits, capped
+and converged cells, pockets, existing paths, unavailable frames and
+malformed tails. A child file size limit tests buffered close failure
+and a larger pocket run forces short writes during filter output.
+No failed run may publish the destination or leave private storage.
+
+The warning-free Release build, Linux CI and FV17 CLI and frame comparisons
+passed. Doxygen emitted no warnings and the manual checker verified 230
+HTML pages and 553 LaTeX targets. The expanded short
+write test also passed separately in `build/work/fv18/test2`. With CMake
+package discovery disabled for ZLIB, BZip2 and LibLZMA, plain JSON still
+worked. Each compressed suffix returned 1 with the missing codec identified
+and no destination. See `build/work/fv18/no-codecs` and `disabled`.
+
+### Two-frame PIB comparison
+
+Run the Release binary with four workers and the CI seed shim (seed 2).
+Use `datafiles/PIB/4000000-final.data`, `molecules.txt` and
+`dump-000000-2timesteps.lammpstrj.gz` from that directory, plus
+`examples/PIB.radii`. Use the default probe and stopping rule. Vary the
+`--json` suffix, then repeat with `--analyze-pockets`. Run each case three
+times, rotating format order. Report median file bytes and elapsed seconds
+including input, calculation, compression and close.
+
+| Format | Cell bytes | Cell seconds | Pocket bytes | Pocket seconds |
+|---|---:|---:|---:|---:|
+| Plain | 657 | 0.245 | 4,876,342 | 1.729 |
+| gzip | 240 | 0.253 | 1,255,860 | 1.849 |
+| bzip2 | 291 | 0.263 | 859,535 | 1.907 |
+| XZ | 292 | 0.245 | 1,148,120 | 2.194 |
+
+All 24 results matched plain JSON by source frame, with no exclusions.
+Plain cells and pockets matched the FV17 size trial. CI ran concurrently,
+so treat small elapsed differences as indicative. The local driver and
+trial records are `build/work/fv18/bench.py`, `timing.log` and `timing/`.

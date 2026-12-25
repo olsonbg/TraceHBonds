@@ -1,5 +1,8 @@
 """Compare trajectory JSON with seeded stdout and the original per-frame files."""
+import bz2
+import gzip
 import json
+import lzma
 import math
 import os
 from pathlib import Path
@@ -11,6 +14,7 @@ import sys
 
 build, probes, work = (Path(arg).resolve() for arg in sys.argv[1:])
 work.mkdir()
+decoders = {".gz": gzip.decompress, ".bz2": bz2.decompress, ".xz": lzma.decompress}
 radii = Path(__file__).resolve().parents[1] / "examples/PIB.radii"
 args = [build / "src/FreeVolume", "-i", probes / "atom.data", "-m", probes / "mol",
         "--atom-radii", radii, "-t", work / "dump"]
@@ -26,7 +30,9 @@ def short_write():
 
 
 def run(name, options, error=None, path="frames.json", lengths=sides):
-    folder = work / f"{name}-{workers}"
+    suffix = Path(path).suffix if path else ""
+    decoder = decoders.get(suffix)
+    folder = work / (f"{name}-{workers}" + (suffix if decoder else ""))
     folder.mkdir()
     dest = folder / path if path else None
     if name == "existing":
@@ -37,7 +43,7 @@ def run(name, options, error=None, path="frames.json", lengths=sides):
     result = subprocess.run(cmd, cwd=folder, capture_output=True, text=True, timeout=30,
                             env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers),
                                      LD_PRELOAD=str(probes / "seed.so")),
-                            preexec_fn=short_write if name == "short" else None)
+                            preexec_fn=short_write if name.startswith("short") else None)
     (folder / "stdout").write_text(result.stdout)
     (folder / "stderr").write_text(result.stderr)
     assert result.returncode == int(error is not None), (folder, result.stderr)
@@ -52,7 +58,8 @@ def run(name, options, error=None, path="frames.json", lengths=sides):
         else:
             assert not dest.exists()
         return
-    frames = json.loads(dest.read_text())
+    raw = dest.read_bytes()
+    frames = json.loads(decoder(raw) if decoder else raw)
     data = {obj["frame"]: obj for obj in frames}
     counts = re.findall(r"Frame (\d+): Free-volume found (\d+) times out of (\d+) samples", result.stdout)
     assert len(frames) == len(data) == len(counts)
@@ -101,10 +108,24 @@ for workers in (1, 4):
         baseline = cells, combined
     else:
         assert (cells, combined) == baseline
+    for suffix in decoders:
+        path = "frames.json" + suffix
+        assert run("cells", limit, path=path) == cells
+        assert run("pockets", pockets, path=path) == combined
+        assert run("converged", ["--frames", "1", "--max-samples", "20000"], path=path) == converged
+        run("existing", limit, "--json", path)
+        # Small output stays buffered until compressor finalization and file close.
+        run("short", limit, "Failed writing --json", path)
+        # Force a full filter buffer to spill into the failing output file.
+        run("short-pockets", ["--frames", "1", "--analyze-pockets", "--max-samples", "1500"],
+            "Failed writing --json", path)
+        run("unavailable", [*limit, "--frames", "2,10"], "requested frame 10", path)
     run("existing", limit, "--json")
     run("missing", limit, "--json", "missing/result.json")
     run("short", limit, "Failed writing --json")
     run("unavailable", [*limit, "--frames", "2,10"], "requested frame 10")
     (work / "dump").write_text(dump + "ITEM: TIMESTEP\nbad\n")
     run("corrupt", pockets, "results are partial")
-print("Verified cell and pocket JSON, selected frames, sampling and output failures")
+    for suffix in decoders:
+        run("corrupt", pockets, "results are partial", "frames.json" + suffix)
+print("Verified plain and compressed cell and pocket JSON, selected frames, sampling and output failures")

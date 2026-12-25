@@ -46,8 +46,9 @@ Developers can start with the [project handoff](PROJECT_STATUS.md),
 # Installation
 
 Use CMake 3.10 or later, a C++ compiler, pthreads and Boost.Iostreams.
-For compressed inputs install the corresponding zlib, BZip2 or LibLZMA
-development libraries. Doxygen is optional.
+For compressed input or FreeVolume JSON output, install the corresponding
+zlib, BZip2 or LibLZMA development libraries and Boost.Iostreams with
+support for the chosen codec. Doxygen is optional.
 
 To compile the program in a fresh checkout
 
@@ -390,8 +391,15 @@ the same file and suppress per-frame files. Both forms retain stdout.
 FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
   --atom-radii examples/PIB.radii --json cells.json
 FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
-  --atom-radii examples/PIB.radii --frames 2,5-12:3 --analyze-pockets --json pockets.json
+  --atom-radii examples/PIB.radii --frames 2,5-12:3 --analyze-pockets --json pockets.json.gz
 ```
+
+**Compression** — A final `.gz`, `.bz2` or `.xz` selects gzip, bzip2 or XZ.
+Use `.json.gz` for general use. On the [two-frame PIB test](TESTING.md#fv18-compressed-trajectory-json)
+gzip reduced pocket output by 74% with the lowest elapsed time of the
+three compressors. For cells alone, plain `.json` is usually small.
+Other suffixes retain plain output. A requested codec that was unavailable
+at build time produces an error. Compression applies only to `--json FILE`.
 
 Each object includes the one-based source `frame`, `PBC`, `probe`,
 `fractional free volume`, `cell stopping`, `cell status` and `sampling`
@@ -401,7 +409,7 @@ Use the `frame` field when joining results. Workers can finish in any order.
 
 Choose a new filename in an existing directory on a filesystem that
 supports hard links. FreeVolume publishes the file only after reading the
-entire trajectory and closing the output successfully. If the run fails,
+entire trajectory, finishing any compression and closing the file successfully. If the run fails,
 check stderr and treat stdout as potentially partial.
 
 **FreeVolume requires an explicit `--atom-radii FILE` for every calculation.**

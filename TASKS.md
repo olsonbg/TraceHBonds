@@ -1,7 +1,6 @@
 # Executable split roadmap
 
-**Next** — After integrating FV17, proceed with [FV18](#fv18-compressed-freevolume-trajectory-json),
-then [R24](#r24-molecule-source-validation) and [R25](#r25-topology-cleanup).
+**Next** — After integrating FV18, proceed with [R24](#r24-molecule-source-validation), then [R25](#r25-topology-cleanup).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1089,7 +1088,7 @@ fresh destination. Array order follows worker completion.
 
 ### FV18 Compressed FreeVolume trajectory JSON
 
-- [ ] FV18 — Extend [FV17](#fv17-single-json-file-for-a-freevolume-trajectory)
+- [x] FV18 — Extend [FV17](#fv17-single-json-file-for-a-freevolume-trajectory)
   to compress dedicated FreeVolume `--json FILE` output by filename suffix.
   1. Support `.json.gz`, `.json.bz2` and `.json.xz` using Boost.Iostreams and
      existing compression libraries. Recommend gzip for general use.
@@ -1106,6 +1105,9 @@ fresh destination. Array order follows worker completion.
      workers. Exercise read, write and finalization failures.
   5. Update help and examples. Record file sizes and elapsed time against
      plain JSON on the same PIB input for each format.
+
+[FV18 validation](TESTING.md#fv18-compressed-trajectory-json) covers codec
+availability, read and write failures, and 24 seeded PIB runs.
 
 ### R24 Molecule source validation
 

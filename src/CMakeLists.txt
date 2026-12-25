@@ -1,5 +1,6 @@
 set(TRACE_CORE_SOURCES
 	FrameSelection.cpp
+	FreeVolumeJson.cpp
 	Histograms.cpp
 	HydrogenBonds.cpp
 	Lifetime.cpp

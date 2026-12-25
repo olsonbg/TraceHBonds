@@ -43,9 +43,28 @@ ADD_EXECUTABLE(PairDist pairDistMain.cpp)
 TARGET_LINK_LIBRARIES(PairDist PRIVATE TraceCore)
 
 # Propagate the library dependencies to each executable.
-FIND_PACKAGE( Boost REQUIRED COMPONENTS iostreams REQUIRED )
-INCLUDE_DIRECTORIES( ${Boost_INCLUDE_DIRS} )
-TARGET_LINK_LIBRARIES(TraceCore PUBLIC ${Boost_LIBRARIES} )
+find_package(Boost CONFIG QUIET COMPONENTS iostreams)
+if(NOT Boost_FOUND)
+	# Older Boost installations lack BoostConfig.cmake. Only this lookup
+	# needs CMake's FindBoost module on versions that implement CMP0167.
+	cmake_policy(PUSH)
+	if(POLICY CMP0167)
+		cmake_policy(SET CMP0167 OLD)
+	endif()
+	set(Boost_NO_BOOST_CMAKE ON)
+	find_package(Boost MODULE REQUIRED COMPONENTS iostreams)
+	cmake_policy(POP)
+
+	# Older FindBoost versions can find newer libraries without creating
+	# component targets. Preserve their debug/release link selections.
+	if(NOT TARGET Boost::iostreams)
+		add_library(TraceBoostIostreams INTERFACE)
+		target_include_directories(TraceBoostIostreams SYSTEM INTERFACE ${Boost_INCLUDE_DIRS})
+		target_link_libraries(TraceBoostIostreams INTERFACE ${Boost_LIBRARIES})
+		add_library(Boost::iostreams ALIAS TraceBoostIostreams)
+	endif()
+endif()
+target_link_libraries(TraceCore PUBLIC Boost::iostreams)
 
 FIND_PACKAGE( Threads )
 IF( Threads_FOUND )

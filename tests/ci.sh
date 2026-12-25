@@ -19,6 +19,10 @@ for name in PrintHistogramChain PrintHistogramMolecules; do
 done
 
 version=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' "$build/CMakeCache.txt")
+# CMake 3.10 generates the version header without caching CMAKE_PROJECT_VERSION.
+if [[ -z $version ]]; then
+    version=$(sed -n 's/^#define TraceHBonds_VERSION "\(.*\)"$/\1/p' "$build/TraceHBondsConfig.h")
+fi
 python3 -B tests/check_version.py "$build" "$version"
 python3 -B tests/check_archive.py "$build"
 python3 -B tests/check_freevolume_cli.py "$build/src/FreeVolume"

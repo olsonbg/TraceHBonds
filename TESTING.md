@@ -5161,3 +5161,53 @@ See `build/work/r21c/` for `control.log`, `lsan/`, `final-ci.log`, and
 `checked.log`. The initial comparison stopped on a fixture and directory
 name collision. The rerun used separate output directories. All 97
 archive checksums passed, including the new R21b archive.
+
+## R21d Boost discovery
+
+Use fresh Unix Makefiles builds. The first should find BoostConfig.cmake.
+For the second, hide every spelling of its directory, including symlink
+aliases. Adjust the paths below for the local installation. Check both
+cache entries because an overlooked alias can select the package twice.
+
+```bash
+set -e
+D=$(mktemp -d "$PWD/build/work/boost.XXXXXX")
+ignore=/usr/lib64/cmake/Boost-1.91.0
+ignore="$ignore;/lib64/cmake/Boost-1.91.0;/usr/lib/cmake/Boost-1.91.0;/lib/cmake/Boost-1.91.0"
+for mode in package module; do
+    B="$D/$mode"
+    mkdir "$B"
+    options=()
+    if [[ $mode == module ]]; then options+=("-DCMAKE_IGNORE_PATH=$ignore"); fi
+    (cd "$B" && cmake -DCMAKE_BUILD_TYPE=Release "${options[@]}" "$OLDPWD") >"$B-config.log" 2>&1
+    grep '^Boost_DIR:' "$B/CMakeCache.txt"
+    cmake --build "$B" -- -j3 >"$B-build.log" 2>&1
+    bash tests/ci.sh "$B" >"$B-ci.log" 2>&1
+done
+```
+
+Expect a directory in package mode and `Boost_DIR-NOTFOUND` in module
+mode. Inspect the logs for compiler warnings and CMP0167. The Linux
+archive check verifies Boost.Iostreams on all five executable link lines.
+A copied link line with that dependency removed failed as expected.
+The LAMMPS and MolAssign checks include gzip, bzip2 and xz input.
+
+CMake 3.10.3 with Boost 1.91 reported the libraries but omitted component
+targets when forced through FindBoost. The initial generation failed.
+The fallback now wraps the module's include directories and libraries
+only when the component target is absent. The old module still warns
+about the newer Boost version. CMake 3.10.3 also omits the cached project
+version, so the first CI attempt failed its version check. CI now reads
+the generated header when that cache entry is absent.
+
+All five fresh Release builds passed Linux CI. Local CMake 4.3.6 and
+3.10.3 each tested both paths with GCC 16.2.1 and Boost 1.91. Ubuntu 24.04
+tested the package with CMake 3.28.3, GCC 13.3 and Boost 1.83. Both local
+4.3.6 builds had zero compiler warnings and no CMP0167 warning.
+
+Across four local runs, 159 of 160 sparse hydrogen-bond files matched
+R21c byte for byte. The 3.10.3 module run wrote the four-worker crossing
+list in reverse frame order. Sorting complete rows preserved duplicates
+and confirmed identical results. See `build/work/r21d/` for `final*`,
+`old-*`, `ubuntu.log`, `negative.log` and `results.log`. All 98 local
+archive checksums passed, including the R21c archive.

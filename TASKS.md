@@ -1,8 +1,7 @@
 # Executable split roadmap
 
-**Next** — [R21d Boost discovery](#r21d-boost-discovery).
-Continue with [R22](#r22-shared-code-audit),
-[R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
+**Next** — [R22 Shared code audit](#r22-shared-code-audit).
+Continue with [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
 and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
@@ -1017,13 +1016,16 @@ Six ordinary cases matched R21b, including failures at each cleanup stage.
 
 ### R21d Boost discovery
 
-- [ ] R21d — Prefer Boost package configuration and link TraceCore publicly
+- [x] R21d — Prefer Boost package configuration and link TraceCore publicly
   to `Boost::iostreams` in `src/CMakeLists.txt`. Preserve CMake 3.10
   support and test a fallback where older installations require it.
   Verify fresh Release builds locally and on Ubuntu 24.04, all five
   executables, compressed input support and [Linux CI](TESTING.md#m16-linux-ci).
   Before R22, require a clean local Release build with no compiler warnings
   and no CMP0167 configuration warning, without suppressing diagnostics.
+
+All five [R21d builds](TESTING.md#r21d-boost-discovery) passed Linux CI.
+Both local CMake 4.3.6 builds were warning-free.
 
 ### R22 Shared code audit
 

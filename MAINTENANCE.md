@@ -14,7 +14,11 @@ executable target and link that target privately to TraceCore. Declare
 external libraries on TraceCore so CMake passes them to consumers.
 Reconfigure after source changes and run the [archive check](TESTING.md#m10-final-validation).
 
-Check Boost.Iostreams, Threads and optional BZip2, LibLZMA and ZLIB discovery
+Keep Boost.Iostreams public on TraceCore through `Boost::iostreams`.
+Prefer BoostConfig.cmake. Reserve FindBoost and its scoped CMP0167
+compatibility setting for installations without a usable package.
+Check [both discovery paths](TESTING.md#r21d-boost-discovery) after
+changing dependencies. Verify Threads and optional BZip2, LibLZMA and ZLIB
 in the configure output and effective compiler flags. Linux pthread builds
 are the reference. The serial fallback and Windows cross-build are unverified.
 When Doxygen is detected, the optional docs target builds API documentation.

@@ -36,11 +36,17 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating R21c, start [R21d Boost discovery](TASKS.md#r21d-boost-discovery).
-R22, R23 and FV17 follow.
+**Next** — After integrating R21d, start [R22 Shared code audit](TASKS.md#r22-shared-code-audit).
+R23 and FV17 follow.
 
-**R21c** — All four exits from doArcFile now release the owned topology
-in the same order. Both [legacy leak probes](TESTING.md#r21c-legacy-topology-leak)
+**R21d** — TraceCore now links Boost.Iostreams publicly through its CMake
+target. The [Boost discovery checks](TESTING.md#r21d-boost-discovery)
+cover current CMake, 3.10.3 and Ubuntu 24.04. The local Release build
+has no compiler or CMP0167 warnings. The forced CMake 3.10.3 fallback
+warns about Boost 1.91. See `build/work/r21d/`.
+
+**R21c** — Local `master` includes `9f6d8d9`. All four exits from doArcFile
+now release the owned topology in the same order. Both [legacy leak probes](TESTING.md#r21c-legacy-topology-leak)
 and Linux CI passed. Output and exit status matched R21b. See
 `build/work/r21c/`.
 

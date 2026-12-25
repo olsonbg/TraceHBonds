@@ -23,6 +23,8 @@ if __name__ == "__main__":
         inputs = [Path(arg).name for arg in shlex.split(link.read_text())]
         if inputs.count(archive.name) != 1 or [x for x in inputs if x.endswith(".o")] != [entry]:
             sys.exit(f"Expected only {entry} and one TraceCore archive in {link}")
+        if not any(arg.startswith(("libboost_iostreams", "-lboost_iostreams")) for arg in inputs):
+            sys.exit(f"Missing Boost.Iostreams dependency in {link}")
 
     members = subprocess.check_output(["ar", "t", archive], text=True).splitlines()
     if len(set(members)) != len(members):

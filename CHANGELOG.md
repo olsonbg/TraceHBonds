@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Prefer [Boost package configuration](TESTING.md#r21d-boost-discovery)
+  to avoid the CMP0167 warning while retaining CMake 3.10 support.
 - Fixed a [topology leak](TESTING.md#r21c-legacy-topology-leak) when
   TraceHBondsLegacy loads input without a calculation selected.
 - [Pointer cleanup](TESTING.md#r21b-pointer-cleanup) now empties the

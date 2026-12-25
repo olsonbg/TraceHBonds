@@ -37,7 +37,10 @@ times and rejects unsupported sections. Read rewritten data with
 Use `--frames 1,5-10,20-50:5` for one-based frame ordinals or omit the
 option for all frames. Overlaps count once. Use `--verbose` to see the
 corresponding timesteps. Supply both `--bin-width H` and `--rmax C` to
-run @ref PairDistribution on each selected frame. One histogram counts
+run @ref PairDistribution on each selected frame. PairDist and FreeVolume
+share @ref periodic::PeriodicGrid for candidate lookup. PairDist checks
+only earlier atoms in nearby cells and applies the exact minimum-image
+distance test to each candidate. One histogram counts
 both directions of each distinct pair within the exclusive cutoff.
 Average the normalized columns with equal weight per selected frame.
 Use `--per-frame` for individual tables in trajectory order instead.

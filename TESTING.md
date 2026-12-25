@@ -4279,3 +4279,47 @@ with and without `--per-frame`. All 200 individual numeric rows matched
 PD05 as text. The mean matched the arithmetic mean of the PD05 rows
 in all 100 bins with relative and absolute tolerances of 1e-12.
 See `build/work/pd06/ci.log` and `build/work/pd06/pib/{old,frames,mean}`.
+
+## PD07 Periodic grid acceleration
+
+Run [Linux CI](#m16-linux-ci). [pair_grid.cpp](tests/pair_grid.cpp)
+checks candidate uniqueness and coverage against all earlier atoms,
+then compares all three integer counts in every shell with exhaustive
+enumeration. Cases cover two-cell axes, mixed cell counts, a sparse
+box, faces and corners, an exact cutoff and its adjacent floating-point
+values, coincident atoms and far-unwrapped fallback. Larger cases must
+skip some pairs. Also run the [FreeVolume replay](#r09-periodic-placement)
+and compare the replay directories with PD06 using `diff -r --exclude=log`.
+
+PD07 passed Linux CI and all replay files except the excluded timing logs
+matched byte for byte. Timing used fresh processes, local Release builds
+and the following arguments for both PD06 and PD07.
+
+```bash
+P=datafiles/PIB
+"$B/src/PairDist" -i "$P/4000000-final.data" -m "$P/molecules.txt" \
+  -t "$P/dump-000000-2timesteps.lammpstrj.gz" --frames 1 --bin-width 0.1 --rmax 10
+P=datafiles/BigTest
+"$B/src/PairDist" -i "$P/S0002.data" -m "$P/Large-molecules.txt" \
+  -t "$P/S0002-nve-fixed2.lammpstrj-2frames.xz" --frames 1 --bin-width 0.1 --rmax 10
+```
+
+Median elapsed seconds across three paired trials, reversing order on
+the second trial, including startup, reading both frames, calculating
+frame 1 and writing to a file. All six outputs per system matched exactly.
+
+| System | Atoms | PD06 | PD07 | Speedup |
+| --- | ---: | ---: | ---: | ---: |
+| PIB | 18,772 | 1.751 | 0.672 | 2.61× |
+| BigTest | 46,008 | 8.859 | 1.612 | 5.50× |
+
+See `build/work/pd07/paired.py`, `paired.times`, `ci.log` and `replay.diff`
+in that directory. Exclude the preliminary PD06-only timings in
+`pd06.times` because the final trial overlapped compilation. No paired
+trials were excluded. These speedups depend on cutoff, box and I/O.
+
+The initial Doxygen run flagged undocumented members in the shared
+header. After documenting them, the fresh build in `manual/` passed
+212 HTML pages and 508 LaTeX targets with a clean Doxygen log and
+generated a 269-page PDF. Rebuilt pair checks and FreeVolume replay
+passed again after the header comments and declaration formatting.

@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD06](#pd06-frame-averaging-and-output)
-into local `master`. Then continue [PairDist](#pairdist) with PD07 through PD10 in order.
+**Next** — Obtain approval to merge [PD07](#pd07-periodic-grid-acceleration)
+into local `master`. Then continue [PairDist](#pairdist) with PD08 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -790,10 +790,10 @@ scattering data, weight files or weighting options.
 
 ### PD07 Periodic grid acceleration
 
-- [ ] PD07 — Use periodic cell lists to restrict the pair search to nearby
+- [x] PD07 — Use periodic cell lists to restrict the pair search to nearby
   bins. Check wrapped neighbors and cutoff boundaries for omissions and
   duplicates. Match PD04 pair counts exactly and measure elapsed time on
-  representative systems.
+  representative systems. See [checks and timings](TESTING.md#pd07-periodic-grid-acceleration).
 
 ### PD08 Concurrent frame processing
 

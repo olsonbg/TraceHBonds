@@ -21,10 +21,9 @@ ReadLAMMPSConnections directly without starting analysis workers.
 and calculate [molecular components](docs/PairDist.md#molecular-components)
 and totals as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**Next** — Obtain approval to merge `feature/pd06-frame-averaging`
-into local `master` and start [PD07](TASKS.md#pd07-periodic-grid-acceleration).
-Local `master` includes PD05 (`dde22a0`) and the deferred shared-code
-audit (`54e86e4`) at merge `6a67c5e`. No push is authorized.
+**Next** — Obtain approval to merge `perf/pd07-periodic-grid`
+into local `master` and start [PD08](TASKS.md#pd08-concurrent-frame-processing).
+Local `master` fast-forwarded to PD06 (`f41fffa`). No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -93,6 +92,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD07** — [Grid checks and timings](TESTING.md#pd07-periodic-grid-acceleration)
+passed with exact integer counts, identical FreeVolume replays and Linux CI.
+Median speedups for frame 1 at cutoff 10 were 2.61× on PIB and 5.50× on
+BigTest. See `build/work/pd07/`.
 
 **PD06** — [Averaging checks](TESTING.md#pd06-frame-averaging-and-output)
 passed for changing volumes and all three molecule sources. PIB frames

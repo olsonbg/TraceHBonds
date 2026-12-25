@@ -1,7 +1,8 @@
 /** @file
- * @brief Reference enumeration of unordered pairs in an orthorhombic cell.
+ * @brief Periodic cell enumeration of unordered pairs in an orthorhombic cell.
  */
 #include "PairDistribution.h"
+#include "PeriodicGrid.h"
 #include "ReadLAMMPS.h"
 #include <algorithm>
 #include <cmath>
@@ -42,19 +43,28 @@ const char *PairDistribution(const LammpsFrame &frame, const std::vector<unsigne
 		return "cannot allocate pair histogram";
 	}
 
-	for (size_t i = 0; i < points.size(); ++i) {
-		Point first = points[i];
-		for (size_t j = i + 1; j < points.size(); ++j) {
-			const double distance = first.minimumImageDistance(points[j], box);
-			if (!std::isfinite(distance))
+	try {
+		const periodic::PeriodicGrid grid(box, points, points.size(), cutoff, periodic::binCap(points.size()));
+		for (size_t j = 0; j < points.size(); ++j) {
+			// Query only earlier atoms, preserving the reference displacement direction.
+			const bool invalid = grid.visitUntil(points[j], j, [&](size_t i) {
+				Point first = points[i];
+				const double distance = first.minimumImageDistance(points[j], box);
+				if (!std::isfinite(distance))
+					return true;
+				if (distance >= cutoff)
+					return false;
+				auto bin = std::upper_bound(bins.begin(), bins.end(), distance,
+				    [](double d, const PairBin &shell) { return d < shell.upper; });
+				auto &component = moleculeIds[i] == moleculeIds[j] ? bin->intra : bin->inter;
+				component.count += 2;
+				return false;
+			});
+			if (invalid)
 				return "nonfinite minimum-image distance";
-			if (distance >= cutoff)
-				continue;
-			auto bin = std::upper_bound(bins.begin(), bins.end(), distance,
-			    [](double d, const PairBin &shell) { return d < shell.upper; });
-			auto &component = moleculeIds[i] == moleculeIds[j] ? bin->intra : bin->inter;
-			component.count += 2;
 		}
+	} catch (const std::bad_alloc &) {
+		return "cannot allocate periodic pair grid";
 	}
 
 	const double n = points.size();

@@ -169,8 +169,8 @@ that those results are partial.
 ## PairDist
 
 PairDist averages R(r), g(r) and G(r) over selected frames of a fully
-periodic orthorhombic LAMMPS dump. Start with one frame
-because the reference calculation visits every unordered atom pair.
+periodic orthorhombic LAMMPS dump. A [periodic grid](docs/PairDist.md#periodic-pair-search)
+limits the search to nearby cells. Large cutoffs can still require all pairs.
 
 ```bash
 PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1 \

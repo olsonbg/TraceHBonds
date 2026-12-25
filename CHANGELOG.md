@@ -7,6 +7,7 @@
   for mean R(r), g(r) and G(r) with unit weights. Add `--per-frame`
   for individual tables. Each table includes
   totals and [molecular components](docs/PairDist.md#molecular-components).
+  PairDist shares FreeVolume's periodic grid to skip distant atom pairs.
 
 - Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore
   for synchronous access to validated coordinates, box geometry and dump

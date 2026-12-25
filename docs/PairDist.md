@@ -25,11 +25,27 @@ The first four columns are bin center, R(r), g(r) and G(r).
 intramolecular pairs, then for intermolecular pairs. Setup messages go
 to standard error during calculations. Discard partial output on failure.
 
-The reference loop runs on one thread and examines N(N−1)/2 pairs per
-selected frame. It reuses histogram storage and limits it to 1,000,000
+PairDist runs on one thread. It reuses histogram storage and limits it to 1,000,000
 bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
 Molecule labels do not affect these totals.
+
+## Periodic pair search
+
+Each selected frame gets a fresh [periodic grid](../src/PeriodicGrid.h)
+using its own box lengths and the search cutoff, independent of the radial
+bin width. The grid uses at most the integer part of side length divided
+by cutoff on each axis. Rounding safeguards and a storage cap may reduce
+that number. Cells are at least as wide as the cutoff.
+
+For each atom, visit its cell and the adjacent cells, wrapping at the box
+faces. Visit each cell once even when the two neighbors coincide. Consider
+only earlier topology indices and apply the same minimum-image distance
+and exclusive cutoff as the exhaustive calculation. With three or fewer
+cells on every axis, all pairs remain candidates. If a coordinate lies
+outside the interval from minus one to two box lengths relative to the
+origin (upper end excluded), use exhaustive enumeration for the frame
+to avoid losing precision when assigning cells.
 
 ## Frame averaging
 
@@ -125,13 +141,13 @@ dimensionless and $G$ has units Å⁻². No scattering factors enter.
   This is the displacement convention in [Point.cpp](../src/Point.cpp).
 - Require finite positive bin width $h$ and cutoff $c$ with
   $c\leq\min(L_x,L_y,L_z)/2$ in every selected frame. Reject an oversized
-  cutoff. Keep one grid across selected frames.
+  cutoff. Keep one radial grid across selected frames.
 - Start at zero. For each integer $k\geq0$ with $kh<c$, use
   $a=kh$, $b=\min((k+1)h,c)$, width $w=b-a$ and center $s=(a+b)/2$.
   Count $a\leq d_{ij}<b$. An internal edge belongs to the bin on its
   right. Exclude the cutoff itself. Shorten the last bin when needed,
   including the single bin when $h>c$. Emit empty bins too.
-- Visit each unordered pair once and add two to its bin count $H$ for the
+- Count each unordered pair inside the cutoff once and add two to its bin count $H$ for the
   two choices of central atom. Exclude self-pairs and extra periodic
   images. Include bonded neighbors and distinct atoms at the same position.
   Row order and molecule labels cannot change total counts.

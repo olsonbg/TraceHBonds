@@ -175,6 +175,9 @@ handoff lists a pending merge, check the latest history and run
 - For integration stopping changes run the [R10 trials](TESTING.md#r10-integration-stopping).
   Preserve the error budget across repeated checks. Keep frame search and
   legacy stopping separate from dedicated group integration.
+- PairDist and FreeVolume share [PeriodicGrid](src/PeriodicGrid.h).
+  When changing it, run both the [pair count checks](TESTING.md#pd07-periodic-grid-acceleration)
+  and the FreeVolume replay. PairDist uses an exclusive distance cutoff.
 - Run the [grid replay](TESTING.md#fv04-periodic-atom-grid) for spatial
   search changes. Keep periodic grids private to each frame and visit each
   wrapped bin once. Atom overlap uses a strict cutoff. Site grouping

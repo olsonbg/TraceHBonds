@@ -6,6 +6,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <fstream>
+#include <limits>
 #include <getopt.h>
 #include "deleteVectorPointers.h"
 #include "help.h"
@@ -19,15 +20,18 @@ void help()
 	auto &out = std::cout;
 	out << "MolAssign Version " << TraceHBonds_VERSION << "\n\n";
 	HelpIndented("Usage: MolAssign -i DATA [--output-map FILE] [--output-data FILE] "
-	             "[-t DUMP --output-trajectory FILE] "
+	             "[-t DUMP --output-trajectory FILE [--select-molecule IDS]] "
 	             "(-m RANGES | --use-molecule-ids | --molecules-from-bonds)", 0, 76, out);
 	out << "\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full. No trajectory required.", out);
 	HelpOption("--trajectory FILE", "-t FILE", "Text dump with id and mol columns in any order. "
 	           "Requires --output-trajectory.", out);
 	out << "Choose one or more outputs. Each path must be new.\n";
-	HelpOption("--output-trajectory FILE", nullptr, "Write an uncompressed dump changing only mol. "
-	           "Each frame must contain every topology atom exactly once.", out);
+	HelpOption("--output-trajectory FILE", nullptr, "Write an uncompressed dump with assigned molecule IDs. "
+	           "Each input frame must contain every topology atom exactly once.", out);
+	HelpOption("--select-molecule IDS", nullptr, "Keep assigned molecule IDs in the dump and optional map. "
+	           "Specify once, e.g. 2,5-8. All IDs in inclusive ranges must exist. "
+	           "Requires trajectory output and excludes --output-data.", out);
 	HelpOption("--output-data FILE", nullptr, "Write an uncompressed copy changing only molecule IDs "
 	           "in Atoms # full. Use positive IDs in a range file.", out);
 	HelpOption("--output-map FILE", nullptr, "Write a new text file with header # AtomID MoleculeID "
@@ -43,7 +47,58 @@ void help()
 	HelpOption("--help", "-h", "Show this help.", out);
 }
 
-bool writeMap(const char *path, const LammpsMoleculeMap &ids)
+bool readID(const char *&text, unsigned int &id)
+{
+	if (*text < '0' || *text > '9')
+		return false;
+	char *end;
+	errno = 0;
+	const auto value = std::strtoul(text, &end, 10);
+	if (errno || value > std::numeric_limits<unsigned int>::max())
+		return false;
+	text = end;
+	id = static_cast<unsigned int>(value);
+	return true;
+}
+
+bool selectMolecules(const char *text, const LammpsMoleculeMap &ids, std::set<unsigned int> &selected)
+{
+	std::set<unsigned int> available;
+	for (const auto &entry : ids)
+		available.insert(entry.second);
+
+	for (;;) {
+		unsigned int first, last;
+		if (!readID(text, first))
+			break;
+		last = first;
+		if (*text == '-') {
+			++text;
+			if (!readID(text, last) || last < first)
+				break;
+		}
+		if (*text && *text != ',')
+			break;
+		// Stop at the first gap. Never expand a range beyond the topology.
+		auto it = available.lower_bound(first);
+		for (auto id = first; ; ++id, ++it) {
+			if (it == available.end() || *it != id) {
+				std::cerr << "Unknown molecule ID " << id << " in --select-molecule.\n";
+				return false;
+			}
+			selected.insert(id);
+			if (id == last)
+				break;
+		}
+		if (!*text)
+			return true;
+		++text;
+	}
+	std::cerr << "Invalid --select-molecule. Use unsigned IDs or ascending ranges, e.g. 2,5-8.\n";
+	return false;
+}
+
+bool writeMap(const char *path, const LammpsMoleculeMap &ids, const std::set<unsigned int> &selected)
 {
 	// Exclusive creation also protects inputs reached through aliases or links.
 	auto *file = std::fopen(path, "wx");
@@ -55,6 +110,8 @@ bool writeMap(const char *path, const LammpsMoleculeMap &ids)
 	for (const auto &entry : ids) {
 		if (!ok)
 			break;
+		if (!selected.empty() && !selected.count(entry.second))
+			continue;
 		ok = std::fprintf(file, "%u %u\n", entry.first, entry.second) >= 0;
 	}
 	if (std::fclose(file) != 0 || !ok) {
@@ -146,6 +203,7 @@ int main(int argc, char **argv)
 		{"input", required_argument, nullptr, 'i'},
 		{"trajectory", required_argument, nullptr, 't'},
 		{"output-trajectory", required_argument, nullptr, 'T'},
+		{"select-molecule", required_argument, nullptr, 's'},
 		{"output-data", required_argument, nullptr, 'D'},
 		{"output-map", required_argument, nullptr, 'o'},
 		{"molecules", required_argument, nullptr, 'm'},
@@ -159,6 +217,7 @@ int main(int argc, char **argv)
 	const char *output = nullptr;
 	const char *trajectory = nullptr;
 	const char *outputTrajectory = nullptr;
+	const char *selection = nullptr;
 	const char *outputData = nullptr;
 	LammpsMoleculeSource source;
 	unsigned int sources = 0;
@@ -182,6 +241,13 @@ int main(int argc, char **argv)
 			path = optarg;
 			break;
 		}
+		case 's':
+			if (selection) {
+				std::cerr << "Specify --select-molecule only once.\n";
+				return 1;
+			}
+			selection = optarg;
+			break;
 		case 'D':
 			if (outputData) {
 				std::cerr << "Specify --output-data only once.\n";
@@ -217,6 +283,10 @@ int main(int argc, char **argv)
 		default:
 			return 1;
 		}
+	}
+	if (selection && (!outputTrajectory || outputData)) {
+		std::cerr << "--select-molecule requires --output-trajectory and cannot be used with --output-data.\n";
+		return 1;
 	}
 	if ((trajectory == nullptr) != (outputTrajectory == nullptr)) {
 		std::cerr << "Use --trajectory FILE and --output-trajectory FILE together.\n";
@@ -257,12 +327,15 @@ int main(int argc, char **argv)
 			}
 		}
 	}
+	std::set<unsigned int> selected;
+	if (ok && selection)
+		ok = selectMolecules(selection, ids, selected);
 	if (ok && outputTrajectory)
-		ok = RewriteLAMMPSTrajectory(trajectory, outputTrajectory, ids);
+		ok = RewriteLAMMPSTrajectory(trajectory, outputTrajectory, ids, selected);
 	if (ok && outputData)
 		ok = writeData(data, outputData, lines, atoms, ids);
 	DeleteVectorPointers(bonds);
 	DeleteVectorPointers(molecules);
 	DeleteVectorPointers(atoms);
-	return ok && (!output || writeMap(output, ids)) ? 0 : 1;
+	return ok && (!output || writeMap(output, ids, selected)) ? 0 : 1;
 }

@@ -21,9 +21,14 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `feature/ma03-rewrite-trajectory`
-  into local `master` and begin [MA04](TASKS.md#ma04-extract-selected-molecules-from-trajectories).
-  Local `master` includes MA02 at `5912eaa`. No push is authorized.
+- **Next** — Obtain approval to merge `feature/ma04-select-molecules`
+  into local `master` and begin [MA05](TASKS.md#ma05-extract-selected-molecules-from-data-files).
+  Local `master` includes MA03 at `a9f6935`. No push is authorized.
+- [MA04](README.md#extract-molecules-from-a-trajectory) selects assigned
+  molecule IDs once for the trajectory and optional map. Validate every
+  input row before filtering. MA05 should reuse selectMolecules and
+  replace the current guard against selected data output.
+- Keep frame stamping. Benchmark reusing LammpsAtomIndex in MA06.
 - [MA03](README.md#rewrite-a-lammps-trajectory) uses RewriteLAMMPSTrajectory
   in TraceCore. Reuse its per-frame column lookup and ID validation when
   filtering rows. All input frames currently require the full topology.
@@ -41,8 +46,8 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [MA04 through MA06](TASKS.md#molassign) cover extracting molecules from
-  LAMMPS data and trajectories, then regression and performance checks.
+- [MA05 and MA06](TASKS.md#molassign) cover extracting molecules from
+  LAMMPS data files, then regression and performance checks.
   PDF and PCF calculations remain in the separate analysis project.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
@@ -68,6 +73,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**MA04** — [Trajectory selection checks](TESTING.md#ma04-molassign-trajectory-selection)
+passed for all sources on fixtures, PIB and BigTest. Filtered rows and
+maps matched MA03. Logs and comparison scripts are in `build/work/ma04/`.
 
 **MA03** — [Trajectory checks](TESTING.md#ma03-molassign-trajectory-rewrite)
 passed for all three sources on fixtures, PIB and BigTest, including

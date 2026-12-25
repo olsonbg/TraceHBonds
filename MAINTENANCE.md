@@ -85,6 +85,8 @@ batch size must update the checkpoint number and the tests together.
   Use distinct new paths. Output order is trajectory, data, then map.
   Exit 1 can leave earlier files and part of the current file. Check
   stderr for the frame and line, and retain failed attempts separately.
+  For an unknown selection, export the full map with the same assignment
+  method. Every ID in a range must appear in the second column.
 
 - Missing frames or files can indicate unsupported compression, a missing
   matching MDF file, a trajectory header mismatch or an unwritable directory.

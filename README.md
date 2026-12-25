@@ -230,6 +230,28 @@ MolAssign writes the requested trajectory, data file and map in that
 order. A failure can leave partial output. Check the exit status before
 using the files and choose fresh paths for a retry.
 
+### Extract molecules from a trajectory
+
+Use `--select-molecule` once with a single ID (`7`), a list (`2,7`),
+an inclusive range (`5-8`) or a combination. For example, to extract
+molecules 2, 5, 6, 7 and 8 from a bond-based assignment, run
+
+```bash
+MolAssign -i system.data --molecules-from-bonds -t original.dump \
+  --select-molecule 2,5-8 --output-trajectory subset.dump --output-map subset.map
+```
+
+Selection uses the IDs assigned by the chosen [molecule source](#molecule).
+To inspect available IDs, export the full map first. Every requested ID
+must exist, including each ID in a range. Use commas without spaces.
+Overlapping selections include each atom once.
+
+Each input frame must still contain the entire topology. MolAssign updates
+the output atom count and keeps the original atom IDs and row order.
+The optional map contains only retained atoms. The dump is a subset and
+cannot be paired with the full data file in the analysis tools. Selection
+currently requires trajectory output and cannot be used with `--output-data`.
+
 ## Free volume
 
 Run from an empty output directory with absolute input paths. Use a LAMMPS

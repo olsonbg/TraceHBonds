@@ -3715,3 +3715,28 @@ CLI comparisons, reader error and location checks and the 86-case status
 audit passed (`regression.log`, `audit/results.tsv`). Doxygen checks covered
 171 HTML pages and 464 LaTeX reference targets. The PDF built with
 253 pages (`docs.log`, `pdf.log`).
+
+## MA04 MolAssign trajectory selection
+
+Run [Linux CI](#m16-linux-ci) in a fresh Release directory. The MolAssign
+checks cover individual IDs, lists, inclusive and overlapping ranges,
+large IDs, gaps, malformed selections and incompatible outputs. They
+compare the exact map and dump bytes for two frames with different row
+and column order, including whitespace around counts. A duplicate ID
+in an excluded molecule must still fail with the correct location.
+
+Repeat the [MA03 comparison](#ma03-molassign-trajectory-rewrite) on PIB
+and BigTest with each assignment method. Use `--select-molecule 1,3-5`
+except for PIB with the range file, which assigns every atom to molecule 1.
+Use `--select-molecule 1` there. Compare the full dump and map to MA03,
+then use the MA03 map to filter those reference rows by original atom ID.
+Replace only the count in each retained frame header.
+
+Local checks in `build/work/ma04/verify.py` matched all six full and
+filtered pairs byte for byte (`verify.log`). The retained counts per
+frame were 18,772, 2,888 and 1,274 for PIB and 852, 852 and 62 for
+BigTest in range, bond and data-ID order. Release CI, version and help,
+CLI comparisons, reader errors and locations and the 86-case status
+audit passed (`ci.log`, `regression.log`, `audit/results.tsv`). Doxygen
+checked 171 HTML pages and 464 LaTeX reference targets. The PDF built
+with 255 pages (`docs.log`, `pdf.log`).

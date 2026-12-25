@@ -23,6 +23,7 @@
 #define _ReadLAMMPS_h
 #include <vector>
 #include <map>
+#include <set>
 #include <unordered_map>
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/iostreams/device/file.hpp>
@@ -38,8 +39,9 @@
 /// Fixed numeric membership, keyed by original atom ID independently of row order.
 using LammpsMoleculeMap = std::map<unsigned int, unsigned int>;
 
-/// Stream a full-topology text dump into a new file, replacing only mol tokens.
-bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsMoleculeMap &ids);
+/// Validate every input atom. An empty selection writes all assigned molecules.
+bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsMoleculeMap &ids,
+                             const std::set<unsigned int> &selected = {});
 
 /// Choose the membership source before topology setup. The file path is borrowed.
 struct LammpsMoleculeSource {

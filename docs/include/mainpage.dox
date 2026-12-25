@@ -22,7 +22,8 @@ Its `--output-data FILE` streams a second pass over the same input, replacing on
 the molecule field on full-style atom lines recorded by TraceCore.
 With `--trajectory FILE --output-trajectory FILE`, @ref RewriteLAMMPSTrajectory
 locates the id and mol columns in each dump frame and replaces only mol.
-Each topology atom must occur exactly once per frame.
+Each topology atom must occur exactly once per input frame, even when
+`--select-molecule` limits the output rows and optional map to selected IDs.
 
 For LAMMPS, TraceHBonds, FreeVolume and MolAssign require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. The ID option reads

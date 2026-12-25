@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- MolAssign now [extracts molecules from trajectories](README.md#extract-molecules-from-a-trajectory)
+  with `--select-molecule`. The optional output map uses the same selection.
+
 - MolAssign can [rewrite trajectory molecule IDs](README.md#rewrite-a-lammps-trajectory)
   with `--output-trajectory FILE`. It accepts shuffled atom rows and columns,
   preserving every field except `mol`.

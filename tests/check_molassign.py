@@ -180,3 +180,55 @@ result = subprocess.run([binary, *base, "-t", trajectory, "--output-trajectory",
 assert result.returncode == 1 and "short.dump" in result.stderr and "incomplete" in result.stderr
 assert (work / "short.dump").stat().st_size == 64
 print("MolAssign trajectory bytes, combined outputs and frame diagnostics passed")
+
+
+# Compare with the unfiltered output for each source. The field order and
+# positions of the same atoms change between frames.
+padded = work / "padded.dump"
+padded.write_bytes(original_dump.replace(b"\n3\n", b"\n\t003  \r\n"))
+for label, options, selection, keep in [
+    ("bonds", sources[2], "1", {11, 29}),
+    ("ids", sources[1], "888,1", {11, 29}),
+    ("ids", sources[1], "1-2", {29, 51}),
+    ("ids", sources[1], "1-2,2,888", {11, 29, 51}),
+    ("ranges", ["-m", custom], "4000000000", {11}),
+]:
+    name = f"selected-{label}-{selection}"
+    invoke(name, ["-i", original_data, *options, "-t", padded, "--select-molecule", selection,
+                  "--output-trajectory", name + ".dump", "--output-map", name + ".map"], 0)
+    full = dest if label == "bonds" else work / (label + ".dump")
+    rows = full.read_bytes().splitlines(keepends=True)
+    expected = bytearray()
+    for offset, column in [(0, 3), (12, 0)]:
+        expected.extend(b"".join(rows[offset:offset + 9]).replace(
+            b"\n3\n", b"\n\t" + (b"003" if len(keep) == 3 else str(len(keep)).encode()) + b"  \r\n"))
+        for row in rows[offset + 9:offset + 12]:
+            if int(row.split()[column]) in keep:
+                expected.extend(row)
+    assert (work / (name + ".dump")).read_bytes() == expected, name
+    full_map = (work / (label + ".map")).read_bytes().splitlines(keepends=True)
+    assert (work / (name + ".map")).read_bytes() == full_map[0] + b"".join(
+        row for row in full_map[1:] if int(row.split()[0]) in keep)
+
+# No output for invalid selections, including a gap in an otherwise valid range.
+select = [*base, "-t", trajectory, "--output-trajectory", out, "--select-molecule"]
+for n, spec in enumerate(["", ",", "1,", ",1", "1,,2", "2-1", "1-", "-1", "+1", "1.0",
+                          "1-2-3", "1, 2", "0", "1,3", "4294967296", "1-4294967295"]):
+    result = invoke(f"invalid-selection-{n}", [*select, spec], 1)
+    assert "--select-molecule" in result.stderr and not out.exists()
+gap = invoke("gap", ["-i", original_data, *sources[1], "-t", trajectory,
+                     "--output-trajectory", out, "--select-molecule", "2-888"], 1)
+assert "Unknown molecule ID 3" in gap.stderr and not out.exists()
+for n, args in enumerate([[*select, "1", "--select-molecule", "2"],
+                          [*select, "1", "--output-data", "subset.data"],
+                          [*base, "--select-molecule", "1", "--output-map", out]]):
+    invoke(f"selection-options-{n}", args, 1)
+    assert not out.exists() and not (work / "subset.data").exists()
+
+# Atom 51 is excluded. Repeating it must still fail on the second frame.
+excluded = work / "excluded.dump"
+excluded.write_bytes(original_dump.replace(b"29 0.00", b"51 0.00"))
+result = invoke("excluded-duplicate", [*base, "-t", excluded, "--output-trajectory", "excluded.partial",
+                                       "--select-molecule", "1"], 1)
+assert f"{excluded}, frame 2, frame line 11: duplicate atom ID 51 (file line 23)" in result.stderr
+print("MolAssign molecule selections, filtered bytes, counts and full input validation passed")

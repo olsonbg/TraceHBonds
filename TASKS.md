@@ -4,8 +4,8 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [MA03](#ma03-rewrite-trajectory-molecule-ids)
-after approval, then proceed with [MA04](#ma04-extract-selected-molecules-from-trajectories).
+**Next** — Integrate [MA04](#ma04-extract-selected-molecules-from-trajectories)
+after approval, then proceed with [MA05](#ma05-extract-selected-molecules-from-data-files).
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -600,14 +600,16 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   truncated frames. Diagnose missing columns and unknown, duplicate or
   missing atoms with filename, line and frame. Fail on incomplete output.
 
-[MA03 verification](TESTING.md#ma03-molassign-trajectory-rewrite) passed on the feature branch.
+[MA03 verification](TESTING.md#ma03-molassign-trajectory-rewrite) passed. Local `master` includes MA03 at `a9f6935`.
 
 ### MA04 Extract selected molecules from trajectories
 
-- [ ] MA04 — Support single IDs, lists and ranges with `--select-molecule`.
+- [x] MA04 — Support single IDs, lists and ranges with `--select-molecule`.
   Filter each frame, update its atom count and preserve original atom IDs
   and frame metadata. Test changing row order and reject invalid selections.
   Compare retained rows with the corresponding MA03 output.
+
+[MA04 verification](TESTING.md#ma04-molassign-trajectory-selection) passed on the feature branch.
 
 ### MA05 Extract selected molecules from data files
 
@@ -623,7 +625,11 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   selections. Check input integrity, failure diagnostics and supported
   compression formats. Compare wall time, throughput and peak memory on
   short and long trajectories with the same topology. Confirm memory use
-  stays bounded as frame count grows. Repeat affected TraceCore regressions.
+  stays bounded as frame count grows. Compare the trajectory assignment
+  hash table with reusing LammpsAtomIndex and a contiguous array of
+  assignments indexed by topology slot. Retain frame stamps in both
+  versions. Compare CPU time and peak RAM on identical inputs and require
+  identical output and diagnostics. Repeat affected TraceCore regressions.
   Document commands, limitations and results in help, README and TESTING.
 
 ## Decisions and deferred work

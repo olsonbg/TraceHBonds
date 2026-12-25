@@ -35,14 +35,19 @@ void split(const std::string &line, std::vector<Field> &fields)
 }
 
 bool rewrite(boost::iostreams::filtering_istream &input, const char *path,
-             FILE *out, const LammpsMoleculeMap &ids)
+             FILE *out, const LammpsMoleculeMap &ids, const std::set<unsigned int> &selected)
 {
 	// A frame stamp avoids clearing a set or indexing an array by external ID.
-	struct Assignment { unsigned int molecule; size_t seen; };
+	struct Assignment { unsigned int molecule; bool keep; size_t seen; };
 	std::unordered_map<unsigned int, Assignment> assignments;
 	assignments.reserve(ids.size());
-	for (const auto &entry : ids)
-		assignments.emplace(entry.first, Assignment{entry.second, 0});
+	size_t retained = 0;
+	for (const auto &entry : ids) {
+		const bool keep = selected.empty() || selected.count(entry.second);
+		assignments.emplace(entry.first, Assignment{entry.second, keep, 0});
+		if (keep)
+			++retained;
+	}
 
 	size_t frame = 0, fileLine = 0, frameLine = 0;
 	std::string line;
@@ -102,6 +107,8 @@ bool rewrite(boost::iostreams::filtering_istream &input, const char *path,
 		if (!emit() || !next() || !integer(count) || count <= 0 ||
 		    static_cast<unsigned long long>(count) != ids.size())
 			return error("frame atom count does not match topology");
+		if (retained != ids.size())
+			line.replace(fields[0].start, fields[0].length, std::to_string(retained));
 		if (!emit() || !next() || fields.size() < 3 || token(0) != "ITEM:" ||
 		    token(1) != "BOX" || token(2) != "BOUNDS")
 			return error("expected ITEM: BOX BOUNDS");
@@ -155,6 +162,9 @@ bool rewrite(boost::iostreams::filtering_istream &input, const char *path,
 			if (assignment.seen == frame)
 				return error("duplicate atom ID " + token(id));
 			assignment.seen = frame;
+			// Validate excluded rows too, so filtering cannot hide an invalid frame.
+			if (!assignment.keep)
+				continue;
 			line.replace(fields[mol].start, fields[mol].length, std::to_string(assignment.molecule));
 			if (!emit())
 				return false;
@@ -164,7 +174,8 @@ bool rewrite(boost::iostreams::filtering_istream &input, const char *path,
 
 } // namespace
 
-bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsMoleculeMap &ids)
+bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsMoleculeMap &ids,
+                             const std::set<unsigned int> &selected)
 {
 	std::ifstream file;
 	boost::iostreams::filtering_istream input;
@@ -175,7 +186,7 @@ bool RewriteLAMMPSTrajectory(const char *path, const char *output, const LammpsM
 		std::cerr << output << ": Cannot create trajectory: " << std::strerror(errno) << "\n";
 		return false;
 	}
-	const bool ok = rewrite(input, path, out, ids);
+	const bool ok = rewrite(input, path, out, ids, selected);
 	if (std::fclose(out) != 0 || !ok) {
 		std::cerr << output << ": Trajectory rewrite failed. Output may be incomplete.\n";
 		return false;

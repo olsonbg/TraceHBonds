@@ -37,6 +37,8 @@ untracked user work. Check outstanding approvals before acting.
   across both passes. For [trajectory rewrites](TESTING.md#ma03-molassign-trajectory-rewrite),
   reuse the topology map and locate id and mol by name in every frame.
   Stream rewrites by original atom ID and preserve untouched fields verbatim.
+  For [selections](TESTING.md#ma04-molassign-trajectory-selection), validate
+  excluded atoms too. Keep frame stamps and preserve original atom IDs.
   The analysis reader converts coordinates and discards extra columns.
 - Keep new free-volume options and requirements scoped to FreeVolume.
   Change TraceHBondsLegacy only when necessary. Preserve its combined CLI

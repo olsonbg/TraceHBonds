@@ -22,10 +22,13 @@ and calculate [molecular components](docs/PairDist.md#molecular-components)
 and [type partials](docs/PairDist.md#atom-type-partials) alongside totals
 as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**Next** — Obtain approval to merge `feature/pd11-type-selection`
-into local `master`. No further milestone is scheduled.
-Local `master` includes PD10 (`525f0a7`) and the Debyer attribution
-(`c847915`) at signed merge `8972709`. No push is authorized.
+**PairDist complete.** All eleven [PairDist milestones](TASKS.md#pairdist)
+are on local `master`. After PD10 and the Debyer attribution, `master`
+fast-forwarded from `8972709` to the verified, GPG-signed PD11 commit
+`a7db854`. PairDist remains unpublished. No push is authorized.
+
+**Next** — No milestone is scheduled. Review [deferred work](TASKS.md#decisions-and-deferred-work)
+when choosing the next priority.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -39,8 +42,6 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M23 is complete. [Deferred work](TASKS.md#decisions-and-deferred-work)
-  remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
   selection across all outputs. PlanLAMMPSSubset checks references and
   counts before writing. Keep input stable across all three data reads.
@@ -100,8 +101,9 @@ Preserve legacy behavior and overlap between reading and calculation.
 **PD11** — [Type selection checks](TESTING.md#pd11-atom-type-selection)
 passed for both filters, changing volumes and bond-derived membership.
 Filtered PIB and BigTest agreed with independent counts and Debyer.
-Unfiltered output matched PD10. See `build/work/pd11/` for Linux CI,
-external comparisons and documentation checks.
+Unfiltered output matched PD10. The focused regression passed again
+before the merge. The verified local archive `build/archives/pd11.tar.zst`
+contains the Linux CI, external comparison and documentation results.
 
 **PD10** — [Independent validation](TESTING.md#pd10-independent-pairdist-validation)
 passed on two PIB and two BigTest frames. Independent counts matched every

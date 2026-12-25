@@ -1,7 +1,9 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD11](#pd11-pairdist-atom-type-selection)
-into local `master`. No further milestone is scheduled.
+**Roadmap complete.** Local `master` includes all [PairDist](#pairdist)
+milestones through [PD11](#pd11-pairdist-atom-type-selection) at `a7db854`.
+No further milestone is scheduled. See [deferred work](#decisions-and-deferred-work)
+for open decisions.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -10,7 +12,6 @@ and M17 at `ad73fc5`.
 
 Local `master` includes R19, R20 and
 all six [MolAssign](#molassign) milestones through MA06 at `17729fc`.
-See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
 affected [baseline checks](TESTING.md) on TraceHBonds after each change.
@@ -724,7 +725,7 @@ passed [source archive and release checks](TESTING.md#m23-release-verification).
 
 ## PairDist
 
-Begin after M23. Build a standalone executable linked to TraceCore for
+PairDist is a standalone executable linked to TraceCore for
 number-based LAMMPS pair distributions. Every atom has unit weight,
 including in atom-type partials. Leave X-ray and neutron scattering to
 [Debyer](https://debyer.readthedocs.io/en/latest/). PairDist needs no

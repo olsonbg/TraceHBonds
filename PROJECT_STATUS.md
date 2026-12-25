@@ -13,9 +13,11 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Obtain approval to merge `docs/m22-publication-audit` into
-local `master` and begin [M23](TASKS.md#m23-controlled-publication-and-github-release)
-with a refreshed audit. Local `master` includes the M21 report at `1fe973d`.
+**Next** — Request approval for an atomic push dry run targeting only
+local `master` at `1568fd2` and `v3.1.0` on `origin`. Continue
+[M23](TASKS.md#m23-controlled-publication-and-github-release) on
+`docs/m23-publication`. Keep the audit report on that branch outside
+the proposed updates. Recheck the refs before proceeding.
 The verified local signed tag `v3.1.0` points to the M21-tested commit
 `b2170c60f307b71dc5b9bab442309e3794e8f23f`. The [3.1.0 draft](RELEASE_NOTES_3.1.0.md)
 matches the tagged revision. No dry run, push or release is authorized.
@@ -33,7 +35,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M23 follows M22 integration. The dry run, push and GitHub release
+- M23 is in progress. The dry run, push and GitHub release
   each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
@@ -89,9 +91,13 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**M23** — The [refreshed audit](TESTING.md#m23-publication-audit)
+covered the signed tag and all 23 commits through the M22 merge at
+`1568fd2`. GitHub master was at `189bbb6` and had no `v3.1.0` tag.
+The verified M22 archive is `build/archives/m22.tar.zst`.
+
 **M22** — The [audit](TESTING.md#m22-publication-audit) found no blockers
-through `1fe973d`. All 21 outgoing signatures verified. Refresh the audit
-through the final publication refs in M23. The verified M21 archive is
+through `1fe973d`. All 21 outgoing signatures verified. The verified M21 archive is
 `build/archives/m21.tar.zst`.
 
 **M21** — [Isolated Release checks](TESTING.md#m21-clean-build-and-regression-testing)

@@ -4057,3 +4057,31 @@ with object ID `484a61372d0068f3b5bb9ad16c1e6b870846a612`.
 Both `git verify-tag v3.1.0` and `git verify-commit b2170c6` passed.
 `git rev-parse 'refs/tags/v3.1.0^{commit}'` matched the M21-tested commit
 `b2170c60f307b71dc5b9bab442309e3794e8f23f` exactly.
+
+## M23 Publication audit
+
+The proposed updates to `origin` are limited to these two refs.
+
+| Ref | GitHub at audit | Reviewed local object |
+| --- | --- | --- |
+| `refs/heads/master` | `189bbb6786a9fad3f2824ec7c075c1b003b05e09` | `1568fd2738eea3e0447234c81753ca599f76046a` |
+| `refs/tags/v3.1.0` | Absent | `484a61372d0068f3b5bb9ad16c1e6b870846a612` |
+
+The branch update is a fast-forward. All 23 outgoing commit signatures
+and the annotated tag signature verified. The tag resolves to the
+[M21-tested commit](#m21-clean-build-and-regression-testing) `b2170c6`.
+Only CHANGELOG.md, PROJECT_STATUS.md, TASKS.md and TESTING.md changed
+between that commit and reviewed master. The release notes match the tag.
+
+Repeated the [M22 checks](#m22-publication-audit) with both reviewed
+objects, excluding GitHub master. The scan covered 152 file revisions,
+61 trees, 23 commits and the tag. All 30 changed paths were ordinary
+text files. No suspected secrets, private paths, datasets or binaries
+surfaced. The same pattern and entropy limitations apply. Git integrity
+and whitespace checks passed. Local evidence is in `build/work/m23/`
+under `audit.py`, `final.log` and `archives.log`.
+
+This report stays on the M23 branch outside the proposed refs. The
+read-only GitHub check establishes neither write access nor acceptance
+of atomic updates. Recheck the refs before the separately approved dry
+run. Refresh the audit if either proposed update changes.

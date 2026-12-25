@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Integrate [M22](#m22-publication-audit-and-signed-tag) after approval,
-then refresh the audit in [M23](#m23-controlled-publication-and-github-release).
+**Next** — Obtain approval for the [M23](#m23-controlled-publication-and-github-release)
+dry run limited to `master` and `v3.1.0`. Complete publication before PairDist.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -716,6 +716,10 @@ local master `1fe973d` after the M21 merge. The verified local signed tag
   3. With separate release approval, publish a source-only GitHub release
      using the reviewed notes. Verify both source archives, the release page
      and documentation links. Record the release URL and verification results.
+
+Local `master` fast-forwarded to M22 at `1568fd2`. The
+[refreshed audit](TESTING.md#m23-publication-audit) passed. The dry run,
+push and release each await separate approval.
 
 ## PairDist
 

@@ -129,6 +129,11 @@ the array. RunCommandLine publishes the file only after successful input,
 compressor finalization and file close. The one-based frame field identifies the original file position.
 See worker_data_s for borrowed data and @ref ::RunCommandLine "RunCommandLine()" for exit status.
 
+Once all borrowers finish, @ref ::DeleteTopology "DeleteTopology()" releases
+bonds, molecules and atoms in that order. Selections and index entries borrow
+atoms and must never be passed as owners. MolAssign keeps its numeric ID map
+independently so it can write the map after topology cleanup.
+
 @section geometry Hydrogen bonds and lifetime
 
 @ref ::HBs "HBs()" accepts an H–A distance strictly below the cutoff in angstroms

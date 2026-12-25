@@ -54,9 +54,7 @@ struct Topology
 /// Release owned objects after all jobs borrowing the topology have finished.
 void releaseTopology(Topology &topology)
 {
-	DeleteVectorPointers(topology.bonds);
-	DeleteVectorPointers(topology.molecules);
-	DeleteVectorPointers(topology.atom);
+	DeleteTopology(topology.bonds, topology.molecules, topology.atom);
 }
 
 /// Read connectivity and prepare selections before the reader can publish frames.

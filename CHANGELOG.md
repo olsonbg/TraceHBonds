@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- All five tools share [topology cleanup](TESTING.md#r25-topology-cleanup)
+  in TraceCore, preserving deletion order and worker completion barriers.
 - The four dedicated tools now share [LAMMPS molecule source validation](TESTING.md#r24-molecule-source-validation)
   in TraceCore. Their options and diagnostics are unchanged.
 - LAMMPS and Zstd errors now print each line in a single write to

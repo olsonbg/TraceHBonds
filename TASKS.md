@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — After integrating [R24](#r24-molecule-source-validation),
-proceed with [R25](#r25-topology-cleanup).
+**Next** — Integrate [R25](#r25-topology-cleanup) after approval.
+No further milestones are scheduled.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1159,7 +1159,7 @@ legacy range selection and concurrent reader diagnostics.
 
 ### R25 Topology cleanup
 
-- [ ] R25 — Consolidate [topology cleanup](docs/SharedCodeAudit.md#proposed-changes-and-regression-gates)
+- [x] R25 — Consolidate [topology cleanup](docs/SharedCodeAudit.md#proposed-changes-and-regression-gates)
   for the three owning vectors of atoms, molecules and bonds in TraceCore.
   1. Preserve deletion order and each caller's cleanup point. Keep broader
      ownership changes separate.
@@ -1167,6 +1167,9 @@ legacy range selection and concurrent reader diagnostics.
      Run all five tools under sanitizers with valid and malformed input.
   3. Include a missing radius, ARC failure, PairDist failure with queued
      jobs and MolAssign map output after cleanup. Check outputs and exits.
+
+[R25 checks](TESTING.md#r25-topology-cleanup) cover partial setup,
+worker failures, leak detection and map output after cleanup.
 
 ## Decisions and deferred work
 

@@ -363,8 +363,6 @@ int main(int argc, char **argv)
 		ok = RewriteLAMMPSTrajectory(trajectory, outputTrajectory, ids, selected);
 	if (ok && outputData)
 		ok = writeData(data, outputData, lines, atoms, ids, plan);
-	DeleteVectorPointers(bonds);
-	DeleteVectorPointers(molecules);
-	DeleteVectorPointers(atoms);
+	DeleteTopology(bonds, molecules, atoms);
 	return ok && (!output || writeMap(output, ids, selected)) ? 0 : 1;
 }

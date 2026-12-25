@@ -94,6 +94,10 @@ handoff lists a pending merge, check the latest history and run
   Worker jobs borrow pointers and iterators. Keep their owners alive until
   all corresponding jobs finish. Preserve the order of duplicate removal
   and iterator reconstruction.
+- Use [DeleteTopology](src/deleteVectorPointers.h) only on the owning
+  bond, molecule and atom vectors after all borrowers finish. Preserve
+  MolAssign's independent numeric map. Repeat the [cleanup checks](TESTING.md#r25-topology-cleanup)
+  for changes to ownership or release timing.
 
 ## Local builds and archives
 

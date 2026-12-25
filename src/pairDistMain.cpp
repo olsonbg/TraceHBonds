@@ -422,8 +422,6 @@ int main(int argc, char **argv)
 	std::cout.rdbuf(output.rdbuf());
 	if (!output)
 		std::cerr << "PairDist failed writing standard output.\n";
-	DeleteVectorPointers(bonds);
-	DeleteVectorPointers(molecules);
-	DeleteVectorPointers(atoms);
+	DeleteTopology(bonds, molecules, atoms);
 	return ok ? 0 : 1;
 }

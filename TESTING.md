@@ -5415,3 +5415,38 @@ Reader locations, 86 exit-status cases, CLI and selected-frame comparisons
 against R26 passed. Doxygen checks covered 251 HTML pages and 562 LaTeX
 reference targets. See `final-build.log`, `final-ci.log`, `reader.log`,
 `audit/results.tsv` and `docs.log` under the same directory.
+
+## R25 Topology cleanup
+
+Run [Linux CI](#m16-linux-ci) and both [legacy leak probes](#r21c-legacy-topology-leak)
+on a fresh Release build. The pointer test now exercises partially populated
+and complete topologies, null slots and repeated destruction. Verify that
+all three owning vectors are empty. Keep borrowed selections out of this test.
+
+Repeat the [R21b sanitizer checks](#sanitizer-checks) with process inspection
+available. Add `-lzstd` to standalone link commands when enabled. Build
+`pair_order` as in tests/ci.sh with the sanitizer flags in place of LTO.
+With B set to the sanitizer build and W a fresh directory containing the
+sanitizer ID fixtures and a link named `molecules` to the CI molecule fixtures,
+run the following additional checks.
+
+```bash
+bash tests/check_legacy_cleanup.sh "$B" "$W/ids" "$W/legacy"
+python3 -B tests/check_atom_radii.py "$B/src/FreeVolume" "$W/maps"
+python3 -B tests/check_pair_workers.py "$B/src/PairDist" "$D/pair_order" "$W/ids" "$W/workers"
+python3 -B tests/check_molassign.py "$B" "$W"
+```
+
+Sandbox tracing prevented LeakSanitizer from starting its inspection in
+the first legacy and pointer probes. With process inspection available,
+both legacy probes and all five tools passed AddressSanitizer and leak
+checks on valid and malformed inputs. Cases included failure in ARC frame
+two, missing radii, a PairDist reader failure after seven queued frames,
+and MolAssign map byte comparisons after cleanup. The sanitizer build
+repeated the [R21b warning](#sanitizer-checks) in unchanged ReadCarMdf.cpp.
+
+The warning-free Release build passed Linux CI. CLI, worker, molecule
+source and selected-frame comparisons matched R24. Manual validation
+covered 251 HTML pages and 564 LaTeX targets. See `build/work/r25/`
+for `ci.log`, `compare.log`, `lsan-repeat/`, `asan-build.log`,
+`checks.xhUy96/` and `docs.log`.

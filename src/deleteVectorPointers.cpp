@@ -12,6 +12,14 @@ void DeleteVectorPointers(std::vector<T *> &v)
 	v.clear();
 }
 
+void DeleteTopology(std::vector<thbBond *> &bonds, std::vector<thbMolecule *> &molecules,
+                    std::vector<thbAtom *> &atoms)
+{
+	DeleteVectorPointers(bonds);
+	DeleteVectorPointers(molecules);
+	DeleteVectorPointers(atoms);
+}
+
 // Emit the seven specializations in TraceCore. Document the template once.
 /// @cond
 template void DeleteVectorPointers<ListOfHBonds>(std::vector<ListOfHBonds *> &);

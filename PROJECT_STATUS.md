@@ -36,8 +36,15 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — Request approval to integrate `refactor/r24-molecule-source` into
-local `master`, then start [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
+**Next** — Request approval to integrate `refactor/r25-topology-cleanup`
+into local `master`. No further milestones are scheduled.
+
+**R25** — Local `master` includes R24 at `b228af5`. All 106 archive
+checksums passed after archiving R24. TraceCore now releases the three
+owning vectors in `DeleteTopology`. Callers retain their cleanup points.
+Release CI and all five tools' sanitizer checks passed. See
+[R25 results](TESTING.md#r25-topology-cleanup) and `build/work/r25/`.
+No push authorized.
 
 **R24** — Local `master` includes R26 at `dbabea0`. All 105 archive
 checksums passed after archiving R26. The four dedicated tools share

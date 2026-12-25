@@ -27,4 +27,17 @@ int main()
 	checkCleanup<HydrogenBond>();
 	checkCleanup<MoleculeDefs>();
 	checkCleanup<AtomTypes>();
+
+	std::vector<thbBond *> bonds;
+	std::vector<thbMolecule *> molecules;
+	std::vector<thbAtom *> atoms{new thbAtom(), nullptr};
+	DeleteTopology(bonds, molecules, atoms);
+	assert(bonds.empty() && molecules.empty() && atoms.empty());
+
+	bonds.push_back(new thbBond());
+	molecules.push_back(new thbMolecule());
+	atoms.push_back(new thbAtom());
+	DeleteTopology(bonds, molecules, atoms);
+	assert(bonds.empty() && molecules.empty() && atoms.empty());
+	DeleteTopology(bonds, molecules, atoms);
 }

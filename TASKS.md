@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — [M24 Code review and backward compatibility](#m24-code-review-and-backward-compatibility)
-begins the proposed 3.2.0 release cycle. Complete M24–M28 in order.
+**Next** — Obtain approval to merge [M24](#m24-code-review-and-backward-compatibility)
+into local `master` before [M25](#m25-version-and-release-documentation).
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -866,13 +866,13 @@ All 18 trials passed. See [PD12 results](TESTING.md#pd12-pairdist-worker-scaling
 
 ## PairDist release preparation
 
-Target 3.2.0 under the [versioning policy](MAINTENANCE.md#versioning-and-release-preparation)
-if M24 confirms compatibility. Each local merge, tag creation, push dry run,
+M24 supports 3.2.0 under the [versioning policy](MAINTENANCE.md#versioning-and-release-preparation).
+Each local merge, tag creation, push dry run,
 push and GitHub release requires separate approval.
 
 ### M24 Code review and backward compatibility
 
-- [ ] M24 — Review changes since `v3.1.0` before finalizing the version.
+- [x] M24 — Review changes since `v3.1.0` before finalizing the version.
   1. Review the LAMMPS reader, shared periodic grid and worker dispatch.
      Check frame ownership, memory lifetime, ordered results, error reporting
      and draining pending jobs on failure.
@@ -881,6 +881,9 @@ push and GitHub release requires separate approval.
   3. Review PairDist implementation provenance and Debyer attribution for
      mathematical definitions and validation. Record findings, resolve
      regressions and reassess the version if compatibility changes.
+
+[M24 checks](TESTING.md#m24-compatibility-review) found no migration
+requirement for the four existing executables.
 
 ### M25 Version and release documentation
 

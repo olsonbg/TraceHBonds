@@ -27,10 +27,9 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — [M24](TASKS.md#m24-code-review-and-backward-compatibility)
-opens the proposed 3.2.0 release cycle. Review shared code and compatibility
-with `v3.1.0` before changing the version. M25–M28 cover release documentation,
-regression testing, the publication audit and controlled publication.
+**Next** — Obtain approval to merge `test/m24-compatibility` into local
+`master` before [M25](TASKS.md#m25-version-and-release-documentation).
+The compatibility review supports 3.2.0. The project version is still 3.1.0.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -99,6 +98,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M24** — [Compatibility checks](TESTING.md#m24-compatibility-review)
+against signed `v3.1.0` passed for all four existing tools. Added coverage
+for unspecified LAMMPS boundaries and legacy failure status. No production
+code changed. See `build/work/m24/` for the comparisons. M26 will test
+the exact release candidate in isolation.
 
 **PD12** — [Worker scaling](TESTING.md#pd12-pairdist-worker-scaling)
 and Linux CI passed. All 18 runs matched the corresponding one-worker

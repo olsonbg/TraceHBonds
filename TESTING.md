@@ -4544,3 +4544,89 @@ These measurements apply to local compressed input and mean output.
 They do not establish scaling on NFS or beyond four workers.
 See `build/work/pd12/` for `host.log`, `ci.log`, `run.py`, `times.log`,
 `check.py`, `summary` and each trial's command, output and diagnostics.
+
+## M24 Compatibility review
+
+Compared signed `v3.1.0` (`b2170c6`) with `ea37385` on Linux using fresh
+Release builds. No tested behavior requires migration. The existing
+header guard and ignored return value warnings appeared in both builds.
+M26 will cover the final versioned candidate and manuals.
+
+### Reader and worker review
+
+- In `src/ReadLAMMPS.cpp`, `streamFrames` calls `ReadLAMMPSFrame` before
+  publishing each snapshot. Only `ReadLAMMPSFrames` requests strict periodic
+  orthorhombic input. `ReadLAMMPSPositions` keeps the existing parsing
+  policy, moves coordinates into a queued snapshot and retains history
+  where required. `collectFrames` in `src/TraceHBonds.cpp` frees snapshots
+  and waits for the reader and all published jobs even on reader error.
+- The extracted `PeriodicGrid` and `binCap` in `src/PeriodicGrid.h` match
+  the 3.1.0 FreeVolume code after accounting for comments, whitespace,
+  split member declarations and inline linkage. Atom packing stays in
+  `src/freeVolume.cpp`.
+- `selectFrames` in `src/pairDistMain.cpp` owns the fixed slots and
+  immutable membership and type arrays. `MyThread::run` dispatches
+  `PairJob::run`, which releases coordinates before returning the slot.
+  The coordinator consumes results in selection order and drains pending
+  jobs on reported errors. Linux CI forced reordered completion, reader
+  failure and cutoff failure. Writing per-frame output to `/dev/full`
+  returned 1 with one and four workers. The shared pool still assumes
+  stable CPU allocation and successful thread creation. Resource exhaustion
+  was outside this review.
+
+### Repeating the checks
+
+Use a fresh D under `build/work/` from the repository root.
+
+```bash
+set -eo pipefail
+ulimit -c 0
+mkdir -p "$D/tag"
+git verify-tag v3.1.0
+git archive v3.1.0 | tar -x -C "$D/tag"
+cmake -S "$D/tag" -B "$D/reference" -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B "$D/candidate" -DCMAKE_BUILD_TYPE=Release
+for B in "$D/reference" "$D/candidate"; do
+  cmake --build "$B" -j5
+  python3 -B tests/check_lammps_ids.py "$B" "$B-ids"
+  python3 -B tests/check_reader_errors.py "$B" "$B-ids" "$B-errors"
+  python3 -B tests/check_reader_locations.py "$B" "$B-ids" "$B-locations"
+  python3 -B tests/audit_reader_status.py "$B" "$B-ids" "$B-status"
+  python3 -B tests/check_probe_radius.py "$B" "$B-probes"
+done
+bash tests/ci.sh "$D/candidate"
+```
+
+- Linux CI passed. The expanded ID checks passed on both builds. The
+  same dump without boundary flags succeeded in both hydrogen-bond tools
+  and FreeVolume and failed in PairDist as expected. All 86 reader status
+  records matched after normalizing fixture paths, including diagnostics.
+  Legacy still reports the unknown ID with exit 0. Dedicated tools exit 1.
+- Compared no arguments, help, version, an unknown option and verbose
+  plus version across the four existing tools. The first help comparison
+  flagged the compilation time. With identical program names and the
+  compilation timestamp line excluded, exit status and both streams matched.
+- Used the [M21 fixtures](#external-comparisons) with one and four workers.
+  Sorted BigTest records including molecule labels, atom IDs, frame, length,
+  angle and duplicates matched within each source across builds and worker
+  counts. TraceHBonds produced 4,793 rows per source and Legacy produced
+  4,539 using ranges. Seeded PIB FreeVolume counted 736 and 762 hits in
+  10,000 samples per frame for each source. All 60 probe JSON files matched
+  byte for byte, including legacy defaults. MolAssign full data, trajectory
+  and map exports matched byte for byte for both inputs and all three
+  sources (18 files).
+- Local evidence in `build/work/m24/` includes `ci-final.log`, `reader.sh`,
+  `reader.log`, the first `compat.log`, corrected `replay.py` and
+  `replay.log`, `confirm.py`, `confirm.log` and `full-*.log`.
+
+### PairDist provenance
+
+Reviewed the implementation history, the local PD10 Debyer 0.3 sources
+and [attribution](docs/PairDist.md#continuous-definitions). Debyer's
+`dbr_get_RDF` and `scale_rdf` use a different histogram and midpoint
+calculation. `PairDistribution` uses the FreeVolume grid, directed counts
+and exact shell volumes. Debyer is a separate validation executable.
+A comment-stripped comparison of 20-token sequences in 13 changed C++
+sources and headers against 24 local Debyer sources and headers matched
+only generic program entry code. This review found no evidence of copied
+calculation code. It cannot establish authorship from text matches alone.

@@ -52,5 +52,7 @@ for args in ([], inputs, inputs[:2] + sources[0], inputs[2:] + sources[2], base 
              base + ["--frames", "1", "--frames", "2"], base + ["--version"]):
     run(args, "--")
 run([*inputs[:2], "-t", "bad", *sources[1], "--frames", "1"], "frame 9, frame line 2")
+# PairDist requires explicit periodic boundaries even for selection-only runs.
+run([*inputs[:2], "-t", ids / "unspecified", *sources[1]], "fully periodic")
 assert {p.name for p in work.iterdir()} == {"bad", "dump"}
 print("PairDist frame selection, molecule sources and input failures passed")

@@ -1,4 +1,4 @@
-"""Exercise LAMMPS ID lookup through both dedicated executables."""
+"""Exercise LAMMPS ID lookup and box compatibility in the analysis readers."""
 import os
 from pathlib import Path
 import subprocess
@@ -33,6 +33,8 @@ Bonds
 (work / "map").write_text("1 1\n2 0.5\n3 1.5\n")
 dump = Path(__file__).with_name("lammps_snapshot.dump").read_text()
 (work / "valid").write_text(dump)
+# Existing analysis tools accept BOX BOUNDS without explicit boundary flags.
+(work / "unspecified").write_text(dump.replace(" pp pp pp", ""))
 # The first job must still complete if the second frame fails lookup.
 (work / "unknown").write_text(dump.replace("51 1 0.35", "4000000000 1 0.35"))
 # Second frame has D=17, H=18 and A=0 in a 20-unit cell. Only the
@@ -58,12 +60,14 @@ for workers in (1, 4):
         assert sorted(int(row.split()[0]) for row in rows) == frames, folder
         angles = (folder / "HBonds-angles.dat").read_text().split()
         assert list(map(float, angles)) == [180] * len(frames), folder
+    hb = ["-H", "hydrogen", "-A", "acceptor", "-r", "2.5", "-a", "90",
+          "-p", "HBonds", "-s", ".dat", "--sizehist", "--list"]
     for binary, options in [
         ("FreeVolume", ["--atom-radii", "../map", "--max-samples", "10000"]),
-        ("TraceHBonds", ["-H", "hydrogen", "-A", "acceptor", "-r", "2.5", "-a", "90",
-                         "-p", "HBonds", "-s", ".dat", "--sizehist", "--list"]),
+        ("TraceHBonds", hb),
+        ("TraceHBondsLegacy", hb),
     ]:
-        for case in ("valid", "unknown"):
+        for case in ("valid", "unspecified", "unknown"):
             folder = work / f"{workers}-{binary}-{case}"
             folder.mkdir()
             result = subprocess.run(
@@ -73,15 +77,15 @@ for workers in (1, 4):
                 capture_output=True, text=True)
             (folder / "log").write_text(result.stdout + result.stderr)
             if case == "unknown":
-                assert result.returncode == 1, folder
+                assert result.returncode == (0 if binary == "TraceHBondsLegacy" else 1), folder
                 assert "Unknown LAMMPS atom ID 4000000000" in result.stderr, folder
                 assert not list(folder.glob("HBonds*.dat")), folder
             else:
                 assert result.returncode == 0, folder
             if binary == "FreeVolume":
                 assert "Frame 1: Free-volume found" in result.stdout, folder
-                assert ("Frame 2: Free-volume found" in result.stdout) == (case == "valid"), folder
-            elif case == "valid":
+                assert ("Frame 2: Free-volume found" in result.stdout) == (case != "unknown"), folder
+            elif case != "unknown":
                 assert (folder / "HBonds-list.dat").read_text().split() == [
                     "0", "Molecule1", "Atom11", "Molecule2", "Atom29", "Molecule3", "Atom51"
                 ], folder

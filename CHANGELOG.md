@@ -22,6 +22,9 @@
 - Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore
   for synchronous access to validated coordinates, box geometry and dump
   timesteps without starting analysis workers.
+  [Compatibility checks](TESTING.md#m24-compatibility-review) confirm that
+  existing analysis tools still accept dumps without boundary flags.
+  PairDist requires explicit `pp pp pp` boundaries.
 
 - Defined [PairDist conventions](docs/PairDist.md) for unit weights and
   added six analytical reference cases for the planned executable.

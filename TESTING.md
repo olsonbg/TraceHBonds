@@ -4452,3 +4452,38 @@ the strict run `check2.log` and the repeated comparison in `final.log`.
 The fresh Release build passed Linux CI including CLI version and help
 checks. Doxygen checks passed for 218 HTML pages and 530 LaTeX targets.
 The PDF manual built to 277 pages. See `ci.log`, `docs.log` and `pdf.log`.
+
+## PD11 Atom-type selection
+
+Run [Linux CI](#m16-linux-ci). The [partial checks](tests/check_pair_partials.py)
+compare equivalent include and exclude lists with one and four workers.
+Excluding type 4 removes the atom connecting IDs 12 and 8. The two
+retained atoms must still contribute an intramolecular pair. Check the
+singleton selection, malformed lists, absent types, conflicting options,
+empty results and a corrupt excluded atom in a skipped frame.
+
+Check each of the nine columns against independent directed counts and
+[rescaled unfiltered partials](docs/PairDist.md#atom-type-selection)
+with absolute and relative tolerances of 1e-12. Cover individual frames
+and their equal-weight mean at two different volumes.
+
+Repeat the [PD10 comparison](#pd10-independent-pairdist-validation)
+with a fresh directory and the same reference executable.
+
+```bash
+python3 -B tests/compare_debyer.py "$B/src/PairDist" "$DEBYER" datafiles "$B/filtered" --exclude-types 1,3
+```
+
+| Input | Retained atoms | Type tables | Frame 1 pairs | Frame 2 pairs |
+| --- | ---: | ---: | ---: | ---: |
+| PIB | 4,706 | 6 | 15,190 | 15,216 |
+| BigTest | 40,608 | 28 | 508,131 | 508,347 |
+
+Independent counts matched exactly and normalized curves and Debyer
+totals passed the PD10 tolerances. Unfiltered comparison files matched
+PD10 byte for byte. The four-worker PIB mean and per-frame tables without
+partials also matched the PD09 reference at width 0.1 and cutoff 10.
+Linux CI passed. The expanded worker and help assertions passed separately.
+See `build/work/pd11/` for `ci.log`, `filtered.log`, `unfiltered.log`,
+`diff.log`, `final-focus/` and `pib/`.
+Doxygen checks passed for 218 HTML pages and 530 LaTeX targets. The PDF manual built to 277 pages.

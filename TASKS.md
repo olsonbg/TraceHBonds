@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD10](#pd10-independent-validation-and-documentation)
-into local `master`. Then continue [PairDist](#pairdist) with PD11.
+**Next** — Obtain approval to merge [PD11](#pd11-pairdist-atom-type-selection)
+into local `master`. No further milestone is scheduled.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -824,7 +824,7 @@ scattering data, weight files or weighting options.
 
 ### PD11 PairDist atom-type selection
 
-- [ ] PD11 — After PD10, add mutually exclusive `--include-types 1,3,4`
+- [x] PD11 — Add mutually exclusive `--include-types 1,3,4`
   and `--exclude-types 2,5` options using LAMMPS data-file atom type IDs.
   Preserve all-atom output when neither option is given. Validate the full
   trajectory and determine molecule membership from the complete topology.
@@ -836,6 +836,7 @@ scattering data, weight files or weighting options.
   lists, conflicting flags and empty selections. Check equivalent include
   and exclude lists against independent counts and rescaled PD09 partials
   for all nine columns, both per frame and averaged over changing volumes.
+  See [type selection checks](TESTING.md#pd11-atom-type-selection).
 
 ## Decisions and deferred work
 

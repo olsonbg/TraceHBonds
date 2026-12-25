@@ -9,6 +9,8 @@
   totals and [molecular components](docs/PairDist.md#molecular-components).
   Add `--type-partials` for [additive contributions](docs/PairDist.md#atom-type-partials)
   from each unordered pair of LAMMPS atom types.
+  Use [`--include-types` or `--exclude-types`](docs/PairDist.md#atom-type-selection)
+  to normalize curves for a subset while preserving molecule membership.
   PairDist shares FreeVolume's periodic grid to skip distant atom pairs.
   It processes selected frames concurrently and combines results in file order.
   [Verified](TESTING.md#pd10-independent-pairdist-validation) total curves

@@ -30,6 +30,34 @@ bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
 Molecule labels do not affect these totals.
 
+## Atom-type selection
+
+```bash
+PairDist -i system.data -t run.dump --molecules-from-bonds --exclude-types 2,5 \
+  --bin-width 0.1 --rmax 10 --type-partials > retained.dat
+```
+
+If the data file contains types 1 through 5, `--include-types 1,3,4` gives
+the same curves. Omit both filters to analyze every atom. Supply at most
+one filter, once, with both length options. Use positive decimal IDs
+separated by commas without spaces or ranges. Repeated IDs count once.
+Every listed ID must occur in the data file's Atoms section and at least
+one atom must remain. The output header records the filter and population.
+
+PairDist assigns molecules using the complete topology. If A and C are
+connected through B, excluding B preserves their intramolecular pair.
+The reader still validates every atom in every frame. Only the retained
+coordinates enter the periodic grid. The frame volume stays unchanged.
+Use the retained population for N, density and all type fractions below.
+
+To recover a filtered curve from unfiltered partials, sum only tables
+for which both types are retained. Let q be the original atom count divided
+by the retained count. Multiply each retained sum for R and G by q and
+each sum for g by q². The G background shares in the retained tables
+sum to 1/q² before rescaling. These factors apply to the total, intra
+and inter columns, including equal-weight means, because the topology
+and type selection are fixed across frames.
+
 ## Atom-type partials
 
 ```bash
@@ -37,15 +65,15 @@ PairDist -i system.data -t run.dump --use-molecule-ids --type-partials \
   --bin-width 0.1 --rmax 10 > types.dat
 ```
 
-For the mean or each `--per-frame` result, read `# All atoms` first, then
-one `# Types a b` table for each unordered pair of types present in the
-data file's Atoms section. Tables are ordered by increasing b, then a,
+For the mean or each `--per-frame` result, read `# All atoms` (or
+`# Retained atoms` with a filter) first, then one `# Types a b` table
+for each unordered pair of retained types. Tables are ordered by increasing b, then a,
 with a ≤ b. Both directions of an unlike pair go into the same table.
 Unused types are omitted. Each table has the same columns and shells.
 Omitting the flag keeps the original single table per result.
 
 For each shell of width w, volume Vₛ and midpoint r, let H be the directed
-count for the type pair and molecular component. Use the full atom count N
+count for the type pair and molecular component. Use the retained atom count N
 and frame density ρ throughout. With xₐ = Nₐ/N, the background share B is
 xₐ² for like types and 2xₐxᵦ for unlike types. These shares sum to one
 because they expand the square of the sum of the type fractions.
@@ -57,11 +85,11 @@ because they expand the square of the sum of the type fractions.
 
 A singleton type has no like pairs but still has a background share.
 For populations 3 and 1, the shares are 9/16, 6/16 and 1/16. Add each
-of the nine columns across type tables to reconstruct its all-atom
-counterpart, up to rounding. All atoms retain unit weight. Normalize
+of the nine columns across type tables to reconstruct the corresponding
+total, up to rounding. All atoms retain unit weight. Normalize
 before [averaging](#frame-averaging).
 
-With T occupied types and K shells, each worker stores K × (1 + T(T+1)/2)
+With T retained types and K shells, each worker stores K × (1 + T(T+1)/2)
 bins, limited to 1,000,000 per frame. The mean uses the same number of
 accumulator rows. Increase the bin width, reduce the cutoff or omit
 `--type-partials` if the calculation exceeds this limit.
@@ -179,7 +207,7 @@ calculation in [TraceCore](../src/PairDistribution.cpp) using its own
 [finite-bin normalization](#finite-bins). Its molecular components and
 type contributions were checked against independent pair counts.
 
-Let $N$ be the number of atoms,
+Let $N$ be the number of retained atoms,
 $V=L_x L_y L_z$ the frame volume and $\rho=N/V$ its mean number density.
 For positive radius, using the distance $d_{ij}$ between distinct atoms,
 
@@ -275,7 +303,7 @@ assigned IDs contributes to $H_{\mathrm{intra}}$. All other pairs contribute
 to $H_{\mathrm{inter}}$. Their sum gives $H$ for each shell.
 
 Use each component count in the formulas for $R$ and $g$ with the same
-full atom count and frame density as the total. Subtract the uniform
+retained atom count and frame density as the total. Subtract the uniform
 background once, in the intermolecular term.
 
 $$
@@ -285,7 +313,7 @@ $$
 
 Thus each pair of components sums to its total up to rounding. Even
 when all atoms belong to one molecule, $G_{\mathrm{inter}}=-4\pi s\rho$.
-The two components describe contributions to the full system.
+The two components describe contributions to the selected population.
 
 ## Hand-derived reference cases
 

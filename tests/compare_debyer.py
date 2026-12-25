@@ -1,15 +1,21 @@
 """Optional PD10 comparison on the two local PIB and BigTest dumps. See TESTING.md."""
+import argparse
 import gzip
 import lzma
 import os
 from pathlib import Path
 import subprocess
-import sys
 
 import numpy as np
 from scipy.spatial import cKDTree
 
-binary, debyer, root, work = (Path(arg).resolve() for arg in sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+for name in ("binary", "debyer", "root", "work"):
+    parser.add_argument(name, type=Path)
+parser.add_argument("--exclude-types", help="Comma-separated data-file types present in both fixtures")
+args = parser.parse_args()
+binary, debyer, root, work = (path.resolve() for path in (args.binary, args.debyer, args.root, args.work))
+filters = ["--exclude-types", args.exclude_types] if args.exclude_types else []
 work.mkdir()
 width, cutoff = 0.125, 4
 shells = int(cutoff / width)
@@ -120,9 +126,13 @@ for name, data, ranges, dump, opener in [
             folder.mkdir()
             print(folder.name)
             box, xyz, kinds, membership = snapshot(stream, types, molecules)
+            if args.exclude_types:
+                keep = ~np.isin(kinds, list(map(int, args.exclude_types.split(","))))
+                xyz, kinds, membership = xyz[keep], kinds[keep], membership[keep]
+                print(len(xyz), "retained atoms")
             with (folder / "tables").open("w") as out:
                 subprocess.run([binary, "-i", data, "-t", dump, "-m", ranges, "--frames", str(frame),
-                                "--type-partials", "--bin-width", str(width), "--rmax", str(cutoff)],
+                                *filters, "--type-partials", "--bin-width", str(width), "--rmax", str(cutoff)],
                                stdout=out, check=True, env=dict(os.environ, SLURM_CPUS_PER_TASK="1"))
             labels = sorted(set(kinds))
             headers = [line for line in (folder / "tables").read_text().splitlines()

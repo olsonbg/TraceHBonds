@@ -52,13 +52,18 @@ before returning its result. The coordinator consumes histograms in selection
 order and drains all outstanding jobs even after input or calculation errors.
 Average the normalized columns with equal weight per selected frame.
 Use `--per-frame` for individual tables in trajectory order instead.
+Use either `--include-types 1,3` or `--exclude-types 2` to select atoms
+by data-file type. Both require the two length options. PairDist derives
+molecule membership from the complete topology and validates every dump
+row. It compacts each selected snapshot in topology order before dispatch.
+N and type fractions refer to retained atoms, while V stays unchanged.
 With `--type-partials`, @ref PairTypes maps topology types to unordered
-pair tables. They share the full normalization. Type fractions x and y
+pair tables. They share the retained population for normalization. Type fractions x and y
 allocate x squared for like types and twice x times y for unlike types
 as shares of the uniform background.
 After radius, each row gives R(r), g(r) and G(r) for all pairs, then
 for pairs within molecules and finally for pairs between molecules.
-Both components use the full frame density. Only the intermolecular
+Both components use the retained number density. Only the intermolecular
 component subtracts the uniform background in G(r). Discard partial tables on failure.
 
 For N atoms in volume V, use density rho = N/V. In a shell [a,b) with

@@ -22,10 +22,10 @@ and calculate [molecular components](docs/PairDist.md#molecular-components)
 and [type partials](docs/PairDist.md#atom-type-partials) alongside totals
 as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**Next** — Obtain approval to merge `test/pd10-pairdist-validation`
-into local `master` and start [PD11](TASKS.md#pd11-pairdist-atom-type-selection).
-Local `master` includes PD09 (`01c26a2`) and the PD11 roadmap (`e2e8a68`)
-at signed merge `5f0da68`. No push is authorized.
+**Next** — Obtain approval to merge `feature/pd11-type-selection`
+into local `master`. No further milestone is scheduled.
+Local `master` includes PD10 (`525f0a7`) and the Debyer attribution
+(`c847915`) at signed merge `8972709`. No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -70,8 +70,8 @@ Preserve legacy behavior and overlap between reading and calculation.
   after normalizing each frame separately.
   Use unit weights throughout, including atom-type partials. Leave X-ray
   and neutron scattering to Debyer.
-  [PD11](TASKS.md#pd11-pairdist-atom-type-selection) follows PD10 and
-  will add atom-type selection while preserving full-topology molecule IDs.
+  [Type selection](docs/PairDist.md#atom-type-selection) preserves molecule
+  IDs from the complete topology and normalizes by the retained population.
 - TraceHBonds and FreeVolume exit 1 on topology or trajectory failure.
   Valid zero-bond runs exit 0 without a list. TraceHBondsLegacy still
   ignores coordinator failures. Changing that policy requires a separate decision.
@@ -96,6 +96,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD11** — [Type selection checks](TESTING.md#pd11-atom-type-selection)
+passed for both filters, changing volumes and bond-derived membership.
+Filtered PIB and BigTest agreed with independent counts and Debyer.
+Unfiltered output matched PD10. See `build/work/pd11/` for Linux CI,
+external comparisons and documentation checks.
 
 **PD10** — [Independent validation](TESTING.md#pd10-independent-pairdist-validation)
 passed on two PIB and two BigTest frames. Independent counts matched every

@@ -196,10 +196,15 @@ for all pairs, pairs within molecules and pairs between molecules. The
 [molecular components](docs/PairDist.md#molecular-components) sum to the
 total for each function. Membership comes from the chosen topology source.
 
+To omit type 2, add `--exclude-types 2`. To keep just types 1 and 3,
+use `--include-types 1,3`. Choose one [filter](docs/PairDist.md#atom-type-selection)
+or omit both for all atoms. Molecules come from the complete topology.
+The retained atom count determines the density and normalization.
+
 Add `--type-partials` to append [type-pair tables](docs/PairDist.md#atom-type-partials)
 to the mean or each frame. For types 1 and 2, the tables cover 1–1, 1–2
 and 2–2. Sum each distribution column across these tables to recover the
-corresponding all-atom curve. Types come from the data file.
+corresponding total for the selected atoms. Types come from the data file.
 
 For directed count H, atom count N, width w, shell volume S and frame
 density ρ = N/V, the total curves are R = H/(Nw), g = H/(NρS) and

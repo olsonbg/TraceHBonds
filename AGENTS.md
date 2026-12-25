@@ -179,6 +179,9 @@ handoff lists a pending merge, check the latest history and run
   per worker, release coordinates before returning each job, and consume
   results in selected frame order. Drain all queued work before releasing
   slots, molecule IDs or type ranks. Run the [worker checks](TESTING.md#pd08-concurrent-frame-processing).
+- For [PairDist type selection](TESTING.md#pd11-atom-type-selection) determine
+  membership from the complete topology. Validate full frames before
+  compacting coordinates in the same order as retained IDs and type ranks.
 - For PairDist normalization changes run the [PD10 checks](TESTING.md#pd10-independent-pairdist-validation).
   Compare Debyer totals at the midpoint using double-precision square roots.
   Keep external datasets and Debyer optional for local validation.

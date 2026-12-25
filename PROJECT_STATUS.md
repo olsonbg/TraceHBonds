@@ -36,8 +36,10 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — Select the next milestone from the
-[deferred work](TASKS.md#decisions-and-deferred-work).
+**Next** — [R21](TASKS.md#r21-compiler-warning-investigation) investigates
+Release compiler warnings. The [scheduled work after M28](TASKS.md#scheduled-work-after-m28)
+continues with the R22 shared code audit, R23 frame selection for FreeVolume
+and TraceHBonds, then FV17 single-file FreeVolume JSON output.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -46,10 +48,6 @@ from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-
 **Previous release.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
 after the manual dependency fix for 3.0.0.
-
-**Unscheduled** — [FV17](TASKS.md#fv17-single-json-file-for-a-freevolume-trajectory)
-would let FreeVolume write all frames to one JSON file, with pocket data
-only when requested.
 
 Preserve legacy behavior and overlap between reading and calculation.
 

@@ -1,5 +1,9 @@
 # Executable split roadmap
 
+**Next** — [R21 Compiler warning investigation](#r21-compiler-warning-investigation).
+Continue with [R22](#r22-shared-code-audit), [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
+and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
+
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
 and [verification results](TESTING.md#m28-release-verification).
@@ -952,16 +956,11 @@ corrected `master` at `637d550`. Publication was approved with the signed
 tag unchanged. [Release verification](TESTING.md#m28-release-verification)
 passed on 25 December 2026.
 
-## Decisions and deferred work
+## Scheduled work after M28
 
-Both dedicated CLIs share input and verbosity options. Reject incompatible
-options with a nonzero exit and direct users to the appropriate executable.
-Existing per-frame FreeVolume filenames remain fixed. Keep legacy behavior unchanged unless
-a shared implementation change is necessary.
+### R21 Compiler warning investigation
 
-Unscheduled work and open decisions include the following.
-
-- [ ] Investigate the [Release compiler warnings](TESTING.md#m25-version-and-release-documentation).
+- [ ] R21 — Investigate the [Release compiler warnings](TESTING.md#m25-version-and-release-documentation).
   Reproduce them in a clean build and check for additional warnings.
   Test repeated inclusion of `src/sizehistPrint.h` with its mismatched
   guard macros. Trace ownership through callers of `DeleteVectorPointers`
@@ -969,33 +968,39 @@ Unscheduled work and open decisions include the following.
   `std::remove_if` result on a copied vector affects cleanup or leaves
   dangling pointers in use. Record the impact and propose focused fixes
   and regression tests without suppressing diagnostics.
-- [ ] Audit similar code in two or more executables for possible reuse
+
+### R22 Shared code audit
+
+- [ ] R22 — Audit similar code in two or more executables for possible reuse
   through TraceCore. Compare CLI parsing, validation, topology setup,
   frame selection and output handling. Cite files and functions, identify
   intentional differences (including legacy behavior), and recommend
   what to share or keep local and why. Propose small follow-up changes
   with regression checks for each affected executable. Keep the audit
   separate from implementation.
-- Reuse PairDist's one-based `--frames` selection in FreeVolume and
-  TraceHBonds. For lifetime analysis, require all frames or one contiguous
-  set of selected trajectory ordinals. Accept `100-500` and adjacent ranges.
-  Reject gaps such as `1-5,7-10` before dispatch with a clear error and
-  nonzero exit. Skipping a frame can hide a bond break and distort lag
-  times. Use the first selected frame as the lifetime origin. Test both
-  LAMMPS and CAR/ARC with one and four workers. Allow disjoint selections
-  for independent frame analyses and preserve original frame numbers.
-- Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
-  assignments separately from the dedicated tools' stricter validation.
-- Support builds without pthreads and free-volume calculations on CAR/ARC input.
-- Verify Windows builds, serial fallback and visual rendering.
-- Validate pocket resolution and sampling density beyond the FV08 study.
-- Decide separately whether to change TraceHBondsLegacy exit codes,
-  random seeding or numerical parameters.
+
+### R23 Frame selection for FreeVolume and TraceHBonds
+
+- [ ] R23 — Reuse [PairDist frame selection](docs/PairDist.md#frame-selection)
+  in dedicated FreeVolume and TraceHBonds. Use one-based file positions.
+  Preserve all-frame defaults and the legacy CLI.
+  1. Allow disjoint selections for independent analyses. Preserve original
+     frame numbers and validate skipped frames. Cover lists, ranges, strides,
+     overlaps and unavailable frames using the [PD03 checks](TESTING.md#pd03-standalone-executable-and-frame-selection).
+  2. For lifetime analysis, require all frames or one contiguous selection.
+     Accept `100-500` and adjacent ranges. Reject gaps such as `1-5,7-10`
+     before dispatch with a clear error and nonzero exit. Gaps can hide
+     bond breaks and distort lag times. Use the first selected frame as
+     the [lifetime origin](TESTING.md#r03-lifetime-indexing).
+  3. Update help and examples. Test LAMMPS in both tools and CAR/ARC in
+     TraceHBonds with one and four workers. Check that omitting `--frames`
+     preserves existing results.
 
 ### FV17 Single JSON file for a FreeVolume trajectory
 
-- [ ] FV17 — Unscheduled. Add opt-in JSON output covering all frames in
-  one file for dedicated FreeVolume. Proposed option `--json FILE`.
+- [ ] FV17 — Add opt-in JSON output for dedicated FreeVolume with the
+  proposed option `--json FILE`. Include every selected frame in one file,
+  defaulting to the full trajectory.
   1. Write a single JSON array with one object per frame. Include the
      one-based frame number, cell geometry, probe radius, fractional free
      volume, sampling counts, stopping rule and convergence status. Reuse
@@ -1009,6 +1014,24 @@ Unscheduled work and open decisions include the following.
      Report read and write failures and prevent incomplete output from
      appearing to be a complete trajectory.
   4. Update help and examples. Parse multi-frame results with one and four
-     workers, check each frame occurs exactly once and compare seeded results
+     workers, check each selected frame occurs exactly once
+     with its original number and compare seeded results
      by frame ID against stdout and the existing pocket JSON. Cover capped
      estimates, zero hits and failed reads and writes.
+
+## Decisions and deferred work
+
+Both dedicated CLIs share input and verbosity options. Reject incompatible
+options with a nonzero exit and direct users to the appropriate executable.
+Existing per-frame FreeVolume filenames remain fixed. Keep legacy behavior unchanged unless
+a shared implementation change is necessary.
+
+Unscheduled work and open decisions include the following.
+
+- Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
+  assignments separately from the dedicated tools' stricter validation.
+- Support builds without pthreads and free-volume calculations on CAR/ARC input.
+- Verify Windows builds, serial fallback and visual rendering.
+- Validate pocket resolution and sampling density beyond the FV08 study.
+- Decide separately whether to change TraceHBondsLegacy exit codes,
+  random seeding or numerical parameters.

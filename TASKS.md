@@ -1,7 +1,8 @@
 # Executable split roadmap
 
-**Next** — [M19](#m19-code-review-and-backward-compatibility) starts the
-[3.1.0 release plan](#release-plan-for-310). Complete M19 through M23 in order.
+**Next** — Integrate [M19](#m19-code-review-and-backward-compatibility)
+after approval, then continue the [3.1.0 release plan](#release-plan-for-310)
+with M20 through M23 in order.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -641,13 +642,13 @@ The trajectory lookup and frame stamps are unchanged.
 
 ## Release plan for 3.1.0
 
-The target version depends on M19 confirming compatibility under the
+M19 supports a minor release under the
 [versioning policy](MAINTENANCE.md#versioning-and-release-preparation).
 Scheduling these milestones grants no approval to tag, push or publish.
 
 ### M19 Code review and backward compatibility
 
-- [ ] M19 — Review the changes since `v3.0.0` and record compatibility findings.
+- [x] M19 — Review the changes since `v3.0.0` and record compatibility findings.
   1. Compare existing `--molecules` files across versions. Check repeated IDs,
      gaps, overlaps and reversed ranges. Distinguish changes to valid inputs
      from stricter rejection of malformed files.
@@ -657,6 +658,9 @@ Scheduling these milestones grants no approval to tag, push or publish.
      compressed streams, partial outputs and failure diagnostics.
   4. Document regressions and migration needs. Resolve any incompatibility
      or revisit the proposed version before M20.
+
+[M19 checks](TESTING.md#m19-compatibility-review) passed on the task branch.
+Include the [range migration notes](README.md#molecule) in M20.
 
 ### M20 Version and release documentation
 
@@ -800,6 +804,8 @@ a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
 
+- Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
+  assignments separately from the dedicated tools' stricter validation.
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.
 - Verify Windows builds, serial fallback and visual rendering.
 - Validate pocket resolution and sampling density beyond the FV08 study.

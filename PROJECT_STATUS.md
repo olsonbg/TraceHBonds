@@ -13,9 +13,10 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — [M19](TASKS.md#m19-code-review-and-backward-compatibility) starts
-the [3.1.0 release plan](TASKS.md#release-plan-for-310). Review compatibility
-with `v3.0.0` before changing the version.
+**Next** — Obtain approval to merge `test/m19-compatibility` into local
+`master` before [M20](TASKS.md#m20-version-and-release-documentation).
+Keep the 3.1.0 target and include the [range migration notes](README.md#molecule)
+in the release notes. The configured version is still 3.0.0.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -29,7 +30,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M19 through M23 are scheduled in order. Tagging, pushing and publishing
+- M20 through M23 remain scheduled in order. Tagging, pushing and publishing
   each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
@@ -84,6 +85,13 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**M19** — [Compatibility checks](TESTING.md#m19-compatibility-review)
+against signed `v3.0.0` passed after restoring range option prefixes,
+positive signs and trailing comments. Repeated IDs now join ranges in
+TraceHBonds and can change switch counts. Incomplete files can still
+crash TraceHBondsLegacy. This predates M19 and is tracked separately.
+Logs and comparison scripts are under `build/work/m19/`.
 
 **MA06** — [Regression and timing](TESTING.md#ma06-molassign-regression-and-timing)
 passed at `17729fc`. All 36 PIB and BigTest outputs matched MA03

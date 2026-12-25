@@ -3855,3 +3855,66 @@ output matched the corresponding long output prefix.
 Every input atom is checked even for subsets. These are local uncompressed
 runs with normal filesystem caching. They exclude decompression and do
 not predict NFS performance. CPU and memory use were outside scope.
+
+## M19 Compatibility review
+
+The reference was a fresh Release build from `git archive v3.0.0`
+(verified signed tag, commit `74ed28b`). Local evidence in `build/work/m19/`
+includes `reference/`, the unmodified `1b945f2` build in `candidate/` and
+the corrected build in `final/`. For a repeat, use fresh directories and
+run `bash tests/ci.sh "$B"` on the candidate. For the cross-version CLI
+comparison set R to the reference build directory and use
+
+```bash
+python3 -B tests/compare_cli.py "$R/src/TraceHBondsLegacy" \
+  "$B/src/TraceHBondsLegacy" "$B/src/TraceHBonds" "$R/src/TraceHBonds"
+```
+
+### Range files and migration
+
+Use the CI sparse topology and crossing dump with one row per atom.
+The local `matrix.py` compares exit status, report bytes and sorted FFV
+lines. See `matrix.log` before fixes and `matrix-final.log` afterwards.
+The original CI passed despite missing the following compatibility cases.
+
+- Adding `--molecules-from-bonds` made previously unique prefixes ambiguous.
+  Exact aliases restore them. All 27 prefix checks matched 3.0.0 across
+  the three existing tools (`prefixes.log`). FreeVolume still rejects
+  `--m` because of `--max-samples`. Short `-m` works in all three tools.
+- Positive signs and an adjacent trailing `#` comment now work again.
+  Negative, overflowing and malformed IDs remain invalid in dedicated tools.
+- Omit atom 51, assign it twice or append a reversed range. Both dedicated
+  tools now exit 1. Previously FreeVolume accepted all three and TraceHBonds
+  accepted the last two. With a missing acceptor assignment the old list
+  writer dereferenced a missing molecule. TraceHBondsLegacy still received
+  SIGSEGV in both versions on that input. Avoid incomplete files.
+- Give atoms 29 and 51 the same molecule ID in separate rows. In frame
+  one, `ListOfHBonds::SwitchingCount` reports zero switches in TraceHBonds
+  and one in 3.0.0 and Legacy. The new grouping extends the documented
+  3.0.0 single contiguous range per molecule to disjoint ranges.
+  Use distinct IDs for distinct molecules. This supports a minor release
+  with explicit migration guidance.
+
+### Numerical and file checks
+
+The two-frame BigTest and PIB inputs from the baseline checks used their
+original range files with one and four workers (`external.py`, `external.log`).
+Sorted tuples of frame, bond identity, length and angle matched each tool's
+3.0.0 output including duplicates. TraceHBonds found 4,793 bonds, also
+with bond-based assignments. Legacy found 4,539 using its raw angle policy.
+With the CI seed shim and `examples/PIB.radii`, PIB had 736 and 762 hits
+in 10,000 samples per frame. Both reported capped legacy stopping.
+
+Release CI passed (`ci-retry.log`). The initial switch test in
+`ci-final.log` expected a bond in both Legacy frames. Only the periodic
+angle policy finds the second bond. The test now compares the shared
+first frame. CLI, reader error and location checks and all 86 reader
+status cases passed (`regression.log`, `audit/results.tsv`).
+
+Reviewed exclusive output creation and close checks in `molAssignMain.cpp`
+and `RewriteLAMMPS.cpp`, subset preflight in `PlanLAMMPSSubset` and
+validation of excluded dump rows. The [MA06 suite](#ma06-molassign-regression-and-timing)
+passed again, including byte preservation, compressed inputs, diagnostics
+and short writes. Outputs are created sequentially. A later failure can
+leave earlier files and a partial current file. Keep inputs stable and
+retry with fresh paths.

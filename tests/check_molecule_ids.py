@@ -38,7 +38,8 @@ for step in (1, -1):
         rows = [line.split() for line in result.stdout.splitlines() if line.startswith("MAP ")]
         assert {int(a): int(m) for _, a, m in rows} == expected
 
-for n, text in enumerate(["-1 11 11", "1 29 11", "1 11 11\n2 11 11", "1 11 11"]):
+for n, text in enumerate(["-1 11 11", "1 29 11", "1 11 11\n2 11 11", "1 11 11",
+                          "+4294967296 11 11", "+ 11 11", "1 11 11x"]):
     bad = work / f"ranges{n}"
     bad.write_text(text + "\n")
     result = execute(f"range-error{n}", [run / "lammps_molecules", data, bad], status=1)
@@ -91,6 +92,15 @@ hb = ["-H", "hydrogen", "-A", "acceptor", "-r", "2.5", "-a", "90",
 for binary, options in [("TraceHBonds", hb),
                         ("FreeVolume", ["--atom-radii", ids / "map", "--max-samples", "10000"])]:
     command = [build / "src" / binary, *options, "-i", data]
+    # v3.0.0 accepted --molecule and shorter unique prefixes. Only
+    # FreeVolume already had a second --m option (--max-samples).
+    signed = work / f"{binary}-signed"
+    signed.write_text("+1 +11 +11# donor\n2 29 29\n37 51 51\n")
+    for length in range(1, len("molecules")):
+        option = "--" + "molecules"[:length]
+        ambiguous = binary == "FreeVolume" and length == 1
+        execute(f"{binary}-prefix-{length}", [*command, *dump, option, signed],
+                status=1 if ambiguous else 0)
     # The original topology and dump both say 1 for every atom. Only
     # the 11-29 bond should group atoms, even when a hydrogen bond forms.
     linked = work / f"{binary}-linked"
@@ -128,6 +138,18 @@ for binary, options in [("TraceHBonds", hb),
         path.write_text(base.replace("51 1 3 0 0 0 0", f"51 {token} 3"))
         result = execute(f"{binary}-id{n}", [*command[:-1], path, *dump, *from_data], status=1)
         assert f"{path}: Error on line 15." in result.stderr and "molecule ID" in result.stderr
+
+# Equal IDs on separate rows now represent one molecule in the dedicated
+# tools. Legacy still counts a switch between the two row objects.
+repeated = work / "repeated"
+repeated.write_text("1 11 11\n1 29 29\n1 51 51\n")
+for binary, switches in [("TraceHBonds", 0), ("TraceHBondsLegacy", 1)]:
+    label = f"{binary}-switches"
+    execute(label, [build / "src" / binary, "-i", data, *dump, "-m", repeated, *hb, "--sizehist"])
+    # The second frame crosses the boundary and only the dedicated
+    # periodic angle policy finds that bond. Compare the shared first frame.
+    report = (work / label / "hb1.dat").read_text()
+    assert f"(switching) : {switches}\n" in report, label
 
 execute("legacy", [build / "src/TraceHBondsLegacy", "-i", data, *dump, *from_file,
                    *from_data, *hb], status=1)

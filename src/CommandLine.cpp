@@ -73,10 +73,21 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		 no_argument, nullptr, MoleculeIdsOption},
 		{mode == CommandLineMode::Combined ? nullptr : "molecules-from-bonds",
 		 no_argument, nullptr, MoleculeBondsOption},
+		// Exact aliases keep v3.0.0 prefixes unambiguous alongside
+		// --molecules-from-bonds. Its README used --molecule.
+		{"molecule", required_argument, nullptr, 'm'},
+		{"molecul",  required_argument, nullptr, 'm'},
+		{"molecu",   required_argument, nullptr, 'm'},
+		{"molec",    required_argument, nullptr, 'm'},
+		{"mole",     required_argument, nullptr, 'm'},
+		{"mol",      required_argument, nullptr, 'm'},
+		{"mo",       required_argument, nullptr, 'm'},
 		// Keep the other parsers' option names and abbreviations unchanged.
-		{mode == CommandLineMode::FreeVolume ? "probe-radius" : nullptr,
-		 required_argument, nullptr, ProbeRadiusOption},
-		{"max-samples", required_argument, nullptr, MaxSamplesOption},
+		// FreeVolume already had an ambiguous --m because of --max-samples.
+		{mode == CommandLineMode::HydrogenBonds ? "m" : "probe-radius",
+		 required_argument, nullptr, mode == CommandLineMode::HydrogenBonds ? 'm' : ProbeRadiusOption},
+		{mode == CommandLineMode::FreeVolume ? "max-samples" : nullptr,
+		 required_argument, nullptr, MaxSamplesOption},
 		{"atom-radii", required_argument, nullptr, AtomRadiiOption},
 		{"analyze-pockets", no_argument, nullptr, PocketsOption},
 		{"cell-stopping", required_argument, nullptr, CellStoppingOption},

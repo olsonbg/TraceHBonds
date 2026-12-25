@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Preserved 3.0.0 abbreviations of `--molecules`, including `--molecule`,
+  alongside `--molecules-from-bonds`. Range files still accept positive
+  signs and trailing comments. See the [migration notes](README.md#molecule)
+  for the effect of repeated IDs on hydrogen-bond switch counts.
+
 - Added a combined MolAssign example to help and [regression coverage](TESTING.md#ma06-molassign-regression-and-timing)
   for full and selected outputs with plain, gzip, bzip2 and xz inputs.
 

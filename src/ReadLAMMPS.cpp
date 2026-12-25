@@ -590,8 +590,18 @@ bool ReadLAMMPSMolDefs(boost::iostreams::filtering_stream<boost::iostreams::inpu
 		const char *line = row.c_str();
 		if (line[0] != '#') {
 			if (strict) {
+				// Preserve optional positive signs and trailing comments accepted
+				// by the original range reader, without accepting unsigned wrap.
+				const auto comment = row.find('#');
+				if (comment != std::string::npos) {
+					row.resize(comment);
+					line = row.c_str();
+				}
 				n = 0;
 				for (auto *value : {&molID, &atomA, &atomB}) {
+					line += std::strspn(line, " \t\r");
+					if (*line == '+' && line[1] >= '0' && line[1] <= '9')
+						++line;
 					if (!readID(line, *value))
 						break;
 					++n;

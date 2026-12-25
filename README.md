@@ -529,6 +529,20 @@ Membership stays fixed across frames. For trajectory analysis the dump needs its
   changing connectivity during a trajectory.
 
 TraceHBondsLegacy still requires `-m FILE` for LAMMPS. CAR/ARC uses MDF.
+
+**Migrating from 3.0.0.** Existing files with a unique ID per molecule
+and complete, nonoverlapping ranges need no edits. The older spelling
+`--molecule FILE` still works in TraceHBonds and FreeVolume. Prefer
+`--molecules FILE` or `-m FILE` in new scripts.
+
+Check repeated IDs before comparing `--sizehist` results. TraceHBonds
+3.0.0 counted a molecule switch between separate rows even when their
+IDs matched. TraceHBonds now treats those rows as one molecule. Give
+distinct molecules distinct IDs to keep switches between them.
+Correct reversed ranges, overlaps and missing assignments before running.
+TraceHBondsLegacy retains row-based grouping and can crash if an atom
+used in a hydrogen-bond report has no assignment.
+
 The following range file defines four molecules.
 
 ~~~~~~~~~~~~~

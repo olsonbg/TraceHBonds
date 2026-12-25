@@ -72,7 +72,8 @@ handoff lists a pending merge, check the latest history and run
   Validate a complete topology-ordered snapshot before updating history
   or cell metadata. Distinguish a frame, clean EOF and failure. Check
   compressed stream completion and reject empty trajectories. Run the
-  [reader checks](TESTING.md#r17-reader-errors) for trajectory changes.
+  [reader checks](TESTING.md#r17-reader-errors) and
+  [Zstd input checks](TESTING.md#r26-shared-zstd-input) for trajectory changes.
   Only the reader accesses growing history.
   Release snapshots in collectFrames and use history after both barriers.
 - For CAR/ARC, validate the box, exact MDF atom count and double end

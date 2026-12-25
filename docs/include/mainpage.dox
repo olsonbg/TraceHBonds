@@ -97,6 +97,11 @@ Dump molecule IDs never change membership.
 
 @section pipeline Frames and ownership
 
+The shared reader detects gzip, bzip2, XZ and Zstd by file signature for
+LAMMPS data, molecule ranges, dumps and CAR/ARC and MDF inputs.
+At EOF, completeInputStream checks decoder completion for XZ and Zstd.
+The last complete trajectory row can precede a truncated compressed trailer.
+
 For synchronous input, @ref ::ReadLAMMPSFrames "ReadLAMMPSFrames()" visits
 each validated LammpsFrame without starting workers or saving atom history.
 It requires fully periodic orthorhombic cells. Keep the topology and index

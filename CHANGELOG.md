@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- TraceCore reads Zstd-compressed LAMMPS data, molecule ranges, dumps,
+  CAR/ARC and MDF files. See [input checks](TESTING.md#r26-shared-zstd-input).
 - Added optional Zstd compression for FreeVolume `--json results.json.zst`.
   See the [five-format comparison](TESTING.md#fv19-zstd-json-output).
 - FreeVolume streams compressed trajectory JSON for `--json` filenames

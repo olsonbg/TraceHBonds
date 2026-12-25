@@ -48,10 +48,10 @@ Developers can start with the [project handoff](PROJECT_STATUS.md),
 Use CMake 3.10 or later, a C++ compiler, pthreads and Boost.Iostreams.
 For compressed input or FreeVolume JSON output, install the corresponding
 zlib, BZip2 or LibLZMA development libraries and Boost.Iostreams with
-support for the chosen codec. For Zstd JSON output, install the Zstd
+support for the chosen codec. For Zstd input and FreeVolume JSON output, install the Zstd
 development library and Boost.Iostreams with Zstd support. CMake checks
 for both automatically. Use `-DENABLE_ZSTD=OFF` to disable this check
-and Zstd output. Doxygen is optional.
+and both Zstd features. Doxygen is optional.
 
 To compile the program in a fresh checkout
 
@@ -140,6 +140,13 @@ headings retain source numbers. The bond list remains zero-based, so
 Readers validate skipped frames through EOF. An unavailable frame causes
 failure and earlier FreeVolume results may be partial. TraceHBondsLegacy
 keeps its original options.
+
+**Compressed inputs.** All five tools recognize plain text, gzip, bzip2,
+XZ and Zstd by file contents for LAMMPS data, molecule ranges and dumps.
+For example, pass `--trajectory dump.lammpstrj.zst`. The same detection
+applies to CAR/ARC and MDF. Keep the matching filenames, for example
+`molecule.arc.zst` and `molecule.mdf.zst`. Each codec requires build
+support. Keep the FreeVolume atom radii file in plain text.
 
 For a Discover ARC file and matching MDF file, use
 
@@ -360,7 +367,7 @@ Use `--molecules-from-bonds` to retain whole connected components. To reuse
 the assigned numbers when reading the subset, use `--use-molecule-ids`.
 Computing components again can renumber them.
 
-Data, range and dump inputs may be plain text, gzip, bzip2 or xz.
+Data, range and dump inputs may be plain text, gzip, bzip2, XZ or Zstd.
 For a trajectory error, use the reported frame and file line to check
 the original dump, including rows outside your selection. A compressed
 stream error can also indicate a truncated file.

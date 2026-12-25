@@ -69,7 +69,7 @@ endif()
 target_link_libraries(TraceCore PUBLIC Boost::iostreams)
 
 # The Boost headers can provide the filter even when the library lacks it.
-option(ENABLE_ZSTD "Enable Zstd JSON output when available" ON)
+option(ENABLE_ZSTD "Enable Zstd input and JSON output when available" ON)
 set(TRACE_ZSTD OFF)
 if(ENABLE_ZSTD)
 	find_path(ZSTD_INCLUDE_DIR zstd.h)
@@ -85,7 +85,7 @@ if(ENABLE_ZSTD)
 			#include <boost/iostreams/filter/zstd.hpp>
 			int main() {
 				boost::iostreams::zstd_compressor compressor;
-				return ZSTD_versionNumber() == 0;
+				return ZSTD_freeDStream(ZSTD_createDStream()) != 0;
 			}" HAVE_BOOST_ZSTD)
 		cmake_pop_check_state()
 		if(HAVE_BOOST_ZSTD)
@@ -96,8 +96,8 @@ if(ENABLE_ZSTD)
 		endif()
 	endif()
 endif()
-set(TRACE_ZSTD ${TRACE_ZSTD} CACHE INTERNAL "Zstd output enabled for regression checks")
-message(STATUS "FreeVolume Zstd output: ${TRACE_ZSTD}")
+set(TRACE_ZSTD ${TRACE_ZSTD} CACHE INTERNAL "Zstd enabled for regression checks")
+message(STATUS "Zstd input and FreeVolume JSON output: ${TRACE_ZSTD}")
 
 FIND_PACKAGE( Threads )
 IF( Threads_FOUND )

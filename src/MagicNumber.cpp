@@ -13,10 +13,10 @@ int getMagicNumber( const char *filename )
 		return(-1);
 	}
 
-	if ( fread(magic, 1, 6, fp) != 6 )
+	const size_t bytes = fread(magic, 1, 6, fp);
+	if (ferror(fp))
 	{
-		if (ferror(fp))
-			std::cerr << filename << ":1: Error reading magic number.\n";
+		std::cerr << filename << ":1: Error reading magic number.\n";
 		fclose(fp);
 		return(MAGICNUMBER_UNKNOWN);
 	}
@@ -30,7 +30,7 @@ int getMagicNumber( const char *filename )
 		{
 			if( MagicNumberKeys[mn][i+1] == -1 )
 				break;
-			else if( magic[i] != MagicNumberKeys[mn][i+1] )
+			else if( i >= bytes || magic[i] != MagicNumberKeys[mn][i+1] )
 			{
 				FoundMatch=false;
 				break;

@@ -1,7 +1,6 @@
 # Executable split roadmap
 
-**Next** — After integrating FV19, proceed with
-[R26](#r26-shared-zstd-input), [R24](#r24-molecule-source-validation)
+**Next** — After integrating R26, proceed with [R24](#r24-molecule-source-validation)
 and [R25](#r25-topology-cleanup), in that order.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
@@ -1130,7 +1129,7 @@ builds, failure handling and 30 seeded PIB trials.
 
 ### R26 Shared Zstd input
 
-- [ ] R26 — Reuse FV19's optional Zstd detection in TraceCore's shared reader.
+- [x] R26 — Reuse FV19's optional Zstd detection in TraceCore's shared reader.
   1. Recognize Zstd by file signature regardless of filename. Stream input
      through `openfile` and check completion in `completeInputStream`.
      Diagnose unsupported Zstd input clearly when built without the codec.
@@ -1140,6 +1139,9 @@ builds, failure handling and 30 seeded PIB trials.
      complete trajectory frame. Preserve [reader diagnostics](TESTING.md#r17-reader-errors),
      [exit status](TESTING.md#r18-reader-exit-status) and worker draining.
      Document optional dependencies and supported inputs.
+
+[R26 validation](TESTING.md#r26-shared-zstd-input) covers all five tools,
+decoder completion, disabled builds and a seeded PIB comparison.
 
 ### R24 Molecule source validation
 

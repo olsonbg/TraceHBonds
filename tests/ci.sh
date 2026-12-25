@@ -38,18 +38,23 @@ python3 -B tests/check_pair_distribution.py "$build/src/PairDist" "$run/distribu
 python3 -B tests/check_pair_partials.py "$build/src/PairDist" "$run/partials"
 
 flags=(-O3 -march=native -flto=auto -Isrc)
+libs=(-pthread -lboost_iostreams -lbz2 -llzma -lz)
+if grep -qx 'TRACE_ZSTD:INTERNAL=ON' "$build/CMakeCache.txt"; then
+    libs+=(-lzstd)
+fi
 for unit in frame_selection pointer_cleanup pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
     c++ "${flags[@]}" -DPTHREADS -I"$build" "tests/$unit.cpp" "$build/src/libTraceCore.a" \
-        -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/$unit"
+        "${libs[@]}" -o "$run/$unit"
 done
 "$run/pointer_cleanup"
 timeout 10 "$run/frame_selection"
 "$run/pair_grid"
 c++ "${flags[@]}" -DPTHREADS -DTHB_TEST_PAIR_ORDER -I"$build" \
     src/pairDistMain.cpp src/WorkerThreads.cpp tests/pair_order.cpp "$build/src/libTraceCore.a" \
-    -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/pair_order"
+    "${libs[@]}" -o "$run/pair_order"
 python3 -B tests/check_pair_workers.py "$build/src/PairDist" "$run/pair_order" "$run/ids" "$run/workers"
 python3 -B tests/check_lammps_frames.py "$run/lammps_frames" "$run/ids/atoms" "$run/frames"
+python3 -B tests/check_zstd_input.py "$build" "$run" "$run/zstd"
 python3 -B tests/check_molecule_ids.py "$build" "$run"
 python3 -B tests/check_molassign.py "$build" "$run"
 for workers in 1 4; do

@@ -14,7 +14,7 @@
 #include "lzma.h"
 #endif
 
-/// Return true for EOF without a bad stream. XZ also requires decoder completion.
+/// Return true for EOF without a bad stream. XZ and Zstd require decoder completion.
 bool completeInputStream(boost::iostreams::filtering_istream &in);
 
 /**

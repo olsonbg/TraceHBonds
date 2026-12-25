@@ -5347,3 +5347,39 @@ runs per mode. All 30 outputs matched FV18 plain JSON by source frame.
 Zstd saved 73% of pocket bytes. The final trial overlapped CI startup,
 so small timing differences are inconclusive. No runs were excluded.
 See `build/work/fv19/bench.py`, `timing.log` and `timing/`.
+
+## R26 Shared Zstd input
+
+Use the [FV19 dependencies](#fv19-zstd-json-output) and run
+[Linux CI](#m16-linux-ci). Set `B` to the Release build, `RUN` to its
+CI output directory and `OUT` to a fresh directory. Repeat with a second
+build configured with `-DENABLE_ZSTD=OFF`, reusing the first run's fixtures.
+
+```bash
+python3 -B tests/check_zstd_input.py "$B" "$RUN" "$OUT"
+```
+
+Compare plain and signature-detected LAMMPS inputs across all five tools at
+one and four workers. Check ARC, CAR and MDF, multiple compressed members
+split inside a row, buffer refills, no final newline, corrupt checksums,
+truncated headers, blocks and trailers, and trailing garbage. A missing
+trailer after two complete frames must drain both jobs, report file line 25
+and withhold combined JSON. A disabled build must identify unsupported
+Zstd input. When linking probes directly to the static archive, add
+`-lzstd` if `TRACE_ZSTD:INTERNAL=ON` in the build's `CMakeCache.txt`.
+
+The fresh Release build was warning-free. The initial anonymous filter
+type triggered a GCC warning in Boost's unused output adapter under LTO.
+The named TraceCore filter resolved it without disabling diagnostics.
+The first test drafts rejected expected sample warnings and PairDist
+topology counts on stderr. The corrected tests passed with and without
+Zstd. Linux CI, [reader checks](#r17-reader-errors), 86 status cases,
+160 malformed CAR/ARC checks and FV19 CLI and frame comparisons passed.
+The manual check verified 249 HTML pages and 556 LaTeX targets.
+
+Using the [two-frame PIB fixture](#two-frame-pib-comparison), compress
+the data, ranges and decompressed dump separately with `zstd`. Run four
+workers with seed 2, `--analyze-pockets` and `--json pockets.json.zst`.
+Both decompressed objects matched FV19 plain output by frame ID.
+See `build/work/r26/` for `final-build.log`, `ci.log`, `reader.log`,
+`audit/results.tsv`, `test6/`, `test7/`, `docs.log` and `pib/`.

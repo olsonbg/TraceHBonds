@@ -65,10 +65,12 @@ replace("""if (options.cellConfidence)
 copy = work / "observed.cpp"
 copy.write_text(prefix + loop)
 exe = work / "observe"
+cache = (args.release / "CMakeCache.txt").read_text().splitlines()
+zstd = ["-lzstd"] if "TRACE_ZSTD:INTERNAL=ON" in cache else []
 subprocess.run(["c++", "-O3", "-march=native", "-flto=auto", "-DPTHREADS",
                 "-I", root / "src", "-I", args.release, copy, root / "src/freeVolumeMain.cpp",
                 args.release / "src/libTraceCore.a", "-pthread", "-lboost_iostreams",
-                "-lboost_random", "-lboost_regex", "-lbz2", "-llzma", "-lz", "-o", exe], check=True)
+                "-lboost_random", "-lboost_regex", "-lbz2", "-llzma", "-lz", *zstd, "-o", exe], check=True)
 for seed, workers in [(2, 1), (2, 4), (11, 1), (29, 1)]:
     run = work / f"{seed}-{workers}"
     run.mkdir()

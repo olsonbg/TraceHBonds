@@ -36,16 +36,20 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — Request approval to integrate `feature/fv19-zstd-json`
-into local `master`, then start [R26 shared Zstd input](TASKS.md#r26-shared-zstd-input)
-ahead of [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
-and [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
+**Next** — Request approval to integrate `feature/r26-zstd-input` into
+local `master`, then start [R24 molecule source validation](TASKS.md#r24-molecule-source-validation).
+[R25 topology cleanup](TASKS.md#r25-topology-cleanup) follows.
+
+**R26** — Local `master` includes FV19 at `8125ba3`. All 104 archive
+checksums passed after archiving FV19. TraceCore recognizes Zstd input
+by signature and checks decoder completion. See [R26 validation](TESTING.md#r26-shared-zstd-input)
+and `build/work/r26/`. No push authorized.
 
 **FV19** — Local `master` includes FV18 and the roadmap at `8c735b9`.
 All 103 archive checksums passed after archiving FV18. FreeVolume now
 supports optional Zstd JSON output. All 30 seeded PIB results matched FV18
 by frame ID. See [FV19 checks](TESTING.md#fv19-zstd-json-output) and
-`build/work/fv19/`. Input support remains scheduled. No push authorized.
+`build/work/fv19/`. No push authorized.
 
 **FV18** — Local `master` includes FV17 and the roadmap at `1f70e81`.
 FreeVolume streams gzip, bzip2 and XZ output based on the final filename

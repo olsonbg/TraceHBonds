@@ -11,37 +11,31 @@
 /// Keep failures across successive files without interrupting cleanup or later jobs.
 class OutputStatus
 {
-	const OutputPolicy *policy;
+	const OutputPolicy &policy;
 	ResultFile result;
 	std::string error;
 	bool success = true;
 
 public:
-	explicit OutputStatus(const OutputPolicy *settings) : policy(settings) {}
+	explicit OutputStatus(const OutputPolicy &settings) : policy(settings) {}
 
 	void open(std::ofstream &out, const std::string &path)
 	{
-		if (!policy)
-			out.open(path);
-		else
-		{
-			error = result.prepare(path, *policy);
-			if (error.empty())
-				out.open(result.stagingPath());
-		}
+		error = result.prepare(path, policy);
+		if (error.empty())
+			out.open(result.stagingPath());
 	}
 
 	void skipped(const std::string &path)
 	{
 		struct stat info;
-		if (policy && (lstat(path.c_str(), &info) == 0 || errno != ENOENT))
+		if (lstat(path.c_str(), &info) == 0 || errno != ENOENT)
 		{
 			std::fprintf(stderr, "No new result for '%s'. Check for stale output. Existing files were left unchanged.\n", path.c_str());
 			success = false;
 		}
 	}
 
-	bool enabled() const { return policy != nullptr; }
 	bool ok() const { return success; }
 
 	/// Closing can reveal a buffered write failure. Frame numbers are one-based.
@@ -50,8 +44,6 @@ public:
 		const bool opened = out.is_open();
 		if (opened)
 			out.close();
-		if (!policy)
-			return true;
 		const bool written = opened && out;
 		if (written)
 			error = result.publish();

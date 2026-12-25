@@ -707,6 +707,12 @@ bool freeVolume(std::vector<thbAtom *> *atom,
                 Point Cell,
                 unsigned int TrjIdx, FreeVolumeOptions options)
 {
+	if (!options.maxSamples || !options.radii ||
+	    (options.analyzePockets && !options.json && !options.output))
+	{
+		std::cerr << "Incomplete FreeVolume settings for frame " << TrjIdx + 1 << ".\n";
+		return false;
+	}
 #ifdef THB_PROFILE_FREEVOLUME
 	using fvprofile::Clock;
 	using fvprofile::Seconds;
@@ -872,7 +878,7 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 	else
 	{
 		const auto path = "fv-FreeVolume" + std::to_string(TrjIdx + 1) + ".json";
-		OutputStatus output(options.output);
+		OutputStatus output(*options.output);
 		std::ofstream out;
 		output.open(out, path);
 		if (out.is_open())

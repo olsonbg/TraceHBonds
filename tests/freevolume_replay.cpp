@@ -1,5 +1,6 @@
 // Single-frame driver. Only this test links a replay-enabled freeVolume.cpp.
 #include "freeVolume.h"
+#include "ResultFile.h"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -49,6 +50,8 @@ int main()
     replay::trace.open("trace");
     FreeVolumeOptions options;
     options.analyzePockets = true;
+    OutputPolicy policy;
+    options.output = &policy;
     AtomRadii radii;
     Point cell = replay::point();
     size_t count;
@@ -66,7 +69,8 @@ int main()
     if (!radii.prepare(atoms, options.probeRadius) || !options.maxSamples)
         return 1;
     options.radii = &radii;
-    freeVolume(&atoms, positions, cell, 0, options);
+    if (!freeVolume(&atoms, positions, cell, 0, options))
+        return 1;
     std::cin >> std::ws;
     return std::cin.eof() ? 0 : 1;
 }

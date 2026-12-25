@@ -439,7 +439,6 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	policy.protect(options.atomRadiiFile);
 	if (!options.fileTrj)
 		policy.protect(MdfPath(options.fileData).c_str());
-	options.volume.output = &policy;
 	FreeVolumeJson json;
 	if (options.jsonFile)
 	{
@@ -457,7 +456,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	                   options.ofPrefix, options.ofSuffix, &options.match,
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
 	                   options.flags, options.volume, radii, options.selection,
-	                   options.volume.output);
+	                   policy);
 
 	if (!std::cout.flush())
 	{

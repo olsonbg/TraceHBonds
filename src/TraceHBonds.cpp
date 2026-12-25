@@ -238,7 +238,7 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 			if (output.finish(out, ofilename.str()))
 				VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 		}
-		else if (output.enabled())
+		else
 			output.skipped(std::string(ofPrefix) + "-lifetimes" + ofSuffix);
 	}
 
@@ -358,12 +358,12 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
-              AtomRadii &radii, const FrameSelection &selection, const OutputPolicy *checkOutput)
+              AtomRadii &radii, const FrameSelection &selection, const OutputPolicy &policy)
 {
 	HBVec hb;
 	Topology topology;
 	bool framesWritten = true;
-	OutputStatus output(checkOutput);
+	OutputStatus output(policy);
 
 	// If NEIGHBOR_HIST, SIZE_HIST and FREEVOLUME are not specified, we can try
 	// to save some memory by storing the atom coordinates only as long as we
@@ -391,6 +391,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 			return EXIT_FAILURE;
 		}
 		volume.radii = &radii;
+		volume.output = &policy;
 		VERBOSE_MSG("Maximum atom-probe cutoff (A): " << radii.maxCutoff);
 	}
 
@@ -428,25 +429,22 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	else if (readerOK && !volumeJobs)
 	{
 		BRIEF_MSG("No hydrogen bonds found.");
-		if (output.enabled())
-		{
-			const std::string prefix(ofPrefix);
-			auto check = [&](const std::string &label) { output.skipped(prefix + label + ofSuffix); };
-			if (flags & Flags::LIST) check("-list");
-			if (flags & Flags::LIFETIME) check("-lifetimes");
-			if (flags & Flags::LENGTHS) check("-lengths");
-			if (flags & Flags::ANGLES) check("-angles");
-			if (flags & Flags::NEIGHBOR_HIST)
-				for (auto label : {"-NN-AllFrames", "-NN-Combined", "-NN-only"})
-					check(label);
-			if (flags & (Flags::SIZE_HIST | Flags::NEIGHBOR_HIST))
-				for (unsigned i = 0; i < Cell->frames; ++i)
-				{
-					const auto number = std::to_string(Cell->sourceNumber(i));
-					if (flags & Flags::SIZE_HIST) check(number);
-					if (flags & Flags::JSONALL) check("-Structure" + number);
-				}
-		}
+		const std::string prefix(ofPrefix);
+		auto check = [&](const std::string &label) { output.skipped(prefix + label + ofSuffix); };
+		if (flags & Flags::LIST) check("-list");
+		if (flags & Flags::LIFETIME) check("-lifetimes");
+		if (flags & Flags::LENGTHS) check("-lengths");
+		if (flags & Flags::ANGLES) check("-angles");
+		if (flags & Flags::NEIGHBOR_HIST)
+			for (auto label : {"-NN-AllFrames", "-NN-Combined", "-NN-only"})
+				check(label);
+		if (flags & (Flags::SIZE_HIST | Flags::NEIGHBOR_HIST))
+			for (unsigned i = 0; i < Cell->frames; ++i)
+			{
+				const auto number = std::to_string(Cell->sourceNumber(i));
+				if (flags & Flags::SIZE_HIST) check(number);
+				if (flags & Flags::JSONALL) check("-Structure" + number);
+			}
 	}
 
 	//Cleanup

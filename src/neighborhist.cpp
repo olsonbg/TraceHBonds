@@ -64,8 +64,6 @@ void neighborhist(OutputStatus &output, unsigned int NumFramesInTrajectory,
 		{
 			BRIEF_MSG("\tSaving " << path.str() << ".");
 			write(out);
-		} else if (!output.enabled()) {
-			BRIEF_MSG("ERROR: Can not save file!");
 		}
 		output.finish(out, path.str());
 	};

@@ -129,8 +129,6 @@ void sizehist(OutputStatus &output, unsigned int NumFramesInTrajectory,
 				    << "] \n"
 				    << "    }\n}]\n";
 			}
-		} else if (!output.enabled()) {
-			BRIEF_MSG("ERROR: Can not save " << ofilename.str() << "!");
 		}
 		output.finish(out, ofilename.str(), Cell->sourceNumber(TrjIdx));
 	}

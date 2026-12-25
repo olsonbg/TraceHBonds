@@ -25,6 +25,8 @@
 #include "flags.h"
 #include "deleteVectorPointers.h"
 
+struct OutputPolicy;
+
 /// Process-wide verbosity set before worker startup.
 extern bool THB_VERBOSE;
 
@@ -74,7 +76,7 @@ struct HydrogenBondIterator_s
  * \param[in] rCutoff      H–A cutoff in angstroms
  * \param[in] angleCutoff  D–H–A threshold in degrees
  * \param[in] selection   File positions to analyze
- * \param[in] checkOutput Report output failures for dedicated commands
+ * \param[in] policy Protect inputs and control replacement of result files
  * \param[in,out] radii   Atom radii and derived frame cutoffs
  * \param[in] volume       Free-volume probe and sampling settings
  * \param[in] NumBins      Number of bins to output
@@ -87,7 +89,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
-              AtomRadii &radii, const FrameSelection &selection, const struct OutputPolicy *checkOutput);
+              AtomRadii &radii, const FrameSelection &selection, const OutputPolicy &policy);
 
 /**
  * Generate Iterators which point to hydrogen bonds in specific frames.

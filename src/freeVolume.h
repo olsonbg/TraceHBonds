@@ -46,7 +46,7 @@ struct AtomRadii
  */
 struct FreeVolumeOptions
 {
-	const struct OutputPolicy *output = nullptr; ///< Borrowed until frame completion.
+	const struct OutputPolicy *output = nullptr; ///< Required for per-frame files. Borrowed until frame completion.
 	class FreeVolumeJson *json = nullptr; ///< Borrowed synchronized output for selected frames.
 	const AtomRadii *radii = nullptr; ///< Borrowed from RunCommandLine(), immutable during frame processing.
 	double probeRadius = 0.75; ///< Finite positive radius in angstroms. Values outside 0.1–3.0 trigger a warning.
@@ -77,7 +77,7 @@ unsigned long long groupFreeVolume(Point cell, double probe, std::vector<Point> 
  * @param cell Periodic box side lengths in angstroms.
  * @param TrjIdx Zero-based chronological frame ID.
  * @param options Per-frame policy with prepared radii that outlive the job.
- * @return False on a per-frame output failure. Combined JSON is checked at publication.
+ * @return False on invalid settings or a per-frame output failure. Combined JSON is checked at publication.
  */
 bool freeVolume( std::vector<thbAtom *> *atom,
                  const std::vector<Point> &coordinates,

@@ -1,19 +1,25 @@
 TraceHBonds
 =====
 
-Tools for analyzing molecular dynamics trajectories from Discover and LAMMPS.
+A toolkit for analyzing molecular structure and dynamics in molecular simulations.
 
 [![Linux CI](https://github.com/olsonbg/TraceHBonds/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/olsonbg/TraceHBonds/actions/workflows/ci.yml)
 
 ![Hydrogen bond strings, colored by chain length](/images/HydrogenBondStringsB.png?raw=true "Hydrogen Bond strings")
 
-Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
-[free volume](#free-volume) estimates from LAMMPS trajectories.
+TraceHBonds is a collection of four command-line tools for analyzing
+molecular dynamics simulations.
+
+- **[TraceHBonds](#usage)** — Analyze hydrogen bonds, chains, geometries, and lifetimes.
+- **[FreeVolume](#free-volume)** — Estimate fractional free volume and characterize free-volume pockets.
+- **[MolAssign](#molassign)** — Identify molecules, assign molecule IDs, and extract selected molecules.
+- **[PairDist](#pairdist)** — Calculate total, intramolecular, and intermolecular pair distribution functions.
+
+All four tools support [LAMMPS](#lammps) data files and trajectories.
+TraceHBonds additionally supports [Discover](#discover) CAR/ARC and MDF files.
+
 [Version 4.0.0](RELEASE_NOTES_4.0.0.md) removes TraceHBondsLegacy.
-See [migration examples](#migrating-from-22) for both calculations.
-Use [MolAssign](#molassign) to export assignments, rewrite IDs and extract molecules.
-Use [PairDist](#pairdist)
-for total, intramolecular and intermolecular pair distributions.
+See [migration examples](#migrating-from-22) for TraceHBonds and FreeVolume.
 All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
 All executables use the configured project version. Run any

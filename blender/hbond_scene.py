@@ -5,6 +5,7 @@ import math
 
 import bpy
 
+from hbond_presentation import collapse_collections, draw_cell, length_materials, setup_view
 from tubes import path_frames, tube
 
 
@@ -17,6 +18,7 @@ def read_chains(filename, scale):
     if not isinstance(records, list):
         raise ValueError("expected a TraceHBonds JSON array")
 
+    sides = None
     chains = []
     for index, record in enumerate(records, 1):
         if not isinstance(record, dict):
@@ -24,6 +26,13 @@ def read_chains(filename, scale):
         if "PBC" in record and "hbchain" not in record:
             if "freevolume" in record or "probe" in record:
                 raise ValueError("expected TraceHBonds input, found FreeVolume data")
+            box = record["PBC"]
+            xyz = box.get("xyz") if isinstance(box, dict) else None
+            if (sides is not None or not isinstance(xyz, list) or len(xyz) != 3
+                    or not all(type(x) in (float, int) and 0 < x / scale <= 3.4e38 for x in xyz)
+                    or box.get("angles", [90] * 3) != [90] * 3):
+                raise ValueError("expected one orthorhombic cell with positive lengths")
+            sides = tuple(x / scale for x in xyz)
             continue
         atoms = record.get("hbchain")
         if not isinstance(atoms, list) or len(atoms) < 2:
@@ -44,7 +53,7 @@ def read_chains(filename, scale):
             chains.append((closed, len(atoms), list(path_frames(points, closed))))
         except ValueError as error:
             raise ValueError(f"record {index}: {error}") from error
-    return chains
+    return chains, sides
 
 
 def child(parent, name):
@@ -53,10 +62,13 @@ def child(parent, name):
     return collection
 
 
-def import_chains(filename, scale, radius):
+def import_chains(filename, scale, radius, numframes=120, white=3):
     if not math.isfinite(radius) or radius <= 0:
         raise ValueError("radius must be finite and positive")
-    chains = read_chains(filename, scale)
+    if not 1 <= numframes <= 1048573 or white < 1:
+        raise ValueError("expected 1..1048573 frames and a positive white index")
+    chains, sides = read_chains(filename, scale)
+    materials = length_materials({count for _, count, _ in chains}, white)
     scene = bpy.data.scenes.new("TraceHBonds")
     root = child(scene.collection, "HBonds")
     groups = {False: child(root, "Chains"), True: child(root, "Loops")}
@@ -71,13 +83,18 @@ def import_chains(filename, scale, radius):
         vertices, faces = tube(frames, radius, closed)
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(vertices, [], faces, shade_flat=False)
+        mesh.materials.append(materials[count])
         mesh.update()
         obj = bpy.data.objects.new(name, mesh)
         obj["source_index"] = index
         obj["atom_count"] = count
         lengths[key].objects.link(obj)
 
+    if sides:
+        draw_cell(child(scene.collection, "PBC"), sides)
+    setup_view(scene, child(scene.collection, "Presentation"), chains, sides, radius, numframes)
     if bpy.context.window:
         bpy.context.window.scene = scene
+        collapse_collections(scene)
     print(f"Imported {len(chains) - loops} chains and {loops} loops into {scene.name}")
     return scene

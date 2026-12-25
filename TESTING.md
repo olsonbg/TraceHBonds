@@ -4,6 +4,34 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL04 Blender presentation
+
+Run the Blender 5.3.1 checks from the repository root.
+
+```bash
+mkdir -p build/work/bl04
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 -P tests/check_blender.py
+```
+
+Append `-- build/release/t2/HBonds1.json` for the local 199-mesh check.
+The suite passed in `build/work/bl04/test.vD04NH/`. It checks the noncubic
+cell edges, blue/white/red ordering, shared materials, custom frame count,
+camera aim and quarter turns including the wrap at frame 121.
+
+For a visual check, open the [example](README.md#blender), render frames
+1 and 31 and compare against `images/HydrogenBondStringsB.png`. Expect
+a tilted black box, a transparent background and colored paths within
+the image. The reference input and framing can differ. The initial
+preview command failed due to shell quoting (`render.4YVsXl`). After
+retrying and tightening the camera framing, both Cycles previews passed
+visual inspection in `build/work/bl04/render.bH2W7P/` at 768 px, 16 samples.
+
+In the graphical interface check that HBonds, PBC and Presentation start
+collapsed, expand them to inspect their children, collapse again, save and
+reopen with the saved UI. Background runs skip the Outliner. The Xvfb
+import and reopen screenshots in `build/work/bl04/gui.dPI1Np/` matched
+byte for byte with all three rows collapsed. Use `a7afdce` for BL03 below.
+
 ## BL03 chain and loop collections
 
 Run from the repository root with Blender 5.3.1.

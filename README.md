@@ -946,9 +946,20 @@ agree where supplied. Indistinguishable atoms can give false matches.
 Periodic images with different coordinates stay open to avoid drawing
 a segment across the box.
 
-The box,
-length colors, camera, animation and chemical overlay are planned in the
-[Blender roadmap](TASKS.md#blender-visualization). Earlier Blender versions
+In Blender's graphical interface the View Layer Outliner starts with the
+imported collections collapsed. Expand `HBonds` to inspect the paths.
+`PBC` shows the scaled orthorhombic box when supplied. `Presentation`
+contains the camera, lights and rotation control. Press Numpad 0 for
+the camera view, Space to play the orbit or F12 to render a transparent
+still. The camera and lights turn together around the cell center.
+Without a cell the camera orbits the origin.
+
+Use `--numframes` to set the length of one revolution (default 120).
+`--white` sets the neutral index in the blue–white–red palette by
+hydrogen-bond count (default 3, or seven atom records). Shorter datasets
+use the blue-to-white part of the palette. Chains and loops of the same
+length share a material. The chemical overlay is planned for
+[BL05](TASKS.md#blender-visualization). Earlier Blender versions
 still use the legacy script, which clears scene objects and materials.
 The original render below is the visual reference.
 

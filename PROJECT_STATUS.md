@@ -1,14 +1,23 @@
 # TraceHBonds handoff
 
-**BL03 complete on `feature/bl03-chain-loops`** from `15f73eb`.
+**BL04 complete on `feature/bl04-presentation`** from `a7afdce`.
+`blender/hbond_presentation.py` restores the palette, cell and orbit.
+[Blender checks](TESTING.md#bl04-blender-presentation) passed on 199 meshes.
+See `build/work/bl04/render.bH2W7P/` for previews and `gui.dPI1Np/` for
+the saved scene and matching collapsed Outliner screenshots. Background
+imports skip UI changes. Chemical overlays remain pending.
+
+**Next up** — Review BL04 for local merge approval before BL05. Do not push.
+
+**BL03 merged** at `a7afdce` from `15f73eb`.
+Archive `build/archives/bl03-a7afdce.tar.zst` matched the originals and
+checksums passed in `build/work/bl04/archive.hvJDLR/`.
 The Blender importer groups paths by original atom count. `blender/tubes.py`
 joins loop rings without caps. [Checks](TESTING.md#bl03-chain-and-loop-collections)
 passed on 197 chains and two loops in Blender 5.3.1. See
 `build/work/bl03/test.PYkpUI/`. Closure is inferred from matching endpoint
 coordinates and labels. Periodic displacements remain open. A future
 explicit writer flag would require a separate compatibility review.
-
-**Next up** — Review BL03 for local merge approval before BL04. Do not push.
 
 **BL02 merged** at `15f73eb`. Archive `build/archives/bl02-15f73eb.tar.zst`
 matched the original and all checksums passed in `build/work/bl03/archive.S9HLQ6/`.

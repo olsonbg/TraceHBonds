@@ -8,6 +8,9 @@
   caps sharing the end rings.
 - Organized Blender meshes by chain or loop and original atom count.
   Repeated matching endpoints now form a continuous tube without caps.
+- Restored Blender length colors, a rotating camera and lights, and a
+  wireframe cell with independent axis lengths. Imported collections
+  start collapsed in the graphical View Layer Outliner.
 - Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
   manuals. The signed tag retains the original documentation.
 

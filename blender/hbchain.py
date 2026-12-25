@@ -656,9 +656,7 @@ def main():
 
         if args.chemfile is not None:
             parser.error("chemical overlays are not yet available in Blender 5")
-        if args.frames != NumFrames or args.white_index != WhiteIndex:
-            parser.error("animation and color options are not yet available in Blender 5")
-        import_chains(args.filename, args.scale, args.radius)
+        import_chains(args.filename, args.scale, args.radius, args.frames, args.white_index)
         return
 
     # Load data

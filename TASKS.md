@@ -18,7 +18,7 @@ as the visual reference. Validate each milestone before starting the next.
   Length### by original atom count. Close loops without caps. Test repeated
   endpoints and periodic ambiguity. Consider an explicit closure field in
   a separate, backward-compatible writer change.
-- [ ] **BL04** Match the reference palette, lighting and camera. Check
+- [x] **BL04** ([checks](TESTING.md#bl04-blender-presentation)) Match the reference palette, lighting and camera. Check
   noncubic cell dimensions, configurable white point and rotating views.
 - [ ] **BL05** Restore the optional chemical overlay from --jsonall using
   shared geometry. Check atom IDs, bond orders and alignment.

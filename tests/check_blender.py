@@ -1,6 +1,7 @@
 """Run inside Blender with --factory-startup and --python-exit-code 1."""
 
 import json
+from math import pi
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -16,7 +17,7 @@ from tubes import CAP_STEPS, SIDES
 
 
 def check_tree(scene):
-    root, = scene.collection.children
+    root = scene.collection.children[0]
     assert root.name.split(".")[0] == "HBonds"
     groups = {g.name.split(".")[0]: g for g in root.children}
     assert set(groups) == {"Chains", "Loops"}
@@ -34,7 +35,7 @@ def check_tree(scene):
                 assert length == f'Length{obj["atom_count"]:03d}'
                 assert not obj.hide_select
                 objects[index] = obj
-    assert len(objects) == len(scene.objects)
+    assert len(objects) == len(root.all_objects)
     return objects
 
 
@@ -88,17 +89,42 @@ def check(path):
     assert first != second and first != original
     assert bpy.context.scene == second
     for scene in (first, second):
-        collection, = scene.collection.children
+        collection = scene.collection.children[0]
         assert collection.name.startswith("HBonds") and collection != collision
         obj = check_tree(scene)[1]
         check_mesh(obj, [Vector(p) for p in [(0, 0, 0), (1, 2, 3), (2, 3, 4)]], 0.25)
+
+    cell, = [o for o in second.objects if o.type == "CURVE"]
+    assert len(cell.data.splines) == 12
+    corners = {tuple(p.co[:3]) for edge in cell.data.splines for p in edge.points}
+    assert corners == {(x, y, z) for x in (0, 5) for y in (0, 10) for z in (0, 15)}
+    assert second.world != original.world
+    assert second.frame_end == 120 and second.render.film_transparent
+    assert sum(o.type == "LIGHT" for o in second.objects) == 2
+    pivot = second.camera.parent
+    assert tuple(pivot.location) == (2.5, 5, 7.5)
+    for frame in (1, 31, 61, 91, 121):
+        second.frame_set(frame)
+        assert abs(pivot.rotation_euler.y - (frame - 1) * pi / 60) < 1e-5
+        direction = second.camera.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+        target = pivot.location - second.camera.matrix_world.translation
+        assert direction.dot(target.normalized()) > 0.99999
+
+    palette = [{"hbchain": [{"location": [x, 0, 0]} for x in range(n)]}
+               for n in (3, 5, 7)]
+    path.write_text(json.dumps(palette))
+    colored = import_chains(path, 1, 0.1, numframes=24, white=2)
+    assert colored.frame_end == 24
+    blue, white, red = [obj.active_material.diffuse_color for obj in check_tree(colored).values()]
+    assert blue[2] > blue[0] and red[0] > red[2]
+    assert max(white[:3]) - min(white[:3]) < 0.01
 
     for points in [[(0, 0, 3), (0, 0, 0)],
                    [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)]]:
         atoms = [{"location": xyz} for xyz in points]
         path.write_text(json.dumps([{"hbchain": [atoms[0], *atoms]}]))
         scene = import_chains(path, 1, 0.1)
-        check_mesh(scene.objects[0], list(map(Vector, points)), 0.1)
+        check_mesh(check_tree(scene)[1], list(map(Vector, points)), 0.1)
 
     # Same length in both categories. The second path winds one box,
     # and the third returns to the same position with a different atom ID.
@@ -110,6 +136,7 @@ def check(path):
     records[2]["hbchain"][-1]["ID"] = 2
     path.write_text(json.dumps(records + [box]))
     objects = check_tree(import_chains(path, 1, 0.1))
+    assert objects[1].active_material == objects[2].active_material
     for index in (1, 4):
         assert objects[index].name.startswith("Loop")
         assert objects[index]["atom_count"] == 5
@@ -126,6 +153,7 @@ def check(path):
             ([chain, {"hbchain": [{}, {}]}], 2, 1),
             ([{"PBC": {}, "probe": {"size": 1}}], 2, 1),
             ([{"hbchain": [{"location": [0, 0, 0]}] * 2}], 1, 1),
+            ([{"PBC": {"xyz": [10, 20, 0]}}], 1, 1),
             ([chain], 0, 1), ([chain], 1, float("nan"))]:
         path.write_text(json.dumps(records))
         try:
@@ -141,15 +169,15 @@ def check(path):
     print("Blender import checks passed")
 
 
-with TemporaryDirectory(dir=root / "build/work/bl03") as directory:
+with TemporaryDirectory(dir=root / "build/work/bl04") as directory:
     check(Path(directory) / "chains.json")
 
 if "--" in sys.argv:
     filename = sys.argv[sys.argv.index("--") + 1]
     scene = import_chains(filename, 5, 0.1)
     chains = [d["hbchain"] for d in json.loads(Path(filename).read_text()) if "hbchain" in d]
-    assert len(scene.objects) == len(chains)
     objects = check_tree(scene)
+    assert len(objects) == len(chains)
     for index, chain in enumerate(chains, 1):
         obj = objects[index]
         closed = chain[0] == chain[-1]

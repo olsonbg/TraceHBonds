@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <getopt.h>
 #include "CommandLine.h"
+#include "FreeVolumeJson.h"
 #include "help.h"
 #include "WorkerThreads.h"
 
@@ -19,6 +20,7 @@ static constexpr int CellStoppingOption = 260;
 static constexpr int MoleculeIdsOption = 261;
 static constexpr int MoleculeBondsOption = 262;
 static constexpr int FramesOption = 263;
+static constexpr int JsonFileOption = 264;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
 static bool FreeVolumeOption(int c, const option *entry)
@@ -26,7 +28,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == FramesOption || c == MoleculeIdsOption || c == MoleculeBondsOption ||
+	return c == JsonFileOption || c == FramesOption || c == MoleculeIdsOption || c == MoleculeBondsOption ||
 	       c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
 	       c == PocketsOption || c == CellStoppingOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
@@ -52,7 +54,9 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{"angles"      , no_argument, &flag[4],  (unsigned int)Flags::ANGLES       },
 		{"sizehist"    , no_argument, &flag[5],  (unsigned int)Flags::SIZE_HIST    },
 		{"neighborhist", no_argument, &flag[6],  (unsigned int)Flags::NEIGHBOR_HIST},
-		{"json"        , no_argument, &flag[7],  (unsigned int)Flags::JSON         },
+		mode == CommandLineMode::FreeVolume
+		    ? option{"json", required_argument, nullptr, JsonFileOption}
+		    : option{"json", no_argument, &flag[7], (int)Flags::JSON},
 		{"incell"      , no_argument, &flag[8],  (unsigned int)Flags::INCELL       },
 		{"jsonall"     , no_argument, &flag[9],  (unsigned int)Flags::JSONALL      },
 		{"all"         , no_argument, &flag[10], (unsigned int)Flags::ALL          },
@@ -142,6 +146,14 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				std::cout << "Option: " << long_options[option_index].name;
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
+				break;
+			case JsonFileOption:
+				if (options.jsonFile || !*optarg)
+				{
+					std::cerr << "Specify exactly one nonempty --json FILE.\n";
+					return EXIT_FAILURE;
+				}
+				options.jsonFile = optarg;
 				break;
 			case FramesOption:
 				if (framesSpecified || !options.selection.parse(optarg))
@@ -401,6 +413,13 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	}
 	if (mode == CommandLineMode::HydrogenBonds)
 		options.flags = options.flags | Flags::PERIODIC_ANGLES;
+	FreeVolumeJson json;
+	if (options.jsonFile)
+	{
+		if (!json.open(options.jsonFile))
+			return EXIT_FAILURE;
+		options.volume.json = &json;
+	}
 	PrintCalculationSummary(options);
 
 #ifdef PTHREADS
@@ -412,5 +431,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
 	                   options.flags, options.volume, radii, options.selection);
 
+	if (status == EXIT_SUCCESS && options.jsonFile && !json.publish())
+		return EXIT_FAILURE;
 	return mode == CommandLineMode::Combined ? EXIT_SUCCESS : status;
 }

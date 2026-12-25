@@ -23,7 +23,7 @@ def check_help(text):
         sys.exit("FreeVolume help exceeds 76 columns")
     options = ["--input FILE", "--molecules FILE", "--use-molecule-ids",
                "--molecules-from-bonds", "--trajectory FILE", "--atom-radii FILE",
-               "--frames LIST", "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
+               "--json FILE", "--frames LIST", "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
                "--analyze-pockets", "--freevolume", "--verbose", "--brief", "--version", "--help"]
     aliases = {"--input FILE": "-i FILE", "--molecules FILE": "-m FILE",
                "--trajectory FILE": "-t FILE", "--help": "-h"}
@@ -49,7 +49,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: check_freevolume_cli.py PATH_TO_FREEVOLUME")
     binary = Path(sys.argv[1]).resolve()
-    flags = "povray lifetime lengths angles sizehist neighborhist json incell jsonall all list"
+    flags = "povray lifetime lengths angles sizehist neighborhist incell jsonall all list"
     values = dict(outprefix="p", outsuffix="s", bins="b", rcutoff="r",
                   anglecutoff="a", hydrogen="H", acceptor="A")
     usage = ["Usage: FreeVolume", "without writing JSON", "Pocket resolution remains unverified",
@@ -67,6 +67,8 @@ if __name__ == "__main__":
         result = check(binary, args, usage)
         if result.stdout != help_text.stdout or not result.stderr:
             sys.exit(f"Expected help on stdout and diagnostics on stderr for {args}")
+    for args in (["--json"], ["--json="], ["--json", "a", "--json", "b"]):
+        check(binary, ["--verbose", *inputs, *args], ["--json"])
     check(binary, ["--cell-stopping"], ["--cell-stopping", "argument"])
     for value in ("", "other", "Confidence", "legacy1"):
         check(binary, ["--cell-stopping", value], ["--cell-stopping", "legacy", "confidence"])

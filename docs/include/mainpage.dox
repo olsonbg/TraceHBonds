@@ -11,6 +11,7 @@ the parser policy and the calculations available through @ref ::doArcFile "doArc
 - @ref freeVolumeMain.cpp "FreeVolume" requires LAMMPS input and
   `--atom-radii FILE`. It reports whole-cell fractional free volume (FFV).
   Add `--analyze-pockets` for grouping and per-frame JSON.
+  Use `--json FILE` for one trajectory array with or without pockets.
 - @ref legacyMain.cpp "TraceHBondsLegacy" accepts the combined interface.
   With LAMMPS input, `--freevolume` selects uncapped sampling with built-in
   PIB radii and grouping. CAR/ARC dispatches hydrogen-bond jobs only.
@@ -114,6 +115,9 @@ The coordinator's collectFrames loop releases each returned snapshot.
 It waits for both the reader's final count and that many frame completions,
 in either order. On reader failure it drains published work and skips
 hydrogen-bond postprocessing. Earlier FreeVolume reports may remain.
+For combined JSON, FreeVolumeJson serializes one object per worker completion.
+RunCommandLine publishes the file only after successful input and output
+completion. The one-based frame field identifies the original file position.
 See worker_data_s for borrowed data and @ref ::RunCommandLine "RunCommandLine()" for exit status.
 
 @section geometry Hydrogen bonds and lifetime

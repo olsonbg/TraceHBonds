@@ -2,6 +2,8 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- Added [FreeVolume trajectory JSON](README.md#free-volume) with `--json FILE`.
+  Include pockets with `--analyze-pockets`. Existing files are preserved.
 - Added [frame selection](TESTING.md#r23-frame-selection) to FreeVolume and
   TraceHBonds using PairDist's syntax. Lifetime analysis rejects gaps.
 - Reviewed [shared code across all five executables](docs/SharedCodeAudit.md)

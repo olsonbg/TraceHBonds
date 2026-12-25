@@ -1,7 +1,6 @@
 # Executable split roadmap
 
-**Next** — After integrating R23, proceed with [FV17](#fv17-single-json-file-for-a-freevolume-trajectory),
-[R24](#r24-molecule-source-validation) and [R25](#r25-topology-cleanup).
+**Next** — After integrating FV17, proceed with [R24](#r24-molecule-source-validation), then [R25](#r25-topology-cleanup).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1062,8 +1061,8 @@ the pre-dispatch lifetime check and original output numbering.
 
 ### FV17 Single JSON file for a FreeVolume trajectory
 
-- [ ] FV17 — Add opt-in JSON output for dedicated FreeVolume with the
-  proposed option `--json FILE`. Include every selected frame in one file,
+- [x] FV17 — Add opt-in JSON output for dedicated FreeVolume with the
+  option `--json FILE`. Include every selected frame in one file,
   defaulting to the full trajectory.
   1. Write a single JSON array with one object per frame. Include the
      one-based frame number, cell geometry, probe radius, fractional free
@@ -1082,6 +1081,10 @@ the pre-dispatch lifetime check and original output numbering.
      with its original number and compare seeded results
      by frame ID against stdout and the existing pocket JSON. Cover capped
      estimates, zero hits and failed reads and writes.
+
+[FV17 checks](TESTING.md#fv17-trajectory-json) cover whole cells, pockets,
+original numbering, failed reads and failed writes. Each run needs a
+fresh destination. Array order follows worker completion.
 
 ### R24 Molecule source validation
 

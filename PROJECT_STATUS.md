@@ -36,9 +36,17 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — Request approval to integrate `feature/r23-frame-selection`
-into local `master`. [FV17](TASKS.md#fv17-single-json-file-for-a-freevolume-trajectory) follows, then [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
+**Next** — Request approval to integrate `feature/fv17-trajectory-json`
+into local `master`. Then start [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
 and [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
+
+**FV17** — R23 and the audit roadmap fast-forwarded local `master` to
+`4626c6a`. All 101 archive checksums passed after archiving R23.
+FreeVolume now accepts `--json FILE` for one array of selected cells with
+optional pockets. Workers stream in completion order. Publication requires
+a fresh path and hard link support. See [FV17 validation](TESTING.md#fv17-trajectory-json)
+and `build/work/fv17/`. The R23 comparison fix is separate at `ed73df7`.
+No push authorized.
 
 **R23** — Local `master` includes R22 at `0ac2137`. The feature branch
 includes the signed audit schedule `458aebf`. TraceCore shares one parser

@@ -380,7 +380,29 @@ FreeVolume -i /path/to/PIB.data -m /path/to/molecules.txt -t /path/to/trajectory
 By default FreeVolume reports each frame's fractional free volume (FFV),
 hit count and draw count on stdout. It discards the sampled coordinates.
 Add `--analyze-pockets` to retain accessible sites, group them into
-pockets, estimate pocket volumes and write per-frame JSON files.
+pockets and estimate pocket volumes. By default this writes a file per frame.
+
+**Single trajectory file** — Use `--json FILE` to write one array of
+whole-cell estimates. Add `--analyze-pockets` to include pocket data in
+the same file and suppress per-frame files. Both forms retain stdout.
+
+```bash
+FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
+  --atom-radii examples/PIB.radii --json cells.json
+FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
+  --atom-radii examples/PIB.radii --frames 2,5-12:3 --analyze-pockets --json pockets.json
+```
+
+Each object includes the one-based source `frame`, `PBC`, `probe`,
+`fractional free volume`, `cell stopping`, `cell status` and `sampling`
+with `samples`, `hits` and `converged`. Lengths are in angstroms.
+Pocket runs add `pocket resolution` and the usual `freevolume` array.
+Use the `frame` field when joining results. Workers can finish in any order.
+
+Choose a new filename in an existing directory on a filesystem that
+supports hard links. FreeVolume publishes the file only after reading the
+entire trajectory and closing the output successfully. If the run fails,
+check stderr and treat stdout as potentially partial.
 
 **FreeVolume requires an explicit `--atom-radii FILE` for every calculation.**
 Use two whitespace-separated columns per row. The first column is the
@@ -466,7 +488,7 @@ Only FreeVolume accepts these options. TraceHBondsLegacy remains uncapped.
 
 **Migrating scripts** — Replace `TraceHBonds --freevolume` with `FreeVolume`
 and keep the three input options. Add `--atom-radii FILE` to both migrated
-and existing FreeVolume commands. Scripts that use pocket volumes or JSON
+and existing FreeVolume commands. Scripts that use pocket volumes or per-frame JSON
 now require `--analyze-pockets`. The [PIB example](examples/PIB.radii)
 reproduces the original 1.02975 Å for type 1 and 1.4908 Å for types 2–5.
 Verify that these values suit your data. The probe radius is independent.
@@ -476,8 +498,8 @@ mixed options, change only the executable name to `TraceHBondsLegacy` and
 keep `--freevolume`. Legacy uses its built-in PIB values without a file.
 Neither legacy nor TraceHBonds accepts `--atom-radii`.
 
-With `--analyze-pockets` FreeVolume writes one JSON file
-per frame, starting with `fv-FreeVolume1.json`, containing cell dimensions,
+With `--analyze-pockets` alone FreeVolume writes one JSON file
+per selected frame, such as `fv-FreeVolume1.json`, containing cell dimensions,
 probe size, fractional free volume and grouped sample locations and volumes.
 For groups of three or more sites, FreeVolume places overlapping spheres
 across periodic boundaries before estimating their combined volume.

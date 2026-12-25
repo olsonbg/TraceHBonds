@@ -1092,8 +1092,8 @@ zero-hit run was attempted. Both limitations remain open.
 
 ## FreeVolume sampling limits
 
-Current FreeVolume requires `--analyze-pockets` for all pocket and JSON
-checks. The probe replay also checks stdout, warnings and absence of JSON
+Use `--analyze-pockets` for pocket and per-frame JSON checks.
+See [FV17](#fv17-trajectory-json) for combined JSON. The probe replay also checks stdout, warnings and absence of JSON
 in the default cell-only mode with one and four workers.
 
 Use the [FV01 replay procedure](#fv01-probe-radius) with a fresh directory.
@@ -5244,3 +5244,30 @@ manual check covered 225 HTML pages and 544 LaTeX targets.
 
 The fresh Release build was warning-free. Linux CI and the separate
 R21d comparison passed in `final` and `final-baseline`.
+
+## FV17 Trajectory JSON
+
+Run `bash tests/ci.sh "$B"` after a fresh Release build. To repeat the
+[trajectory test](tests/check_volume_json.py) using the seed shim and
+fixtures in that CI run, set `RUN` to its output directory and `OUT` to
+a fresh directory.
+
+```bash
+python3 -B tests/check_volume_json.py "$B" "$RUN/probes" "$OUT"
+```
+
+Compare arrays by one-based frame ID with one and four workers. Check
+all frames and overlapping selections, stdout counts, zero hits, both
+stopping rules and capped and converged pocket files. Reject existing
+paths and missing parents. A child file size limit forces a write failure.
+A missing requested frame and a malformed tail exercise cleanup after
+jobs have started. No failure should publish a new destination.
+
+Local evidence is in `build/work/fv17/`. The first build rejected const
+access to Point coordinates. The serializer now uses the existing accessors.
+The first full run with the new test passed JSON checks but found a
+completion-order difference in two ARC histogram comments. See
+`final-ci.log`. As in check_arc.py, ignore only the numeric Current Element
+comment when comparing size histograms. Twelve R23 comparisons then passed,
+as did the fresh warning-free Release build, full suite in `retry-ci.log`,
+CLI comparisons and Doxygen checks (229 HTML pages and 552 LaTeX targets).

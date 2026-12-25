@@ -17,6 +17,7 @@
 #include <memory>
 #include <algorithm>
 #include "freeVolume.h"
+#include "FreeVolumeJson.h"
 #include "PeriodicGrid.h"
 #include "IntegrationStopping.h"
 #include "OutputFormat.h"
@@ -160,120 +161,114 @@ struct Sampling
 		std::cerr << message.str();
 	}
 
+	void writeCounts(std::ostream &out) const
+	{
+		out << "\"sampling\": {\"samples\": " << total << ", \"hits\": " << hits
+		    << ", \"converged\": " << (capped ? "false" : "true") << "}";
+	}
+
 	void report(std::ostream &out, unsigned int frame, int group = -1) const
 	{
 		if (!capped)
 			return;
 		warn(frame, group);
-		out << "\"sampling\": {\"samples\": " << total << ", \"hits\": " << hits
-		    << ", \"converged\": false},\n";
+		writeCounts(out);
+		out << ",\n";
 	}
 };
 } // namespace
 
-// Save free volume site coordinates to a JSON file.
-/// Write grouped sites and volumes as JSON using the one-based frame number.
-void saveFreeVolume(Point Cell,
-                    unsigned int TrjIdx,
-                    const char *ofPrefix, const char *ofSuffix,
-                    double probeSize,
-                    const Sampling &frameSampling,
-                    const std::vector<Sampling> &groupSampling,
-                    const char *cellRule,
-                    std::vector<std::vector<Point>> *groups,
-                    std::vector<double> *volumes)
+/// Write a frame with the same geometry, precision and pocket fields in both formats.
+void saveFreeVolume(std::ostream &out, bool combined, Point Cell, unsigned int TrjIdx,
+                    double probeSize, const Sampling &frameSampling, const char *cellRule,
+                    std::vector<std::vector<Point>> *groups = nullptr,
+                    const std::vector<Sampling> &groupSampling = {},
+                    const std::vector<double> &volumes = {})
 {
 	OFmt colX(9,4);
 	OFmt colY(9,4);
 	OFmt colZ(9,4);
 
-	std::stringstream ofilename;
-	ofilename << ofPrefix << "-FreeVolume" << TrjIdx+1 << ofSuffix;
+	out << "{\n";
+	if (combined)
+		out << "    \"frame\": " << TrjIdx + 1 << ",\n";
+	out << "    \"PBC\": {\n"
+	    << "      \"xyz\": ["
+	    << Cell.x()      << ", "
+	    << Cell.y()      << ", "
+	    << Cell.z()      << " "
+	    << "],\n"
+	    << "      \"angles\": ["
+	    << 90.0 << ", "
+	    << 90.0 << ", "
+	    << 90.0
+	    << "]\n"
+	    << "    },";
 
-	std::ofstream out;
-	out.open(ofilename.str().c_str(),std::ios::out);
-	if ( out.is_open() )
+	out << "\n    \"probe\": {\n"
+	    << "           \"size\": " << std::setprecision(std::numeric_limits<double>::max_digits10)
+	    << probeSize << std::setprecision(6) << "},";
+
+	out << "\n    \"fractional free volume\": "
+	    << frameSampling.fraction() << ",\n";
+	if (cellRule)
+		out << "    \"cell stopping\": \"" << cellRule << "\",\n"
+		    << "    \"cell status\": \"" << frameSampling.status() << "\",\n";
+	if (groups && cellRule)
+		out << "    \"pocket resolution\": \"unverified\",\n";
+	if (combined)
 	{
-		out << "[{\n    \"PBC\": {\n"
-		    << "      \"xyz\": ["
-		    << Cell.x()      << ", "
-		    << Cell.y()      << ", "
-		    << Cell.z()      << " "
-		    << "],\n"
-		    << "      \"angles\": ["
-		    << 90.0 << ", "
-		    << 90.0 << ", "
-		    << 90.0
-		    << "]\n"
-		    << "    },";
-
-		out << "\n    \"probe\": {\n"
-		    << "           \"size\": " << std::setprecision(std::numeric_limits<double>::max_digits10)
-		    << probeSize << std::setprecision(6) << "},";
-
-		out << "\n    \"fractional free volume\": "
-		    << frameSampling.fraction() << ",\n";
-		if (cellRule)
-			out << "    \"cell stopping\": \"" << cellRule << "\",\n"
-			    << "    \"cell status\": \"" << frameSampling.status() << "\",\n"
-			    << "    \"pocket resolution\": \"unverified\",\n";
+		frameSampling.warn(TrjIdx);
+		out << "    ";
+		frameSampling.writeCounts(out);
+		if (!groups)
+		{
+			out << "\n}";
+			return;
+		}
+		out << ",";
+	}
+	else
 		frameSampling.report(out, TrjIdx);
 
-		out << "\n    \"freevolume\": [\n";
+	out << "\n    \"freevolume\": [\n";
 
-		for(auto groupIt = std::begin(*groups) ; groupIt < std::end(*groups); ++groupIt)
+	for(auto groupIt = std::begin(*groups) ; groupIt < std::end(*groups); ++groupIt)
+	{
+		out << "    {\n      \"id\": "
+		    << groupIt-std::begin(*groups) << ",\n";
+
+		out << "      \"count\": "
+		    << groupIt->size() << ",\n";
+
+		const auto index = groupIt - groups->begin();
+		groupSampling.at(index).report(out, TrjIdx, index);
+		// Coordinate formatting leaves the stream in fixed-point mode.
+		if (cellRule)
+			out << std::defaultfloat << std::setprecision(6);
+		out << "      \"volume\": "
+		    << volumes.at(index) << ",\n";
+
+		out << "      \"locations\": [\n";
+		for(auto fvIt = std::begin(*groupIt); fvIt < std::end(*groupIt); ++fvIt)
 		{
-			out << "    {\n      \"id\": "
-			    << groupIt-std::begin(*groups) << ",\n";
+			out << "         [ "
+			    << colX << (*fvIt).x() << ", "
+			    << colY << (*fvIt).y() << ", "
+			    << colZ << (*fvIt).z() << " ]";
 
-			out << "      \"count\": "
-			    << groupIt->size() << ",\n";
-
-			const auto index = groupIt - groups->begin();
-			groupSampling.at(index).report(out, TrjIdx, index);
-			// Coordinate formatting leaves the stream in fixed-point mode.
-			if (cellRule)
-				out << std::defaultfloat << std::setprecision(6);
-			out << "      \"volume\": "
-			    << volumes->at(index) << ",\n";
-
-			out << "      \"locations\": [\n";
-			for(auto fvIt = std::begin(*groupIt); fvIt < std::end(*groupIt); ++fvIt)
-			{
-				out << "         [ "
-				    << colX << (*fvIt).x() << ", "
-				    << colY << (*fvIt).y() << ", "
-				    << colZ << (*fvIt).z() << " ]";
-
-				if ( fvIt == std::end(*groupIt)-1 )
-					out << "\n";
-				else
-					out << ",\n";
-			}
-			out << "      ]\n    }";
-			if ( groupIt == std::end(*groups)-1 )
+			if ( fvIt == std::end(*groupIt)-1 )
 				out << "\n";
 			else
 				out << ",\n";
 		}
-		out << "]}]";
-
-		// for(auto it = std::begin(*fv) ; it < std::end(*fv); ++it)
-		// {
-		//     out << "    {\n      \"id\": "
-		//         << it-std::begin(*fv) << ",\n";
-		//     out << "      \"location\": [ "
-		//         << colX << (*it).x() << ", "
-		//         << colY << (*it).y() << ", "
-		//         << colZ << (*it).z() << " ]\n    }";
-
-		//     if ( it == std::end(*fv)-1 )
-		//         out << "\n";
-		//     else
-		//         out << ",\n";
-		// }
-		// out << "]}]";
+		out << "      ]\n    }";
+		if ( groupIt == std::end(*groups)-1 )
+			out << "\n";
+		else
+			out << ",\n";
 	}
+	out << "]}";
 }
 
 namespace {
@@ -872,7 +867,12 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	std::cout << summary.str();
 	if (!options.analyzePockets)
 	{
-		sampling.warn(TrjIdx);
+		if (options.json)
+			options.json->append([&](std::ostream &out) {
+				saveFreeVolume(out, true, Cell, TrjIdx, rProbe, sampling, cellRule);
+			});
+		else
+			sampling.warn(TrjIdx);
 		return;
 	}
 
@@ -924,19 +924,23 @@ void freeVolume(std::vector<thbAtom *> *atom,
 	std::cout << "                    ffv in " << TrjIdx+1 << ": " << vFV/Cell.x()/Cell.y()/Cell.z() << "\n";
 	std::cout << "Volume PBC Cell of " << TrjIdx+1 << ": " << Cell.x()*Cell.y()*Cell.z() << "\n";
 
-	const char *oPrefix="fv";
-	const char *oSuffix=".json";
 #ifdef THB_REPLAY_FREEVOLUME
 	replay::results(groups, freeVolumes);
 #endif
-	saveFreeVolume(Cell,
-	               TrjIdx,
-	               oPrefix,
-	               oSuffix,
-	               rProbe,
-	               sampling,
-	               groupSampling,
-	               cellRule,
-	               &groups,
-	               &freeVolumes);
+	auto write = [&](std::ostream &out) {
+		saveFreeVolume(out, options.json != nullptr, Cell, TrjIdx, rProbe, sampling,
+		               cellRule, &groups, groupSampling, freeVolumes);
+	};
+	if (options.json)
+		options.json->append(write);
+	else
+	{
+		std::ofstream out("fv-FreeVolume" + std::to_string(TrjIdx + 1) + ".json");
+		if (out.is_open())
+		{
+			out << "[";
+			write(out);
+			out << "]";
+		}
+	}
 }

@@ -169,7 +169,10 @@ handoff lists a pending merge, check the latest history and run
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.
 - Dedicated FreeVolume reports cell FFV without retaining sites by default.
-  Pass `--analyze-pockets` for grouping, integration and JSON. Preserve
+  Pass `--analyze-pockets` for grouping and integration. For
+  [trajectory JSON](TESTING.md#fv17-trajectory-json), serialize complete
+  objects by source frame and publish only after both completion barriers
+  and a successful close. Preserve
   `--cell-stopping legacy` (default) and the independent cap in both modes.
   Run the [R11 trials](TESTING.md#r11-whole-cell-ffv-stopping)
   and compare seeded draws, sites and groups with one and four workers.

@@ -110,8 +110,12 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	HelpOption("--cell-stopping MODE", nullptr,
 	           "Choose legacy (default) or confidence (2% relative error at "
 	           "95% confidence). This rule applies only to whole-cell FFV.", out);
+	HelpOption("--json FILE", nullptr,
+	           "Write one JSON array to a new file. Each selected frame includes "
+	           "its original number and sampling counts. Order can vary. "
+	           "With --analyze-pockets, include pockets instead of separate files.", out);
 	HelpOption("--analyze-pockets", nullptr,
-	           "Group free sites, calculate pocket volumes and write a JSON "
+	           "Group free sites, calculate pocket volumes and by default write a JSON "
 	           "file per frame in the current directory (fv-FreeVolume1.json, "
 	           "fv-FreeVolume2.json, ...). Pocket resolution remains unverified.", out);
 	HelpOption("--freevolume", nullptr, "Optional. Free volume is already enabled.", out);

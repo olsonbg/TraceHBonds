@@ -4,7 +4,9 @@ Start with `git status --short --branch` and the applicable agent instructions.
 Read [the handoff](PROJECT_STATUS.md), its active [milestone](TASKS.md),
 [recent changes](CHANGELOG.md) and the relevant [testing](TESTING.md) or
 [maintenance](MAINTENANCE.md) sections. Preserve staged, unstaged and
-untracked user work. Check outstanding approvals before acting.
+untracked user work. Check outstanding approvals before acting. If the
+handoff lists a pending merge, check the latest history and run
+`git merge-base --is-ancestor BRANCH master` before asking again.
 
 ## Executables and shared code
 
@@ -18,7 +20,12 @@ untracked user work. Check outstanding approvals before acting.
   CAR/ARC currently dispatches only hydrogen-bond jobs.
 - For LAMMPS, require exactly one of `--molecules FILE`,
   `--use-molecule-ids` or `--molecules-from-bonds` in dedicated tools.
-  Legacy still requires the file.
+  Share option descriptions through `HelpMoleculeSources` in src/help.cpp.
+  Preserve [3.0.0 option prefixes](TESTING.md#m19-compatibility-review)
+  including `--molecule` in TraceHBonds and FreeVolume. Range files must
+  cover every atom exactly once. Repeated molecule IDs join disjoint
+  ranges, affecting `--sizehist` switch counts. Legacy still requires
+  the file and treats each row separately.
   Keep the raw second `Atoms # full` field in `ResidueNum`. Only data-ID
   mode uses it for membership. Reserve positive IDs, then assign zero-ID
   atoms the lowest unused positive IDs in ascending atom ID order.
@@ -89,7 +96,8 @@ untracked user work. Check outstanding approvals before acting.
   notes, see `build/archives/RESTORE.md` when local archives are available.
 - After a milestone merges, archive its work under `build/archives/` as
   a uniquely named `.tar.zst`. Preserve scripts, logs and results. Store
-  symlinks without following them. Update `SHA256SUMS` and `RESTORE.md`.
+  symlinks without following them. Update `RESTORE.md`, then record
+  checksums for both the guide and the new archive in `SHA256SUMS`.
   Compare the archive with the originals and run
   `(cd build/archives && sha256sum -c SHA256SUMS)` before removing the
   archived working copy. Keep these artifacts out of Git.
@@ -104,12 +112,18 @@ untracked user work. Check outstanding approvals before acting.
 - Run [Linux CI checks](TESTING.md#m16-linux-ci) with
   `bash tests/ci.sh BUILD_DIRECTORY` after a fresh Release build. Keep
   hosted checks independent of external data and local reference builds.
-
+  For [MolAssign regression](TESTING.md#ma06-molassign-regression-and-timing),
+  CI generates the topology fixtures before running `tests/check_molassign.py`.
+  Check full and selected exports for all three sources, including
+  compressed inputs, byte preservation and map readback.
+- For [cross-source comparisons](TESTING.md#external-comparisons), verify
+  each reported molecule ID against its source's reference map. Compare
+  sorted tuples of frame, atom IDs, length and angle with duplicates intact.
 - Keep [the project version](MAINTENANCE.md#versioning-and-release-preparation)
   in the top-level CMake `PROJECT` declaration. After a version change,
   reconfigure to regenerate TraceHBondsConfig.h and the Doxygen project
   number. Rebuild the executables and manuals and run the
-  [release checks](TESTING.md#m13-version-and-release-preparation).
+  [release checks](TESTING.md#m20-version-and-release-documentation).
   For CLI changes, also check version reporting with
   `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
   Preserve standalone `--version` and the `--v` abbreviation for `--verbose`.
@@ -237,6 +251,22 @@ Sandbox permissions may still apply to allowed operations.
   commit. Later documentation commits can put the branch tip ahead of it.
   Retain `pre-split-baseline`, `post-split-baseline` and `post-roadmap-baseline`.
 - Ask before changing Git configuration, remotes or hooks.
+
+### Source releases
+
+- Test the exact candidate in an [isolated clone](TESTING.md#m21-clean-build-and-regression-testing).
+  Keep versioned release notes with the source. Audit
+  [all outgoing revisions](TESTING.md#m23-publication-audit), including
+  intermediate files, signatures and the tag. Refresh the audit if the
+  proposed refs change.
+- Obtain separate approval for the atomic dry run. Limit it and the
+  separately approved push to explicit branch and tag refspecs with
+  `--no-follow-tags`. Verify the remote branch, tag object and peeled
+  commit. Check [hosted CI](TESTING.md#m23-atomic-push-and-hosted-ci) for both refs.
+- For an approved source-only release, use `gh release create` with
+  `--verify-tag` and `--notes-file`. Compare the
+  [public release](TESTING.md#m23-release-verification) with the prepared
+  notes and both source archives with the tagged tree byte for byte.
 
 ### Hard stops
 

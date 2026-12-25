@@ -921,15 +921,22 @@ for each chain length.
 
 #### <a name="blender"></a>Using Blender
 
-The program [Blender](http://www.blender.org) can be used to convert the
-output of [--sizehist](#sizehist-t) [--json](#json-t) to an image or even a
-movie of the image rotating. Here is an example image using the
-[hbchain.py](blender/hbchain.py) script in the [blender](blender/)
-directory (I need to add a legend):
+With Blender 5 (tested on 5.3.1), preview a frame from
+[--sizehist](#sizehist-t) [--json](#json-t) in a new TraceHBonds scene.
+Each import creates an HBonds collection with one editable curve per
+chain. Coordinates are divided by `--scale` (default 5). The tube
+`--radius` is in Blender units (default 0.1). Use Home in the 3D viewport
+to frame all curves.
+
+This preview uses flat caps and treats loops as ordinary paths. The box,
+length colors, camera, animation and chemical overlay are planned in the
+[Blender roadmap](TASKS.md#blender-visualization). Earlier Blender versions
+still use the legacy script, which clears scene objects and materials.
+The original render below is the visual reference.
 
 ![Figure 1: Hydrogen bond strings, colored by chain length. Rendered with Blender](/images/HydrogenBondStringsB.png?raw=true "Hydrogen Bond strings (Bender)")
 
-The image was created by Blender using
+Run the importer from the repository root.
 
 ```bash
 blender -P blender/hbchain.py -- -f output/HBonds1.json
@@ -941,7 +948,7 @@ options.
 For help with the Blender script, try
 
 ```bash
-blender -P hbchain.py -- --help
+blender -P blender/hbchain.py -- --help
 ```
 
 #### <a name="povray"></a>Using POV-Ray

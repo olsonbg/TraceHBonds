@@ -651,6 +651,16 @@ def main():
 
     args = parser.parse_args(argv)
 
+    if bpy.app.version >= (5, 0, 0):
+        from hbond_scene import import_chains
+
+        if args.chemfile is not None:
+            parser.error("chemical overlays are not yet available in Blender 5")
+        if args.frames != NumFrames or args.white_index != WhiteIndex:
+            parser.error("animation and color options are not yet available in Blender 5")
+        import_chains(args.filename, args.scale, args.radius)
+        return
+
     # Load data
     print("Loading data.")
     json_data = open(args.filename).read()

@@ -1,13 +1,22 @@
 # TraceHBonds handoff
 
+**BL01 complete on `feature/bl01-blender-import`**, based on `ffdb9e5`.
+The [Blender roadmap](TASKS.md#blender-visualization) covers BL01–BL12.
+The Blender 5 path in `blender/hbchain.py` uses `blender/hbond_scene.py`
+for isolated curve previews. [Headless checks](TESTING.md#bl01-blender-import)
+and the 199-chain import passed on 5.3.1. See `build/work/bl01/verify.yUKazJ/`.
+The separate agent-guidance branch remains independent.
+
+**Next up** — Review BL01 for merge approval before starting BL02 from
+updated master. No push approved.
+
 **M35 complete.** [TraceHBonds 4.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v4.0.0)
 was published on 25 December 2026 UTC. [Release verification](TESTING.md#m35-release-verification)
 confirmed the notes and both source archives. The signed tag at `40918ad`
 retains the Doxygen 1.9.8 link issue. GitHub master passed CI after
 the [manual fix](TESTING.md#m35-manual-compatibility) at `a80766d`.
 
-**Next up** — Review `docs/m35-release-verification` for separate merge
-and push approval.
+M35 verification merged at `4c8cd2e` and is in `origin/master` at `ffdb9e5`.
 
 [TraceHBonds 3.2.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
 was published on 25 December 2026 UTC. The signed tag `v3.2.0` points to

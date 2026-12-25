@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added a [Blender 5 chain preview](README.md#blender) that imports
+  TraceHBonds JSON into a new scene without clearing existing work.
 - Fixed broken Doxygen 1.9.8 links in the FrameSelection and ResultFile
   manuals. The signed tag retains the original documentation.
 

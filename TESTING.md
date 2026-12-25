@@ -4,6 +4,26 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL01 Blender import
+
+Blender is optional. From the project root with Blender 5.3.1, run
+
+```bash
+mkdir -p build/work/bl01
+blender -b --factory-startup -t 2 -noaudio --python-exit-code 1 -P tests/check_blender.py
+```
+
+Check scaled coordinates, radius, repeated imports, an existing HBonds
+collection, preservation of the original cube and material, an empty
+frame and rejection of invalid input before scene creation. For a local
+reference run, replace `tests/check_blender.py` with
+`blender/hbchain.py -- -f build/release/t2/HBonds1.json`. Expect 199 curves.
+
+Both runs passed with exit 0 outside the sandbox after sandboxed runs
+reported PulseAudio errors on shutdown. Logs are in
+`build/work/bl01/verify.yUKazJ/`. The original importer failed on
+`World.horizon_color`. Render comparisons start with BL04.
+
 ## Reference
 
 From the repository root, confirm the tag resolves to 2fb1d1a and the diff

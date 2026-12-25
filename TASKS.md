@@ -8,7 +8,7 @@ as the visual reference. Validate each milestone before starting the next.
 
 ### Hydrogen bonds
 
-- [ ] **BL01** Import existing TraceHBonds JSON through the existing
+- [x] **BL01** ([checks](TESTING.md#bl01-blender-import)) Import existing TraceHBonds JSON through the existing
   [command](README.md#blender) in a separate scene. Check valid, empty,
   invalid and repeated imports in background mode. Preserve user data.
 - [ ] **BL02** Sweep circular rings through every coordinate. Share vertices

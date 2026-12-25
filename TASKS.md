@@ -1,7 +1,8 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [M27](#m27-publication-audit-and-signed-tag)
-into local `master` before the [M28 audit refresh](#m28-controlled-publication-and-github-release).
+**3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
+See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
+and [verification results](TESTING.md#m28-release-verification).
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -931,7 +932,7 @@ points to the M26-tested commit `a0c8790`.
 
 ### M28 Controlled publication and GitHub release
 
-- [ ] M28 — Publish only the approved branch and tag.
+- [x] M28 — Publish only the approved branch and tag.
   1. Refresh the [publication audit](TESTING.md#m23-publication-audit)
      through final local `master` and the tag. After dry-run approval, review
      an atomic push dry run using explicit refspecs for `master` and `v3.2.0`
@@ -941,6 +942,15 @@ points to the M26-tested commit `a0c8790`.
   3. After release approval, publish a source-only release using the reviewed
      notes and verified tag. Check the release page and links, compare both
      source archives with the tagged tree, and record the URL and results.
+
+Local `master` includes M27 at `5fe0447`. The [M28 audit](TESTING.md#m28-publication-audit)
+passed for that commit and the signed release tag.
+
+**CI exception.** The original tag run failed the Doxygen manual link
+check. [Hosted CI](TESTING.md#m28-atomic-push-and-hosted-ci) passed on
+corrected `master` at `637d550`. Publication was approved with the signed
+tag unchanged. [Release verification](TESTING.md#m28-release-verification)
+passed on 25 December 2026.
 
 ## Decisions and deferred work
 

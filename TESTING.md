@@ -4819,3 +4819,90 @@ with object ID `ab320b1ece79badbb9efa1587b7ecf00a28d8f27`.
 Both `git verify-tag v3.2.0` and `git verify-commit a0c8790` passed.
 `git rev-parse 'refs/tags/v3.2.0^{commit}'` returned the exact M26-tested
 commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.
+
+## M28 Publication audit
+
+| Ref | GitHub at audit | Reviewed local object |
+| --- | --- | --- |
+| `refs/heads/master` | `c0888a7569514f264e1dcffe02568bd5bd041303` | `5fe04479ae9c19a452bca75237dcb6c410b9df32` |
+| `refs/tags/v3.2.0` | Absent | `ab320b1ece79badbb9efa1587b7ecf00a28d8f27` |
+
+The branch update is a fast-forward. All 30 outgoing commit signatures
+and the tag signature verified. The tag resolves to the [M26-tested
+commit](#m26-clean-build-and-final-regression-testing)
+`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. Only PROJECT_STATUS.md,
+TASKS.md and TESTING.md changed since that commit. The release notes
+are identical.
+
+Repeated the [M27 checks](#m27-publication-audit) over both reviewed
+objects excluding GitHub master. Scanned 185 file revisions, 84 trees,
+30 commits and the annotated tag. All 37 paths contained regular text
+files. No suspected secrets, private paths, datasets or binaries surfaced.
+The same pattern and entropy limitations apply. Git integrity and
+whitespace checks passed. The M27 archive matched the original and
+all 93 manifest entries passed.
+
+Evidence in `build/work/m28/` includes `audit.refs`, `audit.py`,
+`final.log`, `signatures.log` and `archives.log`. Keep this report on
+`docs/m28-publication` outside the reviewed refs during publication.
+
+The approved atomic dry run proposed only a fast-forward from `c0888a7`
+to `5fe0447` and a new `v3.2.0` tag. Both GitHub listings
+(`before-dry.refs` and `after-dry.refs`) matched `audit.refs` byte for
+byte. See `dry-run.log` for the proposed updates.
+
+```bash
+git push --dry-run --atomic --porcelain --no-follow-tags --recurse-submodules=no origin \
+  refs/heads/master:refs/heads/master refs/tags/v3.2.0:refs/tags/v3.2.0
+```
+
+## M28 Atomic push and hosted CI
+
+The approved atomic push updated only `master` and `v3.2.0`. GitHub
+reported the audited branch and tag objects and the expected peeled
+commit. All other advertised refs were unchanged. See `prepush.refs`,
+`push.log` and `postpush.refs` in `build/work/m28/`.
+
+Both [master CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51780940934)
+and [tag CI](https://github.com/olsonbg/TraceHBonds/actions/runs/51780940264)
+passed the build, CLI, TraceCore and calculation steps. Both failed
+in `tests/check_docs.py` after Doxygen 1.9.8 generated the manuals.
+The checker reported `classperiodic_1_1PeriodicGrid.html missing anchor #nested-classes`
+across 217 HTML pages and 535 LaTeX targets. Neither run reached PDF
+compilation. The local M26 check passed with Doxygen 1.16.1. Reproduce
+with the hosted version before attributing the failure to a specific cause.
+See `job-160080006478.log` and `job-160080002946.log` in the same directory.
+
+The signed Doxygen fix `637d55027ec3d1e9bd34957c2e9ca6cc3f0e0750`
+fast-forwarded local and GitHub `master` from `5fe0447`. The follow-up
+push changed only that branch. The tag object and peeled commit still
+match the audit table. The [new master run](https://github.com/olsonbg/TraceHBonds/actions/runs/51783723893)
+passed all steps, including the manual checks. The original tag run
+remains failed. The fix is absent from the tagged sources.
+
+See `build/work/m28/` for `fix-audit.log`, `fix-before.refs`,
+`fix-push.log`, `fix-after.refs`, `fix-job.json` and `fix-run.json`.
+The local Doxygen archive matched its original. All 94 checksum
+entries passed.
+
+## M28 Release verification
+
+GitHub published [TraceHBonds 3.2.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
+at 2026-12-25 12:31:36 UTC. Verified the signatures on the existing
+`v3.2.0` tag and commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.
+All remote heads and tags matched before and after publication.
+
+The public release page and API returned HTTP 200. The release was
+neither a draft nor a prerelease and had no uploaded assets. The API
+body matched `RELEASE_NOTES_3.2.0.md` byte for byte. Both Debyer links
+resolved, including the direct-space section anchor.
+
+Compared each archive path and Git blob ID with the tagged tree.
+Both [ZIP](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.2.0.zip)
+and [tar.gz](https://github.com/olsonbg/TraceHBonds/archive/refs/tags/v3.2.0.tar.gz)
+matched all 159 files without extras. Seven public tagged documents
+also matched byte for byte. The archives retain the original
+[manual link issue](#m28-atomic-push-and-hosted-ci).
+
+Local evidence is in `build/work/m28/release/`, including `metadata.json`,
+`verify.py`, `verify.log`, `before.refs` and `after.refs`.

@@ -1,5 +1,10 @@
 # TraceHBonds handoff
 
+[TraceHBonds 3.2.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
+was published on 25 December 2026 UTC. The signed tag `v3.2.0` points to
+`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. [M28 verification](TESTING.md#m28-release-verification)
+confirmed the notes and both source archives.
+
 [TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
 was published on 25 December 2026 UTC. The signed tag `v3.1.0` points to
 the M21-tested commit `b2170c60f307b71dc5b9bab442309e3794e8f23f`.
@@ -25,14 +30,14 @@ as [means or individual tables](docs/PairDist.md#frame-averaging).
 **PairDist complete.** All twelve [PairDist milestones](TASKS.md#pairdist)
 are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
-PairDist remains unpublished. No push is authorized.
+The release includes PairDist.
 
-**Next** — Obtain approval to merge `docs/m27-publication-audit` into
-local `master` and begin the [M28 audit refresh](TASKS.md#m28-controlled-publication-and-github-release).
-The verified local GPG-signed tag `v3.2.0` points to the M26-tested
-commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. Local `master`
-includes M26 at `acf4282`. Dry run, push and release each require
-separate approval.
+[Hosted CI](TESTING.md#m28-atomic-push-and-hosted-ci) passed on GitHub
+`master` at `637d550`. The original tag run failed the manual link check.
+The tagged sources lack the later Doxygen fix.
+
+**Next** — Select the next milestone from the
+[deferred work](TASKS.md#decisions-and-deferred-work).
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -102,9 +107,11 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
-**M27** — All 28 outgoing signatures verified. The audit found no
-publication blockers. Refresh it through final master and the approved
-tag in M28. Evidence is in `build/work/m27/`.
+**M28** — Verified 30 outgoing commit signatures and the release tag.
+The audit found no publication blockers. Evidence is in `build/work/m28/`.
+
+**M27** — Local master includes the audit and tag verification at
+`5fe0447`. Verified the archive `build/archives/m27.tar.zst`.
 
 **M26** — [Isolated regression](TESTING.md#m26-clean-build-and-final-regression-testing)
 passed for Linux CI, manuals, 3.1.0 comparisons and independent PairDist

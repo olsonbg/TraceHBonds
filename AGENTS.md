@@ -1,7 +1,7 @@
 # Working on TraceHBonds
 
 Start with `git status --short --branch` and the applicable agent instructions.
-Read [the handoff](PROJECT_STATUS.md), its active [milestone](TASKS.md),
+Read [the handoff](PROJECT_STATUS.md), the [roadmap](TASKS.md),
 [recent changes](CHANGELOG.md) and the relevant [testing](TESTING.md) or
 [maintenance](MAINTENANCE.md) sections. Preserve staged, unstaged and
 untracked user work. Check outstanding approvals before acting. If the
@@ -97,10 +97,19 @@ handoff lists a pending merge, check the latest history and run
 - Use [DeleteTopology](src/deleteVectorPointers.h) only on the owning
   bond, molecule and atom vectors after all borrowers finish. Preserve
   MolAssign's independent numeric map. Repeat the [cleanup checks](TESTING.md#r25-topology-cleanup)
-  for changes to ownership or release timing.
+  for changes to ownership or release timing. Run LeakSanitizer with
+  process inspection available and without an attached tracer.
 
 ## Local builds and archives
 
+- For [Boost discovery](TESTING.md#r21d-boost-discovery), prefer BoostConfig
+  and retain the FindBoost fallback for CMake 3.10. Test both in fresh builds.
+- Detect compressed inputs by signature. FreeVolume selects `--json`
+  compression by filename suffix. For [Zstd checks](TESTING.md#fv19-zstd-json-output),
+  install libzstd development files, Boost.Iostreams with Zstd and the
+  `zstd` CLI. Verify `TRACE_ZSTD:INTERNAL=ON` in `CMakeCache.txt` before
+  testing support. In that build, link standalone TraceCore probes with
+  `-lzstd`. Repeat input and JSON checks with `-DENABLE_ZSTD=OFF`.
 - Treat datafiles as external read-only inputs. Use `build/work/<milestone>/`
   (for example, `build/work/r19/`) with a fresh subdirectory for each build
   and run. Leave prior builds and results intact until archived.
@@ -156,7 +165,9 @@ handoff lists a pending merge, check the latest history and run
   [R14 references](TESTING.md#r14-periodic-hydrogen-bond-angles) for each
   angle policy. Both readers must forward the flags to HBs workers.
 - Preserve the filename and one-based file line in reader diagnostics.
-  Also retain frame and frame line for trajectories. Run the
+  Also retain frame and frame line for trajectories. Assemble each
+  diagnostic locally and emit it in one stream insertion to reduce
+  interleaving with [worker warnings](TESTING.md#r24-molecule-source-validation). Run the
   [reader location checks](TESTING.md#r17-reader-errors) for reader changes.
 - Preserve [reader exit status](TESTING.md#r18-reader-exit-status).
   Dedicated tools exit 1 on input failure. Valid zero-bond runs exit 0

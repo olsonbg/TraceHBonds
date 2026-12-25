@@ -1,4 +1,49 @@
-# Executable split roadmap
+# TraceHBonds roadmap
+
+## Blender visualization
+
+Target Blender 5.3.1 first. Keep Blender optional and preserve the four
+analysis tools. Use the [original render](images/HydrogenBondStringsB.png)
+as the visual reference. Validate each milestone before starting the next.
+
+### Hydrogen bonds
+
+- [ ] **BL01** Import existing TraceHBonds JSON through the existing
+  [command](README.md#blender) in a separate scene. Check valid, empty,
+  invalid and repeated imports in background mode. Preserve user data.
+- [ ] **BL02** Sweep circular rings through every coordinate. Share vertices
+  with hemispherical end caps. Check radius, winding, smooth shading and
+  watertight joins on straight and bent chains.
+- [ ] **BL03** Organize selectable objects under HBonds → Chains or Loops →
+  Length### by original atom count. Close loops without caps. Test repeated
+  endpoints and periodic ambiguity. Consider an explicit closure field in
+  a separate, backward-compatible writer change.
+- [ ] **BL04** Match the reference palette, lighting and camera. Check
+  noncubic cell dimensions, configurable white point and rotating views.
+- [ ] **BL05** Restore the optional chemical overlay from --jsonall using
+  shared geometry. Check atom IDs, bond orders and alignment.
+- [ ] **BL06** Document the workflow and run headless regressions on
+  synthetic and real inputs. Compare example renders with the reference.
+
+### FreeVolume pockets
+
+- [ ] **BL07** Preview a selected frame of --analyze-pockets JSON using
+  points or instances. Check frame IDs, empty groups and cell-only input.
+  Avoid creating a Blender object for every probe.
+- [ ] **BL08** Compare Geometry Nodes volume conversion with sparse
+  distance-field isosurfaces for the union of probe spheres. Measure peak
+  RAM, time and surface error on analytic cases and a large group.
+- [ ] **BL09** Build one mesh per group under FreeVolume → Groups.
+  Expose resolution, bound working memory and release temporary fields
+  between groups. Preserve source IDs, counts, radius, volume and statuses.
+- [ ] **BL10** Test in-cell periodic images, finite unwrapping and winding
+  groups against [periodic placement](TESTING.md#r09-periodic-placement).
+- [ ] **BL11** Color and filter by source volume, probe count or group ID.
+  Keep sampling status visible independently of surface resolution.
+- [ ] **BL12** Publish reproducible examples and benchmark settings.
+  Check memory and runtime on large local data and document limitations.
+
+## Executable split roadmap
 
 **4.0.0 roadmap complete.** [M35 verification](TESTING.md#m35-release-verification)
 confirmed the published notes, migration links and both source archives.

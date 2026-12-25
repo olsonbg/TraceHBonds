@@ -5888,3 +5888,39 @@ with the same B and matching TeX tools. Local evidence under
   in section 1.1. The nine Doxygen warnings for undocumented members
   matched M31. LaTeX retained duplicate labels with no undefined references.
   See `docs.log`, `pdf.log` and `release/docs/latex/refman.log`.
+
+## M34 Publication audit
+
+Before tagging, GitHub advertised four branches and four annotated tags.
+All branch tips, tag objects and peeled commits matched the corresponding
+local refs. GitHub master at `6586a5b8cbe12f24c36068e2fc4ee6920e155fb4`
+is an ancestor of the [M33 candidate](#m33-version-400-and-migration-documentation)
+`40918ad9a5f9b3650bd06c57bf92df9d363bb849`. The isolated checkout remained
+clean at that commit. Local master at `67dd5046dd385b3ac856b5daa9607d7f833bda28`
+adds only evidence in PROJECT_STATUS.md, TASKS.md and TESTING.md.
+The [release notes](RELEASE_NOTES_4.0.0.md) are unchanged.
+
+- All 50 outgoing commits, including two merges, passed
+  `git verify-commit --raw` with one signing key. The one email address
+  already appears in public history. Git integrity and whitespace checks passed.
+- Repeated the [M27 object and tree checks](#m27-publication-audit) for
+  local master excluding GitHub master. Scanned 383 distinct file revisions,
+  123 trees and 50 commits. All new files were regular UTF-8 text.
+  The largest revision was TESTING.md at 310,156 bytes.
+- Parent-relative history and the final diff cover the same 89 paths
+  (24 added, 64 modified and only src/legacyMain.cpp deleted). Comparing
+  every snapshot directly with GitHub master also surfaced 20 inherited
+  differences from older branches. Their commits `e46abfd` and `5e78d0b`
+  changed only project records relative to their original parents.
+- No suspected secrets, private paths, external datasets or binaries
+  surfaced. Matches included test directories, section anchors, the pinned
+  checkout action and three documented digests. Gitleaks and TruffleHog
+  were unavailable. Pattern and entropy checks can miss unfamiliar secrets.
+- The signed v3.2.0 object `ab320b1ece79badbb9efa1587b7ecf00a28d8f27`
+  verified at `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. The proposed
+  v4.0.0 tag was absent locally and remotely.
+
+Evidence under `build/work/m34/` includes `audit.refs`, `signatures.log`,
+`audit.py`, `review.log`, `history.paths` and `final.paths`. The M33 archive
+matched its original and all 119 checksums passed. Refresh the audit in
+M35 to cover subsequent commits and the approved tag.

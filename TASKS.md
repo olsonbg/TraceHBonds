@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [M33](#m33-version-400-and-migration-documentation)
-with approval before [M34](#m34-publication-audit-and-signed-tag).
+**Next up** — Obtain tag approval for [M34](#m34-publication-audit-and-signed-tag)
+after the [publication audit](TESTING.md#m34-publication-audit).
 
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward

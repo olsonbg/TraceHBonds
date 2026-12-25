@@ -42,6 +42,10 @@ def invoke(name, args=(), error=None, root=build):
 
 def outputs(folder):
     files = {p.name: p.read_bytes() for p in folder.glob("*.dat")}
+    # Match check_arc.py. This chain index depends on worker completion order.
+    for name, data in files.items():
+        if re.fullmatch(r"hb\d+\.dat", name):
+            files[name] = re.sub(rb"(?m)^# Current Element : [0-9]+$", b"", data)
     if "hb-list.dat" in files:
         files["hb-list.dat"] = sorted(files["hb-list.dat"].splitlines())
     for p in folder.glob("*.json"):

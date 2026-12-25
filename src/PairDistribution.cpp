@@ -1,5 +1,10 @@
 /** @file
  * @brief Periodic cell enumeration of unordered pairs in an orthorhombic cell.
+ *
+ * The unit-weight R(r), g(r) and G(r) conventions follow Marcin Wojdyr's
+ * [Debyer documentation](https://debyer.readthedocs.io/en/latest/#direct-space-patterns).
+ * PairDist uses exact shell volumes. See docs/PairDist.md for the conversion
+ * used to compare totals with the standalone Debyer 0.3 program.
  */
 #include "PairDistribution.h"
 #include "PeriodicGrid.h"

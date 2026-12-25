@@ -32,7 +32,11 @@ Keep inputs unchanged throughout the run. Data selection reads the data three
 times and rejects unsupported sections. Read rewritten data with
 `--use-molecule-ids` to retain the assigned IDs.
 
-@ref pairDistMain.cpp "PairDist" validates LAMMPS frames through
+@ref pairDistMain.cpp "PairDist" follows the
+[direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
+in Marcin Wojdyr's [Debyer](https://github.com/wojdyr/debyer) documentation.
+We ran Debyer 0.3 separately to validate the total curves.
+PairDist validates LAMMPS frames through
 @ref ::ReadLAMMPSFrames "ReadLAMMPSFrames()" and reports the number selected.
 Use `--frames 1,5-10,20-50:5` for one-based frame ordinals or omit the
 option for all frames. Overlaps count once. Use `--verbose` to see the

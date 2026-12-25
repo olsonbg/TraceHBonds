@@ -30,7 +30,7 @@ as the visual reference. Validate each milestone before starting the next.
 - [x] **BL07** ([checks](TESTING.md#bl07-freevolume-preview)) Preview a selected frame of --analyze-pockets JSON using
   points or instances. Check frame IDs, empty groups and cell-only input.
   Avoid creating a Blender object for every probe.
-- [ ] **BL08** Compare Geometry Nodes volume conversion with sparse
+- [x] **BL08** ([checks](TESTING.md#bl08-pocket-surface-comparison)) Compare Geometry Nodes volume conversion with sparse
   distance-field isosurfaces for the union of probe spheres. Measure peak
   RAM, time and surface error on analytic cases and a large group.
 - [ ] **BL09** Build one mesh per group under FreeVolume → Groups.

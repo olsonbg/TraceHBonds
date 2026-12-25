@@ -4,6 +4,82 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL08 pocket surface comparison
+
+Run from the repository root on Linux with Blender 5.3.1. Use the
+directory printed by the first command in the second.
+
+```bash
+bash tests/pocket_surfaces.sh
+python3 -B tests/summarize_pocket_surfaces.py build/work/bl08/run.XXXXXX/results.jsonl
+```
+
+Each conversion starts a fresh four-thread Blender process with factory
+settings. Both graphs use Mesh to Points on identical coordinates and
+unit probe radii. Adaptivity is zero. The density graph uses Points to
+Volume at density 1 and Volume to Mesh at threshold 0.5 (`density`) or
+Blender's 0.1 (`default`). The sparse signed-distance graph (`sdf`) uses
+Points to SDF Grid and Grid to Mesh at zero. Both use explicit voxel
+sizes of 0.25 and 0.125. No periodic copies or smoothing are applied.
+
+Time covers modifier attachment, graph evaluation and copying the mesh.
+Peak resident memory is the Linux process high-water mark through that
+copy, including Blender startup and input geometry. Logs also record the
+pre-conversion high-water mark. Geometry checks run after measurement.
+Each result must have faces, positive signed volume and two faces per edge.
+
+The single sphere has volume 4π/3. Two overlapping spheres one radius
+apart have union volume 9π/4. The large connected group has 48³ centers
+spaced half a radius apart on a cubic lattice. For each mesh vertex and
+triangle centroid, round to the nearest lattice center within the input
+bounds and take the absolute difference between distance and radius.
+Report the root mean square and maximum of these residuals as percentages
+of radius. These measures sample the implicit surface in one direction.
+They can miss absent regions and are not a Hausdorff distance. Volume
+error is signed relative to the analytic union where available.
+
+All 54 conversions passed. Values are medians of three runs with no
+exclusions. Under `build/work/bl08/`, `run.LEq4ZC/` alternated density
+0.5 and SDF. The additional `run.vj0XAI/` measured density 0.1 separately
+after the 0.5 threshold showed substantial shrinkage. Pass both
+`results.jsonl` paths to the summary script for this comparison.
+The combined runner rotates all three variants on subsequent runs.
+
+Case | Voxels/radius | Method | ms | Peak MiB | RMS % | Max % | Volume error %
+--- | ---: | --- | ---: | ---: | ---: | ---: | ---:
+single | 4 | density | 7.2 | 358.7 | 14.75 | 16.19 | -38.51
+single | 4 | default | 7.2 | 358.6 | 1.46 | 2.85 | +0.29
+single | 4 | sdf | 2.5 | 357.0 | 2.38 | 3.48 | -7.30
+single | 8 | density | 8.1 | 358.4 | 6.75 | 7.31 | -19.03
+single | 8 | default | 7.9 | 358.7 | 0.72 | 2.38 | +0.58
+single | 8 | sdf | 2.4 | 357.0 | 0.57 | 0.86 | -1.80
+pair | 4 | density | 7.4 | 358.6 | 14.61 | 16.19 | -34.67
+pair | 4 | default | 8.3 | 358.6 | 1.58 | 4.96 | +0.73
+pair | 4 | sdf | 2.4 | 357.0 | 2.34 | 3.48 | -6.14
+pair | 8 | density | 8.3 | 359.8 | 6.72 | 7.31 | -17.00
+pair | 8 | default | 8.3 | 359.7 | 0.78 | 2.43 | +0.72
+pair | 8 | sdf | 3.3 | 358.5 | 0.58 | 1.54 | -1.52
+large | 4 | density | 180.4 | 382.0 | 13.05 | 16.19 | —
+large | 4 | default | 176.0 | 377.9 | 1.66 | 3.32 | —
+large | 4 | sdf | 164.1 | 372.4 | 1.76 | 3.48 | —
+large | 8 | density | 913.6 | 474.1 | 6.16 | 7.31 | —
+large | 8 | default | 904.8 | 466.1 | 1.16 | 3.20 | —
+large | 8 | sdf | 859.8 | 496.6 | 0.59 | 1.31 | —
+
+For BL09, prefer the zero level of the sparse SDF at eight voxels per
+radius when memory permits. It gave the smallest sampled RMS and maximum
+errors on all three fixtures at this resolution. Density 0.1 gave closer
+analytic volumes and lower RMS error at four voxels per radius. Preserve
+FreeVolume's own group volume for analysis.
+
+On the large group, doubling SDF resolution cost about five times the
+conversion time. Peak RSS at the finer setting ranged from 446 to 497 MiB
+for SDF and 454 to 470 MiB for density 0.1. The ranges overlap. These
+figures cannot bound memory for irregular, widely spread or repeated
+groups. Process groups individually and check memory before increasing
+resolution. The benchmark uses synthetic inputs and excludes file I/O,
+viewport drawing and periodic placement.
+
 ## BL07 FreeVolume preview
 
 Run the optional checks from the repository root with Blender 5.3.1.

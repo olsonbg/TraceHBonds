@@ -1,15 +1,24 @@
 # TraceHBonds handoff
 
-**BL07 complete on `feature/bl07-freevolume-preview`** from `b11a45d`.
+**BL08 complete on `experiment/bl08-pocket-surfaces`** from `d6f7377`.
+[Blender 5.3.1 comparison](TESTING.md#bl08-pocket-surface-comparison)
+covers an isolated sphere, overlapping pair and 110,592-probe lattice.
+See `build/work/bl08/run.LEq4ZC/` and `run.vj0XAI/` for individual logs.
+Recommend Points to SDF Grid at eight voxels per radius for surface
+accuracy when memory permits. BL07 remains the user-facing preview.
+
+**Next up** — Obtain local merge approval for BL08 before BL09,
+the bounded-memory group mesh importer. Do not push.
+
+**BL07 merged** at `d6f7377` from `b11a45d`.
+Archive `build/archives/bl07-d6f7377.tar.zst` matched the originals and
+checksums passed in `build/work/bl08/archive.alRWPw/check.log`.
 The [FreeVolume importer](README.md#freevolume-point-preview) dispatches
 to `blender/freevolume_preview.py` on Blender 5. It streams plain JSON
 and stores group IDs on one point cloud. [Checks](TESTING.md#bl07-freevolume-preview)
 passed on 5.3.1 including a million probes. See `build/work/bl07/test.7JUw9u/`
 for the saved scene, screenshots and logs. The preview uses exported
 positions and requires native PointCloud.resize support.
-
-**Next up** — Obtain local merge approval for BL07 before BL08,
-the pocket surface method comparison. Do not push.
 
 **BL06 merged** at `b11a45d` from `5872073`.
 Archive `build/archives/bl06-b11a45d.tar.zst` matched the originals and

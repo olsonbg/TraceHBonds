@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain separate approval for the local signed tag in
-[M22](#m22-publication-audit-and-signed-tag). Finish M22 before M23.
+**Next** — Integrate [M22](#m22-publication-audit-and-signed-tag) after approval,
+then refresh the audit in [M23](#m23-controlled-publication-and-github-release).
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -694,7 +694,7 @@ passed on that commit. Tag approval remains separate.
 
 ### M22 Publication audit and signed tag
 
-- [ ] M22 — Audit the outgoing history and prepare the local release tag.
+- [x] M22 — Audit the outgoing history and prepare the local release tag.
   1. Verify remote refs and all outgoing commit signatures. Inspect the full
      unpublished history for datasets, binaries, secrets and machine-specific
      paths. Resolve blockers and account for any changes since M21.
@@ -703,8 +703,8 @@ passed on that commit. Tag approval remains separate.
      Verify its signature and confirm it resolves to the tested commit.
 
 The [publication audit](TESTING.md#m22-publication-audit) passed through
-local master `1fe973d` after the M21 merge. The tested tag target is
-`b2170c6`. Tag creation and verification remain pending.
+local master `1fe973d` after the M21 merge. The verified local signed tag
+`v3.1.0` resolves to the tested commit `b2170c6`.
 
 ### M23 Controlled publication and GitHub release
 

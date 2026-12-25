@@ -4050,4 +4050,10 @@ notes and all build, test and executable sources match the tested commit.
   The M21 archive matched the original and all 76 manifest checks passed.
 
 This audit ends at `1fe973d`. Refresh it through final master in M23,
-including the audit report and any tag, before considering publication.
+including the audit report and release tag, before considering publication.
+
+After approval, the local GPG-signed annotated tag `v3.1.0` was created
+with object ID `484a61372d0068f3b5bb9ad16c1e6b870846a612`.
+Both `git verify-tag v3.1.0` and `git verify-commit b2170c6` passed.
+`git rev-parse 'refs/tags/v3.1.0^{commit}'` matched the M21-tested commit
+`b2170c60f307b71dc5b9bab442309e3794e8f23f` exactly.

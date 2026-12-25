@@ -25,6 +25,7 @@ example and migration guidance.
   in a clean clone against 3.0.0 numerical results and MA06 exports.
 - [Audited unpublished history](TESTING.md#m22-publication-audit) through
   the M21 report, including signatures and intermediate file revisions.
+  Verified the local signed tag `v3.1.0` on the tested commit `b2170c6`.
 
 ## [3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) — 2026-12-24
 

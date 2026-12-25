@@ -13,12 +13,12 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Request approval to create and verify a local GPG-signed
-annotated `v3.1.0` tag on the exact M21-tested candidate
-`b2170c60f307b71dc5b9bab442309e3794e8f23f`. Local `master` includes
-the M21 report at `1fe973d`. Continue [M22](TASKS.md#m22-publication-audit-and-signed-tag)
-on `docs/m22-publication-audit`. The [3.1.0 draft](RELEASE_NOTES_3.1.0.md)
-matches the tested revision. No push or release is authorized.
+**Next** — Obtain approval to merge `docs/m22-publication-audit` into
+local `master` and begin [M23](TASKS.md#m23-controlled-publication-and-github-release)
+with a refreshed audit. Local `master` includes the M21 report at `1fe973d`.
+The verified local signed tag `v3.1.0` points to the M21-tested commit
+`b2170c60f307b71dc5b9bab442309e3794e8f23f`. The [3.1.0 draft](RELEASE_NOTES_3.1.0.md)
+matches the tagged revision. No dry run, push or release is authorized.
 The published 3.0.0 notes remain in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 **MolAssign complete.** Local `master` fast-forwarded
@@ -33,7 +33,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M22 is in progress. M23 follows integration. Tagging, pushing and publishing
+- M23 follows M22 integration. The dry run, push and GitHub release
   each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04

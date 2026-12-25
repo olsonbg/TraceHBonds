@@ -36,6 +36,10 @@ times and rejects unsupported sections. Read rewritten data with
 [direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
 in Marcin Wojdyr's [Debyer](https://github.com/wojdyr/debyer) documentation.
 We ran Debyer 0.3 separately to validate the total curves.
+Use a full-style LAMMPS data file and orthorhombic dump with explicit
+`BOX BOUNDS pp pp pp`. Atom columns must begin with `id mol x y z` or
+`id mol xs ys zs`. Supply every topology atom exactly once per frame.
+The dump's mol values do not override the chosen molecule source.
 PairDist validates LAMMPS frames through
 @ref ::ReadLAMMPSFrames "ReadLAMMPSFrames()" and reports the number selected.
 Use `--frames 1,5-10,20-50:5` for one-based frame ordinals or omit the

@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [M24](#m24-code-review-and-backward-compatibility)
-into local `master` before [M25](#m25-version-and-release-documentation).
+**Next** — Obtain approval to merge [M25](#m25-version-and-release-documentation)
+into local `master` before [M26](#m26-clean-build-and-final-regression-testing).
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -887,12 +887,15 @@ requirement for the four existing executables.
 
 ### M25 Version and release documentation
 
-- [ ] M25 — Prepare the 3.2.0 candidate after M24.
+- [x] M25 — Prepare the 3.2.0 candidate after M24.
   1. Update the top-level CMake project version, regenerate the configuration
      header and Doxygen version, and verify all five `--version` reports.
   2. Consolidate the changelog and align the README, CLI help and API manuals.
      Draft `RELEASE_NOTES_3.2.0.md` covering PairDist conventions, limitations,
      validation, measured scaling and any migration guidance from M24.
+
+Local `master` includes M24 at `99c2be0`. The [3.2.0 draft](RELEASE_NOTES_3.2.0.md)
+and [M25 checks](TESTING.md#m25-version-and-release-documentation) are ready for review.
 
 ### M26 Clean build and final regression testing
 

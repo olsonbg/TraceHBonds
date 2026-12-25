@@ -4630,3 +4630,36 @@ A comment-stripped comparison of 20-token sequences in 13 changed C++
 sources and headers against 24 local Debyer sources and headers matched
 only generic program entry code. This review found no evidence of copied
 calculation code. It cannot establish authorship from text matches alone.
+
+## M25 Version and release documentation
+
+Use a fresh Release build with matching TeX Live tools on PATH. Check
+the generated header, Doxygen project number and PDF cover for 3.2.0.
+
+```bash
+B="$PWD/build/work/m25/release"
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" -j5
+python3 -B tests/check_version.py "$B" 3.2.0
+bash tests/ci.sh "$B"
+kpsewhich listofitems.sty
+cmake --build "$B" --target docs
+python3 -B tests/check_docs.py "$B"
+make -C "$B/docs/latex" LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+pdftotext -f 1 -l 1 "$B/docs/latex/refman.pdf" -
+```
+
+Linux CI and all five version and help checks passed. The build retained
+warnings about the header guard in `sizehistPrint.h` and the unused
+`remove_if` result in `deleteVectorPointers.cpp`. The manual checks passed
+with 218 HTML pages and 530 LaTeX reference targets. The 277-page PDF
+showed 3.2.0. LaTeX reported duplicate labels and no undefined references.
+
+For the [release example](RELEASE_NOTES_3.2.0.md), copy the CI fixture
+`ci.*/ids/atoms` to `system.data` and `ci.*/ids/crossing` to `run.dump`
+in a fresh directory. Put `$B/src` on PATH. Run the example and repeat
+with `--per-frame` and a separate output file. Verified 40 mean rows and
+80 individual rows with ten finite columns each. Components summed to
+totals and means matched the two-frame arithmetic averages with relative
+tolerance 1e-9 and absolute tolerance 1e-12. Logs and example files are
+in `build/work/m25/`. M26 covers the isolated candidate regression.

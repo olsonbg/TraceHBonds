@@ -39,8 +39,9 @@ void help()
 	             "intermolecular R(r), g(r) and G(r) over selected frames on stdout. "
 	             "Omit both to validate input and count selected frames.", 0, 76, out);
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full.", out);
-	HelpOption("--trajectory FILE", "-t FILE", "Fully periodic orthorhombic dump beginning "
-	           "with id mol x y z or id mol xs ys zs.", out);
+	HelpOption("--trajectory FILE", "-t FILE", "Orthorhombic dump with BOX BOUNDS pp pp pp. "
+	           "Start atom columns with id mol x y z or id mol xs ys zs. "
+	           "Every frame must contain every topology atom exactly once.", out);
 	out << "Choose one molecule source\n";
 	HelpMoleculeSources(out);
 	out << "Options\n";

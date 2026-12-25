@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.2.0 — Unreleased
+
+See the [release notes](RELEASE_NOTES_3.2.0.md) for an example and input requirements.
 
 - Added [PairDist](README.md#pairdist) to validate LAMMPS input and select
   frames by number, list, range or stride. Supply `--bin-width` and `--rmax`
@@ -13,7 +15,8 @@
   to normalize curves for a subset while preserving molecule membership.
   PairDist shares FreeVolume's periodic grid to skip distant atom pairs.
   It processes selected frames concurrently and combines results in file order.
-  [Verified](TESTING.md#pd10-independent-pairdist-validation) total curves
+  Checked six [analytical cases](docs/PairDist.md) and
+  [verified](TESTING.md#pd10-independent-pairdist-validation) total curves
   against Debyer and component and type tables against independent counts.
   [Benchmarked worker scaling](TESTING.md#pd12-pairdist-worker-scaling)
   on two full trajectories. Four workers gave a 3.88× median speedup
@@ -25,9 +28,6 @@
   [Compatibility checks](TESTING.md#m24-compatibility-review) confirm that
   existing analysis tools still accept dumps without boundary flags.
   PairDist requires explicit `pp pp pp` boundaries.
-
-- Defined [PairDist conventions](docs/PairDist.md) for unit weights and
-  added six analytical reference cases for the planned executable.
 
 ## [3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0) — 2026-12-25
 

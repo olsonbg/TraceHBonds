@@ -218,7 +218,7 @@ handoff lists a pending merge, check the latest history and run
 
 ## Git workflow and safety
 
-Keep all four executables and TraceCore in one repository.
+Keep all five executables and TraceCore in one repository.
 Development, integration and publication require separate authorization.
 Sandbox permissions may still apply to allowed operations.
 

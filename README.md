@@ -1,8 +1,7 @@
 TraceHBonds
 =====
 
-A program for finding strings of hydrogen bonded atoms in a trajectory file
-generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
+Tools for analyzing molecular dynamics trajectories from Discover and LAMMPS.
 
 [![Linux CI](https://github.com/olsonbg/TraceHBonds/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/olsonbg/TraceHBonds/actions/workflows/ci.yml)
 
@@ -11,10 +10,9 @@ generated from the _Discover_ and _LAMMPS_ molecular dynamics program.
 Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [free volume](#free-volume) estimates from LAMMPS trajectories.
 `TraceHBondsLegacy` retains the original combined command line.
-[TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
-adds [MolAssign](#molassign)
-for exporting assignments, rewriting IDs and extracting molecules.
-The development build also includes [PairDist](#pairdist) for pair distributions.
+Use [MolAssign](#molassign) to export assignments, rewrite IDs and extract molecules.
+[TraceHBonds 3.2.0](RELEASE_NOTES_3.2.0.md) adds [PairDist](#pairdist)
+for total, intramolecular and intermolecular pair distributions.
 All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
 All executables use the configured project version. Run any
@@ -73,7 +71,7 @@ make docs
 ```
 
 Open `docs/html/index.html` for the command lines, frame ownership,
-hydrogen-bond geometry and free-volume sampling. LaTeX sources are in
+hydrogen-bond geometry, free-volume sampling and pair distributions. LaTeX sources are in
 `docs/latex`. See [documentation checks](TESTING.md#m12-api-documentation)
 for PDF generation and link validation.
 
@@ -171,6 +169,12 @@ that those results are partial.
 PairDist averages R(r), g(r) and G(r) over selected frames of a fully
 periodic orthorhombic LAMMPS dump. A [periodic grid](docs/PairDist.md#periodic-pair-search)
 limits the search to nearby cells. Large cutoffs can still require all pairs.
+
+Use a data file with `Atoms # full`. Each dump frame must specify
+`ITEM: BOX BOUNDS pp pp pp` and list every topology atom exactly once,
+even when selecting frames or filtering types. Start the atom columns
+with `id mol x y z` or `id mol xs ys zs`. The chosen molecule source
+determines membership throughout the run. PairDist ignores dump `mol` values.
 
 PairDist follows the [direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
 documented by Marcin Wojdyr for [Debyer](https://github.com/wojdyr/debyer).

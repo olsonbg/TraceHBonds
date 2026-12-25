@@ -47,6 +47,10 @@ from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-
 confirmed the release notes and both source archives. Hosted CI passed
 after the manual dependency fix for 3.0.0.
 
+**Unscheduled** — [FV17](TASKS.md#fv17-single-json-file-for-a-freevolume-trajectory)
+would let FreeVolume write all frames to one JSON file, with pocket data
+only when requested.
+
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions

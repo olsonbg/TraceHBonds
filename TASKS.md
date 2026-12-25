@@ -956,7 +956,7 @@ passed on 25 December 2026.
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible
 options with a nonzero exit and direct users to the appropriate executable.
-Free-volume filenames remain fixed. Keep legacy behavior unchanged unless
+Existing per-frame FreeVolume filenames remain fixed. Keep legacy behavior unchanged unless
 a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
@@ -991,3 +991,24 @@ Unscheduled work and open decisions include the following.
 - Validate pocket resolution and sampling density beyond the FV08 study.
 - Decide separately whether to change TraceHBondsLegacy exit codes,
   random seeding or numerical parameters.
+
+### FV17 Single JSON file for a FreeVolume trajectory
+
+- [ ] FV17 — Unscheduled. Add opt-in JSON output covering all frames in
+  one file for dedicated FreeVolume. Proposed option `--json FILE`.
+  1. Write a single JSON array with one object per frame. Include the
+     one-based frame number, cell geometry, probe radius, fractional free
+     volume, sampling counts, stopping rule and convergence status. Reuse
+     the field names and units from `saveFreeVolume` in src/freeVolume.cpp.
+  2. Support whole-cell output without grouping. With `--analyze-pockets`,
+     include the existing pocket data in each frame object and suppress
+     separate per-frame files when the combined output is requested.
+     Preserve stdout, existing behavior without the option and the legacy CLI.
+  3. Keep workers processing frames as they load. Handle out-of-order
+     completion without interleaved writes or retaining all frames in RAM.
+     Report read and write failures and prevent incomplete output from
+     appearing to be a complete trajectory.
+  4. Update help and examples. Parse multi-frame results with one and four
+     workers, check each frame occurs exactly once and compare seeded results
+     by frame ID against stdout and the existing pocket JSON. Cover capped
+     estimates, zero hits and failed reads and writes.

@@ -961,6 +961,14 @@ a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
 
+- [ ] Investigate the [Release compiler warnings](TESTING.md#m25-version-and-release-documentation).
+  Reproduce them in a clean build and check for additional warnings.
+  Test repeated inclusion of `src/sizehistPrint.h` with its mismatched
+  guard macros. Trace ownership through callers of `DeleteVectorPointers`
+  in `src/deleteVectorPointers.cpp`. Determine whether ignoring the
+  `std::remove_if` result on a copied vector affects cleanup or leaves
+  dangling pointers in use. Record the impact and propose focused fixes
+  and regression tests without suppressing diagnostics.
 - [ ] Audit similar code in two or more executables for possible reuse
   through TraceCore. Compare CLI parsing, validation, topology setup,
   frame selection and output handling. Cite files and functions, identify

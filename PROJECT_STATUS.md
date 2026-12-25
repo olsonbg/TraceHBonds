@@ -36,6 +36,12 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
+**Next up** — Obtain approval to merge `docs/4.0-retirement-roadmap`
+into local `master` and begin [M29](TASKS.md#m29-compatibility-audit-and-legacy-dependencies).
+The [4.0.0 plan](TASKS.md#release-plan-for-400) schedules M29 through M35
+to retire TraceHBondsLegacy. Keep all five tools during M29 and preserve
+the signed v3.2.0 release for historical use. No push authorized.
+
 **CLI usability roadmap complete.** Local `master` includes all seven
 [CLI milestones](TASKS.md#cli-usability). The UX07 merge fast-forwarded
 `master` from `60c7311` to the verified, GPG-signed commit `2d1dcb8`.

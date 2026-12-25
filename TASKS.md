@@ -1,5 +1,8 @@
 # Executable split roadmap
 
+**Next up** — Begin [M29](#m29-compatibility-audit-and-legacy-dependencies)
+after the [4.0.0 roadmap](#release-plan-for-400) merges into local `master`.
+
 **CLI usability roadmap complete.** Local `master` includes
 [UX01 through UX07](#cli-usability) following the UX07 fast-forward
 from `60c7311` to `2d1dcb8`. The [standalone CLI suite](TESTING.md#ux07-cross-executable-cli-regression-suite)
@@ -1271,19 +1274,97 @@ console streams, warning counts, units and seeded JSON comparisons.
 [UX07 checks](TESTING.md#ux07-cross-executable-cli-regression-suite) map
 the nine findings to the standalone suite and document remaining limitations.
 
+## Release plan for 4.0.0
+
+Retire TraceHBondsLegacy in 4.0.0. Keep the signed [v3.2.0 release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
+at `a0c8790` as the final published version containing the combined tool.
+Preserve Git history, historical tests and release records. Run M29 through
+M35 in order, merging each approved milestone before starting the next.
+
+### M29 Compatibility audit and Legacy dependencies
+
+- [ ] M29 — Establish a reproducible baseline before removing the combined tool.
+  1. Compare current commands with v3.2.0. Record affected scripts, defaults,
+     exit statuses, output collisions and scientific differences. Document
+     the known Legacy crash on incomplete molecule assignments.
+  2. Trace the build, entry points, readers, workers, shared state, tests,
+     CI and manuals. Identify callers of each proposed removal. Distinguish
+     Legacy-only behavior from features still used by the four dedicated tools.
+  3. Record the pre-removal commit, build settings, fixtures, seeded outputs
+     and timings for M32. Keep the five-tool build working through this audit.
+
+### M30 Remove the TraceHBondsLegacy executable and build target
+
+- [ ] M30 — Remove the entry point, CMake target and any packaging references.
+  1. Update active CI, linkage, version and CLI checks, agent instructions
+     and current build documentation for TraceHBonds, FreeVolume, MolAssign
+     and PairDist. Retain historical reproduction instructions.
+  2. Verify a fresh build produces the four tools linked to TraceCore and
+     passes Linux CI. Leave internal cleanup for M31.
+
+### M31 Remove Legacy-only code from TraceCore
+
+- [ ] M31 — Use the M29 inventory to remove obsolete dispatch, parsing,
+  reader and calculation paths in reviewable steps.
+  1. Preserve dedicated FreeVolume's default `--cell-stopping legacy`,
+     confidence mode and explicit radii. Retain history needed by hydrogen
+     bond analyses and preserve frame identity, I/O overlap and barriers.
+  2. Check remaining callers and regression coverage after each removal.
+     Keep algorithms, precision, sampling and worker behavior unchanged.
+
+### M32 Clean build, numerical regression and performance checks
+
+- [ ] M32 — Compare a fresh Release build with the M29 dedicated-tool baseline.
+  1. Run Linux CI and compare ARC and LAMMPS bonds, chains and lifetimes,
+     seeded FreeVolume cell and pocket results by frame, MolAssign maps
+     and rewrites, and PairDist tables. Use one and four workers where supported.
+  2. Repeat representative timings with matching inputs and settings.
+     Record variation, failed runs and exclusions. Investigate unexplained
+     numerical changes or slowdowns before advancing.
+
+### M33 Version 4.0.0 and migration documentation
+
+- [ ] M33 — Set the CMake project version to 4.0.0. Update help, README,
+  changelog, manuals and release notes.
+  1. Show both migration paths, required cutoffs, radii, output protection
+     and error handling. Explain periodic angles and sampling differences.
+     Point researchers reproducing historical results to their original
+     revision and document how to build v3.2.0 separately.
+  2. Reconfigure and rebuild from a clean checkout. Verify all four versions,
+     CLI examples, Release CI, HTML and PDF manuals. Repeat affected M32
+     comparisons and identify the exact tested release commit.
+
+### M34 Publication audit and signed tag
+
+- [ ] M34 — Verify remote refs and outgoing signatures. Review all outgoing
+  revisions for secrets, datasets, binaries and local paths. Resolve blockers
+  and account for changes since M33.
+  1. Present the tested commit and results for separate tag approval.
+  2. Once approved, create and verify the local GPG-signed annotated
+     `v4.0.0` tag. Confirm its peeled commit matches the tested revision
+     and the signed `v3.2.0` tag remains unchanged.
+
+### M35 Controlled publication and GitHub release
+
+- [ ] M35 — Refresh the audit through final local `master` and `v4.0.0`.
+  1. After dry-run approval, review an atomic push dry run with explicit
+     refspecs for only those two refs and `--no-follow-tags`. Recheck any changes.
+  2. After separate push approval, push those refs atomically. Verify the
+     remote branch, tag object, peeled commit and hosted CI for both refs.
+  3. After separate release approval, publish the source-only GitHub release.
+     Verify the notes, migration links and both source archives against the
+     tagged tree. Record the release URL and results.
+
 ## Decisions and deferred work
 
 Both dedicated CLIs share input and verbosity options. Reject incompatible
 options with a nonzero exit and direct users to the appropriate executable.
-Existing per-frame FreeVolume filenames remain fixed. Keep legacy behavior unchanged unless
-a shared implementation change is necessary.
+Existing per-frame FreeVolume filenames remain fixed. Legacy-specific fixes
+and changes to historical exit codes, seeding and numerical parameters are
+outside the retirement plan.
 
 Unscheduled work and open decisions include the following.
 
-- Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
-  assignments separately from the dedicated tools' stricter validation.
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.
 - Verify Windows builds, serial fallback and visual rendering.
 - Validate pocket resolution and sampling density beyond the FV08 study.
-- Decide separately whether to change TraceHBondsLegacy exit codes,
-  random seeding or numerical parameters.

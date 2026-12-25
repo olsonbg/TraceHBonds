@@ -82,8 +82,9 @@ void help()
 	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
 	HelpOption("--help", "-h", "Show this help.", out);
 	out << "\nExample\n";
-	HelpIndented("MolAssign -i system.data --molecules-from-bonds --select-molecule 1 "
-	             "--output-data first.data -t run.dump --output-trajectory first.dump", 2, 76, out);
+	HelpExample(out, {"MolAssign -i system.data --molecules-from-bonds",
+	                  "--select-molecule 1 --output-data first.data",
+	                  "-t run.dump --output-trajectory first.dump"});
 	HelpIndented("Keep inputs unchanged. Data selection reads the data file three times, "
 	             "rejects unsupported sections and keeps interactions only when all atoms "
 	             "are selected. Use --use-molecule-ids to preserve the assigned IDs on readback. "

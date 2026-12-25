@@ -36,9 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `fix/ux05-worker-messages`
-into local `master` before [UX06 help and migration examples](TASKS.md#ux06-help-and-migration-examples).
+**Next up** — Obtain approval to merge `fix/ux06-help-examples`
+into local `master` before [UX07 CLI regression suite](TASKS.md#ux07-cross-executable-cli-regression-suite).
 No push authorized.
+
+**UX06** — Local `master` fast-forwarded from `25cd528` to UX05 at
+`1e969b0`. All 112 archive checksums passed after archiving UX05.
+All five tools print shell continuations. Legacy demonstrates both
+migration paths and specifies the full ARC filename and companion MDF.
+Release CI, the [16 example runs](TESTING.md#ux06-help-and-migration-examples) and
+comparison with UX05 passed. See `build/work/ux06/`.
 
 **UX05** — Local `master` fast-forwarded from `4ea69ec` to UX04 at
 `25cd528`. All 111 archive checksums passed after archiving UX04.

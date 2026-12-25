@@ -146,6 +146,9 @@ handoff lists a pending merge, check the latest history and run
   reconfigure to regenerate TraceHBondsConfig.h and the Doxygen project
   number. Rebuild the executables and manuals and run the
   [release checks](TESTING.md#m25-version-and-release-documentation).
+  Use `HelpExample` in src/help.cpp for runnable commands and `HelpIndented`
+  for prose. Run the [help examples](TESTING.md#ux06-help-and-migration-examples)
+  after editing examples or wrapping.
   For CLI changes, also check version reporting with
   `python3 -B tests/check_version.py BUILD_DIRECTORY EXPECTED_VERSION`.
   Preserve standalone `--version` and the `--v` abbreviation for `--verbose`.

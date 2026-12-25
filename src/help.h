@@ -4,6 +4,7 @@
  */
 #ifndef _help_h
 #define _help_h
+#include <initializer_list>
 #include <iostream>
 #include "TraceHBondsConfig.h"
 #include "TraceHBonds.h"
@@ -38,6 +39,9 @@ void HelpIndented(const char *text, unsigned int indent, unsigned int wrap, std:
  * \param[in] out Destination for formatted text.
  */
 void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &out = std::cerr);
+
+/// Print shell command lines with continuations between complete arguments.
+void HelpExample(std::ostream &out, std::initializer_list<const char *> lines);
 
 /// Describe the three fixed molecule sources for dedicated LAMMPS tools.
 void HelpMoleculeSources(std::ostream &out);

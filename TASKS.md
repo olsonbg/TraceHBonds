@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX05](#ux05-freevolume-worker-messages) with approval
-before starting [UX06 help and migration examples](#ux06-help-and-migration-examples).
+**Next up** — Integrate [UX06](#ux06-help-and-migration-examples) with approval
+before starting [UX07](#ux07-cross-executable-cli-regression-suite).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1246,13 +1246,14 @@ console streams, warning counts, units and seeded JSON comparisons.
 
 ### UX06 Help and migration examples
 
-- [ ] UX06 — Make shared help examples directly runnable and correct
+- [x] UX06 — Make shared help examples directly runnable and correct
   Legacy ARC guidance (findings UX08 and UX09).
   1. Keep prose wrapping and use shell continuations for multiline commands.
      Add a PairDist calculation and show migration from both Legacy modes
      with the required inputs, including the full ARC filename.
   2. Exercise examples on synthetic fixtures from 80-column terminal and
      redirected help. Preserve help streams and exit codes.
+  See [UX06 checks](TESTING.md#ux06-help-and-migration-examples).
 
 ### UX07 Cross-executable CLI regression suite
 

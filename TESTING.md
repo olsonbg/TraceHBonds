@@ -5564,3 +5564,26 @@ Without `REF` the test uses the candidate with one worker as its reference.
   in `audit_reader_status/` stopped because UX01 rejects a zero distance
   cutoff. With the zero-bond control set to 0.1 Å, all 86 exit statuses
   and output counts agreed in `audit-ux04/` and `audit-ux05/`.
+
+## UX06 Help and migration examples
+
+Linux CI runs `python3 -B tests/check_help_examples.py "$B" "$RUN" "$OUT"`
+after the probe and sparse ID tests. Use a Release build for `B`, its
+CI directory containing `probes/` and `ids/` for `RUN` and a new path for
+`OUT`. Keep the probe seed shim for reproducible Legacy pocket sampling.
+
+- Redirected `-h` and 80-column pseudo-terminal `--help` agreed for all
+  five tools after terminal newline conversion. Both returned 1. TraceHBonds
+  and Legacy used stderr and the other tools used stdout.
+- All 16 commands ran verbatim under `/bin/sh` in separate directories.
+  Checks covered the ARC bond row, two seeded pocket files per volume
+  run, the selected molecule in data and dump output and 50 bins in the
+  two-frame PairDist mean. Both Legacy migrations ran in each capture.
+- The first fixture assertion in `build/work/ux06/examples/` assumed
+  one-based list output. The first ARC list row uses index 0. The first
+  CI run in `ci.log` rejected dedicated flags in the FreeVolume migration
+  example. The revised test still checks Legacy usage, options and parser
+  rejection. See `build/work/ux06/final-ci.log` for the rerun.
+- Running `tests/check_analysis_frames.py` with the UX05 Release build
+  as the reference passed LAMMPS and ARC frame selection, lifetime and
+  seeded pocket comparisons. See `build/work/ux06/compare/`.

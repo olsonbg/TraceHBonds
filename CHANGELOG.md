@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- All five tools show [runnable shell examples](TESTING.md#ux06-help-and-migration-examples).
+  PairDist demonstrates frame averaging. TraceHBondsLegacy shows how to
+  migrate both calculations and specifies the ARC extension and matching MDF.
 - FreeVolume prints [complete frame summaries](TESTING.md#ux05-freevolume-worker-messages)
   in completion order. The console distinguishes whole-cell FFV percentages
   from integrated pocket volume fractions. JSON and Legacy formats are unchanged.

@@ -87,24 +87,38 @@ cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> .
 
 # Migrating from 2.2
 
-For an existing combined command such as
+For a 2.2 `TraceHBonds --freevolume` command, the compatibility executable
+uses the built-in PIB radii and a molecule range file.
 
 ```bash
-TraceHBonds --freevolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz
+TraceHBondsLegacy --freevolume -i PIB.data \
+  -m molecules.txt -t dump.lammpstrj.gz
 ```
 
-use the dedicated executable with a radius for every atom type. For PIB
-with the example type mapping, request pocket analysis and JSON with
+For dedicated FreeVolume, supply a radius for every atom type. Verify
+that the example mapping matches your PIB data. Use a fresh output
+directory for each run because both commands write pocket JSON with
+the same filenames. Adjust input paths accordingly.
 
 ```bash
 FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz \
   --atom-radii examples/PIB.radii --analyze-pockets
 ```
 
-Omit `--analyze-pockets` for whole-cell FFV only. To keep the old combined
-options and built-in radii, change just the executable to `TraceHBondsLegacy`.
+Omit `--analyze-pockets` for whole-cell FFV only.
 
-For hydrogen bonds, select an analysis such as `--list` or `--all`.
+For hydrogen bonds, use the full ARC filename and keep `molecule.mdf`
+beside `molecule.arc`. These examples use the hydrogen and acceptor
+types from the MDF and write lists with different prefixes.
+
+```bash
+TraceHBondsLegacy -i molecule.arc -p old -s .dat \
+  -r 2.5 -a 90 -H h1o -A o2h --list
+TraceHBonds -i molecule.arc -p HBonds -s .dat \
+  -r 2.5 -a 90 -H h1o -A o2h --list
+```
+
+Select an analysis such as `--list` or `--all`.
 `TraceHBonds` now uses periodic angles, so results can change near cell
 boundaries. Use `TraceHBondsLegacy` for raw-coordinate angles. Check exit
 status in scripts. TraceHBonds and FreeVolume return 1 for input or output

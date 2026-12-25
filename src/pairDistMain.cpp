@@ -66,7 +66,11 @@ void help()
 	HelpOption("--verbose", nullptr, "Report each selected frame number and LAMMPS timestep.", out);
 	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
 	HelpOption("--help", "-h", "Show this help.", out);
-	out << "\nUnit-weight distributions\n";
+	out << "\nExample\n";
+	HelpIndented("Average all frames for a box at least 10 units on each side.", 0, 76, out);
+	HelpExample(out, {"PairDist -i system.data -t run.dump --molecules-from-bonds",
+	                  "--bin-width 0.1 --rmax 5"});
+	out << "Unit-weight distributions\n";
 	HelpIndented("For each shell [a,b), r is its midpoint, w=b-a, V is frame volume, "
 	             "N is retained atom count and rho=N/V. Count both directions of each distinct "
 	             "minimum-image pair in H. R=H/(N*w), g=H/(N*rho*S) for shell volume "

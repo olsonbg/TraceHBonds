@@ -71,6 +71,30 @@ void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &
 	out << "\n";
 }
 
+void HelpExample(std::ostream &out, std::initializer_list<const char *> lines)
+{
+	for (auto line = lines.begin(); line != lines.end(); ++line)
+	{
+		out << (line == lines.begin() ? "    " : "      ") << *line;
+		if (line + 1 != lines.end())
+			out << " \\";
+		out << "\n";
+	}
+	out << "\n";
+}
+
+static void BondExample(std::ostream &out)
+{
+	HelpExample(out, {"TraceHBonds -i molecule.arc -p HBonds -s .dat",
+	                  "-r 2.5 -a 90 -H h1o -A o2h --list"});
+}
+
+static void PocketExample(std::ostream &out)
+{
+	HelpExample(out, {"FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz",
+	                  "--atom-radii examples/PIB.radii --analyze-pockets"});
+}
+
 void HelpMoleculeSources(std::ostream &out)
 {
 	HelpOption("--molecules FILE", "-m FILE", "Give a molecule ID and inclusive atom ID range per row. "
@@ -130,7 +154,9 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	HelpOption("--help", "-h", "Show this help.", out);
 
 	out << "Example:\n";
-	HelpIndented("FreeVolume -i PIB.data -m mol.txt -t dump.gz --atom-radii PIB.radii", 8, 76, out);
+	HelpIndented("For PIB, verify that the example radii match your atom types. "
+	             "Omit --analyze-pockets for whole-cell FFV only.", 0, 76, out);
+	PocketExample(out);
 }
 
 void Help(char *name, bool hydrogenOnly)
@@ -154,14 +180,30 @@ void Help(char *name, bool hydrogenOnly)
 	{
 		HelpIndented("Select one or more of --lifetime, --lengths, --angles, --list, --sizehist and --neighborhist, or use --all for all six.", 8, 76);
 		std::cerr << "\nEXAMPLE:\n";
-		HelpIndented("TraceHBonds -i molecule.arc -p HBonds -s .dat -r 2.5 -a 90 -H h1o -A o2h --list", 8, 76);
-		std::cerr << "\n";
+		BondExample(std::cerr);
+	}
+	else
+	{
+		HelpIndented("TraceHBondsLegacy --freevolume -i DATA -m RANGES -t DUMP", 8, 76);
+		std::cerr << "\nMIGRATION EXAMPLES:\n";
+		HelpIndented("Hydrogen bonds with molecule.arc and molecule.mdf", 0, 76);
+		HelpExample(std::cerr, {"TraceHBondsLegacy -i molecule.arc -p old -s .dat",
+		                        "-r 2.5 -a 90 -H h1o -A o2h --list"});
+		HelpIndented("TraceHBonds uses periodic angles. Choose a fresh output prefix.", 0, 76);
+		BondExample(std::cerr);
+		HelpIndented("Legacy free volume uses built-in PIB radii and a range file.", 0, 76);
+		HelpExample(std::cerr, {"TraceHBondsLegacy --freevolume -i PIB.data",
+		                        "-m molecules.txt -t dump.lammpstrj.gz"});
+		HelpIndented("For FreeVolume, verify the radii for every atom type. Run in a "
+		             "fresh directory to avoid existing pocket files. Omit "
+		             "--analyze-pockets for whole-cell FFV only.", 0, 76);
+		PocketExample(std::cerr);
 	}
 	std::cerr << "OPTIONS:" << "\n";
 	HelpOption("--input <file>",
 	           "-i <file>",
-	           hydrogenOnly ? "The Discover ARC file or LAMMPS data file, including the extension."
-	                        : "The archive file generated from Discover (without .arc), or the LAMMPS data file with the extension. ");
+	           "Give the full Discover ARC or LAMMPS data filename, including the extension. "
+	           "For molecule.arc, place molecule.mdf in the same directory.");
 	HelpOption("--trajectory <file>",
 	           "-t <file>",
 	           "The trajectory file generated from LAMMPS. ");
@@ -178,8 +220,11 @@ void Help(char *name, bool hydrogenOnly)
 		           "empty result is preserved and reported as an error.");
 	}
 	else
+	{
 		HelpOption("--molecule <file>", "-m <file>",
-		           "The molecule file used for defining molecules in LAMMPS data file. ");
+		           "Required with -t. Give a molecule ID and inclusive atom ID range per row.");
+		HelpOption("--freevolume", nullptr, "Use the legacy free-volume calculation with LAMMPS input.");
+	}
 	HelpOption("--outprefix <prefix>",
 	           "-p <prefix>",
 	           "All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix");

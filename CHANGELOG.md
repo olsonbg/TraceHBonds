@@ -15,6 +15,9 @@
   It processes selected frames concurrently and combines results in file order.
   [Verified](TESTING.md#pd10-independent-pairdist-validation) total curves
   against Debyer and component and type tables against independent counts.
+  [Benchmarked worker scaling](TESTING.md#pd12-pairdist-worker-scaling)
+  on two full trajectories. Four workers gave a 3.88× median speedup
+  over one worker on both inputs with byte-identical mean output.
 
 - Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore
   for synchronous access to validated coordinates, box geometry and dump

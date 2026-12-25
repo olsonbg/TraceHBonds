@@ -4487,3 +4487,60 @@ Linux CI passed. The expanded worker and help assertions passed separately.
 See `build/work/pd11/` for `ci.log`, `filtered.log`, `unfiltered.log`,
 `diff.log`, `final-focus/` and `pib/`.
 Doxygen checks passed for 218 HTML pages and 530 LaTeX targets. The PDF manual built to 277 pages.
+
+## PD12 PairDist worker scaling
+
+Use one fresh Release build for every trial. Run Linux CI first and
+finish all builds before timing. From the repository root, set B to
+the build directory, W to the worker count and D to a fresh directory
+for the round and worker count. Run the commands separately.
+
+```bash
+P=datafiles/PIB
+SLURM_CPUS_PER_TASK="$W" "$B/src/PairDist" -i "$P/4000000-final.data" \
+  -m "$P/molecules.txt" -t "$P/dump-000000.lammpstrj.xz" \
+  --bin-width 0.1 --rmax 10 > "$D/pib.out" 2> "$D/pib.err"
+P=datafiles/BigTest
+SLURM_CPUS_PER_TASK="$W" "$B/src/PairDist" -i "$P/S0002.data" \
+  -m "$P/Large-molecules.txt" -t "$P/S0002-nve-fixed2.lammpstrj.gz" \
+  --bin-width 0.1 --rmax 10 > "$D/big.out" 2> "$D/big.err"
+```
+
+The local benchmark used commit `e024329` on an Intel Core i5-8400
+with affinity to CPUs 0–5. Eight workers exceeded the six available
+CPUs. Inputs and results were on local ext4 storage. Counting timestep
+headers before timing gave 501 PIB frames (XZ) and 459 BigTest frames
+(gzip). PairDist also validated the full BigTest input before timing.
+Filesystem caches were left intact.
+
+Run PIB then BigTest in each round, rotating the worker order for both
+datasets from 1/2/4 to 2/4/1 to 4/1/2. Time one process at a time
+with a monotonic clock from launch through exit, including decompression,
+analysis of all atoms and writing the mean table. Check the Linux task
+count one second after launch for one main thread plus W workers.
+Require exit zero and compare complete stdout against the first
+one-worker result for the same input.
+
+Wall times are in seconds. Speedup divides the one-worker median by
+the median for W workers. Efficiency divides that speedup by W.
+
+| Input | Workers | Round 1 | Round 2 | Round 3 | Median | Speedup | Efficiency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PIB | 1 | 342.488 | 343.003 | 343.798 | 343.003 | 1.00× | 100.0% |
+| PIB | 2 | 173.538 | 173.233 | 175.011 | 173.538 | 1.98× | 98.8% |
+| PIB | 4 | 88.414 | 88.403 | 88.391 | 88.403 | 3.88× | 97.0% |
+| BigTest | 1 | 730.022 | 729.565 | 733.902 | 730.022 | 1.00× | 100.0% |
+| BigTest | 2 | 369.155 | 369.218 | 371.978 | 369.218 | 1.98× | 98.9% |
+| BigTest | 4 | 188.052 | 187.999 | 189.416 | 188.052 | 3.88× | 97.1% |
+
+Linux CI passed. All 18 timed processes exited successfully with the
+expected thread and frame counts. Each input produced byte-identical
+stdout across all nine runs, with 100 bins and nine finite distribution
+values per bin. No timed trials were excluded. The two-frame BigTest
+thread check and input validation runs were untimed.
+
+Both datasets benefited from every increase through four workers.
+These measurements apply to local compressed input and mean output.
+They do not establish scaling on NFS or beyond four workers.
+See `build/work/pd12/` for `host.log`, `ci.log`, `run.py`, `times.log`,
+`check.py`, `summary` and each trial's command, output and diagnostics.

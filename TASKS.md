@@ -1,6 +1,7 @@
 # Executable split roadmap
 
-**Next** — [PD12 PairDist worker scaling and performance benchmarking](#pd12-pairdist-worker-scaling-and-performance-benchmarking).
+**Next** — Obtain approval to merge the [PD12 benchmark results](TESTING.md#pd12-pairdist-worker-scaling)
+into local `master`. No further milestone is scheduled.
 Local `master` includes PD01 through [PD11](#pd11-pairdist-atom-type-selection)
 at `a7db854`. See [deferred work](#decisions-and-deferred-work) for open decisions.
 
@@ -840,7 +841,7 @@ scattering data, weight files or weighting options.
 
 ### PD12 PairDist worker scaling and performance benchmarking
 
-- [ ] PD12 — Measure end-to-end PairDist wall time as the worker count
+- [x] PD12 — Measure end-to-end PairDist wall time as the worker count
   increases. Keep the algorithms, reader and worker behavior unchanged.
   1. Use one Release build and the [PD07 topology and molecule files](TESTING.md#pd07-periodic-grid-acceleration).
      Process all frames of the 501-frame PIB `dump-000000.lammpstrj.xz`
@@ -858,6 +859,8 @@ scattering data, weight files or weighting options.
      For each dataset, report speedup `T1 / Tp` and parallel efficiency
      `100 × T1 / (p × Tp)` percent using median times at 1 and p workers.
      Identify where additional workers stop improving elapsed time, if observed.
+
+All 18 trials passed. See [PD12 results](TESTING.md#pd12-pairdist-worker-scaling).
 
 ## Decisions and deferred work
 

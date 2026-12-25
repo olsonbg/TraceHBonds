@@ -27,10 +27,8 @@ are on local `master`. After PD10 and the Debyer attribution, `master`
 fast-forwarded from `8972709` to the verified, GPG-signed PD11 commit
 `a7db854`. PairDist remains unpublished. No push is authorized.
 
-**Next** — [PD12](TASKS.md#pd12-pairdist-worker-scaling-and-performance-benchmarking)
-will benchmark PairDist on the full PIB and BigTest trajectories. Compare
-1, 2, 4 and 8 workers as CPU availability permits, checking every result
-against the one-worker output.
+**Next** — Obtain approval to merge `test/pd12-worker-scaling` into
+local `master`. No further milestone is scheduled.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -99,6 +97,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD12** — [Worker scaling](TESTING.md#pd12-pairdist-worker-scaling)
+and Linux CI passed. All 18 runs matched the corresponding one-worker
+output. Four workers gave a 3.88× median speedup on both the 501-frame PIB
+and 459-frame BigTest trajectories. The host had six CPUs, so eight
+workers were skipped. See `build/work/pd12/times.log` and `summary`.
 
 **PD11** — [Type selection checks](TESTING.md#pd11-atom-type-selection)
 passed for both filters, changing volumes and bond-derived membership.

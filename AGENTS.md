@@ -178,7 +178,7 @@ handoff lists a pending merge, check the latest history and run
 - PairDist reads on the coordinator thread. Keep one stable PairJob slot
   per worker, release coordinates before returning each job, and consume
   results in selected frame order. Drain all queued work before releasing
-  slots or molecule IDs. Run the [worker checks](TESTING.md#pd08-concurrent-frame-processing).
+  slots, molecule IDs or type ranks. Run the [worker checks](TESTING.md#pd08-concurrent-frame-processing).
 - PairDist and FreeVolume share [PeriodicGrid](src/PeriodicGrid.h).
   When changing it, run both the [pair count checks](TESTING.md#pd07-periodic-grid-acceleration)
   and the FreeVolume replay. PairDist uses an exclusive distance cutoff.

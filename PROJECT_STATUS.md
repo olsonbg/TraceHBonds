@@ -19,11 +19,12 @@ ReadLAMMPSConnections directly without starting analysis workers.
 
 [PairDist](src/pairDistMain.cpp) uses TraceCore to select LAMMPS frames
 and calculate [molecular components](docs/PairDist.md#molecular-components)
-and totals as [means or individual tables](docs/PairDist.md#frame-averaging).
+and [type partials](docs/PairDist.md#atom-type-partials) alongside totals
+as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**Next** — Obtain approval to merge `perf/pd08-frame-workers`
-into local `master` and start [PD09](TASKS.md#pd09-atom-type-partial-distributions).
-Local `master` fast-forwarded to PD07 (`2148f41`). No push is authorized.
+**Next** — Obtain approval to merge `feature/pd09-type-partials`
+into local `master` and start [PD10](TASKS.md#pd10-independent-validation-and-documentation).
+Local `master` fast-forwarded to PD08 (`6dddabd`). No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -92,6 +93,11 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD09** — [Type partial checks](TESTING.md#pd09-atom-type-partials)
+and Linux CI passed. All 15 PIB type tables reconstructed all nine curves.
+Mean and per-frame output matched across one and four workers. See
+`build/work/pd09/`. Independent Debyer validation remains for PD10.
 
 **PD08** — [Worker checks](TESTING.md#pd08-concurrent-frame-processing)
 and Linux CI passed, including forced out-of-order returns and failures.

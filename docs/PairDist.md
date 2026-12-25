@@ -30,6 +30,42 @@ bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
 Molecule labels do not affect these totals.
 
+## Atom-type partials
+
+```bash
+PairDist -i system.data -t run.dump --use-molecule-ids --type-partials \
+  --bin-width 0.1 --rmax 10 > types.dat
+```
+
+For the mean or each `--per-frame` result, read `# All atoms` first, then
+one `# Types a b` table for each unordered pair of types present in the
+data file's Atoms section. Tables are ordered by increasing b, then a,
+with a ≤ b. Both directions of an unlike pair go into the same table.
+Unused types are omitted. Each table has the same columns and shells.
+Omitting the flag keeps the original single table per result.
+
+For each shell of width w, volume Vₛ and midpoint r, let H be the directed
+count for the type pair and molecular component. Use the full atom count N
+and frame density ρ throughout. With xₐ = Nₐ/N, the background share B is
+xₐ² for like types and 2xₐxᵦ for unlike types. These shares sum to one
+because they expand the square of the sum of the type fractions.
+
+- R = H / (N w)
+- g = H / (N ρ Vₛ)
+- G = 4πrρ (g − B) for total and intermolecular curves. Use B = 0 for
+  the intramolecular curve.
+
+A singleton type has no like pairs but still has a background share.
+For populations 3 and 1, the shares are 9/16, 6/16 and 1/16. Add each
+of the nine columns across type tables to reconstruct its all-atom
+counterpart, up to rounding. All atoms retain unit weight. Normalize
+before [averaging](#frame-averaging).
+
+With T occupied types and K shells, each worker stores K × (1 + T(T+1)/2)
+bins, limited to 1,000,000 per frame. The mean uses the same number of
+accumulator rows. Increase the bin width, reduce the cutoff or omit
+`--type-partials` if the calculation exceeds this limit.
+
 ## Concurrent frames
 
 For calculations the main thread reads and validates the trajectory.

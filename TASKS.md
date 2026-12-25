@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD08](#pd08-concurrent-frame-processing)
-into local `master`. Then continue [PairDist](#pairdist) with PD09 and PD10 in order.
+**Next** — Obtain approval to merge [PD09](#pd09-atom-type-partial-distributions)
+into local `master`. Then continue [PairDist](#pairdist) with PD10.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -805,11 +805,12 @@ scattering data, weight files or weighting options.
 
 ### PD09 Atom-type partial distributions
 
-- [ ] PD09 — Group pairs by unordered LAMMPS atom types, including like
+- [x] PD09 — Group pairs by unordered LAMMPS atom types, including like
   and unlike types. Report total, intra- and intermolecular partials for
   R(r), g(r) and G(r). Specify how each partial contributes to the overall
   normalization and background. Test reconstruction of the all-atom curves
   with unequal type populations and unchanged unit weights.
+  See [partial checks](TESTING.md#pd09-atom-type-partials).
 
 ### PD10 Independent validation and documentation
 

@@ -4348,3 +4348,32 @@ status 1 with one and four workers. Local evidence is in
 `build/work/pd08/` including `ci.log`, `pib/` and `long.dump`.
 Doxygen checks passed for 216 HTML pages and 522 LaTeX targets.
 The PDF build produced 275 pages.
+
+## PD09 Atom-type partials
+
+Run [Linux CI](#m16-linux-ci) or run the focused check with a fresh output
+directory after a Release build.
+
+```bash
+python3 -B tests/check_pair_partials.py "$B/src/PairDist" "$B/partials"
+```
+
+[The fixture](tests/check_pair_partials.py) has three occupied types with
+populations 3, 2 and 1, an unused type, reversed dump rows and two box
+volumes. Compare every table with independent directed counts and background
+fractions from all ordered type draws with replacement. Include the shortened
+last shell, periodic wrap and the singleton background. Sum all six partials
+for each of the nine distribution columns. Use relative and absolute
+tolerances of 1e-12. Require identical mean and per-frame output across one
+and four workers. Reject selection-only use and excessive combined bins.
+
+For PIB use the [PD07 command](#pd07-periodic-grid-acceleration) without
+`--frames 1`. Repeat with `--type-partials` and with one and four workers,
+both for the mean and for `--per-frame`. PD09 matched PD08 byte for byte
+without the option. With it, all 15 type tables together reconstructed
+the nine all-atom columns across 100 shells for both frames and their mean
+at the same tolerances. Worker outputs matched byte for byte.
+
+Linux CI passed. Doxygen checks covered 218 HTML pages and 530 LaTeX
+reference targets. The manual built to 277 pages. Local evidence is in
+`build/work/pd09/`, including `final-ci.log`, `pib/`, `docs.log` and `pdf.log`.

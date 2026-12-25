@@ -191,6 +191,11 @@ for all pairs, pairs within molecules and pairs between molecules. The
 [molecular components](docs/PairDist.md#molecular-components) sum to the
 total for each function. Membership comes from the chosen topology source.
 
+Add `--type-partials` to append [type-pair tables](docs/PairDist.md#atom-type-partials)
+to the mean or each frame. For types 1 and 2, the tables cover 1–1, 1–2
+and 2–2. Sum each distribution column across these tables to recover the
+corresponding all-atom curve. Types come from the data file.
+
 Use coordinate units for both lengths. The exclusive cutoff must be at
 most half the shortest selected box side. Omit both length options for a
 selection-only check. Discard partial output on failure.

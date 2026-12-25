@@ -7,6 +7,8 @@
   for mean R(r), g(r) and G(r) with unit weights. Add `--per-frame`
   for individual tables. Each table includes
   totals and [molecular components](docs/PairDist.md#molecular-components).
+  Add `--type-partials` for [additive contributions](docs/PairDist.md#atom-type-partials)
+  from each unordered pair of LAMMPS atom types.
   PairDist shares FreeVolume's periodic grid to skip distant atom pairs.
   It processes selected frames concurrently and combines results in file order.
 

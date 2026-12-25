@@ -48,6 +48,10 @@ before returning its result. The coordinator consumes histograms in selection
 order and drains all outstanding jobs even after input or calculation errors.
 Average the normalized columns with equal weight per selected frame.
 Use `--per-frame` for individual tables in trajectory order instead.
+With `--type-partials`, @ref PairTypes maps topology types to unordered
+pair tables. They share the full normalization. Type fractions x and y
+allocate x squared for like types and twice x times y for unlike types
+as shares of the uniform background.
 After radius, each row gives R(r), g(r) and G(r) for all pairs, then
 for pairs within molecules and finally for pairs between molecules.
 Both components use the full frame density. Only the intermolecular

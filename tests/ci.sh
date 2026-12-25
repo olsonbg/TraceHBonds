@@ -16,6 +16,7 @@ python3 -B tests/check_lammps_ids.py "$build" "$run/ids"
 python3 -B tests/check_pairdist_frames.py "$build/src/PairDist" "$run/ids" "$run/pairdist"
 python3 -B tests/check_pairdist_reference.py
 python3 -B tests/check_pair_distribution.py "$build/src/PairDist" "$run/distributions"
+python3 -B tests/check_pair_partials.py "$build/src/PairDist" "$run/partials"
 
 flags=(-O3 -march=native -flto=auto -Isrc)
 for unit in pair_grid arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do

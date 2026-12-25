@@ -4,8 +4,9 @@
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
-**Next** — Integrate [MA06](#ma06-regression-checks-performance-and-documentation)
-into local `master` after approval. No further milestones are scheduled.
+
+**All scheduled work is complete.** Local `master` includes R19, R20 and
+all six [MolAssign](#molassign) milestones through MA06 at `17729fc`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
 Each milestone depends on the previous one. From M02 onward, repeat the
@@ -568,8 +569,8 @@ was published and [verified](TESTING.md#m18-release-verification).
 
 ## MolAssign
 
-Schedule MA01 through MA06 in order after R20. Use fixed membership and
-original atom IDs throughout. Write separate outputs and leave inputs intact.
+MA01 through MA06 followed R20. MolAssign keeps molecule membership fixed,
+preserves original atom IDs and writes separate outputs without changing inputs.
 
 ### MA01 Standalone utility and molecule map
 
@@ -629,8 +630,9 @@ original atom IDs throughout. Write separate outputs and leave inputs intact.
   trajectories with the same topology. Repeat affected TraceCore regressions.
   Document commands, limitations and results in help, README and TESTING.
 
-[MA06 verification](TESTING.md#ma06-molassign-regression-and-timing) passed
-on the task branch. CPU and RAM comparisons were removed from scope.
+[MA06 verification](TESTING.md#ma06-molassign-regression-and-timing) passed.
+Local `master` fast-forwarded from `425d982` to the signed MA06 commit
+`17729fc`. CPU and RAM comparisons were removed from scope.
 The trajectory lookup and frame stamps are unchanged.
 
 ## Decisions and deferred work

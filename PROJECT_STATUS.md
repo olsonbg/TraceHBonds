@@ -13,7 +13,11 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Release roadmap complete.** [M18 verification](TESTING.md#m18-release-verification)
+**All scheduled milestones are complete.** Local `master` fast-forwarded
+from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
+(`17729fc`). The MolAssign changes remain local. No push is authorized.
+
+**Published release.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
 after the manual dependency fix. No publication steps remain.
 
@@ -21,9 +25,8 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- **Next** — Obtain approval to merge `test/ma06-molassign-regression`
-  into local `master`. Local `master` includes MA05 at `425d982`.
-  No push is authorized. No further milestones are scheduled.
+- No further milestones are scheduled. See [deferred work](TASKS.md#decisions-and-deferred-work)
+  when choosing the next priority.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
   selection across all outputs. PlanLAMMPSSubset checks references and
   counts before writing. Keep input stable across all three data reads.
@@ -74,8 +77,9 @@ Preserve legacy behavior and overlap between reading and calculation.
 ## Validation
 
 **MA06** — [Regression and timing](TESTING.md#ma06-molassign-regression-and-timing)
-passed on the task branch. All 36 PIB and BigTest outputs matched MA03
-or MA05. See `build/work/ma06/` for logs and scripts. CPU and RAM comparisons
+passed at `17729fc`. All 36 PIB and BigTest outputs matched MA03
+or MA05. The verified archive `build/archives/ma06.tar.zst` contains
+the logs and scripts from `build/work/ma06/`. CPU and RAM comparisons
 were dropped by request. No alternative lookup was implemented.
 
 **MA05** — [Data selection checks](TESTING.md#ma05-molassign-data-selection)

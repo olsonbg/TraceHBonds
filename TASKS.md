@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [M27](#m27-publication-audit-and-signed-tag)
-into local `master` before the [M28 audit refresh](#m28-controlled-publication-and-github-release).
+**Next** — [M28](#m28-controlled-publication-and-github-release) awaits
+approval for the atomic dry run of only `master` and `v3.2.0`.
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.
@@ -941,6 +941,9 @@ points to the M26-tested commit `a0c8790`.
   3. After release approval, publish a source-only release using the reviewed
      notes and verified tag. Check the release page and links, compare both
      source archives with the tagged tree, and record the URL and results.
+
+Local `master` includes M27 at `5fe0447`. The [M28 audit](TESTING.md#m28-publication-audit)
+passed for that commit and the signed release tag.
 
 ## Decisions and deferred work
 

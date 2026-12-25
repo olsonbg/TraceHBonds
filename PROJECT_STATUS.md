@@ -27,12 +27,11 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — Obtain approval to merge `docs/m27-publication-audit` into
-local `master` and begin the [M28 audit refresh](TASKS.md#m28-controlled-publication-and-github-release).
-The verified local GPG-signed tag `v3.2.0` points to the M26-tested
-commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. Local `master`
-includes M26 at `acf4282`. Dry run, push and release each require
-separate approval.
+**Next** — Obtain approval for the [M28 atomic dry run](TESTING.md#m28-publication-audit)
+of only local `master` at `5fe0447` and the signed `v3.2.0` tag on the
+M26-tested commit `a0c8790`. Keep `docs/m28-publication` separate from
+the reviewed refs. Refresh the audit if either ref changes. The actual
+push and GitHub release each require separate approval.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -102,9 +101,11 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
-**M27** — All 28 outgoing signatures verified. The audit found no
-publication blockers. Refresh it through final master and the approved
-tag in M28. Evidence is in `build/work/m27/`.
+**M28** — Verified 30 outgoing commit signatures and the release tag.
+The audit found no publication blockers. Evidence is in `build/work/m28/`.
+
+**M27** — Local master includes the audit and tag verification at
+`5fe0447`. Verified the archive `build/archives/m27.tar.zst`.
 
 **M26** — [Isolated regression](TESTING.md#m26-clean-build-and-final-regression-testing)
 passed for Linux CI, manuals, 3.1.0 comparisons and independent PairDist

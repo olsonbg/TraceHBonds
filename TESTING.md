@@ -4784,3 +4784,29 @@ with object ID `ab320b1ece79badbb9efa1587b7ecf00a28d8f27`.
 Both `git verify-tag v3.2.0` and `git verify-commit a0c8790` passed.
 `git rev-parse 'refs/tags/v3.2.0^{commit}'` returned the exact M26-tested
 commit `a0c87905e87e938d9c3daeb7c3d528433d1d48f1`.
+
+## M28 Publication audit
+
+| Ref | GitHub at audit | Reviewed local object |
+| --- | --- | --- |
+| `refs/heads/master` | `c0888a7569514f264e1dcffe02568bd5bd041303` | `5fe04479ae9c19a452bca75237dcb6c410b9df32` |
+| `refs/tags/v3.2.0` | Absent | `ab320b1ece79badbb9efa1587b7ecf00a28d8f27` |
+
+The branch update is a fast-forward. All 30 outgoing commit signatures
+and the tag signature verified. The tag resolves to the [M26-tested
+commit](#m26-clean-build-and-final-regression-testing)
+`a0c87905e87e938d9c3daeb7c3d528433d1d48f1`. Only PROJECT_STATUS.md,
+TASKS.md and TESTING.md changed since that commit. The release notes
+are identical.
+
+Repeated the [M27 checks](#m27-publication-audit) over both reviewed
+objects excluding GitHub master. Scanned 185 file revisions, 84 trees,
+30 commits and the annotated tag. All 37 paths contained regular text
+files. No suspected secrets, private paths, datasets or binaries surfaced.
+The same pattern and entropy limitations apply. Git integrity and
+whitespace checks passed. The M27 archive matched the original and
+all 93 manifest entries passed.
+
+Evidence in `build/work/m28/` includes `audit.refs`, `audit.py`,
+`final.log`, `signatures.log` and `archives.log`. Keep this report on
+`docs/m28-publication` outside the reviewed refs during publication.

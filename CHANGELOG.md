@@ -4,7 +4,8 @@
 
 - Added [PairDist](README.md#pairdist) to validate LAMMPS input and select
   frames by number, list, range or stride. Supply `--bin-width` and `--rmax`
-  for per-frame R(r), g(r) and G(r) with unit weights. Each table includes
+  for mean R(r), g(r) and G(r) with unit weights. Add `--per-frame`
+  for individual tables. Each table includes
   totals and [molecular components](docs/PairDist.md#molecular-components).
 
 - Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore

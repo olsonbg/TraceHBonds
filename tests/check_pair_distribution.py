@@ -1,4 +1,4 @@
-"""PD04 and PD05. Compare the PairDist CLI against independent exact pair enumeration."""
+"""PD04 through PD06. Compare the PairDist CLI against independent exact pair enumeration."""
 from fractions import Fraction
 from math import isclose, pi
 from pathlib import Path
@@ -62,7 +62,8 @@ for name, inputs in cases.items():
     box, points, width, cutoff = inputs
     paths = fixture(name, box, points)
     lines = run(paths, ["--bin-width", str(float(width)), "--rmax", str(float(cutoff))])
-    assert lines[:2] == ["# Frame 1 timestep 99", "# r R(r) g(r) G(r) R_intra g_intra G_intra R_inter g_inter G_inter"]
+    assert "# Mean of 1 frame" in lines
+    assert "# r R(r) g(r) G(r) R_intra g_intra G_intra R_inter g_inter G_inter" in lines
     assert lines[-1] == "# Selected 1 of 1 frames."
     check(lines, inputs)
 
@@ -100,6 +101,48 @@ for source, counts in [(("--use-molecule-ids",), [2, 0, 0]),
         lines = run((data, dump), ["--bin-width", str(width), "--rmax", "2.5"], source=source)
         check(lines, (*CASES["Wrap"][:2], width, Fraction(5, 2)), expected)
 
+# Use distinct volumes and populations in both components. The middle
+# frame is excluded by a stride and the final frame is requested twice.
+first = dump.read_text()
+last = first.replace("0 8\n", "0 12\n").replace("99\n", "105\n").replace("1.75 ", "0.75 ")
+assert last != first and "0.75 " in last
+dump.write_text(first + first + last)
+options = ["--bin-width", "1", "--rmax", "2.5"]
+
+
+def numeric(lines):
+    return [list(map(float, line.split())) for line in lines if not line.startswith("#")]
+
+
+for source in (("--use-molecule-ids",), ("-m", ranges), ("--molecules-from-bonds",)):
+    def calculate(*args):
+        return run((data, dump), options + list(args), source=source)
+
+    a, b = [numeric(calculate("--frames", n)) for n in ("1", "3")]
+    assert a != b
+    selection = ("--frames", "3,1-3:2")
+    mean = calculate(*selection, "--verbose")
+    assert mean[:3] == [f"# Input {data}", f"# Trajectory {dump}",
+                        "# Molecules " + (f"--molecules {ranges}" if source[0] == "-m" else source[0])]
+    assert "# Frames 3,1-3:2 (one-based, unique, file order)" in mean
+    assert "# --bin-width 1 --rmax 2.5" in mean
+    assert "# Mean of 2 equally weighted frames" in mean
+    assert mean[-1] == "# Selected 2 of 3 frames."
+    assert [x for x in mean if x.startswith("# Frame ")] == [
+        "# Frame 1 timestep 99", "# Frame 3 timestep 105"]
+    assert numeric(calculate(*selection, "--per-frame")) == a + b
+    for x, y, z in zip(a, b, numeric(mean), strict=True):
+        assert len(z) == 10 and z[0] == x[0] == y[0]
+        for i in range(1, 10):
+            assert isclose(z[i], (x[i] + y[i]) / 2, rel_tol=1e-12, abs_tol=1e-12)
+        for i in range(1, 4):
+            assert isclose(z[i], z[i+3] + z[i+6], rel_tol=1e-12, abs_tol=1e-12)
+
+assert not numeric(run((data, dump), options + ["--frames", "1,4"], "requested frame 4"))
+run((data, dump), ["--per-frame"], "required for --per-frame")
+dump.write_text(first + last.replace("105", "bad"))
+assert not numeric(run((data, dump), options + ["--frames", "1"], "TIMESTEP"))
+
 paths = fixture("Changing", CUBE, [ORIGIN, (2, 0, 0)])
 dump = paths[1]
 text = dump.read_text()
@@ -107,7 +150,7 @@ dump.write_text(text + text.replace("0 8", "0 6").replace("99", "101"))
 options = ["--bin-width", "2", "--rmax", "4"]
 run(paths, options, "frame 2: --rmax exceeds")
 check(run(paths, options + ["--frames", "1"]), CASES["Edge"])
-lines = run(paths, ["--bin-width", "2", "--rmax", "3", "--frames", "1-2,2", "--verbose"])
+lines = run(paths, ["--bin-width", "2", "--rmax", "3", "--frames", "1-2,2", "--per-frame"])
 split = lines.index("# Frame 2 timestep 101")
 assert lines[-1] == "# Selected 2 of 2 frames."
 for rows, length in ((lines[:split], 8), (lines[split:], 6)):
@@ -121,4 +164,4 @@ for flag in ("--bin-width", "--rmax"):
 run(paths, ["--bin-width", "1e-15", "--rmax", "2"], "bins requested")
 dump.write_text(text.replace("pp pp pp", "pp ff pp"))
 run(paths, options, "fully periodic orthorhombic")
-print("Verified all three molecule sources, component sums, PD01 curves, decimal boundaries, changing density, cutoffs and option failures")
+print("Verified equal-frame averages, per-frame output, all three molecule sources, component sums, PD01 curves, decimal boundaries, changing density, cutoffs and option failures")

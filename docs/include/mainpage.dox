@@ -39,6 +39,8 @@ option for all frames. Overlaps count once. Use `--verbose` to see the
 corresponding timesteps. Supply both `--bin-width H` and `--rmax C` to
 run @ref PairDistribution on each selected frame. One histogram counts
 both directions of each distinct pair within the exclusive cutoff.
+Average the normalized columns with equal weight per selected frame.
+Use `--per-frame` for individual tables in trajectory order instead.
 After radius, each row gives R(r), g(r) and G(r) for all pairs, then
 for pairs within molecules and finally for pairs between molecules.
 Both components use the full frame density. Only the intermolecular

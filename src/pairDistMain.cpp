@@ -2,6 +2,7 @@
  * @brief Calculate total and molecular pair distributions for selected LAMMPS frames.
  */
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
@@ -10,6 +11,7 @@
 #include <cstring>
 #include <getopt.h>
 #include <limits>
+#include <new>
 #include "ReadLAMMPS.h"
 #include "deleteVectorPointers.h"
 #include "help.h"
@@ -20,10 +22,10 @@ void help()
 	auto &out = std::cout;
 	out << "PairDist Version " << TraceHBonds_VERSION << "\n\n";
 	HelpIndented("Usage: PairDist -i DATA -t DUMP (-m RANGES | --use-molecule-ids | "
-	             "--molecules-from-bonds) [--frames LIST] [--bin-width H --rmax C] [--verbose]", 0, 76, out);
+	             "--molecules-from-bonds) [--frames LIST] [--bin-width H --rmax C [--per-frame]] [--verbose]", 0, 76, out);
 	out << "\n";
-	HelpIndented("Specify both lengths for per-frame r and total, intramolecular and "
-	             "intermolecular R(r), g(r) and G(r) on stdout. "
+	HelpIndented("Specify both lengths to average total, intramolecular and "
+	             "intermolecular R(r), g(r) and G(r) over selected frames on stdout. "
 	             "Omit both to validate input and count selected frames.", 0, 76, out);
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full.", out);
 	HelpOption("--trajectory FILE", "-t FILE", "Fully periodic orthorhombic dump beginning "
@@ -38,6 +40,8 @@ void help()
 	           "last shell at the cutoff. At most 1000000 shells.", out);
 	HelpOption("--rmax C", nullptr, "Positive exclusive cutoff in coordinate units, at most half "
 	           "the shortest box length of each selected frame.", out);
+	HelpOption("--per-frame", nullptr, "Write separate tables instead of the equal-weight mean. "
+	           "Requires --bin-width and --rmax.", out);
 	HelpOption("--verbose", nullptr, "Report each selected frame number and LAMMPS timestep.", out);
 	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
 	HelpOption("--help", "-h", "Show this help.", out);
@@ -106,10 +110,40 @@ bool lengthOption(const char *text, long double &value)
 	       value >= std::numeric_limits<double>::min() && value <= std::numeric_limits<double>::max();
 }
 
+using Columns = std::array<long double, 9>;
+
+Columns values(const PairBin &bin)
+{
+	return {bin.total.radial, bin.total.pair, bin.total.reduced,
+	        bin.intra.radial, bin.intra.pair, bin.intra.reduced,
+	        bin.inter.radial, bin.inter.pair, bin.inter.reduced};
+}
+
+void writeTable(std::ostream &out, const std::vector<PairBin> &bins,
+                const std::vector<Columns> &sums, size_t frames)
+{
+	out << "# r R(r) g(r) G(r) R_intra g_intra G_intra R_inter g_inter G_inter\n"
+	    << std::setprecision(std::numeric_limits<double>::max_digits10);
+	for (size_t k = 0; k < bins.size(); ++k) {
+		out << bins[k].center;
+		for (auto value : sums.empty() ? values(bins[k]) : sums[k])
+			out << ' ' << static_cast<double>(value / frames);
+		out << '\n';
+	}
+}
+
+// Keep filenames with embedded line breaks inside the comment header.
+std::string pathLabel(const char *path)
+{
+	std::string label(path);
+	std::replace_if(label.begin(), label.end(), [](char c) { return c == '\n' || c == '\r'; }, '?');
+	return label;
+}
+
 bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
                   const LammpsAtomIndex &index, const LammpsMoleculeMap &membership,
                   const std::vector<Range> &ranges,
-                  long double width, double cutoff, std::ostream &out)
+                  long double width, double cutoff, bool perFrame, std::ostream &out)
 {
 	size_t total = 0, selected = 0;
 	// Resolve sparse atom IDs once, in the same order as frame coordinates.
@@ -120,6 +154,7 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 			moleculeIds.push_back(membership.at(atom->ID));
 	}
 	std::vector<PairBin> bins;
+	std::vector<Columns> sums;
 	const bool ok = ReadLAMMPSFrames(path, atoms, index, [&](LammpsFrame &&frame) {
 		total = frame.number;
 		if (!ranges.empty() && !std::any_of(ranges.begin(), ranges.end(),
@@ -131,14 +166,25 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 				std::cerr << path << ", frame " << frame.number << ": " << error << "\n";
 				return false;
 			}
-			out << "# Frame " << frame.number << " timestep " << frame.timestep
-			    << "\n# r R(r) g(r) G(r) R_intra g_intra G_intra R_inter g_inter G_inter\n"
-			    << std::setprecision(std::numeric_limits<double>::max_digits10);
-			for (const auto &bin : bins) {
-				out << bin.center;
-				for (const auto *part : {&bin.total, &bin.intra, &bin.inter})
-					out << ' ' << part->radial << ' ' << part->pair << ' ' << part->reduced;
-				out << '\n';
+			if (perFrame || THB_VERBOSE)
+				out << "# Frame " << frame.number << " timestep " << frame.timestep << "\n";
+			if (perFrame) {
+				writeTable(out, bins, sums, 1);
+			} else {
+				// Fixed edges across frames. Accumulate normalized curves, never raw counts.
+				if (sums.empty()) {
+					try {
+						sums.resize(bins.size());
+					} catch (const std::bad_alloc &) {
+						std::cerr << "Cannot allocate PairDist averages. Increase --bin-width.\n";
+						return false;
+					}
+				}
+				for (size_t k = 0; k < bins.size(); ++k) {
+					const auto row = values(bins[k]);
+					for (size_t c = 0; c < row.size(); ++c)
+						sums[k][c] += row[c];
+				}
 			}
 			if (!out)
 				return false;
@@ -154,6 +200,10 @@ bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
 			          << " but the trajectory contains " << total << " frames.\n";
 			return false;
 		}
+	}
+	if (width > 0 && !perFrame) {
+		out << "# Mean of " << selected << (selected == 1 ? " frame\n" : " equally weighted frames\n");
+		writeTable(out, bins, sums, selected);
 	}
 	if (width > 0)
 		out << "# ";
@@ -178,11 +228,13 @@ int main(int argc, char **argv)
 		{"frames", required_argument, nullptr, 'f'},
 		{"bin-width", required_argument, nullptr, 'w'},
 		{"rmax", required_argument, nullptr, 'r'},
+		{"per-frame", no_argument, nullptr, 'p'},
 		{"verbose", no_argument, nullptr, 'v'},
 		{"help", no_argument, nullptr, 'h'},
 		{nullptr, 0, nullptr, 0}
 	};
 	const char *data = nullptr, *dump = nullptr, *frames = nullptr;
+	bool perFrame = false;
 	long double width = 0, cutoff = 0;
 	LammpsMoleculeSource source;
 	unsigned int sources = 0;
@@ -219,6 +271,9 @@ int main(int argc, char **argv)
 			++sources;
 			source.kind = c == 'd' ? LammpsMoleculeSource::DataIds : LammpsMoleculeSource::Bonds;
 			break;
+		case 'p':
+			perFrame = true;
+			break;
 		case 'v':
 			THB_VERBOSE = true;
 			break;
@@ -234,8 +289,8 @@ int main(int argc, char **argv)
 		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
 		return 1;
 	}
-	if ((width == 0) != (cutoff == 0)) {
-		std::cerr << "Use --bin-width and --rmax together.\n";
+	if ((width == 0) != (cutoff == 0) || (perFrame && !width)) {
+		std::cerr << "Use --bin-width and --rmax together. Both are required for --per-frame.\n";
 		return 1;
 	}
 	std::vector<Range> ranges;
@@ -253,10 +308,22 @@ int main(int argc, char **argv)
 	// TraceCore writes setup messages to cout. Keep the original stream for
 	// numeric output and route setup messages to stderr during calculations.
 	std::ostream output(std::cout.rdbuf());
-	if (width > 0)
+	if (width > 0) {
 		std::cout.rdbuf(std::cerr.rdbuf());
+		output << "# Input " << pathLabel(data) << "\n# Trajectory " << pathLabel(dump)
+		       << "\n# Molecules ";
+		if (source.file)
+			output << "--molecules " << pathLabel(source.file);
+		else
+			output << (source.kind == LammpsMoleculeSource::DataIds ? "--use-molecule-ids" : "--molecules-from-bonds");
+		output << "\n# Frames " << (frames ? frames : "all") << " (one-based, unique, file order)"
+		       << std::setprecision(std::numeric_limits<long double>::max_digits10)
+		       << "\n# --bin-width " << width << " --rmax " << cutoff
+		       << "\n# Minimum image, unit weights, no self pairs, half-open shells, radius at midpoint"
+		       << "\n# Per-frame density N/V, exact shell volume, G background in inter only\n";
+	}
 	const bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds, &membership)
-	                && selectFrames(dump, atoms, index, membership, ranges, width, cutoff, output);
+	                && selectFrames(dump, atoms, index, membership, ranges, width, cutoff, perFrame, output);
 	std::cout.rdbuf(output.rdbuf());
 	if (!output)
 		std::cerr << "PairDist failed writing standard output.\n";

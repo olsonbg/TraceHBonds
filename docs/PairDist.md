@@ -15,9 +15,11 @@ PairDist -i system.data -t run.dump --use-molecule-ids --frames 1 \
 ```
 
 Provide both lengths to calculate the curves. Omit both to validate input
-and count selected frames. Each calculation writes a separate table per
-selected frame to standard output, with comment lines beginning with
-`#` for the frame, timestep, column names and final selection count.
+and count selected frames. The default output is one [mean table](#frame-averaging)
+on standard output. Add `--per-frame` for separate tables labeled by
+frame number and timestep. Both modes use comment lines beginning
+with `#` for input paths, molecule source, frame selection, bin settings,
+conventions, column names and final selection count.
 The first four columns are bin center, R(r), g(r) and G(r).
 [PD05](#molecular-components) appends the same three functions for
 intramolecular pairs, then for intermolecular pairs. Setup messages go
@@ -27,7 +29,27 @@ The reference loop runs on one thread and examines N(N−1)/2 pairs per
 selected frame. It reuses histogram storage and limits it to 1,000,000
 bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
-Molecule labels do not affect these totals. Frame averaging is planned for PD06.
+Molecule labels do not affect these totals.
+
+## Frame averaging
+
+```bash
+PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1-101:10 \
+  --bin-width 0.1 --rmax 10 > mean.dat
+```
+
+This example averages 11 frames. For each shell, normalize the counts
+using that frame's volume, including the background term in G(r). For
+each of the nine resulting columns, add the values in trajectory order
+and divide by the number of distinct selected frames. Each frame
+contributes once, regardless of volume or timestep spacing. The radius
+grid is fixed. Averaging raw counts and applying one density can give
+different results when the box changes.
+
+The mean uses nine long-double sums per bin and retains no frame history.
+Only emit the mean after validating the entire trajectory and selection.
+With `--per-frame`, emit each table immediately and omit the mean.
+A later error can leave partial tables. Check the exit status before use.
 
 ## Frame selection
 

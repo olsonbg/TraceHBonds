@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD05](#pd05-intramolecular-and-intermolecular-contributions)
-into local `master`. Then continue [PairDist](#pairdist) with PD06 through PD10 in order.
+**Next** — Obtain approval to merge [PD06](#pd06-frame-averaging-and-output)
+into local `master`. Then continue [PairDist](#pairdist) with PD07 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -781,11 +781,12 @@ scattering data, weight files or weighting options.
 
 ### PD06 Frame averaging and output
 
-- [ ] PD06 — Normalize each frame using its own volume before averaging
+- [x] PD06 — Normalize each frame using its own volume before averaging
   each function and component equally over selected frames. Write a text
   table with radius and nine distribution columns, input and selection
   metadata, frame count and conventions. Support optional per-frame output.
   Compare against independent single-frame runs with changing cell volumes.
+  See [averaging checks](TESTING.md#pd06-frame-averaging-and-output).
 
 ### PD07 Periodic grid acceleration
 

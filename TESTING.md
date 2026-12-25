@@ -4261,3 +4261,21 @@ The first Doxygen run (`docs.log`) used mismatched dvips and latex and
 missed two member comments. With individual comments and matching TeX
 Live tools, a fresh run (`manual.log`) passed 208 HTML pages and 495
 LaTeX reference targets without Doxygen warnings or errors.
+
+## PD06 Frame averaging and output
+
+Run [Linux CI](#m16-linux-ci) or the [PD04 commands](#pd04-reference-pair-counting)
+in a fresh directory. The CLI test compares all nine means for `3,1-3:2`
+with separate runs on frames 1 and 3. The box changes from 8×10×12 to
+12×10×12 and one atom moves. Check all three molecule sources, overlapping
+selections, partial shells, header fields, component sums and identical
+individual rows with `--per-frame`. A missing selection or malformed
+skipped frame must suppress the mean. The first local test expected
+`-m` in the header. The corrected check expects the canonical `--molecules`.
+
+PD06 passed Linux CI and the three-frame default also matched independent
+runs. For the [PIB check](#pd04-reference-pair-counting), use `--frames 1,501`
+with and without `--per-frame`. All 200 individual numeric rows matched
+PD05 as text. The mean matched the arithmetic mean of the PD05 rows
+in all 100 bins with relative and absolute tolerances of 1e-12.
+See `build/work/pd06/ci.log` and `build/work/pd06/pib/{old,frames,mean}`.

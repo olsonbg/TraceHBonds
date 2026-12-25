@@ -19,12 +19,12 @@ ReadLAMMPSConnections directly without starting analysis workers.
 
 [PairDist](src/pairDistMain.cpp) uses TraceCore to select LAMMPS frames
 and calculate [molecular components](docs/PairDist.md#molecular-components)
-alongside per-frame totals.
+and totals as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**Next** — Obtain approval to merge `feature/pd05-molecular-components`
-into local `master` and start [PD06](TASKS.md#pd06-frame-averaging-and-output).
-Local `master` includes PD04 (`0511fc3`) and the lifetime frame selection
-decision (`fecc7ae`) at merge `09db280`. No push is authorized.
+**Next** — Obtain approval to merge `feature/pd06-frame-averaging`
+into local `master` and start [PD07](TASKS.md#pd07-periodic-grid-acceleration).
+Local `master` includes PD05 (`dde22a0`) and the deferred shared-code
+audit (`54e86e4`) at merge `6a67c5e`. No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -93,6 +93,12 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD06** — [Averaging checks](TESTING.md#pd06-frame-averaging-and-output)
+passed for changing volumes and all three molecule sources. PIB frames
+1 and 501 matched PD05 individually and their calculated means agreed.
+Linux CI, HTML and LaTeX checks and PDF generation passed.
+See `build/work/pd06/`.
 
 **PD05** — [Component checks](TESTING.md#pd05-molecular-components)
 passed for all three molecule sources. All 100 PIB bins retained PD04

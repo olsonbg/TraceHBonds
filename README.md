@@ -168,14 +168,19 @@ that those results are partial.
 
 ## PairDist
 
-PairDist calculates R(r), g(r) and G(r) separately for each selected
-frame of a fully periodic orthorhombic LAMMPS dump. Start with one frame
+PairDist averages R(r), g(r) and G(r) over selected frames of a fully
+periodic orthorhombic LAMMPS dump. Start with one frame
 because the reference calculation visits every unordered atom pair.
 
 ```bash
 PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1 \
   --bin-width 0.1 --rmax 10 > frame1.dat
 ```
+
+For example, change `--frames 1` to `--frames 1-101:10` to average 11
+frames. PairDist [normalizes each frame](docs/PairDist.md#frame-averaging)
+using its own volume and gives every selected frame equal weight.
+Add `--per-frame` to write one table per selected frame instead.
 
 Each row gives the bin center followed by three sets of R(r), g(r) and G(r)
 for all pairs, pairs within molecules and pairs between molecules. The

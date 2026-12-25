@@ -132,8 +132,9 @@ completion queue. The consumers assume different job types.
 
 ## Proposed changes and regression gates
 
-Recommendations 1–3 belong to R23. After FV17, schedule 4 as
-[R24](../TASKS.md#r24-molecule-source-validation) and 5 as
+Recommendations 1–3 belong to R23. After FV17 and
+[FV18](../TASKS.md#fv18-compressed-freevolume-trajectory-json), follow up on 4 in
+[R24](../TASKS.md#r24-molecule-source-validation) and 5 in
 [R25](../TASKS.md#r25-topology-cleanup).
 
 1. **Extract selection rules in R23.** Move `Range::contains`,

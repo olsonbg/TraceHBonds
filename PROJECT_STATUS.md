@@ -36,9 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — Request approval to integrate `feature/fv17-trajectory-json`
-into local `master`. Then start [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
+**Next** — Request approval to integrate FV17 and its roadmap follow-up
+on `docs/fv18-roadmap` into local `master`. Then start
+[FV18 compressed trajectory JSON](TASKS.md#fv18-compressed-freevolume-trajectory-json)
+before [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
 and [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
+
+**FV18 scheduled** — The seeded two-frame PIB run in
+`build/work/fv17/size.tYiBbr/` produced 657 bytes for cells alone and
+4,876,342 bytes with pockets. Gzip level 6 reduced the pocket file to
+1,255,489 bytes. Compression remains planned.
 
 **FV17** — R23 and the audit roadmap fast-forwarded local `master` to
 `4626c6a`. All 101 archive checksums passed after archiving R23.

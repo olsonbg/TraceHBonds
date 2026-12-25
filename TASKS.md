@@ -1,6 +1,7 @@
 # Executable split roadmap
 
-**Next** — After integrating FV17, proceed with [R24](#r24-molecule-source-validation), then [R25](#r25-topology-cleanup).
+**Next** — After integrating FV17, proceed with [FV18](#fv18-compressed-freevolume-trajectory-json),
+then [R24](#r24-molecule-source-validation) and [R25](#r25-topology-cleanup).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1036,7 +1037,7 @@ Both local CMake 4.3.6 builds were warning-free.
   separate from implementation.
 
 The [R22 audit](docs/SharedCodeAudit.md) recommends sharing PairDist's
-selection rules first. R24 and R25 follow FV17. No implementation changed.
+selection rules first. R24 and R25 follow FV18. No implementation changed.
 
 ### R23 Frame selection for FreeVolume and TraceHBonds
 
@@ -1085,6 +1086,26 @@ the pre-dispatch lifetime check and original output numbering.
 [FV17 checks](TESTING.md#fv17-trajectory-json) cover whole cells, pockets,
 original numbering, failed reads and failed writes. Each run needs a
 fresh destination. Array order follows worker completion.
+
+### FV18 Compressed FreeVolume trajectory JSON
+
+- [ ] FV18 — Extend [FV17](#fv17-single-json-file-for-a-freevolume-trajectory)
+  to compress dedicated FreeVolume `--json FILE` output by filename suffix.
+  1. Support `.json.gz`, `.json.bz2` and `.json.xz` using Boost.Iostreams and
+     existing compression libraries. Recommend gzip for general use.
+     Preserve plain `.json`, per-frame pocket files and other executables.
+  2. Stream complete frame objects through one compressor as workers finish.
+     Keep original frame numbers, bounded memory and overlapping input
+     and analysis. Avoid an uncompressed intermediate file.
+  3. Publish only after successful input, worker completion, compressor
+     finalization and file close. Preserve existing destinations and clean
+     up temporary files on failure.
+  4. Extend the [FV17 checks](TESTING.md#fv17-trajectory-json). Decompress
+     each format and compare seeded JSON by frame ID with plain output for
+     whole cells and pockets, all and selected frames, and one and four
+     workers. Exercise read, write and finalization failures.
+  5. Update help and examples. Record file sizes and elapsed time against
+     plain JSON on the same PIB input for each format.
 
 ### R24 Molecule source validation
 

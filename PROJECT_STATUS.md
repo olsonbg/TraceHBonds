@@ -13,10 +13,11 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Obtain approval to merge `test/m19-compatibility` into local
-`master` before [M20](TASKS.md#m20-version-and-release-documentation).
-Keep the 3.1.0 target and include the [range migration notes](README.md#molecule)
-in the release notes. The configured version is still 3.0.0.
+**Next** — Obtain approval to merge `docs/m20-version-3.1.0` into local
+`master` and start [M21](TASKS.md#m21-clean-build-and-regression-testing)
+from that exact commit. Local `master` includes M19 at `3af91ac`.
+The M20 branch configures 3.1.0 and adds [draft notes](RELEASE_NOTES_3.1.0.md).
+The published 3.0.0 notes remain in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -30,7 +31,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M20 through M23 remain scheduled in order. Tagging, pushing and publishing
+- M21 through M23 remain scheduled in order. Tagging, pushing and publishing
   each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
@@ -86,12 +87,17 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**M20** — [Release checks](TESTING.md#m20-version-and-release-documentation)
+passed in `build/work/m20/`, including all four version and help reports,
+Linux CI, the MolAssign example and both manuals. Isolated checkout
+and external numerical comparisons remain for M21.
+
 **M19** — [Compatibility checks](TESTING.md#m19-compatibility-review)
 against signed `v3.0.0` passed after restoring range option prefixes,
 positive signs and trailing comments. Repeated IDs now join ranges in
 TraceHBonds and can change switch counts. Incomplete files can still
 crash TraceHBondsLegacy. This predates M19 and is tracked separately.
-Logs and comparison scripts are under `build/work/m19/`.
+The verified private archive is `build/archives/m19.tar.zst`.
 
 **MA06** — [Regression and timing](TESTING.md#ma06-molassign-regression-and-timing)
 passed at `17729fc`. All 36 PIB and BigTest outputs matched MA03

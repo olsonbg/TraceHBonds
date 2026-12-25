@@ -1,8 +1,8 @@
 # Executable split roadmap
 
-**Next** — Integrate [M19](#m19-code-review-and-backward-compatibility)
+**Next** — Integrate [M20](#m20-version-and-release-documentation)
 after approval, then continue the [3.1.0 release plan](#release-plan-for-310)
-with M20 through M23 in order.
+with M21 through M23 in order.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -659,18 +659,21 @@ Scheduling these milestones grants no approval to tag, push or publish.
   4. Document regressions and migration needs. Resolve any incompatibility
      or revisit the proposed version before M20.
 
-[M19 checks](TESTING.md#m19-compatibility-review) passed on the task branch.
-Include the [range migration notes](README.md#molecule) in M20.
+[M19 checks](TESTING.md#m19-compatibility-review) passed. Local `master`
+fast-forwarded to `3af91ac`.
 
 ### M20 Version and release documentation
 
-- [ ] M20 — Prepare the 3.1.0 release candidate after M19.
+- [x] M20 — Prepare the 3.1.0 release candidate after M19.
   1. Update the shared CMake project version and regenerate the configuration
      header and Doxygen project number. Verify all four `--version` reports.
   2. Consolidate the changelog and align the README, CLI help and API manuals
      with the three molecule sources and MolAssign workflows.
   3. Draft GitHub release notes covering new features, limitations, migration
      guidance from M19 and any differences from the published 3.0.0 source.
+
+[M20 checks](TESTING.md#m20-version-and-release-documentation) passed.
+The [3.1.0 draft](RELEASE_NOTES_3.1.0.md) includes the M19 migration guidance.
 
 ### M21 Clean build and regression testing
 

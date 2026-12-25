@@ -38,4 +38,17 @@ for name in ("TraceHBonds", "TraceHBondsLegacy", "FreeVolume", "MolAssign"):
                         Path(help_text.lstrip().split("\n", 1)[0]).name != banner or
                         help_text.splitlines().count("        --version") != 1):
                     sys.exit(f"Unexpected help response: {result}")
+                sources = ("--molecules", "--use-molecule-ids", "--molecules-from-bonds")
+                words = help_text.split()
+                if name == "TraceHBondsLegacy":
+                    if "--molecule" not in words or any(flag in words for flag in sources):
+                        sys.exit(f"Unexpected legacy molecule options in {option}")
+                else:
+                    required = list(sources)
+                    if name == "MolAssign":
+                        required.extend(("--output-map", "--output-data", "--output-trajectory",
+                                         "--select-molecule"))
+                    for flag in required:
+                        if flag not in words:
+                            sys.exit(f"{name} {option} missing {flag}")
     print(f"{banner} passed version and help checks")

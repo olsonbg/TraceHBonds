@@ -3918,3 +3918,36 @@ passed again, including byte preservation, compressed inputs, diagnostics
 and short writes. Outputs are created sequentially. A later failure can
 leave earlier files and a partial current file. Keep inputs stable and
 retry with fresh paths.
+
+## M20 Version and release documentation
+
+The 3.1.0 candidate passed these local checks with TeX Live 2026 on PATH.
+Use a fresh build directory for each repeat.
+
+```bash
+B=build/work/m20/release
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$B" -j4
+python3 -B tests/check_version.py "$B" 3.1.0
+bash tests/ci.sh "$B"
+cmake --build "$B" --target docs
+python3 -B tests/check_docs.py "$B"
+kpsewhich listofitems.sty
+make -C "$B/docs/latex" LATEX_CMD="pdflatex -interaction=nonstopmode -halt-on-error"
+```
+
+The generated header and Doxygen project number matched 3.1.0.
+All four tools passed standalone version, help and verbose abbreviation
+checks. Both help forms list the dedicated molecule options only where
+supported. Linux CI verified linkage and shared state, molecule assignment,
+rewrites, selections, snapshots and sampling. The [release example](RELEASE_NOTES_3.1.0.md)
+used the CI fixture files `ids/atoms` and `ids/crossing` as `system.data`
+and `run.dump`. The selected map contained atoms 11 and 29 in molecule 1.
+Reading the output data reproduced the exact map.
+
+Logs in `build/work/m20/` include `build.log`, `ci.log`, `docs.log` and
+`pdf.log`. The build retained CMake policy, header guard and ignored
+return value warnings. Doxygen logged no warnings or errors. Checks covered
+173 HTML pages and 470 LaTeX targets. The 257-page PDF built with duplicate
+label warnings but no undefined references in the final LaTeX log.
+M21 covers the isolated checkout and external numerical regressions.

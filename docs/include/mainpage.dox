@@ -26,13 +26,22 @@ Each topology atom must occur exactly once per input frame, even when
 `--select-molecule` limits the output rows and optional map to selected IDs.
 For data subsets, @ref PlanLAMMPSSubset checks references and computes counts
 before output. Interactions survive only when all their atoms are retained.
+Specify existing molecule IDs or inclusive ranges such as `2,5-8`.
+Use fresh paths for uncompressed outputs and discard partial files on failure.
+Keep inputs unchanged throughout the run. Data selection reads the data three
+times and rejects unsupported sections. Read rewritten data with
+`--use-molecule-ids` to retain the assigned IDs.
 
 For LAMMPS, TraceHBonds, FreeVolume and MolAssign require one of `--molecules FILE`,
-`--use-molecule-ids` or `--molecules-from-bonds`. The ID option reads
+`--use-molecule-ids` or `--molecules-from-bonds`. Cover every atom exactly once with inclusive
+ranges in a molecule file. Repeated IDs join disjoint ranges, which can
+change molecule switch counts in TraceHBonds `--sizehist` compared with 3.0.0.
+The ID option reads
 the second field of `Atoms # full` and gives each zero-ID atom a separate
 molecule. The bond option numbers connected components by minimum atom ID
-using only the original data file bonds. TraceHBondsLegacy still
-requires the file. @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
+starting at 1 using only the original data file bonds. Crosslinks join
+groups and isolated atoms form separate molecules. TraceHBondsLegacy still
+requires the file and treats each row as a separate molecule. @ref ::ReadLAMMPSConnections "ReadLAMMPSConnections()"
 can return the fixed mapping by original atom ID without a trajectory.
 Dump molecule IDs never change membership.
 

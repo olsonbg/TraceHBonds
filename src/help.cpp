@@ -71,14 +71,16 @@ void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &
 	out << "\n";
 }
 
-static const char *const moleculeIdsHelp =
-	"Use molecule IDs from Atoms # full instead of -m. Each zero ID gives that atom "
-	"its own molecule. The trajectory mol column is ignored.";
-
-static const char *const moleculeBondsHelp =
-	"Group atoms connected by data file bonds. Crosslinks join groups. "
-	"Isolated atoms form separate molecules. Changing connectivity during "
-	"the trajectory is unsupported.";
+void HelpMoleculeSources(std::ostream &out)
+{
+	HelpOption("--molecules FILE", "-m FILE", "Give a molecule ID and inclusive atom ID range per row. "
+	           "Cover every atom exactly once. Repeated molecule IDs join ranges.", out);
+	HelpOption("--use-molecule-ids", nullptr, "Read the second field of Atoms # full. Each zero-ID atom "
+	           "gets its own molecule. Dump mol values never determine membership.", out);
+	HelpOption("--molecules-from-bonds", nullptr, "Group atoms connected by data file bonds. "
+	           "Number groups from 1 by minimum atom ID. Crosslinks join groups. "
+	           "Isolated atoms form separate molecules. Membership stays fixed across frames.", out);
+}
 
 void FreeVolumeHelp(unsigned int defaultMaxSamples)
 {
@@ -89,9 +91,7 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	HelpIndented("By default, report fractional free volume (FFV) for each frame without writing JSON.", 8, 76, out);
 	out << "\nRequired inputs\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file.", out);
-	HelpOption("--molecules FILE", "-m FILE", "Molecule definitions by atom ID range.", out);
-	HelpOption("--use-molecule-ids", nullptr, moleculeIdsHelp, out);
-	HelpOption("--molecules-from-bonds", nullptr, moleculeBondsHelp, out);
+	HelpMoleculeSources(out);
 	HelpOption("--trajectory FILE", "-t FILE", "LAMMPS trajectory.", out);
 	HelpOption("--atom-radii FILE", nullptr,
 	           "Give one LAMMPS type ID and radius in angstroms per row. "
@@ -153,13 +153,11 @@ void Help(char *name, bool hydrogenOnly)
 	HelpOption("--trajectory <file>",
 	           "-t <file>",
 	           "The trajectory file generated from LAMMPS. ");
-	HelpOption(hydrogenOnly ? "--molecules <file>" : "--molecule <file>",
-	           "-m <file>",
-	           "The molecule file used for defining molecules in LAMMPS data file. ");
-	if (hydrogenOnly) {
-		HelpOption("--use-molecule-ids", nullptr, moleculeIdsHelp);
-		HelpOption("--molecules-from-bonds", nullptr, moleculeBondsHelp);
-	}
+	if (hydrogenOnly)
+		HelpMoleculeSources(std::cerr);
+	else
+		HelpOption("--molecule <file>", "-m <file>",
+		           "The molecule file used for defining molecules in LAMMPS data file. ");
 	HelpOption("--outprefix <prefix>",
 	           "-p <prefix>",
 	           "All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix");

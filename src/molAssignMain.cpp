@@ -38,10 +38,7 @@ void help()
 	HelpOption("--output-map FILE", nullptr, "Write a new text file with header # AtomID MoleculeID "
 	           "and one row per atom in ascending atom ID order.", out);
 	out << "Choose one molecule source\n";
-	HelpOption("--molecules FILE", "-m FILE", "Read inclusive atom ID ranges from a molecule file.", out);
-	HelpOption("--use-molecule-ids", nullptr, "Read data file molecule IDs. Each zero-ID atom gets its own molecule.", out);
-	HelpOption("--molecules-from-bonds", nullptr, "Group connected atoms by data file bonds. "
-	           "Number groups from 1 by minimum atom ID. Crosslinks join groups.", out);
+	HelpMoleculeSources(out);
 	out << "Options\n";
 	HelpOption("--verbose", nullptr, "Report topology setup.", out);
 	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);

@@ -1,57 +1,26 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 — Unreleased
 
-- Preserved 3.0.0 abbreviations of `--molecules`, including `--molecule`,
-  alongside `--molecules-from-bonds`. Range files still accept positive
-  signs and trailing comments. See the [migration notes](README.md#molecule)
-  for the effect of repeated IDs on hydrogen-bond switch counts.
+See the [draft release notes](RELEASE_NOTES_3.1.0.md) for an extraction
+example and migration guidance.
 
-- Added a combined MolAssign example to help and [regression coverage](TESTING.md#ma06-molassign-regression-and-timing)
-  for full and selected outputs with plain, gzip, bzip2 and xz inputs.
-
-- MolAssign now [extracts selected molecules from data files](README.md#extract-molecules-from-a-data-file).
-  Use the same selection for data, trajectory and map output. Interactions
-  referencing excluded atoms are dropped.
-
-- MolAssign now [extracts molecules from trajectories](README.md#extract-molecules-from-a-trajectory)
-  with `--select-molecule`. The optional output map uses the same selection.
-
-- MolAssign can [rewrite trajectory molecule IDs](README.md#rewrite-a-lammps-trajectory)
-  with `--output-trajectory FILE`. It accepts shuffled atom rows and columns,
-  preserving every field except `mol`.
-
-- MolAssign can now write an uncompressed LAMMPS data file with
-  [`--output-data FILE`](README.md#rewrite-a-lammps-data-file), preserving
-  all bytes outside the molecule fields.
-
-- Added [MolAssign](README.md#molassign) to export an ordered atom-to-molecule
-  map from a LAMMPS data file with any of the three assignment methods.
-  No trajectory is required.
-
-- TraceHBonds and FreeVolume can infer fixed molecule membership from
-  LAMMPS data file bonds with `--molecules-from-bonds`. Crosslinks join
-  groups and isolated atoms form separate molecules.
-
-- TraceHBonds and FreeVolume now accept `--use-molecule-ids` in place of
-  `--molecules FILE` for [LAMMPS input](README.md#molecule). Each zero-ID
-  atom gets a separate molecule. The dedicated tools combine ranges with
-  the same molecule ID and reject invalid, overlapping or incomplete ranges.
-  TraceHBondsLegacy retains its file requirement.
-
-- Added the missing Ubuntu TeX dependency for the PDF manual and a
-  check that TeX can locate `listofitems.sty` during CI setup.
-
-- Verified the signed 3.0.0 source in an [isolated checkout](TESTING.md#m17-clean-tagged-build)
-  using the documented build, standalone regressions and manual checks.
-
-- Replaced Travis with [Linux CI](TESTING.md#m16-linux-ci) on GitHub
-  Actions. Pushes and pull requests build all three tools, run standalone
-  regressions and check the generated API manuals.
-
-- Audited outgoing history and prepared [release notes](RELEASE_NOTES.md).
-  These documentation updates follow the signed tag and leave the
-  executables unchanged.
+- TraceHBonds, FreeVolume and the new [MolAssign](README.md#molassign)
+  share three fixed LAMMPS molecule sources. Use a range file, read
+  `Atoms # full` IDs with `--use-molecule-ids` or group connected atoms
+  with `--molecules-from-bonds`.
+- MolAssign exports ordered maps and rewrites molecule fields in data
+  files and text dumps. Use `--select-molecule` to extract matching
+  subsets. [Regression checks](TESTING.md#ma06-molassign-regression-and-timing)
+  cover plain, gzip, bzip2 and xz inputs.
+- Dedicated tools reject invalid, overlapping or incomplete ranges and
+  join ranges with the same ID. This can change TraceHBonds switch counts.
+  See [migration notes](README.md#molecule). Existing analysis option
+  prefixes, positive signs and trailing comments remain supported.
+  TraceHBondsLegacy retains its file requirement and row-based grouping.
+- Replaced Travis with [Linux CI](TESTING.md#m16-linux-ci), now covering
+  four executables and the API manuals. Added the Ubuntu TeX dependency
+  and lookup check for `listofitems.sty`.
 
 ## [3.0.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.0.0) — 2026-12-24
 

@@ -1,7 +1,7 @@
 #include "Structure.h"
 
 void
-saveStructure(unsigned int NumFramesInTrajectory,
+saveStructure(OutputStatus &output, unsigned int NumFramesInTrajectory,
               char *ofPrefix, char *ofSuffix,
               struct PBC *Cell,
               std::vector<struct thbMolecule *> *molecules)
@@ -91,10 +91,10 @@ saveStructure(unsigned int NumFramesInTrajectory,
 				}
 			}
 			out << "]} ]\n}]\n";
-			out.close();
-		} else {
-			BRIEF_MSG("ERROR: Can not save " <<ofilename.str() << "!" );
+		} else if (!output.enabled()) {
+			BRIEF_MSG("ERROR: Can not save " << ofilename.str() << "!");
 		}
+		output.finish(out, ofilename.str(), Cell->sourceNumber(TrjIdx));
 	}
 	BRIEF_MSG("");
 }

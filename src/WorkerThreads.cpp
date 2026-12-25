@@ -129,7 +129,7 @@ void *MyThread::run()
 				wd.TrjIdx = wd.Cell->frames;
 				break;
 			case THREAD_JOB_FREEVOLUME:
-				freeVolume( wd.atom, *wd.coordinates, wd.cell, wd.TrjIdx, wd.volume );
+				wd.outputOK = freeVolume( wd.atom, *wd.coordinates, wd.cell, wd.TrjIdx, wd.volume );
 				break;
 			case THREAD_JOB_PAIRDIST:
 				wd.pairJob->run();

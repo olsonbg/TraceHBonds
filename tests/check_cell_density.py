@@ -13,7 +13,7 @@ pib = root / "datafiles/PIB"
 work = args.work.resolve()
 work.mkdir()
 source = (root / "src/freeVolume.cpp").read_text()
-start = source.index("void freeVolume(")
+start = source.index("bool freeVolume(")
 prefix, loop = source[:start], source[start:]
 
 
@@ -60,7 +60,7 @@ replace("""if (options.cellConfidence)
             << ' ' << current << ' ' << candidate << '\n';
     }
     if (goodEnough)
-        return; // No integration or output of group volumes in this experiment.
+        return true; // No integration or output of group volumes in this experiment.
 """)
 copy = work / "observed.cpp"
 copy.write_text(prefix + loop)

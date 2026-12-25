@@ -4,22 +4,7 @@
 #include "neighborhistPrint.h"
 #include "neighborhist.h"
 
-// Use the same stream but write to different file
-template <typename Stream>
-void reopen(Stream& pStream,
-            const char * pFile, const char *mFile, const char *sFile,
-            std::ios_base::openmode pMode = std::ios::out)
-{
-	std::stringstream ofilename;
-	ofilename << pFile << mFile << sFile;
-
-	pStream.close();
-	pStream.clear();
-	pStream.open(ofilename.str().c_str(), pMode);
-	BRIEF_MSG("\tSaving " << ofilename.str() << ".");
-}
-
-void neighborhist(unsigned int NumFramesInTrajectory,
+void neighborhist(OutputStatus &output, unsigned int NumFramesInTrajectory,
                   char *ofPrefix, char *ofSuffix,
                   struct PBC *Cell,
                   std::vector<ListOfHBonds *>*HBStrings)
@@ -70,26 +55,20 @@ void neighborhist(unsigned int NumFramesInTrajectory,
 #endif
 	VERBOSE_MSG("");
 
-	std::stringstream ofilename;
-	ofilename << ofPrefix << "-NN-AllFrames" << ofSuffix;
-
-	std::ofstream out(ofilename.str().c_str(),std::ios::out);
-	if ( out.is_open() )
-	{
-		BRIEF_MSG("\tSaving " << ofilename.str() << ".");
-		Print_AllFrames(&out, &Histograms, *Cell);
-	} else {
-		BRIEF_MSG("ERROR: Can not save file!"); }
-
-	reopen(out, ofPrefix, "-NN-Combined", ofSuffix, std::ios::out);
-	if ( out.is_open() ) {
-		Print_CombineFrames(&out, &Histograms);
-	} else {
-		BRIEF_MSG("ERROR: Can not save file!"); }
-
-	reopen(out, ofPrefix, "-NN-only", ofSuffix, std::ios::out);
-	if ( out.is_open() ) {
-		Print_CombineChains(&out, &Histograms);
-	} else {
-		BRIEF_MSG("ERROR: Can not save file!"); }
+	auto save = [&](const char *label, auto write) {
+		std::stringstream path;
+		path << ofPrefix << label << ofSuffix;
+		std::ofstream out(path.str());
+		if (out.is_open())
+		{
+			BRIEF_MSG("\tSaving " << path.str() << ".");
+			write(out);
+		} else if (!output.enabled()) {
+			BRIEF_MSG("ERROR: Can not save file!");
+		}
+		output.finish(out, path.str());
+	};
+	save("-NN-AllFrames", [&](std::ofstream &out) { Print_AllFrames(&out, &Histograms, *Cell); });
+	save("-NN-Combined", [&](std::ofstream &out) { Print_CombineFrames(&out, &Histograms); });
+	save("-NN-only", [&](std::ofstream &out) { Print_CombineChains(&out, &Histograms); });
 }

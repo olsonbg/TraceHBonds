@@ -21,6 +21,7 @@
 #include "PeriodicGrid.h"
 #include "IntegrationStopping.h"
 #include "OutputFormat.h"
+#include "OutputStatus.h"
 #include "MessageDefines.h"
 
 #ifdef THB_REPLAY_FREEVOLUME
@@ -756,7 +757,7 @@ unsigned long long groupFreeVolume(Point Cell, double rProbe, std::vector<Point>
 
 // Calculate fractional free volume.
 // Monte Carlo Integration (close to it, at least)
-void freeVolume(std::vector<thbAtom *> *atom,
+bool freeVolume(std::vector<thbAtom *> *atom,
                 const std::vector<Point> &coordinates,
                 Point Cell,
                 unsigned int TrjIdx, FreeVolumeOptions options)
@@ -873,7 +874,7 @@ void freeVolume(std::vector<thbAtom *> *atom,
 			});
 		else
 			sampling.warn(TrjIdx);
-		return;
+		return true;
 	}
 
 #ifdef THB_PROFILE_FREEVOLUME
@@ -935,12 +936,15 @@ void freeVolume(std::vector<thbAtom *> *atom,
 		options.json->append(write);
 	else
 	{
-		std::ofstream out("fv-FreeVolume" + std::to_string(TrjIdx + 1) + ".json");
+		const auto path = "fv-FreeVolume" + std::to_string(TrjIdx + 1) + ".json";
+		std::ofstream out(path);
 		if (out.is_open())
 		{
 			out << "[";
 			write(out);
 			out << "]";
 		}
+		return OutputStatus(options.maxSamples != 0).finish(out, path, TrjIdx + 1);
 	}
+	return true;
 }

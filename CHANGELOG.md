@@ -2,6 +2,9 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- TraceHBonds and FreeVolume [report output failures](TESTING.md#ux02-output-failure-reporting)
+  and exit 1 after queued work finishes. TraceHBonds requires nonempty
+  `-p` and `-s` arguments. A successful zero-bond run can still omit the list.
 - TraceHBonds now [rejects missing or invalid cutoffs and stray arguments](TESTING.md#ux01-tracehbonds-argument-validation)
   before starting workers. Supply both `-r` and `-a` and use comma-separated
   frame positions. TraceHBondsLegacy keeps its original behavior.

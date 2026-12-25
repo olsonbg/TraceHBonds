@@ -396,6 +396,12 @@ int ValidateCommandLine(char *programName, const CommandLineOptions &options, Co
 		return EXIT_FAILURE;
 	}
 
+	if (hydrogenOnly && (!options.ofPrefix || !*options.ofPrefix || !options.ofSuffix || !*options.ofSuffix))
+	{
+		std::cerr << "TraceHBonds requires a nonempty output prefix (-p) and suffix (-s).\n";
+		return EXIT_FAILURE;
+	}
+
 	if ( (options.flags & Flags::SIZE_HIST) && (options.ofPrefix == NULL) )
 	{
 		Help(programName, hydrogenOnly);
@@ -467,7 +473,14 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	status = doArcFile(options.fileData, options.fileTrj, options.moleculeSource,
 	                   options.ofPrefix, options.ofSuffix, &options.match,
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
-	                   options.flags, options.volume, radii, options.selection);
+	                   options.flags, options.volume, radii, options.selection,
+	                   mode != CommandLineMode::Combined);
+
+	if (mode != CommandLineMode::Combined && !std::cout.flush())
+	{
+		std::cerr << "Cannot write standard output. Results are incomplete.\n";
+		return EXIT_FAILURE;
+	}
 
 	if (status == EXIT_SUCCESS && options.jsonFile && !json.publish())
 		return EXIT_FAILURE;

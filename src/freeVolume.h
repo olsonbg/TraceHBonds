@@ -70,8 +70,9 @@ unsigned long long groupFreeVolume(Point cell, double probe, std::vector<Point> 
  * @param cell Periodic box side lengths in angstroms.
  * @param TrjIdx Zero-based chronological frame ID.
  * @param options Per-frame policy with prepared radii that outlive the job.
+ * @return False on a per-frame output failure. Combined JSON is checked at publication.
  */
-void freeVolume( std::vector<thbAtom *> *atom,
+bool freeVolume( std::vector<thbAtom *> *atom,
                  const std::vector<Point> &coordinates,
                  Point cell,
                  unsigned int TrjIdx, FreeVolumeOptions options);

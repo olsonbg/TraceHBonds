@@ -36,9 +36,15 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `fix/ux01-tracehbonds-arguments`
-into local `master` before [UX02 output failure reporting](TASKS.md#ux02-output-failure-reporting).
+**Next up** — Obtain approval to merge `fix/ux02-output-failures`
+into local `master` before [UX03 output collisions and partial results](TASKS.md#ux03-output-collisions-and-partial-results).
 No push authorized.
+
+**UX02** — Local `master` includes UX01 at `529e8d3`. All 108 archive
+checksums passed after archiving UX01. Dedicated TraceHBonds and FreeVolume
+report incomplete output after draining jobs. Partial files can remain.
+See [UX02 checks](TESTING.md#ux02-output-failure-reporting) and
+`build/work/ux02/`.
 
 **UX01** — Local `master` includes the [CLI roadmap](TASKS.md#cli-usability)
 at `5d5b1e7`. Dedicated TraceHBonds rejects missing and malformed cutoffs

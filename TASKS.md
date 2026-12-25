@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX01](#ux01-tracehbonds-argument-validation)
-with approval before starting [UX02 output failure reporting](#ux02-output-failure-reporting).
+**Next up** — Integrate [UX02](#ux02-output-failure-reporting) with approval
+before starting [UX03 output collisions and partial results](#ux03-output-collisions-and-partial-results).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1194,13 +1194,16 @@ formats, Legacy compatibility and comparisons with the pre-UX01 build.
 
 ### UX02 Output failure reporting
 
-- [ ] UX02 — Propagate TraceHBonds and FreeVolume output failures to
+- [x] UX02 — Propagate TraceHBonds and FreeVolume output failures to
   the process exit status (finding UX03).
   1. Validate required output arguments before calculation. Check file
      creation, writes and closure. Report the path and frame when applicable.
   2. Drain queued jobs and return 1 for incomplete output. Test a missing
      parent directory, a blocked per-frame JSON path and a failed write.
      Preserve successful zero-bond runs that legitimately omit a list.
+
+[UX02 checks](TESTING.md#ux02-output-failure-reporting) cover blocked paths,
+short writes, frame completion, zero bonds and comparisons with UX01.
 
 ### UX03 Output collisions and partial results
 

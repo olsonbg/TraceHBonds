@@ -107,8 +107,11 @@ options and built-in radii, change just the executable to `TraceHBondsLegacy`.
 For hydrogen bonds, select an analysis such as `--list` or `--all`.
 `TraceHBonds` now uses periodic angles, so results can change near cell
 boundaries. Use `TraceHBondsLegacy` for raw-coordinate angles. Check exit
-status in scripts. Both dedicated executables return 1 for input failures,
-even when earlier frames produced output. Legacy retains its exit behavior.
+status in scripts. TraceHBonds and FreeVolume return 1 for input or output
+failures. Check stderr for the affected file and, for per-frame files, its
+one-based source frame. Other frames can finish and partial files can remain.
+Discard incomplete results and retry in a fresh directory after correcting
+the path, permissions or available space. Legacy retains its exit behavior.
 
 # Usage
 
@@ -551,6 +554,11 @@ hydrogen-bond analysis. Free volume uses fixed filenames and skips matching.
 Long options start with `--` and short options with a single `-`. For
 options with both a long and short form, either one may be used on the
 command line.
+
+TraceHBonds requires a nonempty output prefix (`-p`) and suffix (`-s`).
+For example, `-p hb -s .dat --list` writes `hb-list.dat` when bonds are
+found. A valid zero-bond run exits successfully without writing a list.
+Use a fresh directory to avoid confusing files left by earlier runs.
 
 TraceHBonds requires both cutoffs. Use finite numbers with a decimal point
 for fractional values. The H–A distance must be strictly below the positive

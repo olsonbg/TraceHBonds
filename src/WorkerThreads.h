@@ -160,6 +160,7 @@ struct worker_data_s
 	const char *filename; ///< Borrowed trajectory path.
 	const FrameSelection *selection = nullptr; ///< Reader borrows immutable command-line selection.
 	const LammpsAtomIndex *lammpsIndex = nullptr; ///< Borrowed topology lookup for the LAMMPS reader.
+	bool outputOK = true; ///< Frame-local output status returned to the collector.
 	bool readerOK = true; ///< Reader completion status, independent of the frame count.
 	std::vector<struct thbAtom *> *atom; ///< Borrowed topology in snapshot order.
 	struct PBC *Cell; ///< Box history owned by the coordinator, written by the reader.

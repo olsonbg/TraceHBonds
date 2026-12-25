@@ -4,6 +4,7 @@
 #include "FreeVolumeProfile.h"
 #include "help.h"
 #include "OutputFormat.h"
+#include "OutputStatus.h"
 #include "TraceHBonds.h"
 #include "queue.h"
 #include "WorkerThreads.h"
@@ -122,7 +123,7 @@ void dispatchReader(Topology &topology, PBC *Cell, char *ifilename, char *fileTr
 
 // The reader reports the frame count. Frame results can arrive before that report.
 /// Drain the reader report and every published frame, release snapshots and return reader status.
-bool collectFrames(HBVec &hb)
+bool collectFrames(HBVec &hb, bool &outputOK)
 {
 	bool readerOK = true;
 	unsigned int NumFramesInTrajectory = 0;
@@ -174,6 +175,7 @@ bool collectFrames(HBVec &hb)
 		}
 		if ( wdOut.jobtype == THREAD_JOB_FREEVOLUME )
 		{
+			outputOK &= wdOut.outputOK;
 			delete wdOut.coordinates;
 			FramesProcessed++;
 
@@ -191,7 +193,8 @@ bool collectFrames(HBVec &hb)
 /// Rebuild ranges after duplicate removal before starting lifetime or chain jobs.
 void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
                               std::vector<thbMolecule *> &molecules,
-                              char *ofPrefix, char *ofSuffix, int NumBins, unsigned int flags)
+                              char *ofPrefix, char *ofSuffix, int NumBins, unsigned int flags,
+                              OutputStatus &output)
 {
 	const unsigned int NumFramesInTrajectory = Cell->frames;
 	DEBUG_MSG("\tCapacity/size of hb: " << hb.capacity() << "/" << hb.size());
@@ -232,8 +235,8 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 			if ( out.is_open() ) {
 				Correlations(&out, &correlationData); }
-			out.close();
-			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
+			if (output.finish(out, ofilename.str()))
+				VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 		}
 	}
 
@@ -252,9 +255,9 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 			for( unsigned int i=0; i < hb.size(); i++ ) {
 				out << hb.at(i)->length << "\n"; }
-
-			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 		}
+		if (output.finish(out, ofilename.str()) && out)
+			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 	}
 
 	if ( flags & Flags::ANGLES )
@@ -271,9 +274,9 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 			for( unsigned int i=0; i < hb.size(); i++ ) {
 				out << hb.at(i)->angle << "\n"; }
-
-			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 		}
+		if (output.finish(out, ofilename.str()) && out)
+			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 	}
 
 	// Save Hydrogen bond list.
@@ -299,9 +302,9 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 				    << "\t" << hb.at(i)->acceptor->Name
 				    << "\n";
 			}
-
-			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 		}
+		if (output.finish(out, ofilename.str()) && out)
+			VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 	}
 
 	if ( flags & (Flags::SIZE_HIST|Flags::NEIGHBOR_HIST) ) {
@@ -316,7 +319,7 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 		Trace( &HBStrings, &TrjIdx_iter );
 
 		if ( flags & Flags::SIZE_HIST ) {
-			sizehist(NumFramesInTrajectory,
+			sizehist(output, NumFramesInTrajectory,
 			         ofPrefix, ofSuffix,
 			         &hb,
 			         Cell,
@@ -326,14 +329,14 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 		}
 
 		if ( flags & Flags::NEIGHBOR_HIST ) {
-			neighborhist(NumFramesInTrajectory,
+			neighborhist(output, NumFramesInTrajectory,
 			             ofPrefix, ofSuffix,
 			             Cell,
 			             &HBStrings);
 		}
 
 		if ( flags & Flags::JSONALL ) {
-			saveStructure(NumFramesInTrajectory,
+			saveStructure(output, NumFramesInTrajectory,
 			              ofPrefix, ofSuffix,
 			              Cell,
 			              &molecules);
@@ -350,10 +353,12 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
-              AtomRadii &radii, const FrameSelection &selection)
+              AtomRadii &radii, const FrameSelection &selection, bool checkOutput)
 {
 	HBVec hb;
 	Topology topology;
+	bool framesWritten = true;
+	OutputStatus output(checkOutput);
 
 	// If NEIGHBOR_HIST, SIZE_HIST and FREEVOLUME are not specified, we can try
 	// to save some memory by storing the atom coordinates only as long as we
@@ -406,7 +411,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	const auto dispatch = fvprofile::Clock::now();
 #endif
 	dispatchReader(topology, Cell, ifilename, fileTrj, rCutoff, angleCutoff, SaveMemory, flags, volume, selection);
-	const bool readerOK = collectFrames(hb);
+	const bool readerOK = collectFrames(hb, framesWritten);
 	if (!readerOK && volumeJobs && Cell->frames)
 		std::cerr << "Trajectory read failed. Free-volume results are partial ("
 		          << Cell->frames << " completed frames).\n";
@@ -423,7 +428,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 
 	// Free-volume jobs write their own output and leave hb empty.
 	if (readerOK && !hb.empty())
-		postprocessHydrogenBonds(hb, Cell, topology.molecules, ofPrefix, ofSuffix, NumBins, flags);
+		postprocessHydrogenBonds(hb, Cell, topology.molecules, ofPrefix, ofSuffix, NumBins, flags, output);
 	else if (readerOK && !volumeJobs)
 		BRIEF_MSG("No hydrogen bonds found.");
 
@@ -432,7 +437,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	releaseTopology(topology);
 	DeleteVectorPointers(hb);
 
-	return readerOK ? EXIT_SUCCESS : EXIT_FAILURE;
+	return readerOK && framesWritten && output.ok() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*

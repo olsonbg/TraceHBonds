@@ -5468,3 +5468,33 @@ Small positive cutoffs allowed legitimate zero-bond runs. Legacy retained
 permissive parsing. Lifetime gap checks passed and default ARC, LAMMPS
 and seeded FreeVolume comparisons matched the Release build of `ed7cd98`.
 See `build/work/ux01/ci.log` and `build/work/ux01/comparison/`.
+
+## UX02 Output failure reporting
+
+Linux Release CI runs [check_analysis_output.py](tests/check_analysis_output.py)
+after generating the LAMMPS ID fixtures. To repeat it with the CI output
+directory in `RUN`, the build in `B` and a fresh path in `OUT`, run
+`python3 -B tests/check_analysis_output.py "$B" "$RUN/ids" "$OUT"`.
+
+- At one and four workers, missing or empty prefix and suffix arguments
+  failed before startup. A missing parent and directories blocking each
+  bond output failed with the affected path. Frame-specific diagnostics
+  used the original positions. A valid empty frame omitted the list and
+  returned 0. Legacy kept its historical status for the missing parent.
+- A one-byte file limit forced buffered write failures. All six pocket
+  failures were reported. With just frame 3 blocked, the other four
+  selected frames completed. Redirecting cell output to `/dev/full`
+  returned 1. CI also repeated the combined JSON publication checks.
+- The initial test expected a frame field in individual JSON files.
+  Those encode position in the filename. The corrected test checked the
+  filenames and parsed sampling counts. Both attempts are under
+  `build/work/ux02/` in `output/` and `output2/`.
+- Release CI passed, including sampling, snapshots, groups and version
+  checks. [Frame comparisons](#r23-frame-selection) matched UX01.
+  Six-frame LAMMPS `--all --jsonall` comparisons matched all 19 files
+  per executable and worker count for TraceHBonds and TraceHBondsLegacy
+  after sorting list rows and ignoring worker-dependent chain indices.
+  See `build/work/ux02/ci.log`, `compare/` and `TraceHBonds*/`.
+- Both experimental FreeVolume drivers compiled with the new return type.
+  The connectivity control and density driver version check passed.
+  Production-scale density studies were outside this output change.

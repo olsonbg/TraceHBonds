@@ -4,7 +4,7 @@
 #include "Histograms.h"
 #include "sizehist.h"
 
-void sizehist(unsigned int NumFramesInTrajectory,
+void sizehist(OutputStatus &output, unsigned int NumFramesInTrajectory,
               char *ofPrefix, char *ofSuffix,
               HBVec *hb,
               struct PBC *Cell,
@@ -129,10 +129,10 @@ void sizehist(unsigned int NumFramesInTrajectory,
 				    << "] \n"
 				    << "    }\n}]\n";
 			}
-			out.close();
-		} else {
-			BRIEF_MSG("ERROR: Can not save " <<ofilename.str() << "!" );
+		} else if (!output.enabled()) {
+			BRIEF_MSG("ERROR: Can not save " << ofilename.str() << "!");
 		}
+		output.finish(out, ofilename.str(), Cell->sourceNumber(TrjIdx));
 	}
 	BRIEF_MSG("");
 }

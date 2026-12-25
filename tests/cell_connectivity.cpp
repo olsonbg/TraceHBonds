@@ -110,7 +110,7 @@ void measure(Point cell, double radius, std::vector<Point> &sites,
 }
 }
 
-void freeVolume(std::vector<thbAtom *> *atoms, const std::vector<Point> &coordinates,
+bool freeVolume(std::vector<thbAtom *> *atoms, const std::vector<Point> &coordinates,
                 Point cell, unsigned frame, FreeVolumeOptions options)
 {
     std::mt19937 gen(std::stoul(std::getenv("TEST_SEED")));
@@ -143,6 +143,8 @@ void freeVolume(std::vector<thbAtom *> *atoms, const std::vector<Point> &coordin
     std::ofstream out("frame-" + std::to_string(frame + 1));
     out.exceptions(std::ios::failbit | std::ios::badbit);
     measure(box, options.probeRadius, sites, prefixes, out);
+    out.close();
+    return true;
 }
 
 int main(int argc, char **argv)

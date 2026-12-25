@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD02](#pd02-reusable-lammps-frame-reader)
-into local `master`. Then continue [PairDist](#pairdist) with PD03 through PD10 in order.
+**Next** — Obtain approval to merge [PD03](#pd03-standalone-executable-and-frame-selection)
+into local `master`. Then continue [PairDist](#pairdist) with PD04 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -751,12 +751,13 @@ scattering data, weight files or weighting options.
 
 ### PD03 Standalone executable and frame selection
 
-- [ ] PD03 — Add PairDist to CMake with help, version and input checks.
+- [x] PD03 — Add PairDist to CMake with help, version and input checks.
   Reuse the three molecule sources from TraceCore. Support one-based
   `--frames` selections such as `100`, `1,25,50`, `100-500`, `100-500:10`
   and combinations. Default to `all`. Count each selected frame once.
   Test invalid and unavailable selections and distinguish frame numbers
-  from LAMMPS timesteps.
+  from LAMMPS timesteps. See [selection rules](docs/PairDist.md#frame-selection)
+  and [checks](TESTING.md#pd03-standalone-executable-and-frame-selection).
 
 ### PD04 Reference pair counting
 

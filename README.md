@@ -14,9 +14,10 @@ Use `TraceHBonds` for hydrogen-bond analysis and `FreeVolume` for
 [TraceHBonds 3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0)
 adds [MolAssign](#molassign)
 for exporting assignments, rewriting IDs and extracting molecules.
-All three dedicated tools support the same [LAMMPS molecule sources](#molecule).
+The development build also includes [PairDist](#pairdist) for frame selection.
+All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
-All four executables use the configured project version. Run any
+All executables use the configured project version. Run any
 executable with `--version` alone to print its name and version to stdout
 and exit successfully without input files.
 
@@ -30,6 +31,7 @@ Developers can start with the [project handoff](PROJECT_STATUS.md),
   * [Migrating from 2.2](#migrating-from-22)
   * [Usage](#usage)
       * [Free volume](#free-volume)
+      * [PairDist](#pairdist)
       * [MolAssign](#molassign)
   * [Input](#input)
       * [Discover](#discover)
@@ -60,6 +62,7 @@ src/TraceHBonds --help
 src/FreeVolume --help
 src/TraceHBondsLegacy --help
 src/MolAssign --help
+src/PairDist --help
 ```
 
 For API documentation, install Doxygen, Graphviz and a TeX toolchain
@@ -69,7 +72,7 @@ before configuring. From the build directory, run
 make docs
 ```
 
-Open `docs/html/index.html` for the four command lines, frame ownership,
+Open `docs/html/index.html` for the command lines, frame ownership,
 hydrogen-bond geometry and free-volume sampling. LaTeX sources are in
 `docs/latex`. See [documentation checks](TESTING.md#m12-api-documentation)
 for PDF generation and link validation.
@@ -162,6 +165,19 @@ BOUNDS and ATOMS in order for every frame. Each topology ID must appear
 exactly once. A malformed later frame can leave free-volume results for
 earlier frames on disk or stdout. FreeVolume returns failure and warns
 that those results are partial.
+
+## PairDist
+
+PairDist currently validates LAMMPS input and reports how many frames
+were selected. Pair distribution calculations are planned for PD04.
+
+```bash
+PairDist -i system.data -t run.dump --molecules-from-bonds --frames 1,5-9,10-50:5 --verbose
+```
+
+Omit `--frames` to select all frames. Use one-based frame numbers
+independent of the dump timesteps. See the [selection rules](docs/PairDist.md#frame-selection)
+and [supported dump columns](docs/PairDist.md#streaming-input).
 
 ## MolAssign
 
@@ -509,7 +525,7 @@ other atom attribute may follow.
 
 ### <a name="molecule"></a>LAMMPS molecule assignment
 
-For LAMMPS input, choose exactly one source in TraceHBonds, FreeVolume or MolAssign.
+For LAMMPS input, choose exactly one source in TraceHBonds, FreeVolume, MolAssign or PairDist.
 Membership stays fixed across frames. For trajectory analysis the dump needs its
 `mol` column, but its values do not affect membership.
 

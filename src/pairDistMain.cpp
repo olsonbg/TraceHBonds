@@ -1,0 +1,197 @@
+/** @file
+ * @brief Validate PairDist input and select LAMMPS frames by ordinal.
+ */
+#include <algorithm>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+#include <getopt.h>
+#include <limits>
+#include "ReadLAMMPS.h"
+#include "deleteVectorPointers.h"
+#include "help.h"
+
+namespace {
+void help()
+{
+	auto &out = std::cout;
+	out << "PairDist Version " << TraceHBonds_VERSION << "\n\n";
+	HelpIndented("Usage: PairDist -i DATA -t DUMP (-m RANGES | --use-molecule-ids | "
+	             "--molecules-from-bonds) [--frames LIST] [--verbose]", 0, 76, out);
+	out << "\n";
+	HelpIndented("Validate the entire trajectory and report the selected frame count. "
+	             "Distribution calculations are not yet available.", 0, 76, out);
+	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full.", out);
+	HelpOption("--trajectory FILE", "-t FILE", "Fully periodic orthorhombic dump beginning "
+	           "with id mol x y z or id mol xs ys zs.", out);
+	out << "Choose one molecule source\n";
+	HelpMoleculeSources(out);
+	out << "Options\n";
+	HelpOption("--frames LIST", nullptr, "Use all (default) or comma-separated one-based frame "
+	           "numbers and inclusive ranges with optional positive strides, e.g. 1,5-9,10-50:5. "
+	           "Count overlaps once in file order. Frame numbers are independent of timesteps.", out);
+	HelpOption("--verbose", nullptr, "Report each selected frame number and LAMMPS timestep.", out);
+	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
+	HelpOption("--help", "-h", "Show this help.", out);
+}
+
+struct Range {
+	size_t first, last, stride;
+
+	bool contains(size_t n) const
+	{
+		return first <= n && n <= last && (n - first) % stride == 0;
+	}
+};
+
+bool positive(const char *&text, size_t &value)
+{
+	if (*text < '0' || *text > '9')
+		return false;
+	char *end;
+	errno = 0;
+	const auto number = std::strtoull(text, &end, 10);
+	if (errno || !number || number > std::numeric_limits<size_t>::max())
+		return false;
+	value = number;
+	text = end;
+	return true;
+}
+
+// Store one interval per term, even for ranges far beyond the end of the dump.
+bool parseFrames(const char *text, std::vector<Range> &ranges)
+{
+	if (std::strcmp(text, "all") == 0)
+		return true;
+	for (;;) {
+		Range range;
+		if (!positive(text, range.first))
+			return false;
+		range.last = range.first;
+		range.stride = 1;
+		if (*text == '-') {
+			++text;
+			if (!positive(text, range.last) || range.last < range.first)
+				return false;
+			if (*text == ':') {
+				++text;
+				if (!positive(text, range.stride))
+					return false;
+				// Only ordinals reached by the stride must exist.
+				range.last -= (range.last - range.first) % range.stride;
+			}
+		}
+		ranges.push_back(range);
+		if (!*text)
+			return true;
+		if (*text++ != ',')
+			return false;
+	}
+}
+
+bool selectFrames(const char *path, const std::vector<thbAtom *> &atoms,
+                  const LammpsAtomIndex &index, const std::vector<Range> &ranges)
+{
+	size_t total = 0, selected = 0;
+	const bool ok = ReadLAMMPSFrames(path, atoms, index, [&](LammpsFrame &&frame) {
+		total = frame.number;
+		if (!ranges.empty() && !std::any_of(ranges.begin(), ranges.end(),
+		        [&](const Range &range) { return range.contains(frame.number); }))
+			return true;
+		++selected;
+		if (THB_VERBOSE)
+			std::cout << "Frame " << frame.number << " timestep " << frame.timestep << "\n";
+		return true;
+	});
+	if (!ok)
+		return false;
+	for (const auto &range : ranges) {
+		if (range.last > total) {
+			std::cerr << path << ": --frames requested frame " << range.last
+			          << " but the trajectory contains " << total << " frames.\n";
+			return false;
+		}
+	}
+	std::cout << "Selected " << selected << " of " << total << " frames.\n";
+	return true;
+}
+}
+
+/// Parse PairDist options and validate the requested frames without analysis workers.
+int main(int argc, char **argv)
+{
+	if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
+		std::cout << "PairDist Version " << TraceHBonds_VERSION << "\n";
+		return 0;
+	}
+	const option options[] = {
+		{"input", required_argument, nullptr, 'i'},
+		{"trajectory", required_argument, nullptr, 't'},
+		{"molecules", required_argument, nullptr, 'm'},
+		{"use-molecule-ids", no_argument, nullptr, 'd'},
+		{"molecules-from-bonds", no_argument, nullptr, 'b'},
+		{"frames", required_argument, nullptr, 'f'},
+		{"verbose", no_argument, nullptr, 'v'},
+		{"help", no_argument, nullptr, 'h'},
+		{nullptr, 0, nullptr, 0}
+	};
+	const char *data = nullptr, *dump = nullptr, *frames = nullptr;
+	LammpsMoleculeSource source;
+	unsigned int sources = 0;
+	int c;
+	while ((c = getopt_long(argc, argv, "i:m:t:h", options, nullptr)) != -1) {
+		switch (c) {
+		case 'i':
+		case 't':
+		case 'f': {
+			auto &arg = c == 'i' ? data : (c == 't' ? dump : frames);
+			if (arg || !*optarg) {
+				std::cerr << "Specify each of --input, --trajectory and --frames at most once "
+				             "with a nonempty value.\n";
+				return 1;
+			}
+			arg = optarg;
+			break;
+		}
+		case 'm':
+			++sources;
+			source.file = optarg;
+			break;
+		case 'd':
+		case 'b':
+			++sources;
+			source.kind = c == 'd' ? LammpsMoleculeSource::DataIds : LammpsMoleculeSource::Bonds;
+			break;
+		case 'v':
+			THB_VERBOSE = true;
+			break;
+		case 'h':
+			help();
+			return 1;
+		default:
+			return 1;
+		}
+	}
+	if (!data || !dump || sources != 1 || (source.file && !*source.file) || optind != argc) {
+		std::cerr << "PairDist requires --input FILE, --trajectory FILE and exactly one of "
+		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
+		return 1;
+	}
+	std::vector<Range> ranges;
+	if (frames && !parseFrames(frames, ranges)) {
+		std::cerr << "Invalid --frames. Use all or positive frame numbers and ascending "
+		             "ranges with positive strides, e.g. 1,5-9,10-50:5.\n";
+		return 1;
+	}
+
+	LammpsAtomIndex index;
+	std::vector<thbAtom *> atoms;
+	std::vector<thbMolecule *> molecules;
+	std::vector<thbBond *> bonds;
+	const bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds)
+	                && selectFrames(dump, atoms, index, ranges);
+	DeleteVectorPointers(bonds);
+	DeleteVectorPointers(molecules);
+	DeleteVectorPointers(atoms);
+	return ok ? 0 : 1;
+}

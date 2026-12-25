@@ -17,10 +17,13 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Obtain approval to merge `refactor/pd02-lammps-frame-reader`
-into local `master` and start [PD03](TASKS.md#pd03-standalone-executable-and-frame-selection)
-from the updated branch. Local `master` fast-forwarded from `1e517e2`
-to PD01 at `3b734cf`. No push is authorized.
+[PairDist](src/pairDistMain.cpp) uses TraceCore to validate and select
+LAMMPS frames. Distribution calculations begin in PD04.
+
+**Next** — Obtain approval to merge `feature/pd03-pairdist-frames`
+into local `master` and start [PD04](TASKS.md#pd04-reference-pair-counting)
+from the updated branch. Local `master` fast-forwarded from `3b734cf`
+to PD02 at `27d04e1`. No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -60,7 +63,7 @@ Preserve legacy behavior and overlap between reading and calculation.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
 - [PairDist](TASKS.md#pairdist) has [PD01 conventions](docs/PairDist.md)
-  and a [PD02 frame reader](docs/PairDist.md#streaming-input).
+  and [PD03 frame selection](docs/PairDist.md#frame-selection).
   The planned TraceCore executable will average R(r), g(r) and G(r) over
   selected LAMMPS frames and separate intra- and intermolecular contributions.
   Use unit weights throughout, including atom-type partials. Leave X-ray
@@ -90,11 +93,16 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Validation
 
+**PD03** — [Selection checks](TESTING.md#pd03-standalone-executable-and-frame-selection)
+passed with all three molecule sources. The 501-frame PIB dump yielded
+43 distinct requested frames. Linux CI, all five version and linkage
+checks and the manuals passed. Logs are in `build/work/pd03/`.
+
 **PD02** — [Reader checks](TESTING.md#pd02-reusable-lammps-frame-reader)
 passed, including Linux CI, snapshot and indexing checks, trajectory
 errors, diagnostic locations and exit status. All 501 seeded PIB frames
 matched the M21 reference with one and four workers. See
-`build/work/pd02/final-*.log`. PairDist has no command line yet.
+`build/work/pd02/final-*.log`.
 
 **PD01** — The [independent reference check](TESTING.md#pd01-pairdist-reference-cases)
 matched all 11 bins in six cases exactly. Implementation and comparison

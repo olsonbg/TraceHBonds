@@ -13,6 +13,7 @@ python3 -B tests/check_freevolume_cli.py "$build/src/FreeVolume"
 python3 -B tests/check_atom_radii.py "$build/src/FreeVolume" "$run/maps"
 python3 -B tests/check_probe_radius.py "$build" "$run/probes"
 python3 -B tests/check_lammps_ids.py "$build" "$run/ids"
+python3 -B tests/check_pairdist_frames.py "$build/src/PairDist" "$run/ids" "$run/pairdist"
 
 flags=(-O3 -march=native -flto=auto -Isrc)
 for unit in arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do

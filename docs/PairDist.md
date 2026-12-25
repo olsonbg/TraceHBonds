@@ -2,7 +2,32 @@
 
 [PD01](../TASKS.md#pd01-mathematical-conventions-and-reference-cases)
 specifies the reference calculation for one selected LAMMPS frame.
-The executable is planned for PD03.
+[PD03](../TASKS.md#pd03-standalone-executable-and-frame-selection)
+provides input validation and frame selection. It produces a count on
+standard output. Distribution calculations begin in PD04.
+
+## Frame selection
+
+Pass `-i DATA -t DUMP` and exactly one of `-m RANGES`, `--use-molecule-ids`
+or `--molecules-from-bonds`. See [molecule sources](../README.md#molecule).
+Use `--verbose` to see selected frame numbers and their signed timesteps.
+
+| Option | Selected frame numbers |
+| --- | --- |
+| Omitted or `--frames all` | Every frame in file order |
+| `--frames 100` | The hundredth frame |
+| `--frames 1,25,50` | 1, 25 and 50 |
+| `--frames 100-500` | 100 through 500 inclusive |
+| `--frames 100-500:10` | 100, 110, …, 500 |
+| `--frames 5,1-10:4` | 1, 5 and 9 |
+
+Specify the option once. Use positive decimal integers without spaces.
+Each stride starts at the lower bound and stops before exceeding the
+upper bound. Only the frame numbers reached must exist. Duplicate and
+overlapping terms select a frame once in file order. The reader validates
+even skipped frames through the end of the stream. A missing requested
+frame or a read error returns status 1 and suppresses the final count.
+Earlier verbose messages can still appear.
 
 ## Streaming input
 

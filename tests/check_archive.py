@@ -16,7 +16,8 @@ if __name__ == "__main__":
     src = Path(sys.argv[1]) / "src"
     archive = src / "libTraceCore.a"
     targets = {"TraceHBonds": "main.cpp.o", "TraceHBondsLegacy": "legacyMain.cpp.o",
-               "FreeVolume": "freeVolumeMain.cpp.o", "MolAssign": "molAssignMain.cpp.o"}
+               "FreeVolume": "freeVolumeMain.cpp.o", "MolAssign": "molAssignMain.cpp.o",
+               "PairDist": "pairDistMain.cpp.o"}
     for target, entry in targets.items():
         link = src / "CMakeFiles" / (target + ".dir") / "link.txt"
         inputs = [Path(arg).name for arg in shlex.split(link.read_text())]
@@ -36,4 +37,4 @@ if __name__ == "__main__":
         for name, count in (("main", mains), ("THB_VERBOSE", 1), ("inQueue", 1), ("outQueue", 1)):
             if symbols.count(name) != count:
                 sys.exit(f"{path} defines {name} {symbols.count(name)} times, expected {count}")
-    print(f"Verified {len(members)} archive members, all four executables for linkage and shared state")
+    print(f"Verified {len(members)} archive members, {len(targets)} executables for linkage and shared state")

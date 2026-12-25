@@ -1,9 +1,9 @@
 /**
-@mainpage TraceCore and the four command lines
+@mainpage TraceCore and the command lines
 
 Run any executable with `--version` alone to print its name and version without reading data.
 
-Each analysis executable calls @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
+The hydrogen-bond and free-volume executables call @ref ::RunCommandLine "RunCommandLine()" once. CommandLineMode selects
 the parser policy and the calculations available through @ref ::doArcFile "doArcFile()".
 
 - @ref main.cpp "TraceHBonds" requires a hydrogen-bond analysis mode.
@@ -32,7 +32,13 @@ Keep inputs unchanged throughout the run. Data selection reads the data three
 times and rejects unsupported sections. Read rewritten data with
 `--use-molecule-ids` to retain the assigned IDs.
 
-For LAMMPS, TraceHBonds, FreeVolume and MolAssign require one of `--molecules FILE`,
+@ref pairDistMain.cpp "PairDist" validates LAMMPS frames through
+@ref ::ReadLAMMPSFrames "ReadLAMMPSFrames()" and reports the number selected.
+Use `--frames 1,5-10,20-50:5` for one-based frame ordinals or omit the
+option for all frames. Overlaps count once. Use `--verbose` to see the
+corresponding timesteps. Distribution calculations are planned for PD04.
+
+For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. Cover every atom exactly once with inclusive
 ranges in a molecule file. Repeated IDs join disjoint ranges, which can
 change molecule switch counts in TraceHBonds `--sizehist` compared with 3.0.0.

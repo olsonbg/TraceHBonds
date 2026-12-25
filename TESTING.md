@@ -4179,3 +4179,36 @@ The FV12 run (`final-long.log`) matched all 501 PIB frames against
 `build/work/m21/source/build` at seed 2 and 10,000 draws per frame.
 Peak RSS in KiB was 250440 before and 250712 after with one worker,
 34068 before and 33780 after with four. These are single runs.
+
+## PD03 Standalone executable and frame selection
+
+Use a fresh Release build in B and run [Linux CI](#m16-linux-ci).
+The [selection checks](tests/check_pairdist_frames.py) use the sparse
+topology from check_lammps_ids.py and a compressed nine-frame dump with
+repeated, nonmonotonic, negative and large timesteps. Repeat with the CI
+output directory in R and a fresh destination.
+
+```bash
+python3 -B tests/check_pairdist_frames.py "$B/src/PairDist" "$R/ids" "$R/selection-repeat"
+```
+
+Check file order, overlap removal, stride endpoints, default and explicit
+all, all molecule sources, invalid inputs, unavailable ordinals and a bad
+unselected final frame. A failed run must omit the final selection count.
+
+The optional local PIB check uses the 501-frame dump.
+
+```bash
+P=datafiles/PIB
+"$B/src/PairDist" -i "$P/4000000-final.data" -m "$P/molecules.txt" \
+  -t "$P/dump-000000.lammpstrj.xz" --frames 1,100-500:10,250,501 --verbose
+```
+
+PD03 selected 43 distinct frames in order, ending at timestep 3000000.
+The stride already includes 250. Linux CI passed, including linkage and
+version checks for all five executables. A separate comparison with Python
+range unions passed 100 generated selections. The first documentation
+build flagged an undocumented entry point. After documenting it, checks
+passed for 201 HTML pages and 480 LaTeX targets without warnings.
+Local evidence is in `build/work/pd03/` under `ci.log`, `docs-final.log`
+and `pib/`. Pair counting is scheduled for PD04.

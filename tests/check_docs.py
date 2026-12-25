@@ -50,7 +50,7 @@ for path, page in pages.items():
 
 # A title page alone can succeed even if an include or a declaration disappeared.
 for stem in ("index", "main_8cpp", "legacyMain_8cpp", "freeVolumeMain_8cpp", "molAssignMain_8cpp",
-             "CommandLine_8h", "structAtomRadii", "structFreeVolumeOptions",
+             "pairDistMain_8cpp", "CommandLine_8h", "structAtomRadii", "structFreeVolumeOptions",
              "classWorkerPool", "structworker__data__s", "namespacefreevolume"):
     for path in (html / (stem + ".html"), latex / (stem + ".tex")):
         if not path.is_file():

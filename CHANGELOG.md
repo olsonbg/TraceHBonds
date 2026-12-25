@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added [PairDist](README.md#pairdist) to validate LAMMPS input and select
+  frames by number, list, range or stride. It currently reports frame counts.
+
 - Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore
   for synchronous access to validated coordinates, box geometry and dump
   timesteps without starting analysis workers.

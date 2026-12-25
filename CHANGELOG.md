@@ -11,6 +11,8 @@
   from each unordered pair of LAMMPS atom types.
   PairDist shares FreeVolume's periodic grid to skip distant atom pairs.
   It processes selected frames concurrently and combines results in file order.
+  [Verified](TESTING.md#pd10-independent-pairdist-validation) total curves
+  against Debyer and component and type tables against independent counts.
 
 - Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore
   for synchronous access to validated coordinates, box geometry and dump

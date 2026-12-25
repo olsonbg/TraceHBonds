@@ -165,3 +165,23 @@ run(paths, ["--bin-width", "1e-15", "--rmax", "2"], "bins requested")
 dump.write_text(text.replace("pp pp pp", "pp ff pp"))
 run(paths, options, "fully periodic orthorhombic")
 print("Verified equal-frame averages, per-frame output, all three molecule sources, component sums, PD01 curves, decimal boundaries, changing density, cutoffs and option failures")
+
+# PD10. A three-axis distance just below 2.25 rounds up in single precision.
+# Include a second case exactly on the edge and exercise the first shell.
+for name, point, index in [
+    ("Below", tuple(Fraction(x, 10000) for x in (12183, 15159, 11315)), 17),
+    ("On", (Fraction(9, 4), 0, 0), 18),
+    ("First", (Fraction(1, 16), 0, 0), 0),
+]:
+    inputs = (CUBE, [ORIGIN, point], Fraction(1, 8), 4)
+    lines = run(fixture(name, *inputs[:2]), ["--bin-width", "0.125", "--rmax", "4"])
+    check(lines, inputs)
+    center, radial, g, reduced = numeric(lines)[index][:4]
+    assert radial == 8
+    rho = 2 / 8**3
+    midpoint = radial / (4 * pi * rho * center**2)
+    correction = g * 0.125**2 / (12 * center**2)
+    assert isclose(g + correction, midpoint, rel_tol=1e-12)
+    assert isclose(reduced + 4 * pi * center * rho * correction,
+                   radial / center - 4 * pi * center * rho, rel_tol=1e-12)
+print("Verified near-edge precision and conversion to Debyer midpoint curves")

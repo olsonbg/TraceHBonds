@@ -179,6 +179,9 @@ handoff lists a pending merge, check the latest history and run
   per worker, release coordinates before returning each job, and consume
   results in selected frame order. Drain all queued work before releasing
   slots, molecule IDs or type ranks. Run the [worker checks](TESTING.md#pd08-concurrent-frame-processing).
+- For PairDist normalization changes run the [PD10 checks](TESTING.md#pd10-independent-pairdist-validation).
+  Compare Debyer totals at the midpoint using double-precision square roots.
+  Keep external datasets and Debyer optional for local validation.
 - PairDist and FreeVolume share [PeriodicGrid](src/PeriodicGrid.h).
   When changing it, run both the [pair count checks](TESTING.md#pd07-periodic-grid-acceleration)
   and the FreeVolume replay. PairDist uses an exclusive distance cutoff.

@@ -57,6 +57,17 @@ for pairs within molecules and finally for pairs between molecules.
 Both components use the full frame density. Only the intermolecular
 component subtracts the uniform background in G(r). Discard partial tables on failure.
 
+For N atoms in volume V, use density rho = N/V. In a shell [a,b) with
+midpoint r, width w and volume S = 4 pi (b cubed minus a cubed) / 3, the
+directed count H gives R = H/(N w), g = H/(N rho S) and total
+G = 4 pi r rho (g - 1). Keep the cutoff within half the shortest box
+side. The last shell can be shorter. For example, pass
+`--frames 1-5 --bin-width 0.125 --rmax 4` to average five frames.
+On two PIB and two BigTest snapshots independent periodic counts matched
+all components and type tables. Total curves agreed with double-precision
+Debyer 0.3 after conversion to its midpoint convention within its printed
+precision. See TESTING.md for the build and numerical tolerances.
+
 For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules FILE`,
 `--use-molecule-ids` or `--molecules-from-bonds`. Cover every atom exactly once with inclusive
 ranges in a molecule file. Repeated IDs join disjoint ranges, which can

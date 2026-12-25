@@ -56,6 +56,14 @@ void help()
 	HelpOption("--verbose", nullptr, "Report each selected frame number and LAMMPS timestep.", out);
 	HelpOption("--version", nullptr, "Show the version and exit. Use alone.", out);
 	HelpOption("--help", "-h", "Show this help.", out);
+	out << "\nUnit-weight distributions\n";
+	HelpIndented("For each shell [a,b), r is its midpoint, w=b-a, V is frame volume, "
+	             "N is atom count and rho=N/V. Count both directions of each distinct "
+	             "minimum-image pair in H. R=H/(N*w), g=H/(N*rho*S) for shell volume "
+	             "S=4*pi*(b^3-a^3)/3, and G=4*pi*r*rho*(g-1). Only the inter component "
+	             "subtracts the background. Average normalized frames equally. "
+	             "PIB and BigTest checks against Debyer account for its midpoint "
+	             "shell approximation. See docs/PairDist.md for details.", 0, 76, out);
 }
 
 struct Range {

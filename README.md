@@ -196,6 +196,13 @@ to the mean or each frame. For types 1 and 2, the tables cover 1–1, 1–2
 and 2–2. Sum each distribution column across these tables to recover the
 corresponding all-atom curve. Types come from the data file.
 
+For directed count H, atom count N, width w, shell volume S and frame
+density ρ = N/V, the total curves are R = H/(Nw), g = H/(NρS) and
+G = 4πrρ(g − 1) at midpoint r. The [Debyer comparison](docs/PairDist.md#comparing-with-debyer)
+on PIB and BigTest matched after accounting for Debyer's midpoint
+approximation. See [validation results](TESTING.md#pd10-independent-pairdist-validation)
+for tolerances and a near-edge precision example.
+
 Use coordinate units for both lengths. The exclusive cutoff must be at
 most half the shortest selected box side. Omit both length options for a
 selection-only check. Discard partial output on failure.

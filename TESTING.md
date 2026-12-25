@@ -4137,7 +4137,8 @@ distances and exact fractions to compare every column of the
 [reference table](docs/PairDist.md#hand-derived-reference-cases).
 All six cases and 11 bins passed, including the shortened final bin,
 edge and cutoff ties, overlapping atoms, periodic wrapping and a single atom.
-PD04 will check the production histogram. PD10 will compare with Debyer.
+See [PD04](#pd04-reference-pair-counting) for production checks and
+[PD10](#pd10-independent-pairdist-validation) for the Debyer comparison.
 
 ## PD02 Reusable LAMMPS frame reader
 
@@ -4238,7 +4239,7 @@ with `--frames 1 --bin-width 0.1 --rmax 10` in place of its selection and
 verbose options. Frame 1 had 18,772 atoms and timestep 2000000. All 100
 shells gave integral unordered counts from R(r) and consistent g(r) and
 G(r) using the frame density. This checks normalization on a real input.
-Independent comparison with Debyer remains scheduled for PD10.
+See [PD10](#pd10-independent-pairdist-validation) for independent validation.
 
 ## PD05 Molecular components
 
@@ -4377,3 +4378,77 @@ at the same tolerances. Worker outputs matched byte for byte.
 Linux CI passed. Doxygen checks covered 218 HTML pages and 530 LaTeX
 reference targets. The manual built to 277 pages. Local evidence is in
 `build/work/pd09/`, including `final-ci.log`, `pib/`, `docs.log` and `pdf.log`.
+
+## PD10 Independent PairDist validation
+
+[Linux CI](#m16-linux-ci) runs [small exact cases](tests/check_pair_distribution.py)
+without Debyer, SciPy or external data. Check a pair just below 2.25,
+one exactly at 2.25 and one in the first bin. Verify the conversion
+to [midpoint curves](docs/PairDist.md#comparing-with-debyer) independently
+from R. Keep the [PD09 partial checks](#pd09-atom-type-partials).
+
+### External comparison
+
+For an optional local replay use Python 3.10+, NumPy, SciPy, the two
+[PD07 datasets](#pd07-periodic-grid-acceleration) and serial Debyer 0.3.
+Use a fresh output path. Set B to the Release build and DEBYER to the
+reference executable. Run from the repository root.
+
+```bash
+python3 -B tests/compare_debyer.py "$B/src/PairDist" "$DEBYER" datafiles "$B/comparison"
+```
+
+[The script](tests/compare_debyer.py) reads each frame independently,
+converts scaled or Cartesian coordinates to the same orthorhombic cell
+and writes DL_POLY CONFIG at 17 significant digits. One species suffices
+for unit weights. Each Debyer run uses one of `-R`, `-g`, `-G` with
+`-w1 -r4 -f0 -t4 -s0.125`. Both tools derive density from N/V.
+Compare all 32 centers exactly. Use the same R and convert g and G to
+Debyer's midpoint convention. Debyer prints six significant digits.
+Use relative tolerance 5e-6 and absolute tolerance 1e-12.
+
+Separately enumerate unordered neighbors with a periodic SciPy cKDTree.
+Recompute minimum-image distances, exclude distances ≥ 4, and count
+both directions. Check the directed counts recovered by rounding R N w
+exactly. Compare all nine curves for every table using relative and
+absolute tolerances of 1e-12. Molecules come from the range files.
+PIB has one molecule, while BigTest exercises both components.
+
+| Input | Atoms | Type tables | Frame 1 pairs | Frame 2 pairs |
+| --- | ---: | ---: | ---: | ---: |
+| PIB | 18,772 | 15 | 288,450 | 288,942 |
+| BigTest | 46,008 | 45 | 639,887 | 639,935 |
+
+All independent counts matched. Across four snapshots the largest absolute
+differences from Debyer after conversion were 4.98e-5 for R, 4.83e-6 for g
+and 4.63e-6 for G (upper bounds rounded outwards). All passed the stated
+tolerances.
+
+### Reference build and boundary diagnosis
+
+The local Debyer binary required unavailable MPI libraries. In a separate
+copy of the 0.3 sources, configure with `./configure --disable-mpi`.
+The copied Makefiles requested unavailable aclocal-1.14. The following
+Bash commands compile the existing sources directly, including generated
+cmdline.c. Use a fresh build directory and set S to the absolute path
+of the configured source subdirectory containing debyer.c.
+
+```bash
+gcc -O2 -DHAVE_CONFIG_H -I"$S/.." -c "$S"/{cmdline,atomtables}.c
+gcc -O2 -std=c11 -D_DEFAULT_SOURCE -DHAVE_CONFIG_H -I"$S/.." -c "$S/debyer.c"
+g++ -std=gnu++11 -O2 -DHAVE_CONFIG_H -I"$S/.." "$S"/{main,fileio,lineio}.cc \
+  debyer.o cmdline.o atomtables.o -lz -lbz2 -o debyer
+```
+
+Debyer 0.3's iloops.h selects sqrtf in GNU mode and sqrt under strict
+ANSI compilation. The initial GNU build reported double precision but
+moved one BigTest frame 2 pair (IDs 21389 and 21380) from [2.125, 2.25)
+to [2.25, 2.375). Its distance is approximately 2.249999988889, which
+rounds to 2.25 in single precision. Recompiling debyer.c in strict C11
+mode restored agreement without changing the inputs, tolerance or PairDist.
+Local evidence under `build/work/pd10/` includes the failed `check1.log`,
+the strict run `check2.log` and the repeated comparison in `final.log`.
+
+The fresh Release build passed Linux CI including CLI version and help
+checks. Doxygen checks passed for 218 HTML pages and 530 LaTeX targets.
+The PDF manual built to 277 pages. See `ci.log`, `docs.log` and `pdf.log`.

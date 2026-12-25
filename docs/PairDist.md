@@ -226,12 +226,36 @@ These are PairDist's histogram choices. Since
 $S=4\pi w(s^2+w^2/12)$, substituting $R_k$ directly into the continuous
 formula at $s$ gives $g_k(1+w^2/(12s^2))$. The factor is 4/3 in the
 first bin. Account for this distinction when comparing finite bins with
-other software. No claim of exact Debyer output agreement is made here.
+other software.
 
 The sum of $R_k w$ is the mean number of neighbors inside the cutoff.
 For independent uniform positions each distinct pair lands in a shell
 with probability $S/V$. Hence the expected $g_k$ is $(N-1)/N$.
 Keep $N/V$ in the denominator even for small systems.
+
+## Comparing with Debyer
+
+Debyer 0.3 evaluates the continuous expressions at the midpoint. For
+the same unit-weight counts in equal-width shells, compare its three
+total curves with these values derived from PairDist.
+
+$$
+R_D=R_k,\qquad g_D=g_k\left(1+\frac{w^2}{12s^2}\right),\qquad
+G_D=G_k+4\pi s\rho(g_D-g_k).
+$$
+
+Apply the adjustment per frame using that frame's density. It affects
+the pair term alone. Multiplying all of G by the factor would also
+rescale the background. Use a cutoff divisible by the bin width for
+this comparison. Keep PairDist's exact shell volume for normal use.
+
+[PD10](../TESTING.md#pd10-independent-pairdist-validation) checked both
+frames of the PIB and BigTest fixtures. All 128 shells agreed with Debyer
+within its six-significant-digit output precision after conversion and
+with double-precision distance calculations. Independent periodic counts
+also matched each molecular component and type pair. Single-precision
+square roots can move pairs across bin edges even in a build labeled
+double precision.
 
 ## Molecular components
 

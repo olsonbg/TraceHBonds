@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD09](#pd09-atom-type-partial-distributions)
-into local `master`. Then continue [PairDist](#pairdist) with PD10.
+**Next** — Obtain approval to merge [PD10](#pd10-independent-validation-and-documentation)
+into local `master`. Then continue [PairDist](#pairdist) with PD11.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -814,12 +814,13 @@ scattering data, weight files or weighting options.
 
 ### PD10 Independent validation and documentation
 
-- [ ] PD10 — Compare total curves with Debyer on equivalent unit-weight
+- [x] PD10 — Compare total curves with Debyer on equivalent unit-weight
   snapshots using matched periodic geometry, binning and density. Validate
   components and partials against independent pair counts. Exercise PIB and
   BigTest, record tolerances and investigate discrepancies. Add small
   self-contained CI cases. Document usage, equations, averaging, limitations
   and validation results in help, README, API documentation and TESTING.
+  See [PD10 results](TESTING.md#pd10-independent-pairdist-validation).
 
 ### PD11 PairDist atom-type selection
 

@@ -826,6 +826,13 @@ a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
 
+- [ ] Audit similar code in two or more executables for possible reuse
+  through TraceCore. Compare CLI parsing, validation, topology setup,
+  frame selection and output handling. Cite files and functions, identify
+  intentional differences (including legacy behavior), and recommend
+  what to share or keep local and why. Propose small follow-up changes
+  with regression checks for each affected executable. Keep the audit
+  separate from implementation.
 - Reuse PairDist's one-based `--frames` selection in FreeVolume and
   TraceHBonds. For lifetime analysis, require all frames or one contiguous
   set of selected trajectory ordinals. Accept `100-500` and adjacent ranges.

@@ -826,6 +826,14 @@ a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
 
+- Reuse PairDist's one-based `--frames` selection in FreeVolume and
+  TraceHBonds. For lifetime analysis, require all frames or one contiguous
+  set of selected trajectory ordinals. Accept `100-500` and adjacent ranges.
+  Reject gaps such as `1-5,7-10` before dispatch with a clear error and
+  nonzero exit. Skipping a frame can hide a bond break and distort lag
+  times. Use the first selected frame as the lifetime origin. Test both
+  LAMMPS and CAR/ARC with one and four workers. Allow disjoint selections
+  for independent frame analyses and preserve original frame numbers.
 - Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
   assignments separately from the dedicated tools' stricter validation.
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.

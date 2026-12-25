@@ -27,7 +27,8 @@ are on local `master`. The PD12 merge fast-forwarded `master` from
 `e024329` to the verified, GPG-signed benchmark commit `813782c`.
 PairDist remains unpublished. No push is authorized.
 
-**Next** — Obtain approval for the [M28 atomic dry run](TESTING.md#m28-publication-audit)
+**Next** — The [M28 dry run](TESTING.md#m28-publication-audit) passed.
+Obtain approval for the atomic push
 of only local `master` at `5fe0447` and the signed `v3.2.0` tag on the
 M26-tested commit `a0c8790`. Keep `docs/m28-publication` separate from
 the reviewed refs. Refresh the audit if either ref changes. The actual

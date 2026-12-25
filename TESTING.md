@@ -4810,3 +4810,13 @@ all 93 manifest entries passed.
 Evidence in `build/work/m28/` includes `audit.refs`, `audit.py`,
 `final.log`, `signatures.log` and `archives.log`. Keep this report on
 `docs/m28-publication` outside the reviewed refs during publication.
+
+The approved atomic dry run proposed only a fast-forward from `c0888a7`
+to `5fe0447` and a new `v3.2.0` tag. Both GitHub listings
+(`before-dry.refs` and `after-dry.refs`) matched `audit.refs` byte for
+byte. See `dry-run.log` for the proposed updates.
+
+```bash
+git push --dry-run --atomic --porcelain --no-follow-tags --recurse-submodules=no origin \
+  refs/heads/master:refs/heads/master refs/tags/v3.2.0:refs/tags/v3.2.0
+```

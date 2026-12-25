@@ -36,14 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next** — After integrating [R21](TESTING.md#r21-compiler-warning-investigation),
-start the [R22 shared code audit](TASKS.md#r22-shared-code-audit).
-R23 frame selection and FV17 trajectory JSON follow.
+**Next** — After integrating the R21 report and roadmap, start
+[R21a](TASKS.md#r21a-histogram-header-guard). Follow with R21b pointer
+cleanup, R21c legacy topology cleanup and R21d Boost discovery before
+the R22 shared code audit, R23 frame selection and FV17 trajectory JSON.
 
 **R21** — Local `master` includes the roadmap at `c8cdac8`. Release and
 Linux CI passed. Both compiler warnings reproduced. LeakSanitizer confirmed
 a separate leak when TraceHBondsLegacy loads topology without selecting a
-calculation. Fixes remain deferred. Evidence is in `build/work/r21/`.
+calculation. See the [R21 report](TESTING.md#r21-compiler-warning-investigation)
+and local evidence in `build/work/r21/`.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

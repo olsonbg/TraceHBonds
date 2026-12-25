@@ -1,6 +1,9 @@
 # Executable split roadmap
 
-**Next** — [R22 Shared code audit](#r22-shared-code-audit), followed by [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
+**Next** — [R21a Histogram header guard](#r21a-histogram-header-guard).
+Continue with [R21b](#r21b-pointer-cleanup), [R21c](#r21c-legacy-topology-leak),
+[R21d](#r21d-boost-discovery), [R22](#r22-shared-code-audit),
+[R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
 and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
@@ -969,7 +972,50 @@ passed on 25 December 2026.
   and regression tests without suppressing diagnostics.
 
 [R21 results](TESTING.md#r21-compiler-warning-investigation) confirmed both
-warnings and a separate legacy leak. Fixes remain unscheduled.
+warnings and a separate legacy leak. Keep the four follow-ups independently
+reviewable. Preserve the C++ dialect, optimization flags, algorithms,
+numerical results and threading behavior throughout.
+
+### R21a Histogram header guard
+
+- [ ] R21a — Use `TRACEHBONDS_SIZEHISTPRINT_H` consistently in
+  `src/sizehistPrint.h`. Repeat the [double inclusion test](TESTING.md#header-guard).
+  Require a warning-free syntax check and exactly one preprocessed
+  declaration of each histogram function. Verify the Release build
+  no longer emits the header guard warning.
+
+### R21b Pointer cleanup
+
+- [ ] R21b — Pass the owning vector to `DeleteVectorPointers` by reference,
+  delete each pointee in a loop and clear the vector. Consolidate the
+  declarations in `src/deleteVectorPointers.h`, update all seven explicit
+  instantiations and remove the obsolete predicate and redundant clears.
+  Keep hydrogen-bond duplicate filtering separate.
+  Run the [ownership checks](TESTING.md#pointer-ownership) with the updated
+  expectation that the caller's vector is empty. Cover all seven types,
+  null entries, empty vectors, repeated cleanup and exactly one destructor
+  call per object. Run Linux CI and sanitizer checks on valid and malformed
+  inputs. Confirm the ignored-result warnings are gone.
+
+### R21c Legacy topology leak
+
+- [ ] R21c — Centralize topology cleanup in a private helper in
+  `src/TraceHBonds.cpp`. Release bonds, molecules and atoms in that order
+  at all four cleanup sites in `doArcFile`, including the early return
+  when no calculation is selected. Preserve worker completion barriers.
+  Repeat both [legacy leak probes](TESTING.md#separate-legacy-leak) and
+  require no reported leaks. Check successful runs and input failures
+  for unchanged output and ordinary exit status.
+
+### R21d Boost discovery
+
+- [ ] R21d — Prefer Boost package configuration and link TraceCore publicly
+  to `Boost::iostreams` in `src/CMakeLists.txt`. Preserve CMake 3.10
+  support and test a fallback where older installations require it.
+  Verify fresh Release builds locally and on Ubuntu 24.04, all five
+  executables, compressed input support and [Linux CI](TESTING.md#m16-linux-ci).
+  Before R22, require a clean local Release build with no compiler warnings
+  and no CMP0167 configuration warning, without suppressing diagnostics.
 
 ### R22 Shared code audit
 
@@ -1030,9 +1076,6 @@ a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
 
-- Follow up on [R21](TESTING.md#r21-compiler-warning-investigation) in
-  separate changes for the histogram guard, pointer cleanup helper and
-  legacy no-calculation topology leak.
 - Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
   assignments separately from the dedicated tools' stricter validation.
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.

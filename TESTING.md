@@ -4091,5 +4091,18 @@ git push --dry-run --atomic --porcelain --no-follow-tags --recurse-submodules=no
   refs/heads/master:refs/heads/master refs/tags/v3.1.0:refs/tags/v3.1.0
 ```
 
-The dry run cannot guarantee server acceptance of an actual push.
-Recheck the refs before publication and refresh the audit if they change.
+## M23 Atomic push and hosted CI
+
+After separate approval, the atomic push updated only the two refs in
+the audit table. The before and after listings from GitHub confirmed
+the reviewed master commit, tag object and peeled commit. All other
+advertised branches and tags were unchanged.
+
+Both Linux CI runs passed on their exact commits. The
+[master run](https://github.com/olsonbg/TraceHBonds/actions/runs/51709561080)
+tested `1568fd2` and the
+[tag run](https://github.com/olsonbg/TraceHBonds/actions/runs/51709559553)
+tested `b2170c6`. Both built all four executables, passed CLI, TraceCore
+and calculation checks and generated the HTML, LaTeX and PDF manuals.
+Local evidence in `build/work/m23/` includes `prepush.refs`, `postpush.refs`,
+`ci-1568fd2.json` and `ci-b2170c6.json`.

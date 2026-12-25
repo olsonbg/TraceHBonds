@@ -13,14 +13,12 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — The atomic dry run passed. Request approval to push only
-local `master` at `1568fd2` and `v3.1.0` to `origin` atomically. Continue
-[M23](TASKS.md#m23-controlled-publication-and-github-release) on
-`docs/m23-publication`. Keep the audit report on that branch outside
-the proposed updates. Recheck the refs before proceeding.
-The verified local signed tag `v3.1.0` points to the M21-tested commit
-`b2170c60f307b71dc5b9bab442309e3794e8f23f`. The [3.1.0 draft](RELEASE_NOTES_3.1.0.md)
-matches the tagged revision. No actual push or release is authorized.
+**Next** — Await separate approval for the source-only GitHub release
+of `v3.1.0` using the [reviewed notes](RELEASE_NOTES_3.1.0.md).
+Continue [M23](TASKS.md#m23-controlled-publication-and-github-release)
+on `docs/m23-publication`. The release remains unpublished.
+GitHub `master` is at `1568fd2`. The verified signed tag points to
+the M21-tested commit `b2170c60f307b71dc5b9bab442309e3794e8f23f`.
 The published 3.0.0 notes remain in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 **MolAssign complete.** Local `master` fast-forwarded
@@ -35,8 +33,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M23 is in progress. The push and GitHub release
-  each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
+- M23 is in progress. Release approval is pending. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
   selection across all outputs. PlanLAMMPSSubset checks references and
@@ -93,7 +90,8 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 **M23** — The [refreshed audit](TESTING.md#m23-publication-audit)
 covered the signed tag and all 23 commits through the M22 merge at
-`1568fd2`. GitHub master was at `189bbb6` and had no `v3.1.0` tag.
+`1568fd2`. The [atomic push and hosted checks](TESTING.md#m23-atomic-push-and-hosted-ci)
+passed for both `master` and `v3.1.0`.
 The verified M22 archive is `build/archives/m22.tar.zst`.
 
 **M22** — The [audit](TESTING.md#m22-publication-audit) found no blockers

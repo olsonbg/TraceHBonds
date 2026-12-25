@@ -1,7 +1,9 @@
 # Executable split roadmap
 
-**Next** — Integrate [R25](#r25-topology-cleanup) after approval.
-No further milestones are scheduled.
+**Roadmap complete.** All scheduled milestones are on local `master`.
+The final milestone, [R25 topology cleanup](#r25-topology-cleanup),
+merged at `c928a22`. See [R25 validation](TESTING.md#r25-topology-cleanup)
+and [deferred work](#decisions-and-deferred-work).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)

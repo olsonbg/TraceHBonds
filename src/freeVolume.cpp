@@ -937,14 +937,16 @@ bool freeVolume(std::vector<thbAtom *> *atom,
 	else
 	{
 		const auto path = "fv-FreeVolume" + std::to_string(TrjIdx + 1) + ".json";
-		std::ofstream out(path);
+		OutputStatus output(options.output);
+		std::ofstream out;
+		output.open(out, path);
 		if (out.is_open())
 		{
 			out << "[";
 			write(out);
 			out << "]";
 		}
-		return OutputStatus(options.maxSamples != 0).finish(out, path, TrjIdx + 1);
+		return output.finish(out, path, TrjIdx + 1);
 	}
 	return true;
 }

@@ -36,9 +36,16 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Next up** — Obtain approval to merge `fix/ux02-output-failures`
-into local `master` before [UX03 output collisions and partial results](TASKS.md#ux03-output-collisions-and-partial-results).
+**Next up** — Obtain approval to merge `fix/ux03-output-collisions`
+into local `master` before [UX04 required filename arguments](TASKS.md#ux04-required-filename-arguments).
 No push authorized.
+
+**UX03** — Local `master` fast-forwarded from `529e8d3` to UX02 at
+`1faaf6b`. All 109 archive checksums passed after archiving UX02.
+TraceHBonds and FreeVolume require explicit `--overwrite` to replace
+results. Publication is per file. MolAssign checks all paths first and
+still requires new files. Release CI and [UX03 comparisons](TESTING.md#ux03-output-collisions-and-partial-results)
+passed. See `build/work/ux03/`.
 
 **UX02** — Local `master` includes UX01 at `529e8d3`. All 108 archive
 checksums passed after archiving UX01. Dedicated TraceHBonds and FreeVolume

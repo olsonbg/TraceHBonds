@@ -12,6 +12,10 @@
 // #include <boost/iostreams/filter/gzip.hpp>
 // #include <boost/iostreams/filter/bzip2.hpp>
 #include <vector>
+#include <string>
+
+/// Companion topology used by the reader and output protection.
+std::string MdfPath(const char *filename);
 #include <math.h>
 #include "OpenFile.h"
 #include "MolecularData.h"

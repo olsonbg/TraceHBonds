@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next up** — Integrate [UX02](#ux02-output-failure-reporting) with approval
-before starting [UX03 output collisions and partial results](#ux03-output-collisions-and-partial-results).
+**Next up** — Integrate [UX03](#ux03-output-collisions-and-partial-results) with approval
+before starting [UX04 required filename arguments](#ux04-required-filename-arguments).
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1207,7 +1207,7 @@ short writes, frame completion, zero bonds and comparisons with UX01.
 
 ### UX03 Output collisions and partial results
 
-- [ ] UX03 — Protect existing results across dedicated tools and document
+- [x] UX03 — Protect existing results across dedicated tools and document
   migration for scripts that reuse filenames (findings UX04 and UX07).
   1. Reject collisions by default. Define explicit `--overwrite` behavior
      for replaceable results. Protect inputs and flag stale files when a
@@ -1216,6 +1216,9 @@ short writes, frame completion, zero bonds and comparisons with UX01.
      creation and identify partial outputs after later failures.
   3. Test sentinel preservation, intentional replacement, zero-bond reruns,
      conflicts at each destination and failures after output begins.
+
+See [migration guidance](README.md#reusing-output-paths) and
+[UX03 checks](TESTING.md#ux03-output-collisions-and-partial-results).
 
 ### UX04 Required filename arguments
 

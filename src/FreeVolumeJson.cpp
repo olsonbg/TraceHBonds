@@ -15,13 +15,7 @@
 #ifdef USE_LZMA
 #include <boost/iostreams/filter/lzma.hpp>
 #endif
-#include <cerrno>
-#include <cstdlib>
-#include <cstring>
 #include <iostream>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <vector>
 
 namespace {
 /// Write through the file stream so its error state also records short filter writes.
@@ -39,28 +33,16 @@ struct JsonSink : boost::iostreams::sink
 };
 }
 
-bool FreeVolumeJson::open(const char *path)
+bool FreeVolumeJson::open(const char *path, const OutputPolicy &policy)
 {
 	target = path;
-	struct stat existing;
-	if (lstat(path, &existing) == 0 || errno != ENOENT)
+	const auto problem = result.prepare(path, policy);
+	if (!problem.empty())
 	{
-		std::cerr << "--json requires a new output file: " << path << "\n";
+		std::cerr << "Cannot create --json output " << path << ": " << problem << "\n";
 		return false;
 	}
-	const auto slash = target.find_last_of('/');
-	const auto parent = slash == std::string::npos ? "" : target.substr(0, slash + 1);
-	const auto pattern = parent + ".freevolume-XXXXXX";
-	std::vector<char> name(pattern.begin(), pattern.end());
-	name.push_back('\0');
-	if (!mkdtemp(name.data()))
-	{
-		std::cerr << "Cannot create --json output " << path << ": " << std::strerror(errno) << "\n";
-		return false;
-	}
-	directory = name.data();
-	temporary = directory + "/frames";
-	file.open(temporary, std::ios::binary);
+	file.open(result.stagingPath(), std::ios::binary);
 	const auto dot = target.find_last_of('.');
 	const auto suffix = dot == std::string::npos ? "" : target.substr(dot);
 	try
@@ -123,20 +105,11 @@ bool FreeVolumeJson::publish()
 		std::cerr << "Failed writing --json output " << target << "\n";
 		return false;
 	}
-	if (link(temporary.c_str(), target.c_str()) != 0)
+	const auto error = result.publish();
+	if (!error.empty())
 	{
-		std::cerr << "Cannot publish --json output " << target << ": " << std::strerror(errno) << "\n";
+		std::cerr << "Cannot publish --json output " << target << ": " << error << "\n";
 		return false;
 	}
 	return true;
-}
-
-FreeVolumeJson::~FreeVolumeJson()
-{
-	// Unlink private storage even on reader failure. The stream members
-	// then close in reverse declaration order, filters before file.
-	if (!temporary.empty())
-		unlink(temporary.c_str());
-	if (!directory.empty())
-		rmdir(directory.c_str());
 }

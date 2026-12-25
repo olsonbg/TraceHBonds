@@ -231,13 +231,15 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 			ofilename << ofPrefix << "-lifetimes" << ofSuffix;
 
 			std::ofstream out;
-			out.open(ofilename.str().c_str(),std::ios::out);
+			output.open(out, ofilename.str());
 
 			if ( out.is_open() ) {
 				Correlations(&out, &correlationData); }
 			if (output.finish(out, ofilename.str()))
 				VERBOSE_MSG("\t\tSaved " << ofilename.str() << ".");
 		}
+		else if (output.enabled())
+			output.skipped(std::string(ofPrefix) + "-lifetimes" + ofSuffix);
 	}
 
 	// Save Hydrogen bond length H...Acceptor, and angle.
@@ -247,7 +249,8 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 		ofilename << ofPrefix << "-lengths" << ofSuffix;
 
-		std::ofstream out(ofilename.str().c_str(),std::ios::out);
+		std::ofstream out;
+		output.open(out, ofilename.str());
 
 		if ( out.is_open() )
 		{
@@ -266,7 +269,8 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 		ofilename << ofPrefix << "-angles" << ofSuffix;
 
-		std::ofstream out(ofilename.str().c_str(),std::ios::out);
+		std::ofstream out;
+		output.open(out, ofilename.str());
 
 		if ( out.is_open() )
 		{
@@ -286,7 +290,8 @@ void postprocessHydrogenBonds(HBVec &hb, PBC *Cell,
 
 		ofilename << ofPrefix << "-list" << ofSuffix;
 
-		std::ofstream out(ofilename.str().c_str(),std::ios::out);
+		std::ofstream out;
+		output.open(out, ofilename.str());
 
 		if ( out.is_open() )
 		{
@@ -353,7 +358,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
-              AtomRadii &radii, const FrameSelection &selection, bool checkOutput)
+              AtomRadii &radii, const FrameSelection &selection, const OutputPolicy *checkOutput)
 {
 	HBVec hb;
 	Topology topology;
@@ -430,7 +435,28 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
 	if (readerOK && !hb.empty())
 		postprocessHydrogenBonds(hb, Cell, topology.molecules, ofPrefix, ofSuffix, NumBins, flags, output);
 	else if (readerOK && !volumeJobs)
+	{
 		BRIEF_MSG("No hydrogen bonds found.");
+		if (output.enabled())
+		{
+			const std::string prefix(ofPrefix);
+			auto check = [&](const std::string &label) { output.skipped(prefix + label + ofSuffix); };
+			if (flags & Flags::LIST) check("-list");
+			if (flags & Flags::LIFETIME) check("-lifetimes");
+			if (flags & Flags::LENGTHS) check("-lengths");
+			if (flags & Flags::ANGLES) check("-angles");
+			if (flags & Flags::NEIGHBOR_HIST)
+				for (auto label : {"-NN-AllFrames", "-NN-Combined", "-NN-only"})
+					check(label);
+			if (flags & (Flags::SIZE_HIST | Flags::NEIGHBOR_HIST))
+				for (unsigned i = 0; i < Cell->frames; ++i)
+				{
+					const auto number = std::to_string(Cell->sourceNumber(i));
+					if (flags & Flags::SIZE_HIST) check(number);
+					if (flags & Flags::JSONALL) check("-Structure" + number);
+				}
+		}
+	}
 
 	//Cleanup
 	delete Cell;

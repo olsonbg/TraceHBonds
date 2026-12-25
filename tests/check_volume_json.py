@@ -50,7 +50,7 @@ def run(name, options, error=None, path="frames.json", lengths=sides):
     (folder / "stdout").write_text(result.stdout)
     (folder / "stderr").write_text(result.stderr)
     assert result.returncode == int(error is not None), (folder, result.stderr)
-    assert not list(folder.glob(".freevolume-*")), folder
+    assert not list(folder.glob(".tracecore-*")), folder
     if not path:
         return folder
     assert not list(folder.glob("fv-FreeVolume*.json"))

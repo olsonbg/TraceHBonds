@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <getopt.h>
 #include "CommandLine.h"
+#include "ReadCarMdf.h"
 #include "FreeVolumeJson.h"
 #include "help.h"
 #include "WorkerThreads.h"
@@ -20,6 +21,7 @@ static constexpr int CellStoppingOption = 260;
 static constexpr int MoleculeIdsOption = 261;
 static constexpr int MoleculeBondsOption = 262;
 static constexpr int FramesOption = 263;
+static constexpr int OverwriteOption = 265;
 static constexpr int JsonFileOption = 264;
 static constexpr unsigned int DefaultMaxSamples = 10000000;
 
@@ -28,7 +30,7 @@ static bool FreeVolumeOption(int c, const option *entry)
 	if (c == 0)
 		return entry->val == 0 || entry->val == (int)Flags::VERBOSE ||
 		       entry->val == (int)Flags::FREEVOLUME;
-	return c == JsonFileOption || c == FramesOption || c == MoleculeIdsOption || c == MoleculeBondsOption ||
+	return c == OverwriteOption || c == JsonFileOption || c == FramesOption || c == MoleculeIdsOption || c == MoleculeBondsOption ||
 	       c == ProbeRadiusOption || c == MaxSamplesOption || c == AtomRadiiOption ||
 	       c == PocketsOption || c == CellStoppingOption ||
 	       c == 'i' || c == 'm' || c == 't' || c == 'h' || c == '?';
@@ -97,6 +99,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		 no_argument, nullptr, MoleculeIdsOption},
 		{mode == CommandLineMode::Combined ? nullptr : "molecules-from-bonds",
 		 no_argument, nullptr, MoleculeBondsOption},
+		{"overwrite", no_argument, nullptr, OverwriteOption},
 		{"frames", required_argument, nullptr, FramesOption},
 		// Preserve existing abbreviations for --freevolume.
 		{"fr", no_argument, &flag[12], (int)Flags::FREEVOLUME},
@@ -164,6 +167,14 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 				std::cout << "Option: " << long_options[option_index].name;
 				if (optarg)
 					std::cout << " with arg " <<  optarg <<"\n";
+				break;
+			case OverwriteOption:
+				if (std::strcmp(argv[optind - 1], "--overwrite") != 0)
+				{
+					std::cerr << "Spell --overwrite in full to authorize replacement.\n";
+					return EXIT_FAILURE;
+				}
+				options.overwrite = true;
 				break;
 			case JsonFileOption:
 				if (options.jsonFile || !*optarg)
@@ -457,10 +468,22 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	}
 	if (mode == CommandLineMode::HydrogenBonds)
 		options.flags = options.flags | Flags::PERIODIC_ANGLES;
+	OutputPolicy policy;
+	policy.overwrite = options.overwrite;
+	if (mode != CommandLineMode::Combined)
+	{
+		policy.protect(options.fileData);
+		policy.protect(options.fileTrj);
+		policy.protect(options.moleculeSource.file);
+		policy.protect(options.atomRadiiFile);
+		if (!options.fileTrj)
+			policy.protect(MdfPath(options.fileData).c_str());
+		options.volume.output = &policy;
+	}
 	FreeVolumeJson json;
 	if (options.jsonFile)
 	{
-		if (!json.open(options.jsonFile))
+		if (!json.open(options.jsonFile, policy))
 			return EXIT_FAILURE;
 		options.volume.json = &json;
 	}
@@ -474,7 +497,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode)
 	                   options.ofPrefix, options.ofSuffix, &options.match,
 	                   options.rCutoff, options.angleCutoff, options.NumBins,
 	                   options.flags, options.volume, radii, options.selection,
-	                   mode != CommandLineMode::Combined);
+	                   options.volume.output);
 
 	if (mode != CommandLineMode::Combined && !std::cout.flush())
 	{

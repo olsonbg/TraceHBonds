@@ -24,7 +24,7 @@ def check_help(text):
     options = ["--input FILE", "--molecules FILE", "--use-molecule-ids",
                "--molecules-from-bonds", "--trajectory FILE", "--atom-radii FILE",
                "--json FILE", "--frames LIST", "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
-               "--analyze-pockets", "--freevolume", "--verbose", "--brief", "--version", "--help"]
+               "--analyze-pockets", "--overwrite", "--freevolume", "--verbose", "--brief", "--version", "--help"]
     aliases = {"--input FILE": "-i FILE", "--molecules FILE": "-m FILE",
                "--trajectory FILE": "-t FILE", "--help": "-h"}
     for option in options:

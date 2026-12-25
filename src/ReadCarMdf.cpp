@@ -316,15 +316,8 @@ void doAtomConnections( std::vector<struct thbAtom *> *atom,
 	}
 }
 
-bool ConnectionsMDF(const char *filename,
-                    std::vector<struct thbAtom *> *atom,
-                    std::vector<struct thbMolecule *> *molecules,
-                    std::vector<struct thbBond *> *bonds)
+std::string MdfPath(const char *filename)
 {
-	//
-	// Read atoms from MDF files.
-	//
-
 	std::string MDFfile = filename;
 
 	// The user may specify either a .arc, or .car file. They both use a .mdf
@@ -336,6 +329,19 @@ bool ConnectionsMDF(const char *filename,
 	if ( tag != std::string::npos )
 		MDFfile.replace(tag, 4, ".mdf");
 
+	return MDFfile;
+}
+
+bool ConnectionsMDF(const char *filename,
+                    std::vector<struct thbAtom *> *atom,
+                    std::vector<struct thbMolecule *> *molecules,
+                    std::vector<struct thbBond *> *bonds)
+{
+	//
+	// Read atoms from MDF files.
+	//
+
+	const auto MDFfile = MdfPath(filename);
 	std::ifstream MDFifp;
 	// if (MDFifp == NULL)
 	//     return(false);

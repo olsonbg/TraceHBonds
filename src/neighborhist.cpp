@@ -58,7 +58,8 @@ void neighborhist(OutputStatus &output, unsigned int NumFramesInTrajectory,
 	auto save = [&](const char *label, auto write) {
 		std::stringstream path;
 		path << ofPrefix << label << ofSuffix;
-		std::ofstream out(path.str());
+		std::ofstream out;
+		output.open(out, path.str());
 		if (out.is_open())
 		{
 			BRIEF_MSG("\tSaving " << path.str() << ".");

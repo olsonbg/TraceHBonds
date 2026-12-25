@@ -109,9 +109,31 @@ For hydrogen bonds, select an analysis such as `--list` or `--all`.
 boundaries. Use `TraceHBondsLegacy` for raw-coordinate angles. Check exit
 status in scripts. TraceHBonds and FreeVolume return 1 for input or output
 failures. Check stderr for the affected file and, for per-frame files, its
-one-based source frame. Other frames can finish and partial files can remain.
+one-based source frame. Other frames can finish and leave a partial set of results.
 Discard incomplete results and retry in a fresh directory after correcting
 the path, permissions or available space. Legacy retains its exit behavior.
+
+## Reusing output paths
+
+TraceHBonds and FreeVolume now reject existing result files by default.
+For scripts that rerun an analysis, use a fresh directory, change the
+TraceHBonds prefix or choose a new FreeVolume `--json FILE`. To deliberately
+replace results, spell `--overwrite` in full. This covers all requested
+files, including per-frame pocket JSON. Check those names before running.
+
+Each file is published separately after it closes successfully. New files
+require hard-link support in the destination directory. Replacement requires
+a writable regular file with a single link. Inputs, symbolic links and
+directories are protected. Avoid concurrent writers to the same paths.
+If one file fails, other files may already have been published.
+
+If TraceHBonds has no new result for a requested path, it leaves any old
+file there and reports stale output with exit status 1, even with
+`--overwrite`. Move the old file or change the prefix before retrying.
+
+MolAssign always requires new paths. PairDist writes to stdout, so the
+shell controls replacement with `>`. This also applies to redirected
+FreeVolume tables. TraceHBondsLegacy keeps its historical write behavior.
 
 # Usage
 
@@ -170,7 +192,7 @@ analyses with a corrected build. Both hydrogen-bond tools now match
 coordinates by atom ID regardless of dump order.
 
 **Check input status.** TraceHBonds and FreeVolume exit 1 on topology
-or trajectory failure. TraceHBonds exits 0 for a valid run with zero bonds,
+or trajectory failure. TraceHBonds exits 0 for a valid run with zero bonds and no stale output,
 prints `No hydrogen bonds found.` and writes no bond list. Neither
 hydrogen-bond tool writes partial bond tables on reader failure.
 TraceHBondsLegacy can still exit 0 on input failure. Check stderr and
@@ -267,7 +289,11 @@ MolAssign -i system.data --use-molecule-ids --output-map ids.map
 MolAssign -i system.data -m ranges.txt --output-map ranges.map
 ```
 
-Use a new path for each output. Map export alone requires no trajectory
+Use a new path for each output. MolAssign checks all destinations before
+rewriting and creates each file exclusively. If a later write fails, stderr
+identifies earlier outputs from the failed run. Discard the set before retrying.
+
+Map export alone requires no trajectory
 or analysis workers. Each original atom ID appears once in the map, in ascending
 numeric order. For example, a file with two molecules might contain
 
@@ -421,8 +447,7 @@ with `samples`, `hits` and `converged`. Lengths are in angstroms.
 Pocket runs add `pocket resolution` and the usual `freevolume` array.
 Use the `frame` field when joining results. Workers can finish in any order.
 
-Choose a new filename in an existing directory on a filesystem that
-supports hard links. FreeVolume publishes the file only after reading the
+Choose a new filename or see [reusing output paths](#reusing-output-paths). FreeVolume publishes the file only after reading the
 entire trajectory, finishing any compression and closing the file successfully. If the run fails,
 check stderr and treat stdout as potentially partial.
 
@@ -527,7 +552,7 @@ For groups of three or more sites, FreeVolume places overlapping spheres
 across periodic boundaries before estimating their combined volume.
 This [correction](TESTING.md#r09-periodic-placement) can change group
 estimates and convergence status for the same sampled sites.
-Repeated runs vary and can overwrite earlier files. Check the JSON directly.
+Repeated runs vary. Use a fresh directory to compare the JSON files.
 CAR/ARC input does not dispatch free-volume jobs.
 
 ### Known limitations
@@ -557,8 +582,8 @@ command line.
 
 TraceHBonds requires a nonempty output prefix (`-p`) and suffix (`-s`).
 For example, `-p hb -s .dat --list` writes `hb-list.dat` when bonds are
-found. A valid zero-bond run exits successfully without writing a list.
-Use a fresh directory to avoid confusing files left by earlier runs.
+found. A valid zero-bond run writes no list and exits successfully unless
+[stale output](#reusing-output-paths) is present.
 
 TraceHBonds requires both cutoffs. Use finite numbers with a decimal point
 for fractional values. The H–A distance must be strictly below the positive

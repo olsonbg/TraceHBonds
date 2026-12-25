@@ -87,7 +87,7 @@ int doArcFile(char *ifilename, char *fileTrj, LammpsMoleculeSource moleculeSourc
               struct HydrogenBondMatching *match,
               double rCutoff, double angleCutoff,
               int NumBins, unsigned int flags, FreeVolumeOptions volume,
-              AtomRadii &radii, const FrameSelection &selection, bool checkOutput);
+              AtomRadii &radii, const FrameSelection &selection, const struct OutputPolicy *checkOutput);
 
 /**
  * Generate Iterators which point to hydrogen bonds in specific frames.

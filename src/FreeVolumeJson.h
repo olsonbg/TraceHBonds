@@ -4,6 +4,7 @@
 #pragma once
 
 #include <boost/iostreams/filtering_stream.hpp>
+#include "ResultFile.h"
 #include <fstream>
 #include <mutex>
 #include <string>
@@ -12,15 +13,16 @@
 class FreeVolumeJson
 {
 	std::mutex mutex;
+	ResultFile result;
 	std::ofstream file;
 	boost::iostreams::filtering_ostream filters;
 	std::ostream *stream = &file;
-	std::string target, directory, temporary;
+	std::string target;
 	bool first = true;
 
 public:
 	/// Reserve private storage beside the destination before starting workers.
-	bool open(const char *path);
+	bool open(const char *path, const OutputPolicy &policy);
 
 	/// Stream under one lock without copying or retaining the worker's sites.
 	template<class Writer>
@@ -36,9 +38,7 @@ public:
 		write(output);
 	}
 
-	/// Publish only after clean EOF and successful close. Never replace a racing writer.
+	/// Publish only after clean EOF and successful close. New paths use exclusive creation.
 	bool publish();
 
-	/// Remove the private name on both success and failure.
-	~FreeVolumeJson();
 };

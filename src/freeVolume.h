@@ -40,6 +40,7 @@ struct AtomRadii
  */
 struct FreeVolumeOptions
 {
+	const struct OutputPolicy *output = nullptr; ///< Borrowed until frame completion.
 	class FreeVolumeJson *json = nullptr; ///< Borrowed synchronized output for selected frames.
 	const AtomRadii *radii = nullptr; ///< Borrowed from RunCommandLine(), immutable during frame processing.
 	double probeRadius = 0.75; ///< Finite positive radius in angstroms. Values outside 0.1–3.0 trigger a warning.

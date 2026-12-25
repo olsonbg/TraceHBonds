@@ -7,6 +7,11 @@
 #include <cstdlib>
 #include <fstream>
 #include <limits>
+#include <initializer_list>
+#include <set>
+#include <tuple>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <getopt.h>
 #include "deleteVectorPointers.h"
 #include "help.h"
@@ -14,6 +19,39 @@
 #include "OpenFile.h"
 
 namespace {
+
+// Check all names before streaming. Exclusive creation still guards against races.
+bool preflight(std::initializer_list<const char *> paths)
+{
+	std::set<std::tuple<dev_t, ino_t, std::string>> destinations;
+	for (const char *path : paths) {
+		if (!path)
+			continue;
+		struct stat info;
+		if (lstat(path, &info) == 0) {
+			std::cerr << path << ": File exists. Choose a new output path.\n";
+			return false;
+		}
+		if (errno != ENOENT) {
+			std::cerr << path << ": " << std::strerror(errno) << "\n";
+			return false;
+		}
+		const std::string file(path);
+		const auto slash = file.find_last_of('/');
+		const auto parent = slash == std::string::npos ? "." : file.substr(0, slash + 1);
+		const auto name = file.substr(slash + 1);
+		if (name.empty() || stat(parent.c_str(), &info) || !S_ISDIR(info.st_mode) ||
+		    access(parent.c_str(), W_OK | X_OK)) {
+			std::cerr << path << ": Choose a file in an existing writable directory.\n";
+			return false;
+		}
+		if (!destinations.emplace(info.st_dev, info.st_ino, name).second) {
+			std::cerr << path << ": Use separate paths for all outputs.\n";
+			return false;
+		}
+	}
+	return true;
+}
 
 void help()
 {
@@ -26,7 +64,7 @@ void help()
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full. No trajectory required.", out);
 	HelpOption("--trajectory FILE", "-t FILE", "Text dump with id and mol columns in any order. "
 	           "Requires --output-trajectory.", out);
-	out << "Choose one or more outputs. Each path must be new.\n";
+	out << "Choose one or more outputs. All paths must be distinct and new.\n";
 	HelpOption("--output-trajectory FILE", nullptr, "Write an uncompressed dump with assigned molecule IDs. "
 	           "Each input frame must contain every topology atom exactly once.", out);
 	HelpOption("--select-molecule IDS", nullptr, "Keep assigned molecule IDs in data, dump and optional map. "
@@ -326,12 +364,8 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	if ((output && outputData && std::strcmp(output, outputData) == 0) ||
-	    (outputTrajectory && ((output && std::strcmp(output, outputTrajectory) == 0) ||
-	                          (outputData && std::strcmp(outputData, outputTrajectory) == 0)))) {
-		std::cerr << "Use separate paths for all outputs.\n";
+	if (!preflight({outputTrajectory, outputData, output}))
 		return 1;
-	}
 
 	LammpsAtomIndex index;
 	std::vector<thbAtom *> atoms;
@@ -361,8 +395,18 @@ int main(int argc, char **argv)
 		ok = PlanLAMMPSSubset(data, ids, selected, lines, plan);
 	if (ok && outputTrajectory)
 		ok = RewriteLAMMPSTrajectory(trajectory, outputTrajectory, ids, selected);
+	const bool wroteTrajectory = ok && outputTrajectory;
 	if (ok && outputData)
 		ok = writeData(data, outputData, lines, atoms, ids, plan);
+	const bool wroteData = ok && outputData;
 	DeleteTopology(bonds, molecules, atoms);
-	return ok && (!output || writeMap(output, ids, selected)) ? 0 : 1;
+	if (ok && output)
+		ok = writeMap(output, ids, selected);
+	if (!ok) {
+		if (wroteTrajectory)
+			std::cerr << outputTrajectory << ": Earlier output from a failed run.\n";
+		if (wroteData)
+			std::cerr << outputData << ": Earlier output from a failed run.\n";
+	}
+	return ok ? 0 : 1;
 }

@@ -171,7 +171,7 @@ handoff lists a pending merge, check the latest history and run
   [reader location checks](TESTING.md#r17-reader-errors) for reader changes.
 - Preserve [reader exit status](TESTING.md#r18-reader-exit-status).
   Dedicated tools exit 1 on input failure. Valid zero-bond runs exit 0
-  without a list. Keep legacy exit behavior separate.
+  without a list when no stale output exists. Keep legacy exit behavior separate.
 - For lifetime changes, run the [six-frame test](TESTING.md#r03-lifetime-indexing)
   with one and four workers. It covers frame zero finishing last and an
   empty first frame.
@@ -182,6 +182,10 @@ handoff lists a pending merge, check the latest history and run
 - When changing frame ownership, run the [LAMMPS snapshot check](TESTING.md#r04-lammps-frame-snapshots)
   and [ARC snapshot check](TESTING.md#r02-arc-frame-snapshots) with one and
   four workers. For FreeVolume also run the [long memory check](TESTING.md#fv12-direct-snapshots).
+- For [output collisions](TESTING.md#ux03-output-collisions-and-partial-results),
+  keep dedicated analysis files private until close. Require full
+  `--overwrite` for replacement and protect inputs and stale results.
+  Preflight all MolAssign destinations and retain exclusive creation.
 - Run the [sampling regression](TESTING.md#freevolume-sampling-limits)
   for FreeVolume sampling or output changes. Keep positive limits independent
   per frame and per integrated group. Zero is internal to the legacy path.

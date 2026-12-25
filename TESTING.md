@@ -5498,3 +5498,26 @@ directory in `RUN`, the build in `B` and a fresh path in `OUT`, run
 - Both experimental FreeVolume drivers compiled with the new return type.
   The connectivity control and density driver version check passed.
   Production-scale density studies were outside this output change.
+
+## UX03 Output collisions and partial results
+
+Run `bash tests/ci.sh "$B"` after a fresh Release build. To repeat the
+collision checks with the generated CI directory in `RUN` and a fresh
+directory in `OUT`, use
+`python3 -B tests/check_output_collisions.py "$B" "$RUN/ids" "$OUT"`.
+
+- At one and four workers, TraceHBonds and FreeVolume preserved earlier
+  results by default and on short writes. Explicit replacement produced
+  a bond list, pocket JSON and a readable gzip trajectory. Abbreviated
+  replacement, linked targets and input aliases failed. A malformed
+  trajectory preserved the previous compressed file. Empty reruns flagged
+  stale list, lifetime, histogram, structure, angle and length files.
+- MolAssign rejected a conflict at each of three destinations, equivalent
+  names and a missing parent before creating files. A 512-byte limit
+  allowed the dump to finish and stopped the padded data rewrite. Both
+  paths appeared in stderr and no map was created.
+- Release CI passed, including version reporting, sampling and all four
+  compression codecs. The expanded stale and malformed input cases passed
+  separately. [Frame comparisons](#r23-frame-selection) matched UX02 on
+  LAMMPS and ARC selection, lifetime origins and seeded pockets. See
+  `build/work/ux03/ci.log`, `check3/` and `compare/`.

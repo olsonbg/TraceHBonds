@@ -111,7 +111,7 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	           "Choose legacy (default) or confidence (2% relative error at "
 	           "95% confidence). This rule applies only to whole-cell FFV.", out);
 	HelpOption("--json FILE", nullptr,
-	           "Write one JSON array to a new file. Use .json.gz (recommended), "
+	           "Write one JSON array to FILE. Use .json.gz (recommended), "
 	           ".json.bz2, .json.xz or .json.zst for compression when available. "
 	           "Each selected frame includes "
 	           "its original number and sampling counts. Order can vary. "
@@ -120,6 +120,9 @@ void FreeVolumeHelp(unsigned int defaultMaxSamples)
 	           "Group free sites, calculate pocket volumes and by default write a JSON "
 	           "file per frame in the current directory (fv-FreeVolume1.json, "
 	           "fv-FreeVolume2.json, ...). Pocket resolution remains unverified.", out);
+	HelpOption("--overwrite", nullptr,
+	           "Replace existing regular JSON files after successful writes. "
+	           "By default all output paths must be new.", out);
 	HelpOption("--freevolume", nullptr, "Optional. Free volume is already enabled.", out);
 	HelpOption("--verbose", nullptr, "Show progress.", out);
 	HelpOption("--brief", nullptr, "Disable verbose output.", out);
@@ -169,6 +172,10 @@ void Help(char *name, bool hydrogenOnly)
 		           "Use all (default) or one-based file positions, e.g. 2,5-10:2. "
 		           "Ranges are inclusive. Overlaps count once in file order. "
 		           "--lifetime and --all require contiguous frames.");
+		HelpOption("--overwrite", nullptr,
+		           "Replace existing regular results after successful writes. "
+		           "By default all output paths must be new. A stale file for an "
+		           "empty result is preserved and reported as an error.");
 	}
 	else
 		HelpOption("--molecule <file>", "-m <file>",

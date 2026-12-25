@@ -29,6 +29,7 @@ int RunCommandLine(int argc, char *argv[], CommandLineMode mode);
 /// Startup settings. Path and output name pointers borrow argument storage.
 struct CommandLineOptions
 {
+	bool overwrite = false; ///< Allow replacement of eligible analysis files.
 	const char *jsonFile = nullptr; ///< Optional combined FreeVolume result.
 	const char *atomRadiiFile = nullptr; ///< Required type-to-radius file for FreeVolume.
 	char *fileData = nullptr; ///< CAR/ARC input or LAMMPS topology.

@@ -2,6 +2,10 @@
 
 ## Unreleased changes since the v3.2.0 tag
 
+- TraceHBonds and FreeVolume [protect existing results](README.md#reusing-output-paths).
+  Use fresh paths or explicitly pass `--overwrite`. Stale outputs on empty
+  reruns are preserved and reported. MolAssign checks all destinations
+  before writing and continues to require new paths.
 - TraceHBonds and FreeVolume [report output failures](TESTING.md#ux02-output-failure-reporting)
   and exit 1 after queued work finishes. TraceHBonds requires nonempty
   `-p` and `-s` arguments. A successful zero-bond run can still omit the list.

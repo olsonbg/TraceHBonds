@@ -84,7 +84,7 @@ void sizehist(OutputStatus &output, unsigned int NumFramesInTrajectory,
 
 
 		std::ofstream out;
-		out.open(ofilename.str().c_str(),std::ios::out);
+		output.open(out, ofilename.str());
 		if ( out.is_open() )
 		{
 			if ( (difftime(time(NULL), timer) > 1.0) ||

@@ -2,7 +2,9 @@
 
 **Next** — [M28](#m28-controlled-publication-and-github-release) is blocked
 on the [hosted manual checks](TESTING.md#m28-atomic-push-and-hosted-ci).
-Investigate the missing PeriodicGrid anchor before publishing the release.
+The local fix at `637d550` passed the Ubuntu manual step. Obtain merge
+approval and verify hosted CI on the corrected branch before release.
+The original tag run remains failed.
 
 **PairDist roadmap complete.** Local `master` includes PD01 through
 [PD12](#pd12-pairdist-worker-scaling-and-performance-benchmarking) at `813782c`.

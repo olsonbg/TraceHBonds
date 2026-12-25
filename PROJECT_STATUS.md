@@ -13,20 +13,25 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**All scheduled milestones are complete.** Local `master` fast-forwarded
+**Next** — [M19](TASKS.md#m19-code-review-and-backward-compatibility) starts
+the [3.1.0 release plan](TASKS.md#release-plan-for-310). Review compatibility
+with `v3.0.0` before changing the version.
+
+**MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
 (`17729fc`). The MolAssign changes remain local. No push is authorized.
 
 **Published release.** [M18 verification](TESTING.md#m18-release-verification)
 confirmed the release notes and both source archives. Hosted CI passed
-after the manual dependency fix. No publication steps remain.
+after the manual dependency fix for 3.0.0.
 
 Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- No further milestones are scheduled. See [deferred work](TASKS.md#decisions-and-deferred-work)
-  when choosing the next priority.
+- M19 through M23 are scheduled in order. Tagging, pushing and publishing
+  each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
+  remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04
   selection across all outputs. PlanLAMMPSSubset checks references and
   counts before writing. Keep input stable across all three data reads.

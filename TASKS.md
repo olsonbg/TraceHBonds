@@ -1,11 +1,14 @@
 # Executable split roadmap
 
-**Release roadmap complete** through [M18](#m18-controlled-publication-and-github-release).
+**Next** — [M19](#m19-code-review-and-backward-compatibility) starts the
+[3.1.0 release plan](#release-plan-for-310). Complete M19 through M23 in order.
+
+**3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
 M13 at `ba75de8`, M14 at `0b2bc40`, M15 at `7304e10`, M16 at `17d96e8`
 and M17 at `ad73fc5`.
 
-**All scheduled work is complete.** Local `master` includes R19, R20 and
+Local `master` includes R19, R20 and
 all six [MolAssign](#molassign) milestones through MA06 at `17729fc`.
 See [deferred work](#decisions-and-deferred-work) for unscheduled decisions.
 
@@ -634,6 +637,70 @@ preserves original atom IDs and writes separate outputs without changing inputs.
 Local `master` fast-forwarded from `425d982` to the signed MA06 commit
 `17729fc`. CPU and RAM comparisons were removed from scope.
 The trajectory lookup and frame stamps are unchanged.
+
+## Release plan for 3.1.0
+
+The target version depends on M19 confirming compatibility under the
+[versioning policy](MAINTENANCE.md#versioning-and-release-preparation).
+Scheduling these milestones grants no approval to tag, push or publish.
+
+### M19 Code review and backward compatibility
+
+- [ ] M19 — Review the changes since `v3.0.0` and record compatibility findings.
+  1. Compare existing `--molecules` files across versions. Check repeated IDs,
+     gaps, overlaps and reversed ranges. Distinguish changes to valid inputs
+     from stricter rejection of malformed files.
+  2. Check TraceHBondsLegacy defaults and reader behavior. Compare hydrogen
+     bonds and seeded FreeVolume results by frame for equivalent assignments.
+  3. Review MolAssign input protection, preserved fields, selection integrity,
+     compressed streams, partial outputs and failure diagnostics.
+  4. Document regressions and migration needs. Resolve any incompatibility
+     or revisit the proposed version before M20.
+
+### M20 Version and release documentation
+
+- [ ] M20 — Prepare the 3.1.0 release candidate after M19.
+  1. Update the shared CMake project version and regenerate the configuration
+     header and Doxygen project number. Verify all four `--version` reports.
+  2. Consolidate the changelog and align the README, CLI help and API manuals
+     with the three molecule sources and MolAssign workflows.
+  3. Draft GitHub release notes covering new features, limitations, migration
+     guidance from M19 and any differences from the published 3.0.0 source.
+
+### M21 Clean build and regression testing
+
+- [ ] M21 — Validate the exact candidate commit in an isolated checkout.
+  1. Follow the documented Release build without existing build artifacts.
+     Run `bash tests/ci.sh "$B"` and confirm TraceCore linkage and version
+     reporting for TraceHBonds, TraceHBondsLegacy, FreeVolume and MolAssign.
+  2. Repeat numerical regressions with one and four workers. Check all three
+     assignment sources and full and selected MolAssign outputs against the
+     [MA06 references](TESTING.md#ma06-molassign-regression-and-timing).
+     CPU and RAM comparisons remain excluded.
+  3. Generate and check HTML and LaTeX documentation and build the PDF.
+     Record the tested commit, environment, commands, results and limitations.
+     Revalidate any revised candidate before tagging.
+
+### M22 Publication audit and signed tag
+
+- [ ] M22 — Audit the outgoing history and prepare the local release tag.
+  1. Verify remote refs and all outgoing commit signatures. Inspect the full
+     unpublished history for datasets, binaries, secrets and machine-specific
+     paths. Resolve blockers and account for any changes since M21.
+  2. Present the exact tested commit and results for separate tag approval.
+     Once approved, create a local GPG-signed annotated `v3.1.0` tag.
+     Verify its signature and confirm it resolves to the tested commit.
+
+### M23 Controlled publication and GitHub release
+
+- [ ] M23 — Publish only the reviewed branch and release tag.
+  1. Refresh the audit through final local `master`. Obtain approval for a
+     dry run targeting only `master` and `v3.1.0`. Review the proposed refs.
+  2. With separate push approval, push those two refs atomically. Verify
+     the remote branch, tag object and tagged commit. Confirm hosted CI passes.
+  3. With separate release approval, publish a source-only GitHub release
+     using the reviewed notes. Verify both source archives, the release page
+     and documentation links. Record the release URL and verification results.
 
 ## Decisions and deferred work
 

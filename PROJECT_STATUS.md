@@ -36,8 +36,12 @@ The release includes PairDist.
 `master` at `637d550`. The original tag run failed the manual link check.
 The tagged sources lack the later Doxygen fix.
 
-**Roadmap complete.** All scheduled milestones are on local `master`.
-See [deferred work](TASKS.md#decisions-and-deferred-work) for open decisions.
+**Next up** — [UX01 TraceHBonds argument validation](TASKS.md#ux01-tracehbonds-argument-validation)
+starts the [seven CLI usability milestones](TASKS.md#cli-usability) after R25.
+The review at `ed7cd98` found that invalid cutoffs and stray frame arguments
+can silently change results. UX01 through UX07 are scheduled. Implementation
+has not started. Integrate the roadmap into local `master` with approval
+before starting UX01. No push authorized.
 
 **R25** — The [topology cleanup](TASKS.md#r25-topology-cleanup) merge
 fast-forwarded local `master` from R24 at `b228af5` to the verified,

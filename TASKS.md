@@ -1,9 +1,8 @@
 # Executable split roadmap
 
-**Roadmap complete.** All scheduled milestones are on local `master`.
-The final milestone, [R25 topology cleanup](#r25-topology-cleanup),
-merged at `c928a22`. See [R25 validation](TESTING.md#r25-topology-cleanup)
-and [deferred work](#decisions-and-deferred-work).
+**Next up** — [UX01 TraceHBonds argument validation](#ux01-tracehbonds-argument-validation)
+starts the [CLI usability roadmap](#cli-usability) after
+[R25 topology cleanup](#r25-topology-cleanup), merged at `c928a22`.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1172,6 +1171,85 @@ legacy range selection and concurrent reader diagnostics.
 
 [R25 checks](TESTING.md#r25-topology-cleanup) cover partial setup,
 worker failures, leak detection and map output after cleanup.
+
+## CLI usability
+
+Complete UX01 through UX07 in order. The review using the [CLI rubric](UX_REVIEW.md)
+at `ed7cd98` compared all five tools with `v3.2.0`. Finding numbers below
+refer to that review. Preserve scientific results for valid inputs, worker
+concurrency and Legacy behavior. Add focused regression tests at each step.
+
+### UX01 TraceHBonds argument validation
+
+- [ ] UX01 — Reject missing or malformed cutoffs and stray arguments in
+  dedicated TraceHBonds before worker startup (findings UX01 and UX02).
+  1. Require explicit `-r` and `-a`. Check the entire token, finiteness and
+     physical range. Report the option, offending value and expected units.
+  2. Reject `-r 2,5`, `-a oops` and `--frames 2 5` with status 1.
+     Verify `--frames 2,5` produces list labels 1 and 4.
+  3. Compare valid ARC and LAMMPS runs, including successful zero-bond
+     cases. Keep lifetime selections contiguous.
+
+### UX02 Output failure reporting
+
+- [ ] UX02 — Propagate TraceHBonds and FreeVolume output failures to
+  the process exit status (finding UX03).
+  1. Validate required output arguments before calculation. Check file
+     creation, writes and closure. Report the path and frame when applicable.
+  2. Drain queued jobs and return 1 for incomplete output. Test a missing
+     parent directory, a blocked per-frame JSON path and a failed write.
+     Preserve successful zero-bond runs that legitimately omit a list.
+
+### UX03 Output collisions and partial results
+
+- [ ] UX03 — Protect existing results across dedicated tools and document
+  migration for scripts that reuse filenames (findings UX04 and UX07).
+  1. Reject collisions by default. Define explicit `--overwrite` behavior
+     for replaceable results. Protect inputs and flag stale files when a
+     zero-result rerun produces no replacement.
+  2. Preflight all MolAssign destinations before rewriting. Retain exclusive
+     creation and identify partial outputs after later failures.
+  3. Test sentinel preservation, intentional replacement, zero-bond reruns,
+     conflicts at each destination and failures after output begins.
+
+### UX04 Required filename arguments
+
+- [ ] UX04 — Detect recognized options consumed as missing filenames
+  across dedicated tools (finding UX05). Name the option missing its value.
+  1. Reject FreeVolume `--json --analyze-pockets` without creating a file.
+     Verify `--json results.json --analyze-pockets` includes pockets.
+  2. Cover filenames with spaces, compression suffixes and explicit paths
+     such as `./--analyze-pockets`.
+
+### UX05 FreeVolume worker messages
+
+- [ ] UX05 — Publish complete frame summaries without interleaving worker
+  messages (finding UX06). Distinguish whole-cell FFV percentages from
+  integrated pocket-volume fractions.
+  1. Preserve asynchronous frame completion and overlap with trajectory I/O.
+  2. Stress one and four workers repeatedly. Check message boundaries,
+     warnings and seeded JSON results by frame, including capped estimates.
+
+### UX06 Help and migration examples
+
+- [ ] UX06 — Make shared help examples directly runnable and correct
+  Legacy ARC guidance (findings UX08 and UX09).
+  1. Keep prose wrapping and use shell continuations for multiline commands.
+     Add a PairDist calculation and show migration from both Legacy modes
+     with the required inputs, including the full ARC filename.
+  2. Exercise examples on synthetic fixtures from 80-column terminal and
+     redirected help. Preserve help streams and exit codes.
+
+### UX07 Cross-executable CLI regression suite
+
+- [ ] UX07 — Consolidate the focused checks for all nine findings into
+  a repeatable suite for all five executables and reconcile documentation.
+  1. Run synthetic success, failure and recovery cases in clean directories.
+     Verify stdout, stderr, exit status, file effects, frame identities,
+     JSON schemas, PairDist numeric output and Legacy compatibility.
+  2. Check standalone `--version` and verbose `--v`. Run Release CI and
+     compare help, README, migration guidance and testing instructions
+     with observed behavior. Record remaining gaps against the review.
 
 ## Decisions and deferred work
 

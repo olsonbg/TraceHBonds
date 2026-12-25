@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added [ReadLAMMPSFrames](docs/PairDist.md#streaming-input) to TraceCore
+  for synchronous access to validated coordinates, box geometry and dump
+  timesteps without starting analysis workers.
+
 - Defined [PairDist conventions](docs/PairDist.md) for unit weights and
   added six analytical reference cases for the planned executable.
 

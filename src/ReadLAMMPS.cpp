@@ -2,6 +2,8 @@
  * @brief LAMMPS topology and frame validation.
  */
 #include "FreeVolumeProfile.h"
+#include <algorithm>
+#include <utility>
 #include <vector>
 #include <set>
 #include <cerrno>
@@ -646,13 +648,16 @@ static thread_local fvprofile::Clock::duration lookupTime, storeTime;
 #endif
 
 namespace {
+enum class FramePolicy { PeriodicOrthorhombic, ExistingAnalysis };
 enum class FrameResult { Frame, End, Error };
 
 // The frame stays private until all topology slots have been filled once.
 FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const LammpsAtomIndex &index,
-                            std::vector<Point> &coordinates, Point &box,
-                            const char *path, unsigned int frame, size_t &fileLine)
+                            LammpsFrame &data, FramePolicy policy, const char *path, size_t &fileLine)
 {
+	auto &coordinates = data.coordinates;
+	auto &box = data.box;
+	const auto frame = data.number;
 	std::string line;
 	unsigned int lineno = 0;
 	auto error = [&](const std::string &reason) {
@@ -684,8 +689,8 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 		char extra;
 		return (input >> value) && !(input >> extra);
 	};
-	long long timestep, count;
-	if (line != "ITEM: TIMESTEP" || !next() || !integer(timestep))
+	long long count;
+	if (line != "ITEM: TIMESTEP" || !next() || !integer(data.timestep))
 		return error("expected ITEM: TIMESTEP and an integer");
 	if (!next() || line != "ITEM: NUMBER OF ATOMS" || !next() || !integer(count))
 		return error("expected ITEM: NUMBER OF ATOMS and an integer");
@@ -697,13 +702,24 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 	};
 	if (!next() || !header("ITEM: BOX BOUNDS"))
 		return error("expected ITEM: BOX BOUNDS");
+	// Existing tools historically accept unspecified boundaries and extra fields.
+	const bool strict = policy == FramePolicy::PeriodicOrthorhombic;
+	if (strict) {
+		std::istringstream bounds(line.substr(std::strlen("ITEM: BOX BOUNDS")));
+		std::string x, y, z, extra;
+		if (!(bounds >> x >> y >> z) || x != "pp" || y != "pp" || z != "pp" || bounds >> extra)
+			return error("expected fully periodic orthorhombic LAMMPS box");
+	}
 	double lo[3], hi[3];
 	for (int axis = 0; axis < 3; ++axis) {
-		if (!next() || sscanf(line.c_str(), "%lf %lf", &lo[axis], &hi[axis]) != 2 ||
+		int split = 0, end = 0;
+		if (!next() || sscanf(line.c_str(), "%lf%n %lf%n", &lo[axis], &split, &hi[axis], &end) != 2 ||
+		    (strict && (line[end] || (line[split] != ' ' && line[split] != '\t'))) ||
 		    !std::isfinite(hi[axis] - lo[axis]) || hi[axis] <= lo[axis])
 			return error("invalid LAMMPS box bounds");
 	}
-	const Point offset(lo[0], lo[1], lo[2]);
+	data.origin = Point(lo[0], lo[1], lo[2]);
+	const Point &offset = data.origin;
 	box = Point(hi[0], hi[1], hi[2]) - offset;
 	if (!next())
 		return error("missing ITEM: ATOMS");
@@ -715,12 +731,29 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 	for (size_t i = 0; i < coordinates.size(); ++i) {
 		if (!next())
 			return error("Incomplete LAMMPS coordinate row for atom " + std::to_string(i + 1));
-		unsigned long long id;
+		const char *row = line.c_str();
+		unsigned int id;
 		double x, y, z;
 		int end = 0;
-		if (sscanf(line.c_str(), "%llu %*u %lf %lf %lf%n", &id, &x, &y, &z, &end) != 4 ||
-		    (line[end] && line[end] != ' ' && line[end] != '\t') ||
-		    id > std::numeric_limits<unsigned int>::max())
+		if (strict) {
+			if (!readID(row, id) || !id)
+				return error("invalid LAMMPS atom ID");
+			// Numeric conversions alone accept adjacent fields such as -8-10.
+			int molEnd, xEnd, yEnd;
+			if (sscanf(row, " %*u%n %lf%n %lf%n %lf%n",
+			           &molEnd, &x, &xEnd, &y, &yEnd, &z, &end) != 3)
+				return error("invalid LAMMPS coordinate row");
+			for (int pos : {molEnd, xEnd, yEnd})
+				if (row[pos] != ' ' && row[pos] != '\t')
+					return error("invalid LAMMPS coordinate row");
+		} else {
+			unsigned long long rawID;
+			if (sscanf(row, "%llu %*u %lf %lf %lf%n", &rawID, &x, &y, &z, &end) != 4 ||
+			    rawID > std::numeric_limits<unsigned int>::max())
+				return error("invalid LAMMPS coordinate row");
+			id = rawID;
+		}
+		if (row[end] && row[end] != ' ' && row[end] != '\t')
 			return error("invalid LAMMPS coordinate row");
 		Point position = scaled ? Point(x*box.x(), y*box.y(), z*box.z())
 		                        : Point(x, y, z) - offset;
@@ -749,6 +782,69 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 	}
 	return FrameResult::Frame;
 }
+
+// Keep one parser and decoder lifetime for synchronous visits and queued jobs.
+template<class Visit>
+bool streamFrames(const char *path, const std::vector<thbAtom *> &atoms,
+                  const LammpsAtomIndex &index, FramePolicy policy,
+                  bool dedicatedVolume, Visit visit)
+{
+	std::ifstream file;
+	boost::iostreams::filtering_istream in;
+	if (!openfile(path, &in, &file))
+		return false;
+	VERBOSE_MSG("Reading atom coordinates from " << path);
+	for (size_t i = 0; i < atoms.size(); ++i)
+		atoms[i]->snapshotIndex = i;
+	if (policy == FramePolicy::PeriodicOrthorhombic) {
+		for (size_t i = 0; i < atoms.size(); ++i)
+			if (atoms[i]->snapshotIndex != i || index.find(atoms[i]->ID) != atoms[i]) {
+				std::cerr << "Error reading " << path << ": mismatched LAMMPS atom index\n";
+				return false;
+			}
+	}
+
+	size_t fileLine = 0;
+	for (size_t number = 1; ; ++number) {
+		LammpsFrame frame;
+		frame.number = number;
+#ifdef THB_PROFILE_FREEVOLUME
+		const auto allocation = fvprofile::Clock::now();
+#endif
+		frame.coordinates.resize(atoms.size());
+#ifdef THB_PROFILE_FREEVOLUME
+		lookupTime = storeTime = fvprofile::Clock::duration::zero();
+		const auto start = fvprofile::Clock::now();
+#else
+		(void)dedicatedVolume;
+#endif
+		const auto result = ReadLAMMPSFrame(in, index, frame, policy, path, fileLine);
+		if (result != FrameResult::Frame)
+			return result == FrameResult::End;
+#ifdef THB_PROFILE_FREEVOLUME
+		const auto loaded = fvprofile::Clock::now();
+		if (dedicatedVolume)
+			std::fprintf(stderr, "\nFV_READ frame=%zu input_s=%.9f lookup_s=%.9f history_s=0 snapshot_s=%.9f\n",
+			             number, fvprofile::Seconds(loaded - start - lookupTime - storeTime).count(),
+			             fvprofile::Seconds(lookupTime).count(),
+			             fvprofile::Seconds(start - allocation + storeTime).count());
+#endif
+		if (!visit(std::move(frame)))
+			return false;
+	}
+}
+}
+
+bool ReadLAMMPSFrames(const char *path, const std::vector<thbAtom *> &atoms,
+                      const LammpsAtomIndex &index,
+                      const std::function<bool(LammpsFrame &&)> &visit)
+{
+	if (!visit || atoms.empty() || index.size() != atoms.size() ||
+	    std::find(atoms.begin(), atoms.end(), nullptr) != atoms.end()) {
+		std::cerr << "Error reading " << path << ": missing visitor or invalid LAMMPS topology\n";
+		return false;
+	}
+	return streamFrames(path, atoms, index, FramePolicy::PeriodicOrthorhombic, false, visit);
 }
 
 bool ReadLAMMPSConnections(const char *fileData, LammpsMoleculeSource selection,
@@ -805,69 +901,23 @@ bool ReadLAMMPSPositions(const char *fileTrj,
                          double rCutoff, double angleCutoff, bool SaveMemory,
                          unsigned int flags, FreeVolumeOptions volume) {
 
-	// Open LAMMPS trajectory file
-	std::ifstream ifpTrj;
-	boost::iostreams::filtering_stream<boost::iostreams::input> inTrj;
-
-	if ( !openfile(fileTrj, &inTrj, &ifpTrj) ) {
-		return(false);
-	}
-
-	VERBOSE_MSG("Reading atom coordinates from " << fileTrj);
-
-	// Temporary hydrogen-bond jobs and dedicated FreeVolume need no history.
-	// Resolve external IDs to stable topology slots before publishing each frame.
 	const bool dedicatedVolume = (flags & Flags::FREEVOLUME) && volume.maxSamples;
 	const bool retain = !SaveMemory && !dedicatedVolume;
-	for (unsigned int i = 0; i < atom->size(); ++i)
-		atom->at(i)->snapshotIndex = i;
-
-	size_t fileLine = 0;
 	time_t timer = time(NULL);
-
-	while ( 1 ) {
-
+	const bool ok = streamFrames(fileTrj, *atom, index, FramePolicy::ExistingAnalysis,
+	                             dedicatedVolume, [&](LammpsFrame &&frame) {
 		struct worker_data_s wd;
-
-		wd.coordinates = new std::vector<Point>;
-#ifdef THB_PROFILE_FREEVOLUME
-		const auto allocation = fvprofile::Clock::now();
-#endif
-		wd.coordinates->resize(atom->size());
+		wd.coordinates = new std::vector<Point>(std::move(frame.coordinates));
 		wd.saveMemory = SaveMemory;
 		wd.jobtype = (flags & Flags::FREEVOLUME) ? THREAD_JOB_FREEVOLUME : THREAD_JOB_HBS;
 
-#ifdef THB_PROFILE_FREEVOLUME
-		lookupTime = storeTime = fvprofile::Clock::duration::zero();
-		const auto start = fvprofile::Clock::now();
-#endif
-		Point box;
-		const auto result = ReadLAMMPSFrame(inTrj, index, *wd.coordinates, box,
-		                                    fileTrj, Cell->frames + 1, fileLine);
-		if (result != FrameResult::Frame) {
-			delete wd.coordinates;
-			if (result == FrameResult::Error)
-				return false;
-			break;
-		}
-
-#ifdef THB_PROFILE_FREEVOLUME
-		const auto loaded = fvprofile::Clock::now();
-#endif
 		if (retain)
 			for (auto *a : *atom)
 				a->p.push_back((*wd.coordinates)[a->snapshotIndex]);
-		Cell->p.push_back(box);
+		Cell->p.push_back(frame.box);
 		Cell->angles.emplace_back(90.0, 90.0, 90.0);
 		++Cell->frames;
 
-#ifdef THB_PROFILE_FREEVOLUME
-		if (dedicatedVolume)
-			std::fprintf(stderr, "\nFV_READ frame=%u input_s=%.9f lookup_s=%.9f history_s=0 snapshot_s=%.9f\n",
-			             Cell->frames, fvprofile::Seconds(loaded - start - lookupTime - storeTime).count(),
-			             fvprofile::Seconds(lookupTime).count(),
-			             fvprofile::Seconds(start - allocation + storeTime).count());
-#endif
 		// Do not update message more often then once per second.
 		if ( difftime(time(NULL), timer) > 1.0 )
 		{
@@ -895,9 +945,10 @@ bool ReadLAMMPSPositions(const char *fileTrj,
 		wd.volume = volume;
 
 		inQueue.push(wd);
-	}
-
-	ifpTrj.close();
+		return true;
+	});
+	if (!ok)
+		return false;
 
 	VERBOSE_MSG("Frames Read: " << Cell->frames);
 	return(true);

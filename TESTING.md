@@ -4138,3 +4138,44 @@ distances and exact fractions to compare every column of the
 All six cases and 11 bins passed, including the shortened final bin,
 edge and cutoff ties, overlapping atoms, periodic wrapping and a single atom.
 PD04 will check the production histogram. PD10 will compare with Debyer.
+
+## PD02 Reusable LAMMPS frame reader
+
+Run [Linux CI](#m16-linux-ci) on a fresh Release build. It compiles
+[the synchronous probe](tests/lammps_frames.cpp) against TraceCore and
+runs [the frame checks](tests/check_lammps_frames.py) using the FV11
+topology. To repeat with the CI output directory in R, choose a fresh
+output path.
+
+```bash
+python3 -B tests/check_lammps_frames.py "$R/lammps_frames" "$R/ids/atoms" "$R/frames-repeat"
+```
+
+The probe moves complete frames into storage and checks them after EOF or
+failure. It checks unchanged atom history, shuffled sparse IDs, Cartesian
+and scaled rows, changing bounds, signed and large timesteps, cancellation,
+plain and compressed input, and a missing XZ trailer after two valid frames.
+Only the synchronous interface requires explicit periodic orthorhombic
+bounds and strict field separation. Existing tools retain their input policy.
+
+Also run the [R17 and R18 checks](#r17-reader-errors), the
+[FV12 memory check](#fv12-direct-snapshots) and the
+[API documentation checks](#m12-api-documentation).
+
+PD02 evidence is under `build/work/pd02/`. The Release CI run
+(`final-ci.log`) passed, including both snapshot tests with one and four
+workers and the indexing audit. The separate reader runs passed 160
+trajectory cases, 18 location checks and 86 exit-status cases. The first
+probe assertion included topology summaries in the comparison. It now
+compares just the FRAME rows. A joined coordinate pair accepted by the old
+scanner is covered by a rejection test for the synchronous API.
+
+The first manual check missed ten formula images with mismatched TeX
+tools. Using latex and dvips from the same TeX Live installation resolved
+it. For the optional profiling syntax check, use the generated build
+include directory alone. Adding `-Isrc` shadows the system lzma.h.
+
+The FV12 run (`final-long.log`) matched all 501 PIB frames against
+`build/work/m21/source/build` at seed 2 and 10,000 draws per frame.
+Peak RSS in KiB was 250440 before and 250712 after with one worker,
+34068 before and 33780 after with four. These are single runs.

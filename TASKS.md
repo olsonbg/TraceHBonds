@@ -1,7 +1,7 @@
 # Executable split roadmap
 
-**Next** — Obtain approval to merge [PD01](#pd01-mathematical-conventions-and-reference-cases)
-into local `master`. Then continue [PairDist](#pairdist) with PD02 through PD10 in order.
+**Next** — Obtain approval to merge [PD02](#pd02-reusable-lammps-frame-reader)
+into local `master`. Then continue [PairDist](#pairdist) with PD03 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -742,10 +742,12 @@ scattering data, weight files or weighting options.
 
 ### PD02 Reusable LAMMPS frame reader
 
-- [ ] PD02 — Expose validated, topology-ordered coordinates, box geometry
+- [x] PD02 — Expose validated, topology-ordered coordinates, box geometry
   and timestep from TraceCore independently of analysis dispatch. Preserve
   streaming, compressed input checks, diagnostics and clean EOF handling.
   Test shuffled IDs and rerun existing reader and snapshot regressions.
+  See the [streaming API](docs/PairDist.md#streaming-input) and
+  [reader checks](TESTING.md#pd02-reusable-lammps-frame-reader).
 
 ### PD03 Standalone executable and frame selection
 

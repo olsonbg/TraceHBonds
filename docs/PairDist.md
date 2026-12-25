@@ -2,7 +2,28 @@
 
 [PD01](../TASKS.md#pd01-mathematical-conventions-and-reference-cases)
 specifies the reference calculation for one selected LAMMPS frame.
-The executable and frame reader are later milestones.
+The executable is planned for PD03.
+
+## Streaming input
+
+[PD02](../TASKS.md#pd02-reusable-lammps-frame-reader) adds
+[ReadLAMMPSFrames](../src/ReadLAMMPS.h) to TraceCore. Pass the topology
+and matching index from ReadLAMMPSConnections. The reader assigns each
+atom's snapshotIndex, so keep the topology stable and exclusive to the
+reader for the duration of the call. No analysis workers are required.
+
+The visitor receives a complete LammpsFrame in file order. Use its one-based
+number for frame selection. The signed timestep may differ from that number.
+The dump must declare `ITEM: BOX BOUNDS pp pp pp` and begin its atom columns
+with `id mol x y z` or `id mol xs ys zs`. The reader ignores dump molecule
+values, subtracts the lower bounds from Cartesian positions and converts
+scaled positions using the current side lengths. Coordinates follow topology
+order. The frame also retains the original lower bounds.
+
+Return true to continue, including for unselected frames. Move the frame
+to keep it beyond the visit. Returning false aborts the read. Only report
+success after the reader returns true, since malformed later frames and
+incomplete compressed trailers can invalidate a run after earlier visits.
 
 ## Continuous definitions
 

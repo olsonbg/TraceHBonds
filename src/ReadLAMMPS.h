@@ -21,6 +21,7 @@
  */
 #ifndef _ReadLAMMPS_h
 #define _ReadLAMMPS_h
+#include <functional>
 #include <vector>
 #include <map>
 #include <set>
@@ -77,9 +78,32 @@ public:
 	LammpsAtomIndex() = default;
 	/// Index the first occurrence of each ID. Atoms must outlive all lookups.
 	explicit LammpsAtomIndex(const std::vector<thbAtom *> &atoms);
+	/// Number of distinct IDs in the topology.
+	size_t size() const { return byID.size(); }
 	/// Return the borrowed atom or nullptr for an unknown ID.
 	thbAtom *find(unsigned int id) const;
 };
+
+/// One fully periodic orthorhombic dump frame in topology order.
+struct LammpsFrame {
+	size_t number; ///< One-based frame ordinal, independent of the timestep.
+	long long timestep; ///< Signed dump timestep.
+	Point origin; ///< Lower bounds before translating coordinates.
+	Point box; ///< Side lengths in coordinate units.
+	std::vector<Point> coordinates; ///< Cartesian positions relative to origin.
+};
+
+/**
+ * Stream validated frames synchronously without workers or atom history.
+ * Supply the topology and matching index from ReadLAMMPSConnections.
+ * Sets snapshotIndex before reading. Keep atoms and index stable throughout.
+ * The visitor may move the frame to retain it. Returning false aborts the read.
+ * True requires at least one frame and clean EOF including decoder completion.
+ * Earlier visits remain valid if a later frame or compressed trailer fails.
+ */
+bool ReadLAMMPSFrames(const char *path, const std::vector<thbAtom *> &atoms,
+                      const LammpsAtomIndex &index,
+                      const std::function<bool(LammpsFrame &&)> &visit);
 
 /**
  * \brief Atom types read from LAMMPS data file

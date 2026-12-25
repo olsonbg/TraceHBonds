@@ -15,10 +15,11 @@ python3 -B tests/check_probe_radius.py "$build" "$run/probes"
 python3 -B tests/check_lammps_ids.py "$build" "$run/ids"
 
 flags=(-O3 -march=native -flto=auto -Isrc)
-for unit in arc_snapshot lammps_snapshot lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
+for unit in arc_snapshot lammps_snapshot lammps_frames lifetime minimum_image_distance angle_controls freevolume_groups lammps_molecules; do
     c++ "${flags[@]}" -DPTHREADS -I"$build" "tests/$unit.cpp" "$build/src/libTraceCore.a" \
         -pthread -lboost_iostreams -lbz2 -llzma -lz -o "$run/$unit"
 done
+python3 -B tests/check_lammps_frames.py "$run/lammps_frames" "$run/ids/atoms" "$run/frames"
 python3 -B tests/check_molecule_ids.py "$build" "$run"
 python3 -B tests/check_molassign.py "$build" "$run"
 for workers in 1 4; do

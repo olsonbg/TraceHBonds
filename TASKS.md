@@ -1,7 +1,6 @@
 # Executable split roadmap
 
-**Next** — [R21 Compiler warning investigation](#r21-compiler-warning-investigation).
-Continue with [R22](#r22-shared-code-audit), [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
+**Next** — [R22 Shared code audit](#r22-shared-code-audit), followed by [R23](#r23-frame-selection-for-freevolume-and-tracehbonds)
 and [FV17](#fv17-single-json-file-for-a-freevolume-trajectory), in that order.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
@@ -960,7 +959,7 @@ passed on 25 December 2026.
 
 ### R21 Compiler warning investigation
 
-- [ ] R21 — Investigate the [Release compiler warnings](TESTING.md#m25-version-and-release-documentation).
+- [x] R21 — Investigate the [Release compiler warnings](TESTING.md#m25-version-and-release-documentation).
   Reproduce them in a clean build and check for additional warnings.
   Test repeated inclusion of `src/sizehistPrint.h` with its mismatched
   guard macros. Trace ownership through callers of `DeleteVectorPointers`
@@ -968,6 +967,9 @@ passed on 25 December 2026.
   `std::remove_if` result on a copied vector affects cleanup or leaves
   dangling pointers in use. Record the impact and propose focused fixes
   and regression tests without suppressing diagnostics.
+
+[R21 results](TESTING.md#r21-compiler-warning-investigation) confirmed both
+warnings and a separate legacy leak. Fixes remain unscheduled.
 
 ### R22 Shared code audit
 
@@ -1028,6 +1030,9 @@ a shared implementation change is necessary.
 
 Unscheduled work and open decisions include the following.
 
+- Follow up on [R21](TESTING.md#r21-compiler-warning-investigation) in
+  separate changes for the histogram guard, pointer cleanup helper and
+  legacy no-calculation topology leak.
 - Address the pre-existing TraceHBondsLegacy crash on incomplete molecule
   assignments separately from the dedicated tools' stricter validation.
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.

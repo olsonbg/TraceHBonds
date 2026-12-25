@@ -4906,3 +4906,139 @@ also matched byte for byte. The archives retain the original
 
 Local evidence is in `build/work/m28/release/`, including `metadata.json`,
 `verify.py`, `verify.log`, `before.refs` and `after.refs`.
+
+## R21 Compiler warning investigation
+
+At `c8cdac8`, a fresh Release build with GCC 16.2.1 produced nine compiler
+warnings at two locations. All five executables built and Linux CI passed
+without further compiler warnings. CMake 4.3.6 separately reported a
+CMP0167 developer warning for Boost discovery at `src/CMakeLists.txt:46`.
+
+From the root, choose a fresh directory D. The original logs and probes
+are in `build/work/r21/`. Use Bash and stop on build or test failure.
+
+```bash
+D=$(mktemp -d "$PWD/build/work/r21.XXXXXX")
+B="$D/release"
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release >"$D/config.log" 2>&1
+cmake --build "$B" -j5 >"$D/build.log" 2>&1
+bash tests/ci.sh "$B" >"$D/ci.log" 2>&1
+grep -i warning "$D"/{config,build,ci}.log
+flags=(-Wall -Wextra -DPTHREADS -Isrc -I"$B")
+printf '#include "sizehistPrint.h"\n%.0s' 1 2 >"$D/twice.cpp"
+c++ "${flags[@]}" -fsyntax-only "$D/twice.cpp"
+c++ "${flags[@]}" -E -P "$D/twice.cpp" >"$D/twice.ii"
+grep -c '^void PrintHistogramChain(' "$D/twice.ii"
+```
+
+### Header guard
+
+Both `Histograms.cpp` and `sizehistPrint.cpp` triggered `-Wheader-guard`.
+`src/sizehistPrint.h:5` tests `_sizehistPrint_h` but defines
+`sizehistPrint_h`. The probe compiled, yet each histogram declaration
+appeared twice. Repeated declarations are legal here. A future definition
+could cause a redefinition error. Use the existing defined name in the
+test and require one declaration after preprocessing plus a warning-free
+syntax check. Compilation alone misses this defect.
+
+### Pointer ownership
+
+All seven explicit instantiations at `src/deleteVectorPointers.cpp:14`
+triggered `-Wunused-result`. The predicate deletes each pointee and
+always returns true. The returned logical end is the copy's beginning.
+Ignoring it does not skip deletion. The copy costs space proportional
+to the pointer count and leaves the original vector unchanged, contrary
+to the comment in `src/TraceHBonds.h`.
+
+For a standalone probe, include the implementation once to instantiate
+the actual template for a counted object. Compile with
+`c++ "${flags[@]}" -O3 "$D/cleanup.cpp" -o "$D/cleanup"` and run it with
+assertions enabled. The local probe in `probes/cleanup.cpp` used this code.
+
+```cpp
+#include "deleteVectorPointers.cpp"
+#include <cassert>
+#include <cstdio>
+static int destroyed[2];
+struct Item {
+    int id;
+    ~Item() { ++destroyed[id]; }
+};
+int main() {
+    std::vector<Item*> v;
+    DeleteVectorPointers(v);
+    assert(v.empty());
+    v = {new Item{0}, nullptr, new Item{1}};
+    DeleteVectorPointers(v);
+    assert(destroyed[0]==1 && destroyed[1]==1);
+    assert(v.size()==3);
+    std::printf("destructors %d %d, size %zu\n",destroyed[0],destroyed[1],v.size());
+    v.clear();
+}
+```
+
+The two destructors each ran once. The caller still had three slots.
+Never dereference the stale pointers or pass the uncleared vector back
+for deletion. Each non-null entry must own a distinct allocation.
+
+Reviewed 31 calls in production and six in tests. No subsequent use of
+a deleted pointee was found in these paths.
+
+- `src/ReadLAMMPS.cpp` owns temporary `AtomTypes` in `ReadLAMMPSData`
+  and `MoleculeDefs` in `ReadLAMMPSConnections`. Atom force-field strings
+  and membership values are copied. Both temporary vectors go out of
+  scope after cleanup, including on parse failures.
+- In `src/TraceHBonds.cpp`, `collectFrames` transfers hydrogen bonds to
+  `hb`. `RemoveDuplicates` deletes marked bonds and removes their slots
+  before iterator reconstruction. `Trace` in `src/Trace.cpp` transfers
+  chain wrappers to `HBStrings`. They borrow bonds. After worker completion
+  `postprocessHydrogenBonds` deletes and clears the wrappers. `doArcFile`
+  deletes remaining bonds, molecules, atoms and hydrogen bonds on the
+  normal path, including reader failure. Setup and radii failures release
+  topology and return. Atom indices, selections and connectivity borrow
+  pointers and do not delete them.
+- The mains in `src/molAssignMain.cpp` and `src/pairDistMain.cpp` release
+  topology after processing. MolAssign's final map write uses numeric IDs.
+  Neither main nor `tests/lammps_frames.cpp` or `tests/lammps_molecules.cpp`
+  reads deleted objects before returning.
+
+### Separate legacy leak
+
+`ValidateCommandLine` allows TraceHBondsLegacy to load topology without
+selecting a calculation. The early return in `doArcFile` at
+`src/TraceHBonds.cpp:373` frees only atoms. It never calls the helper
+for bonds or molecules. This occurs even with complete molecule assignments.
+
+Use the fresh CI fixture and run these cases in separate directories on
+Linux with GCC LeakSanitizer available. Run each independently to capture
+the expected nonzero sanitizer result.
+
+```bash
+ids=("$B"/ci.*/ids)
+args=(-i "$ids/atoms" -t "$ids/valid" -m "$ids/mol" -H hydrogen -A acceptor
+      -r 2.5 -a 90 -p HBonds -s .dat)
+mkdir "$D/none" "$D/list"
+(cd "$D/none" && SLURM_CPUS_PER_TASK=1 LD_PRELOAD=$(c++ -print-file-name=liblsan.so) \
+  "$B/src/TraceHBondsLegacy" "${args[@]}")
+(cd "$D/list" && SLURM_CPUS_PER_TASK=1 LD_PRELOAD=$(c++ -print-file-name=liblsan.so) \
+  "$B/src/TraceHBondsLegacy" "${args[@]}" --list)
+```
+
+The ordinary no-mode run returned 0. The initial sandbox blocked process
+inspection in both probes. Those fatal errors are retained in `probes/none`
+and `probes/list`. With process inspection available, `probes/lsan-none`
+reported 304 bytes in eight allocations, including three molecules,
+one bond and vector storage (exit 23). `probes/lsan-list` wrote one bond
+and exited 0 without a leak report. Counts apply to this fixture and build.
+
+### Proposed cleanup checks
+
+- Replace the copied-vector predicate with a loop over an owning vector
+  by reference, then clear it. Update both headers, explicit instantiations
+  and redundant caller clears together. Keep duplicate filtering separate.
+  Require an empty vector after cleanup, repeat cleanup safely and check
+  destructor counts, null entries and all seven types. Run Linux CI and
+  sanitizer checks on successful and malformed inputs.
+- Independently release bonds and molecules before atoms on the legacy
+  early return. Repeat both leak probes and verify unchanged ordinary
+  exit status and list output. Neither fix requires suppressing diagnostics.

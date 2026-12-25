@@ -679,9 +679,12 @@ FrameResult ReadLAMMPSFrame(boost::iostreams::filtering_istream &in, const Lammp
 	std::string line;
 	unsigned int lineno = 0;
 	auto error = [&](const std::string &reason) {
-		std::cerr << "Error reading " << path << ", frame " << frame
-		          << ", frame line " << lineno << ": " << reason
-		          << " (file line " << fileLine << ")\n";
+		// Emit the whole line together while workers may print sampling warnings.
+		std::ostringstream message;
+		message << "Error reading " << path << ", frame " << frame
+		        << ", frame line " << lineno << ": " << reason
+		        << " (file line " << fileLine << ")\n";
+		std::cerr << message.str();
 		return FrameResult::Error;
 	};
 	auto next = [&]() {

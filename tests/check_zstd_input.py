@@ -113,8 +113,10 @@ for workers in (1, 4):
         result = invoke(label, "FreeVolume", lam + volume, dict(compressed, dump=data),
                         "Error reading dump, frame ")
         assert "file line " in result.stderr
-        if label == "checksum":
-            assert "Decoder error: Zstd" in result.stderr
+        if label in ("checksum", "garbage"):
+            assert "Decoder error: Zstd: " in result.stderr
+        if label == "garbage":
+            assert "Error reading dump, " + location in result.stderr.splitlines()
 
 # A compressed member can end inside a record. Exercise repeated input refills
 # and a final line without a newline using a long ignored dump column.

@@ -7,6 +7,7 @@
 #ifdef USE_ZSTD
 #include <boost/iostreams/concepts.hpp>
 #include <memory>
+#include <string>
 #include <vector>
 #include <zstd.h>
 
@@ -54,7 +55,7 @@ public:
 			const size_t result = ZSTD_decompressStream(s.decoder.get(), &out, &s.input);
 			s.boundary = result == 0;
 			if (ZSTD_isError(result)) {
-				std::cerr << "Decoder error: Zstd: " << ZSTD_getErrorName(result) << "\n";
+				std::cerr << (std::string("Decoder error: Zstd: ") + ZSTD_getErrorName(result) + "\n");
 				s.finished = true;
 				return -1;
 			}

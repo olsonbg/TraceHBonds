@@ -13,14 +13,14 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Request approval for an atomic push dry run targeting only
-local `master` at `1568fd2` and `v3.1.0` on `origin`. Continue
+**Next** — The atomic dry run passed. Request approval to push only
+local `master` at `1568fd2` and `v3.1.0` to `origin` atomically. Continue
 [M23](TASKS.md#m23-controlled-publication-and-github-release) on
 `docs/m23-publication`. Keep the audit report on that branch outside
 the proposed updates. Recheck the refs before proceeding.
 The verified local signed tag `v3.1.0` points to the M21-tested commit
 `b2170c60f307b71dc5b9bab442309e3794e8f23f`. The [3.1.0 draft](RELEASE_NOTES_3.1.0.md)
-matches the tagged revision. No dry run, push or release is authorized.
+matches the tagged revision. No actual push or release is authorized.
 The published 3.0.0 notes remain in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 **MolAssign complete.** Local `master` fast-forwarded
@@ -35,7 +35,7 @@ Preserve legacy behavior and overlap between reading and calculation.
 
 ## Decisions and open questions
 
-- M23 is in progress. The dry run, push and GitHub release
+- M23 is in progress. The push and GitHub release
   each require separate approval. [Deferred work](TASKS.md#decisions-and-deferred-work)
   remains unscheduled.
 - [MA05](README.md#extract-molecules-from-a-data-file) shares the MA04

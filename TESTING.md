@@ -4081,7 +4081,15 @@ surfaced. The same pattern and entropy limitations apply. Git integrity
 and whitespace checks passed. Local evidence is in `build/work/m23/`
 under `audit.py`, `final.log` and `archives.log`.
 
-This report stays on the M23 branch outside the proposed refs. The
-read-only GitHub check establishes neither write access nor acceptance
-of atomic updates. Recheck the refs before the separately approved dry
-run. Refresh the audit if either proposed update changes.
+This report stays on the M23 branch outside the proposed refs. After
+approval, the following dry run proposed exactly the fast-forward and
+new tag above. The output of `git ls-remote --heads --tags origin`
+was identical before and after. No remote refs were written.
+
+```bash
+git push --dry-run --atomic --porcelain --no-follow-tags --recurse-submodules=no origin \
+  refs/heads/master:refs/heads/master refs/tags/v3.1.0:refs/tags/v3.1.0
+```
+
+The dry run cannot guarantee server acceptance of an actual push.
+Recheck the refs before publication and refresh the audit if they change.

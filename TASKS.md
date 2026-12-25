@@ -1,7 +1,7 @@
 # Executable split roadmap
 
 **Next** — Obtain approval for the [M23](#m23-controlled-publication-and-github-release)
-dry run limited to `master` and `v3.1.0`. Complete publication before PairDist.
+atomic push limited to `master` and `v3.1.0`. Complete publication before PairDist.
 Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
@@ -718,8 +718,8 @@ local master `1fe973d` after the M21 merge. The verified local signed tag
      and documentation links. Record the release URL and verification results.
 
 Local `master` fast-forwarded to M22 at `1568fd2`. The
-[refreshed audit](TESTING.md#m23-publication-audit) passed. The dry run,
-push and release each await separate approval.
+[refreshed audit](TESTING.md#m23-publication-audit) and atomic dry run passed.
+The push and release each await separate approval.
 
 ## PairDist
 

@@ -1,0 +1,117 @@
+# PairDist mathematical conventions
+
+[PD01](../TASKS.md#pd01-mathematical-conventions-and-reference-cases)
+specifies the reference calculation for one selected LAMMPS frame.
+The executable and frame reader are later milestones.
+
+## Continuous definitions
+
+Use [Debyer's direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
+with unit weights for every atom. Let $N$ be the number of atoms,
+$V=L_x L_y L_z$ the frame volume and $\rho=N/V$ its mean number density.
+For positive radius, using the distance $d_{ij}$ between distinct atoms,
+
+$$
+R(r)=\frac{2}{N}\sum_{i<j}\delta(r-d_{ij}),\qquad
+g(r)=\frac{R(r)}{4\pi\rho r^2},\qquad
+G(r)=4\pi r\rho\,[g(r)-1].
+$$
+
+$R$ counts neighbors per atom per unit radius, $g$ is the pair distribution
+relative to uniform density and $G$ is the reduced pair distribution.
+Use the same length unit as the coordinates and cell for all distances,
+bin widths and cutoffs. For inputs in Å, $R$ has units Å⁻¹, $g$ is
+dimensionless and $G$ has units Å⁻². No scattering factors enter.
+
+## Geometry and counts
+
+- Require at least one atom, finite coordinates and a fully periodic
+  orthorhombic box with finite positive side lengths. Use each selected
+  frame's own box. Reject unsupported cells.
+- For each axis of length $L$, replace the coordinate difference $x$
+  by $x-L\,\mathrm{round}(x/L)$. Take the Euclidean length of the three
+  wrapped components. Either sign at a half-box tie gives the same distance.
+  This is the displacement convention in [Point.cpp](../src/Point.cpp).
+- Require finite positive bin width $h$ and cutoff $c$ with
+  $c\leq\min(L_x,L_y,L_z)/2$ in every selected frame. Reject an oversized
+  cutoff. Keep one grid across selected frames.
+- Start at zero. For each integer $k\geq0$ with $kh<c$, use
+  $a=kh$, $b=\min((k+1)h,c)$, width $w=b-a$ and center $s=(a+b)/2$.
+  Count $a\leq d_{ij}<b$. An internal edge belongs to the bin on its
+  right. Exclude the cutoff itself. Shorten the last bin when needed,
+  including the single bin when $h>c$. Emit empty bins too.
+- Visit each unordered pair once and add two to its bin count $H$ for the
+  two choices of central atom. Exclude self-pairs and extra periodic
+  images. Include bonded neighbors and distinct atoms at the same position.
+  Row order and molecule labels cannot change total counts.
+
+## Finite bins
+
+Use exact shell volume $S=4\pi(b^3-a^3)/3$ and report at $s$.
+
+$$
+R_k=\frac{H}{Nw},\qquad
+g_k=\frac{H}{N\rho S},\qquad
+G_k=4\pi s\rho\,(g_k-1).
+$$
+
+Integrating $R$ over the bin gives $H/N$. Thus $R_k$ is a radial average
+and $g_k$ is a shell-volume average. The center value for $G_k$ approximates
+the continuous function using this shell average. Even in the first bin
+$s>0$. An empty bin gives $R_k=g_k=0$ and $G_k=-4\pi s\rho$.
+
+These are PairDist's histogram choices. Since
+$S=4\pi w(s^2+w^2/12)$, substituting $R_k$ directly into the continuous
+formula at $s$ gives $g_k(1+w^2/(12s^2))$. The factor is 4/3 in the
+first bin. Account for this distinction when comparing finite bins with
+other software. No claim of exact Debyer output agreement is made here.
+
+The sum of $R_k w$ is the mean number of neighbors inside the cutoff.
+For independent uniform positions each distinct pair lands in a shell
+with probability $S/V$. Hence the expected $g_k$ is $(N-1)/N$.
+Keep $N/V$ in the denominator even for small systems.
+
+For later molecule components use the same denominators for both counts.
+Only the intermolecular term subtracts the uniform background in $G$.
+For multiple frames normalize each frame first, then average each column
+with equal weight per selected frame.
+
+## Hand-derived reference cases
+
+Lengths below are in Å. The table gives exact coefficients $P=\pi g_k$
+and $G_k=A-B\pi$ so no decimal rounding is required.
+
+**Wrap.** In an $8\times10\times12$ cell use three atoms at
+$x=0.25,7.75,1.75$ with $y=z=0$, $h=1$ and $c=2.5$. The three distances
+are 0.5 across the periodic boundary, 1.5 and 2. The last distance lies
+on an internal edge. Each shell receives one unordered pair. With
+$\rho=1/320$, the three values of $b^3-a^3$ are 1, 7 and 61/8, so
+$P=160/(b^3-a^3)$. The last half-width bin doubles $R_k$.
+
+**Edge.** In an 8 Å cube use atoms at the origin and $(2,0,0)$,
+$h=2$ and $c=4$. Only the second shell is occupied. Here $\rho=1/256$
+and $P=192/(4^3-2^3)=24/7$ there. Moving the second atom to $(4,0,0)$
+puts it at the excluded cutoff (**Limit**). Moving it to the origin
+instead gives two directed neighbors in the first shell (**Overlap**).
+
+**Corner.** In an 8 Å cube use the origin, $(0,7,7)$ and $(7,0,7)$.
+All three minimum distances are $\sqrt{2}$. With $h=5$ and $c=4$ the
+one shell receives six directed neighbors. Removing both noncentral
+atoms leaves one atom and only the background term (**Solo**).
+
+| Case | a | b | s | H | R | P | A | B |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wrap | 0 | 1 | 1/2 | 2 | 2/3 | 160 | 1 | 1/160 |
+| Wrap | 1 | 2 | 3/2 | 2 | 2/3 | 160/7 | 3/7 | 3/160 |
+| Wrap | 2 | 5/2 | 9/4 | 2 | 4/3 | 1280/61 | 36/61 | 9/320 |
+| Edge | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 1/64 |
+| Edge | 2 | 4 | 3 | 2 | 1/2 | 24/7 | 9/56 | 3/64 |
+| Limit | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 1/64 |
+| Limit | 2 | 4 | 3 | 0 | 0 | 0 | 0 | 3/64 |
+| Overlap | 0 | 2 | 1 | 2 | 1/2 | 24 | 3/8 | 1/64 |
+| Overlap | 2 | 4 | 3 | 0 | 0 | 0 | 0 | 3/64 |
+| Corner | 0 | 4 | 2 | 6 | 1/2 | 4 | 3/16 | 3/64 |
+| Solo | 0 | 4 | 2 | 0 | 0 | 0 | 0 | 1/64 |
+
+Run the [reference check](../TESTING.md#pd01-pairdist-reference-cases)
+before using these cases to validate the PD04 implementation.

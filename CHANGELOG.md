@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Defined [PairDist conventions](docs/PairDist.md) for unit weights and
+  added six analytical reference cases for the planned executable.
+
 ## [3.1.0](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.1.0) — 2026-12-25
 
 See the [release notes](RELEASE_NOTES_3.1.0.md) for an extraction

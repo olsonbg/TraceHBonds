@@ -17,11 +17,11 @@ link TraceCore. Their entry points select a mode for RunCommandLine in
 [MolAssign](src/molAssignMain.cpp) links TraceCore and calls
 ReadLAMMPSConnections directly without starting analysis workers.
 
-**Next** — Obtain approval to merge `docs/m23-publication` into local
-`master`. The branch records [M23 verification](TESTING.md#m23-release-verification)
-and updates the release documentation. Local and GitHub master are at
-`1568fd2`. A further push requires approval.
-The next development milestone is [PD01](TASKS.md#pd01-mathematical-conventions-and-reference-cases).
+**Next** — Obtain approval to merge `docs/pd01-pairdist-conventions`
+into local `master` and start [PD02](TASKS.md#pd02-reusable-lammps-frame-reader)
+from the updated branch. Local `master` includes the
+[M23 release verification](TESTING.md#m23-release-verification) at `c0888a7`
+and the agent instructions at `1e517e2`. No push is authorized.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)
@@ -60,7 +60,7 @@ Preserve legacy behavior and overlap between reading and calculation.
   `LammpsMoleculeMap` through TraceCore's `ReadLAMMPSConnections`.
   `--use-molecule-ids` preserves positive data IDs. Zero-ID atoms get
   separate unused IDs in ascending atom ID order. Dump molecule IDs are ignored.
-- [PairDist](TASKS.md#pairdist) follows M23 in order from PD01 through PD10.
+- [PairDist](TASKS.md#pairdist) has [PD01 conventions](docs/PairDist.md) for PD02 through PD10.
   The planned TraceCore executable will average R(r), g(r) and G(r) over
   selected LAMMPS frames and separate intra- and intermolecular contributions.
   Use unit weights throughout, including atom-type partials. Leave X-ray
@@ -89,6 +89,10 @@ Preserve legacy behavior and overlap between reading and calculation.
   or performance thresholds. See [maintenance](MAINTENANCE.md) for recovery.
 
 ## Validation
+
+**PD01** — The [independent reference check](TESTING.md#pd01-pairdist-reference-cases)
+matched all 11 bins in six cases exactly. Implementation and comparison
+with Debyer remain scheduled for PD04 and PD10 respectively.
 
 **M23** — The [refreshed audit](TESTING.md#m23-publication-audit)
 covered the signed tag and all 23 commits through the M22 merge at

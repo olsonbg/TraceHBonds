@@ -4122,3 +4122,19 @@ testing guide, maintenance guide, roadmap and handoff all matched the
 tagged files. The tagged documentation predates publication.
 Local evidence is in `build/work/m23/release/` under `verify.py`,
 `verify.log` and `metadata.json`.
+
+## PD01 PairDist reference cases
+
+Run from the repository root with Python 3.10+ and the standard library.
+
+```sh
+python3 -B tests/check_pairdist_reference.py
+```
+
+The check enumerates ordered pairs and searches the 27 neighboring images
+including the primary cell for these in-cell fixtures. It uses squared
+distances and exact fractions to compare every column of the
+[reference table](docs/PairDist.md#hand-derived-reference-cases).
+All six cases and 11 bins passed, including the shortened final bin,
+edge and cutoff ties, overlapping atoms, periodic wrapping and a single atom.
+PD04 will check the production histogram. PD10 will compare with Debyer.

@@ -1,8 +1,7 @@
 # Executable split roadmap
 
-**Next** — Integrate the [M23](#m23-controlled-publication-and-github-release)
-documentation into local `master` after approval.
-Then complete [PairDist](#pairdist) milestones PD01 through PD10 in order.
+**Next** — Obtain approval to merge [PD01](#pd01-mathematical-conventions-and-reference-cases)
+into local `master`. Then continue [PairDist](#pairdist) with PD02 through PD10 in order.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -733,11 +732,13 @@ scattering data, weight files or weighting options.
 
 ### PD01 Mathematical conventions and reference cases
 
-- [ ] PD01 — Specify Debyer's radial distribution R(r), pair distribution
+- [x] PD01 — Specify Debyer's radial distribution R(r), pair distribution
   g(r) and reduced distribution G(r) for unit weights. Define distance units,
   bin edges, centers, shell normalization, cutoff and pair multiplicity.
   Use the frame density ρ = N/V. Document the finite-bin approximation and
   derive expected results for small systems, including periodic boundary pairs.
+  See the [specification](docs/PairDist.md) and
+  [reference checks](TESTING.md#pd01-pairdist-reference-cases).
 
 ### PD02 Reusable LAMMPS frame reader
 

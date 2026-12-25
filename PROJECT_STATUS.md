@@ -37,8 +37,11 @@ The release includes PairDist.
 The tagged sources lack the later Doxygen fix.
 
 **Next** — Request approval to integrate `feature/fv18-compressed-json`
-into local `master` and proceed with [R24 molecule source validation](TASKS.md#r24-molecule-source-validation).
-[R25 topology cleanup](TASKS.md#r25-topology-cleanup) follows.
+and its `docs/zstd-roadmap` follow-up into local `master`, then start
+[FV19 Zstd JSON output](TASKS.md#fv19-zstd-json-output).
+[R26 shared Zstd input](TASKS.md#r26-shared-zstd-input) follows FV19,
+ahead of [R24 molecule source validation](TASKS.md#r24-molecule-source-validation)
+and [R25 topology cleanup](TASKS.md#r25-topology-cleanup).
 
 **FV18** — Local `master` includes FV17 and the roadmap at `1f70e81`.
 FreeVolume streams gzip, bzip2 and XZ output based on the final filename

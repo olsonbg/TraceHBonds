@@ -1,6 +1,8 @@
 # Executable split roadmap
 
-**Next** — After integrating FV18, proceed with [R24](#r24-molecule-source-validation), then [R25](#r25-topology-cleanup).
+**Next** — After integrating FV18, proceed with [FV19](#fv19-zstd-json-output),
+[R26](#r26-shared-zstd-input), [R24](#r24-molecule-source-validation)
+and [R25](#r25-topology-cleanup), in that order.
 
 **3.2.0 release complete** through [M28](#m28-controlled-publication-and-github-release).
 See the [published release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)
@@ -1036,7 +1038,7 @@ Both local CMake 4.3.6 builds were warning-free.
   separate from implementation.
 
 The [R22 audit](docs/SharedCodeAudit.md) recommends sharing PairDist's
-selection rules first. R24 and R25 follow FV18. No implementation changed.
+selection rules first. R24 and R25 follow R26. No implementation changed.
 
 ### R23 Frame selection for FreeVolume and TraceHBonds
 
@@ -1108,6 +1110,33 @@ fresh destination. Array order follows worker completion.
 
 [FV18 validation](TESTING.md#fv18-compressed-trajectory-json) covers codec
 availability, read and write failures, and 24 seeded PIB runs.
+
+### FV19 Zstd JSON output
+
+- [ ] FV19 — Add optional Zstd compression for FreeVolume `--json results.json.zst`.
+  1. Detect usable Zstd support in CMake. Keep builds without it working
+     and reject a requested `.zst` output clearly without creating a file.
+  2. Use the default compression level and the FV18 streaming writer.
+     Preserve existing formats, worker behavior and publication safeguards.
+  3. Extend the [FV18 checks](TESTING.md#fv18-compressed-trajectory-json).
+     Independently decompress and compare seeded cells and pockets by frame
+     ID for all and selected frames with one and four workers. Test read,
+     write and finalization failures.
+  4. Update help and examples. Repeat the two-frame PIB comparison against
+     plain JSON, gzip, bzip2 and XZ for file size and elapsed time.
+
+### R26 Shared Zstd input
+
+- [ ] R26 — Reuse FV19's optional Zstd detection in TraceCore's shared reader.
+  1. Recognize Zstd by file signature regardless of filename. Stream input
+     through `openfile` and check completion in `completeInputStream`.
+     Diagnose unsupported Zstd input clearly when built without the codec.
+  2. Compare compressed and plain LAMMPS and CAR/ARC fixtures across the
+     tools that use the shared reader. Retest the existing input formats.
+  3. Test corrupt and truncated streams, including truncation after the last
+     complete trajectory frame. Preserve [reader diagnostics](TESTING.md#r17-reader-errors),
+     [exit status](TESTING.md#r18-reader-exit-status) and worker draining.
+     Document optional dependencies and supported inputs.
 
 ### R24 Molecule source validation
 

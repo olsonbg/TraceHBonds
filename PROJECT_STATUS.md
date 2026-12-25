@@ -22,13 +22,15 @@ and calculate [molecular components](docs/PairDist.md#molecular-components)
 and [type partials](docs/PairDist.md#atom-type-partials) alongside totals
 as [means or individual tables](docs/PairDist.md#frame-averaging).
 
-**PairDist complete.** All eleven [PairDist milestones](TASKS.md#pairdist)
+**PairDist progress.** [PairDist milestones](TASKS.md#pairdist) PD01–PD11
 are on local `master`. After PD10 and the Debyer attribution, `master`
 fast-forwarded from `8972709` to the verified, GPG-signed PD11 commit
 `a7db854`. PairDist remains unpublished. No push is authorized.
 
-**Next** — No milestone is scheduled. Review [deferred work](TASKS.md#decisions-and-deferred-work)
-when choosing the next priority.
+**Next** — [PD12](TASKS.md#pd12-pairdist-worker-scaling-and-performance-benchmarking)
+will benchmark PairDist on the full PIB and BigTest trajectories. Compare
+1, 2, 4 and 8 workers as CPU availability permits, checking every result
+against the one-worker output.
 
 **MolAssign complete.** Local `master` fast-forwarded
 from MA05 (`425d982`) to [MA06](TASKS.md#ma06-regression-checks-performance-and-documentation)

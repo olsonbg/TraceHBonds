@@ -1,9 +1,8 @@
 # Executable split roadmap
 
-**Roadmap complete.** Local `master` includes all [PairDist](#pairdist)
-milestones through [PD11](#pd11-pairdist-atom-type-selection) at `a7db854`.
-No further milestone is scheduled. See [deferred work](#decisions-and-deferred-work)
-for open decisions.
+**Next** — [PD12 PairDist worker scaling and performance benchmarking](#pd12-pairdist-worker-scaling-and-performance-benchmarking).
+Local `master` includes PD01 through [PD11](#pd11-pairdist-atom-type-selection)
+at `a7db854`. See [deferred work](#decisions-and-deferred-work) for open decisions.
 
 **3.0.0 release complete** through [M18](#m18-controlled-publication-and-github-release).
 Local `master` includes M11 at `9de18ff`, M12 at `61e4771`,
@@ -838,6 +837,27 @@ scattering data, weight files or weighting options.
   and exclude lists against independent counts and rescaled PD09 partials
   for all nine columns, both per frame and averaged over changing volumes.
   See [type selection checks](TESTING.md#pd11-atom-type-selection).
+
+### PD12 PairDist worker scaling and performance benchmarking
+
+- [ ] PD12 — Measure end-to-end PairDist wall time as the worker count
+  increases. Keep the algorithms, reader and worker behavior unchanged.
+  1. Use one Release build and the [PD07 topology and molecule files](TESTING.md#pd07-periodic-grid-acceleration).
+     Process all frames of the 501-frame PIB `dump-000000.lammpstrj.xz`
+     and BigTest `S0002-nve-fixed2.lammpstrj.gz`. Verify frame counts.
+     Use all atoms, mean output and `--bin-width 0.1 --rmax 10` throughout.
+  2. Test 1, 2, 4 and 8 workers where CPU allocation permits. Set
+     `SLURM_CPUS_PER_TASK` and verify the actual worker count. Record CPU
+     affinity, storage location, compression and any skipped configurations.
+  3. Run three timed trials per dataset and worker count, one process at
+     a time. Vary worker-count order between rounds. Include startup,
+     reading, calculation and output. Require successful exits and compare
+     each stdout file byte for byte with that dataset's one-worker reference.
+     Preserve all attempts and explain any exclusions.
+  4. Record commands, individual times and median wall times in TESTING.md.
+     For each dataset, report speedup `T1 / Tp` and parallel efficiency
+     `100 × T1 / (p × Tp)` percent using median times at 1 and p workers.
+     Identify where additional workers stop improving elapsed time, if observed.
 
 ## Decisions and deferred work
 

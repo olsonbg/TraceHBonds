@@ -1331,9 +1331,10 @@ the nine findings to the standalone suite and document remaining limitations.
      IDs, count each zero-ID atom after assignment and include isolated
      atoms in bond mode. Keep the summary visible without verbose mode
      on stderr so machine-readable stdout stays unchanged.
-  2. Consider `--molecules-from-ids` as the preferred spelling alongside
-     `--molecules-from-bonds`. Retain `--use-molecule-ids` as an alias
-     and review [option prefix compatibility](TESTING.md#m19-compatibility-review).
+  2. Use `--molecules-from-file FILE`, `--molecules-from-ids` and
+     `--molecules-from-bonds` as the preferred spellings. Retain
+     `--molecules FILE`, `-m FILE` and `--use-molecule-ids` as aliases.
+     Check missing filenames and review [option prefix compatibility](TESTING.md#m19-compatibility-review).
   3. Check all sources across the four tools, including sparse IDs,
      multiple frames, invalid inputs and exactly one source per run.
      Update shared help, examples and the CLI regression suite.

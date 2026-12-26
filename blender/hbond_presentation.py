@@ -23,11 +23,11 @@ def diverging_colors(longest, white):
     """Return the chain palette with a one-based neutral index."""
     pivot = min(white, longest)
     blue, neutral, red = (59, 76, 192), (221, 221, 221), (180, 4, 36)
-    colors = ColorMapCreator(blue, neutral, numColors=pivot, quiet=True).colorMap.tolist()
+    colors = ColorMapCreator(blue, neutral, numColors=pivot).colorMap.tolist()
     if white == 1:
         colors[0] = [c / 255 for c in neutral]
     if longest > pivot:
-        hot = ColorMapCreator(neutral, red, numColors=longest - pivot + 1, quiet=True)
+        hot = ColorMapCreator(neutral, red, numColors=longest - pivot + 1)
         colors.extend(hot.colorMap.tolist()[1:])
     return [tuple(rgb) for rgb in colors]
 

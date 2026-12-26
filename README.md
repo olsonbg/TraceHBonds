@@ -921,7 +921,11 @@ for each chain length.
 
 #### <a name="blender"></a>Using Blender
 
-With Blender 5 (tested on 5.3.1), preview a frame from
+Both Blender importers require Blender 5.0 or newer. The regression suite
+runs on 5.3.1. Point previews also require `PointCloud.resize`. For the
+historical scripts, see the `blender/` directory at commit `0b117a3`.
+
+Preview a frame from
 [--sizehist](#sizehist-t) [--json](#json-t) in a new TraceHBonds scene.
 Each path is an editable mesh in `HBonds → Chains → Length###` or
 `HBonds → Loops → Length###`. Both branches list lengths in ascending

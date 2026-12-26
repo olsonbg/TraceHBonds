@@ -1,17 +1,20 @@
 # TraceHBonds handoff
 
-**BL12 complete on `test/bl12-pocket-benchmarks`** from `0b117a3`.
+**Next up** — Implement UX08 after integrating the roadmap. Do not push.
+
+**BL13 integrated** from `2b6022f`.
+Both Blender launchers now require version 5. The old renderers and
+`tubewithcaps.py` are retired. The shared color map retains the Moreland
+implementation and credits. [Checks](TESTING.md#bl13-blender-5-cleanup)
+passed on 5.3.1 with twelve identical rendered views.
+
+**BL12 integrated** from `0176d04`.
 The [example](README.md#try-the-freevolume-example) and
 [measurements](TESTING.md#bl12-pocket-import-benchmarks) cover points,
 unwrapped surfaces and a 331,776-probe lattice. See `build/work/bl12/`
 under `run.Qow6Zb/` and `check.Rxvwih/`. Use the saved PIB export in
 `pib.mm6LRj/` to repeat the comparison. Its largest group exceeds the
 default voxel budget even at resolution 4. Filter before baking.
-
-**Next up** — Obtain local merge approval for BL12 and the separate
-UX08 roadmap branch `docs/ux08-molecule-count` at `a86a8e4`. UX08 plans
-one molecule total and consistent source names with compatibility aliases.
-No CLI changes yet. Do not push.
 
 **BL11 merged** at `0b117a3` from `32b730f`.
 Archive `build/archives/bl11-0b117a3.tar.zst` matched the originals and

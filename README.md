@@ -1054,8 +1054,8 @@ Expand `FreeVolume → Groups` to select a mesh by its original group ID
 (e.g. `Group002`). Object custom properties preserve the ID, probe count,
 radius in Å, reported volume in Å³, grid resolution and any group sampling
 record. The collection retains frame-level sampling information. Empty
-groups have empty meshes. Each group uses the exported positions, so
-a pocket spanning a periodic boundary can have disconnected parts.
+groups have empty meshes. By default, `--placement exported` uses the
+original coordinates. A pocket crossing a boundary can appear in pieces.
 Use the source volume for analysis. Mesh resolution does not improve
 the original sampling or establish pocket connectivity.
 
@@ -1070,8 +1070,33 @@ the original sampling or establish pocket connectivity.
 
 These [limits](TESTING.md#bl09-freevolume-pocket-meshes) control geometry
 size. Blender's actual memory use varies. The importer writes temporary
-coordinates (12 bytes per probe) to the system temporary directory.
+coordinates (24 bytes per probe) to the system temporary directory.
 Choose a disk-backed `TMPDIR` if RAM is limited.
+
+#### Periodic pocket placement
+
+Use `--placement unwrap` with `--surface` to inspect a pocket that spans
+cell faces. Choose `--placement cell` to see the part inside the cell.
+
+```bash
+blender -P blender/freevolume.py -- -f fv-FreeVolume1.json --surface --placement unwrap
+blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --placement cell
+```
+
+- `unwrap` follows FreeVolume's [axis placement](TESTING.md#bl10-periodic-pocket-placement).
+  Where a gap allows it, the importer shifts centers by one cell length
+  to keep overlaps together. The mesh can extend outside the wireframe.
+  Where there is no gap, as in a winding ring, it shows one period along
+  that axis and closes the cut faces.
+- `cell` includes periodic images across faces, edges and corners and
+  clips the union to the cell. Flat faces mark cuts. The pieces of a
+  group remain a single editable object.
+
+Both modes use the exported JSON precision. The mesh properties
+`period_axes` and `periodic_images` record the axes shown for one period
+and the number of extra centers used to build the surface. These copies
+count toward the grid budget. Source probe counts and volumes stay
+unchanged. Clipping adds memory and processing time.
 
 #### <a name="povray"></a>Using POV-Ray
 

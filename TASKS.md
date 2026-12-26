@@ -36,7 +36,7 @@ as the visual reference. Validate each milestone before starting the next.
 - [x] **BL09** ([checks](TESTING.md#bl09-freevolume-pocket-meshes)) Build one mesh per group under FreeVolume → Groups.
   Expose resolution, bound working memory and release temporary fields
   between groups. Preserve source IDs, counts, radius, volume and statuses.
-- [ ] **BL10** Test in-cell periodic images, finite unwrapping and winding
+- [x] **BL10** ([checks](TESTING.md#bl10-periodic-pocket-placement)) Test in-cell periodic images, finite unwrapping and winding
   groups against [periodic placement](TESTING.md#r09-periodic-placement).
 - [ ] **BL11** Color and filter by source volume, probe count or group ID.
   Keep sampling status visible independently of surface resolution.

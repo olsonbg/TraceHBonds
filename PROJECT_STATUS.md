@@ -1,6 +1,19 @@
 # TraceHBonds handoff
 
-**BL09 complete on `feature/bl09-pocket-meshes`** from `1cd0e6e`.
+**BL10 complete on `feature/bl10-periodic-pockets`** from `fbcc18a`.
+The [surface importer](README.md#periodic-pocket-placement) supports
+`--placement cell` and `--placement unwrap`. Exported positions remain
+the default. See `blender/pocket_placement.py` for the R09 axis rules.
+[Replay and mesh checks](TESTING.md#bl10-periodic-pocket-placement) passed
+in `build/work/bl10/`. Clipping uses extra memory. A full-period axis
+can occur without a winding cycle.
+
+**Next up** — Obtain local merge approval for BL10 before BL11,
+group coloring and filtering. Do not push.
+
+**BL09 merged** at `fbcc18a` from `1cd0e6e`.
+Archive `build/archives/bl09-fbcc18a.tar.zst` matched the originals and
+checksums passed in `build/work/bl10/archive.ml40gE/check.log`.
 [Surface mode](README.md#freevolume-pocket-meshes) uses
 `blender/freevolume_preview.py` and `blender/pocket_mesh.py` to bake
 one sparse SDF mesh per group. Point preview remains the default.
@@ -8,9 +21,6 @@ one sparse SDF mesh per group. Point preview remains the default.
 5.3.1. See `build/work/bl09/run.D2Vfb5/` for the saved scene and
 331,776-probe run. Process RSS varies within the geometry budgets. Positions
 remain as exported and groups can span cell boundaries.
-
-**Next up** — Obtain local merge approval for BL09 before BL10,
-periodic pocket placement. Do not push.
 
 **BL08 merged** at `1cd0e6e` from `d6f7377`.
 Archive `build/archives/bl08-1cd0e6e.tar.zst` matched the originals and

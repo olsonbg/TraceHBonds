@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added [periodic pocket placement](README.md#periodic-pocket-placement)
+  for compact unwrapped meshes and closed, in-cell views of winding groups.
 - Added editable [FreeVolume pocket meshes](README.md#freevolume-pocket-meshes)
   with one object per group, adjustable resolution and geometry budgets.
 - Compared Blender density and signed-distance grids for pocket surfaces

@@ -4,6 +4,45 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL10 periodic pocket placement
+
+Generate the [R09 fixtures](#r09-periodic-placement) and use the same
+output directory for the Blender checks. From the repository root run
+
+```bash
+mkdir -p build/work/bl10
+out=$(mktemp -d build/work/bl10/replay.XXXXXX)
+c++ -O3 -march=native -flto=auto -Isrc -DTHB_REPLAY_FREEVOLUME \
+  -DTHB_PROFILE_FREEVOLUME tests/freevolume_replay.cpp src/freeVolume.cpp \
+  src/Point.cpp -o "$out/replay"
+python3 -B tests/check_freevolume_replay.py "$out/replay" "$out/grid"
+python3 -B tests/check_volume_bounds.py "$out/replay" "$out/bounds"
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 \
+  -P tests/check_pocket_placement.py -- "$out"
+```
+
+Repeat the [BL09 checks](#bl09-freevolume-pocket-meshes) for the default
+mode. Periodic placement uses double precision in the source units before
+scaling to Blender coordinates. On each axis, keep an already compact span
+or cut at the first widest internal gap of at least one diameter. If neither
+is possible, add the images reaching in from the opposite faces and clip
+the mesh to one period. This follows GroupAxis in src/freeVolume.cpp.
+A full projected span alone does not establish topological winding.
+The grid estimate now uses the placed centers immediately before each bake.
+
+Under `build/work/bl10/`, `replay.t42SIP/` passed the replay and bounds
+suites. All three Blender 5.3.1 checks passed in `run.jmsOG9/`.
+The branch, tangent seam, winding ring and both corner orientations
+produced closed meshes with manifold edges in both modes. Each volume
+was within 3.5% of the analytic union and the two placements differed
+by less than 1% of that reference. The FV02 group 267 fixture and its
+translated copy gave 4.12869 and 4.12834 Å³ after unwrapping, compared
+with 4.18412 Å³ analytically. Keep the JSON volume as the analysis result.
+Tests also cover mixed finite and periodic axes, three-axis images and
+budget failures. Both CLI modes imported frame 6 of the BL06 trajectory
+fixture in `run.evucJX/` with 13 groups and 15 source probes. The cell
+view added two images.
+
 ## BL09 FreeVolume pocket meshes
 
 Run both modes in Blender 5.3.1 from the repository root.

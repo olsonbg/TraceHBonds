@@ -1327,6 +1327,24 @@ console streams, warning counts, units and seeded JSON comparisons.
 [UX07 checks](TESTING.md#ux07-cross-executable-cli-regression-suite) map
 the nine findings to the standalone suite and document remaining limitations.
 
+### UX08 LAMMPS molecule count and source option naming
+
+- [ ] UX08 — Report the total number of distinct molecules once after
+  successful topology assignment in TraceHBonds, FreeVolume, PairDist
+  and MolAssign. Cover `--molecules FILE` (`-m`), `--use-molecule-ids`
+  and `--molecules-from-bonds`.
+  1. Count the complete topology before selections. Merge repeated range
+     IDs, count each zero-ID atom after assignment and include isolated
+     atoms in bond mode. Keep the summary visible without verbose mode
+     on stderr so machine-readable stdout stays unchanged.
+  2. Use `--molecules-from-file FILE`, `--molecules-from-ids` and
+     `--molecules-from-bonds` as the preferred spellings. Retain
+     `--molecules FILE`, `-m FILE` and `--use-molecule-ids` as aliases.
+     Check missing filenames and review [option prefix compatibility](TESTING.md#m19-compatibility-review).
+  3. Check all sources across the four tools, including sparse IDs,
+     multiple frames, invalid inputs and exactly one source per run.
+     Update shared help, examples and the CLI regression suite.
+
 ## Release plan for 4.0.0
 
 Retire TraceHBondsLegacy in 4.0.0. Keep the signed [v3.2.0 release](https://github.com/olsonbg/TraceHBonds/releases/tag/v3.2.0)

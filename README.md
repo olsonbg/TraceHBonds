@@ -661,7 +661,7 @@ positional arguments. Write `--frames 2,5` to select two positions.
 |hydrogen                       <a name="hydrogen-t"></a>    |   H        | string        | yes       | Set the force field of donor hydrogens for hydrogen bonding (e.g. `-H h1o`). More than one force field may be used by specifying this option multiple times.  **NOTE** the short option is a capital 'H.'|
 |acceptor                       <a name="acceptor-t"></a>    |   A        | string        | yes       | Set the force field of acceptor atoms for hydrogen bonding. More than one force field may be used by specifying this option multiple times (e.g. `-A o2h -A o1=`). **NOTE** the short option is a capital 'A.'|
 |bins                                                        |   b        | integer       | no        | Minimum number of bins to show in histograms (e.g. `-b 20`).|
-|[povray](#povray)              <a name="povray-t"></a>      |            |               | no        | Output in povray format, relevant for [--sizehist](#sizehist-t) only.|
+|[povray](#povray)              <a name="povray-t"></a>      |            |               | no        | Unsupported legacy POV-Ray export for [--sizehist](#sizehist-t) only.|
 |[json](#blender)               <a name="json-t"></a>        |            |               | no        | Output in json format, relevant for [--sizehist](#sizehist-t) only. Useful for processing with python, and blender scripts in the blender/ directory|
 |jsonall                                                     |            |               | no        | Saves the chemical structure for all frames in json format. Useful for processing with python, and blender scripts in the blender/ directory.|
 |incell                                                      |            |               | no        | Apply PBC to all hydrogen bond chains (each chain will start inside the PBC cell). Relevant for [--sizehist](#sizehist-t) only.|
@@ -1179,13 +1179,11 @@ and the number of extra centers used to build the surface. These copies
 count toward the grid budget. Source probe counts and volumes stay
 unchanged. Clipping adds memory and processing time.
 
-#### <a name="povray"></a>Using POV-Ray
+#### <a name="povray"></a>Legacy POV-Ray export
 
-The program [POV-Ray](http://www.povray.org) can be used to convert the
-output of [--sizehist](#sizehist-t) [--povray](#povray-t) to an image or
-even a movie of the image rotating. Here is an example image using the
-[prettybox.pov](povray/prettybox.pov) script in the [povray](povray/)
-directory:
+Use [Blender](#blender) for new renders. The project no longer supports
+POV-Ray. The `--sizehist --povray` export and [prettybox.pov](povray/prettybox.pov)
+remain available for reference. The image below shows a historical render.
 
 ![Figure 2: Hydrogen bond strings, colored by chain length. Rendered with POV-Ray.](/images/HydrogenBondStrings.png?raw=true "Hydrogen Bond strings (POV-Ray")
 

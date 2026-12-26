@@ -1448,8 +1448,12 @@ Existing per-frame FreeVolume filenames remain fixed. Legacy-specific fixes
 and changes to historical exit codes, seeding and numerical parameters are
 outside the retirement plan.
 
+Blender rendering checks passed for [hydrogen-bond chains](TESTING.md#bl06-blender-workflow)
+and [FreeVolume pockets](TESTING.md#bl13-blender-5-cleanup). The project
+has retired POV-Ray support and no longer requires POV-Ray render checks.
+
 Unscheduled work and open decisions include the following.
 
 - Support builds without pthreads and free-volume calculations on CAR/ARC input.
-- Verify Windows builds, serial fallback and visual rendering.
+- Verify Windows builds and serial fallback.
 - Validate pocket resolution and sampling density beyond the FV08 study.

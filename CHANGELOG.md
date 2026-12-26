@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Retired POV-Ray support. The legacy export and example remain available.
+  Use [Blender](README.md#blender) for new renders.
 - All four tools now report the full LAMMPS molecule count once on stderr.
   Use `--molecules-from-file FILE`, `--molecules-from-ids` or
   `--molecules-from-bonds`. The [previous names](README.md#molecule)

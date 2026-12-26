@@ -1,6 +1,16 @@
 # TraceHBonds handoff
 
-**UX08 complete on `feature/ux08-molecule-count`** from `1401a4d`.
+**Rendering support** — Blender checks are complete for chains and pockets.
+POV-Ray support is retired. The legacy export and example remain available.
+[Deferred work](TASKS.md#decisions-and-deferred-work) still includes
+Windows builds and serial fallback. No scheduled tasks remain.
+
+**Next up** — Obtain local merge approval for `docs/retire-povray-support`.
+Do not push.
+
+**UX08 merged** into local master at `1edb88d`.
+The archive matched the originals and checksums passed in
+`build/work/ux08-archive.ZMMFgq/check.log`.
 All four tools report the full LAMMPS count on stderr and accept the
 [consistent option names and aliases](README.md#molecule). Shared
 abbreviations such as `--molecules-from-` are now ambiguous.
@@ -8,8 +18,6 @@ abbreviations such as `--molecules-from-` are now ambiguous.
 passed with Zstd enabled. See `build/work/ux08/docs.SOlpJa/` for the
 successful documentation checks and nine existing warnings for
 undocumented members in ResultFile.h and OutputStatus.h.
-
-**Next up** — Obtain approval to merge UX08 into local master. Do not push.
 
 **BL12, BL13 and UX08 roadmap merged** on local master at `1401a4d`.
 The BL12 and BL13 archives matched the originals. All checksums passed

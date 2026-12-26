@@ -11,6 +11,7 @@ import bpy
 
 from hbond_presentation import add_object, collapse_collections, draw_cell
 from hbond_scene import child
+from pocket_style import Palette, PocketStyle, sampling_status
 
 
 class Reader:
@@ -96,27 +97,29 @@ def triple(values):
     return isinstance(values, list) and len(values) == 3 and all(map(number, values))
 
 
-def read_groups(reader, keep, scale, spool, limit):
+def read_groups(reader, keep, scale, spool, limit, style):
     records = []
-    total = 0
+    palette = Palette(style.color_by)
+    total = visible = selected = capped = 0
+    statuses = array("i")
     coords, ids = array("d" if spool is not None else "f"), array("i")
     groups = set()
     for _ in reader.items():
         fields = {}
         count = None
+        start = len(coords)
         for key in reader.keys():
             if key != "locations":
                 fields[key] = reader.value()
                 continue
+            # With locations first, defer selection until all fields are validated.
+            buffer = keep and style.matches(fields)
             count = 0
             for _ in reader.items():
                 point = reader.value()
                 if not triple(point):
                     raise ValueError("Expected three finite probe coordinates")
-                if keep:
-                    if spool is not None and count >= limit:
-                        raise ValueError(f"Group {fields.get('id', len(groups))} exceeds "
-                                         "the --max-voxels probe buffer limit")
+                if buffer and (spool is None or count < limit):
                     coords.extend(point if spool is not None else (x / scale for x in point))
                 count += 1
         gid = fields.get("id")
@@ -126,18 +129,43 @@ def read_groups(reader, keep, scale, spool, limit):
         if type(fields.get("count")) is not int or count != fields["count"]:
             raise ValueError(f"Group {gid} count does not match locations")
         total += count
-        if keep and spool is not None:
+        if not keep:
+            continue
+        if style.color_by == "volume" or style.min_volume is not None or style.max_volume is not None:
+            if not number(fields.get("volume")) or fields["volume"] < 0:
+                raise ValueError(f"Group {gid} requires a finite nonnegative volume")
+        palette.include(fields)
+        if not style.matches(fields):
+            del coords[start:]
+            continue
+        visible += count
+        selected += 1
+        status = sampling_status(fields)
+        capped += status == "capped"
+        if spool is not None:
+            if count > limit:
+                raise ValueError(f"Group {gid} exceeds the --max-voxels probe buffer limit")
             # Keep only one group of coordinates in RAM, even when probe
             # radius and source frame ID appear after the group array.
             records.append((fields, spool.tell()))
             coords.tofile(spool)
             coords = array("d")
-        elif keep:
+        else:
             ids.extend(array("i", [gid]) * count)
-    return coords, ids, len(groups), total, records
+            code = {"converged": 1, "capped": 0}.get(status, -1)
+            statuses.extend(array("i", [code]) * count)
+            if style.color_by:
+                records.append((count, fields[style.color_by]))
+    stats = dict(source_group_count=len(groups), source_probe_count=total,
+                 group_count=selected, probe_count=visible, capped_group_count=capped)
+    if style.color_by:
+        stats["color_by"] = style.color_by
+        if groups:
+            stats.update(color_min=palette.low, color_max=palette.high)
+    return coords, ids, statuses, stats, records, palette
 
 
-def read_frame(reader, frame, scale, spool, limit):
+def read_frame(reader, frame, scale, spool, limit, style):
     selected = None
     seen = set()
     for _ in reader.items():
@@ -146,7 +174,7 @@ def read_frame(reader, frame, scale, spool, limit):
         for key in reader.keys():
             if key == "freevolume":
                 keep = frame is None or fields.get("frame", frame) == frame
-                points = read_groups(reader, keep, scale, spool, limit)
+                points = read_groups(reader, keep, scale, spool, limit, style)
             else:
                 fields[key] = reader.value()
         source = fields.get("frame")
@@ -170,12 +198,13 @@ def read_frame(reader, frame, scale, spool, limit):
 
 
 def import_preview(filename, frame=None, scale=5.0, *, surface=False, resolution=8,
-                   max_voxels=16_000_000, max_faces=5_000_000, placement="exported"):
+                   max_voxels=16_000_000, max_faces=5_000_000, placement="exported",
+                   style=PocketStyle()):
     with TemporaryFile() if surface else nullcontext() as spool:
-        return build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement)
+        return build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement, style)
 
 
-def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement):
+def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement, style):
     if placement not in ("exported", "cell", "unwrap"):
         raise ValueError("Unknown pocket placement")
     if spool is None and placement != "exported":
@@ -191,8 +220,8 @@ def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces
     if not number(scale) or scale <= 0:
         raise ValueError("Scale must be finite and positive")
     with open(filename, encoding="utf-8") as stream:
-        fields, data = read_frame(Reader(stream), frame, scale, spool, max_voxels)
-    coords, ids, groups, total, records = data
+        fields, data = read_frame(Reader(stream), frame, scale, spool, max_voxels, style)
+    coords, ids, statuses, stats, records, palette = data
     box = fields.get("PBC", {})
     sides = box.get("xyz")
     if not triple(sides) or min(sides) <= 0 or box.get("angles") != [90, 90, 90]:
@@ -213,14 +242,17 @@ def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces
     draw_cell(child(root, "PBC"), [side / scale for side in sides])
     if "frame" in fields:
         root["source_frame"] = fields["frame"]
-    root["group_count"] = groups
-    root["probe_count"] = total
+    for key, value in stats.items():
+        root[key] = value
     root["probe_radius"] = radius
     for key in ("cell status", "cell stopping", "pocket resolution", "fractional free volume", "sampling"):
         if key in fields:
             root[key] = fields[key]
     if spool is not None:
-        for obj in pockets:
+        for obj, (group, _) in zip(pockets, records, strict=True):
+            obj["sampling_status"] = sampling_status(group)
+            if style.color_by:
+                palette.paint_mesh(obj.data, group)
             collection.objects.link(obj)
     elif ids:
         cloud = bpy.data.pointclouds.new("Probes")
@@ -229,6 +261,9 @@ def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces
         cloud.attributes.new("radius", "FLOAT", "POINT").data.foreach_set(
             "value", array("f", [radius / scale]) * len(ids))
         cloud.attributes.new("group_id", "INT", "POINT").data.foreach_set("value", ids)
+        cloud.attributes.new("sampling_status", "INT", "POINT").data.foreach_set("value", statuses)
+        if style.color_by:
+            palette.paint_points(cloud, records)
         add_object(collection, "Probes", cloud)
     if bpy.context.window:
         bpy.context.window.scene = scene
@@ -236,10 +271,14 @@ def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces
         if not bpy.app.background:
             for area in bpy.context.window.screen.areas:
                 if area.type == "VIEW_3D":
+                    if style.color_by and spool is None:
+                        # Solid shading ignores per-point color attributes.
+                        area.spaces.active.shading.type = "MATERIAL"
                     view = area.spaces.active.region_3d
                     view.view_location = tuple(side / scale / 2 for side in sides)
                     view.view_distance = 3 * max(sides) / scale
-    print(f"Imported {scene.name} ({total} probes, {groups} groups)")
+    print(f"Imported {scene.name} ({stats['probe_count']} probes, {stats['group_count']} groups, "
+          f"{stats['capped_group_count']} capped)")
     return scene
 
 
@@ -256,7 +295,14 @@ def main(argv):
                         help="Per-group surface budget (default 16000000)")
     parser.add_argument("--max-faces", type=int, default=5_000_000,
                         help="Total output polygon budget (default 5000000)")
+    parser.add_argument("--color-by", choices=("volume", "count", "id"), help="Source group field")
+    parser.add_argument("--group-id", type=int, action="append", help="Include this ID (repeatable)")
+    for field, kind in (("count", int), ("volume", float)):
+        for bound in ("min", "max"):
+            parser.add_argument(f"--{bound}-{field}", type=kind, help=f"Inclusive {field} bound")
     args = parser.parse_args(argv)
+    style = PocketStyle(args.color_by, frozenset(args.group_id) if args.group_id else None,
+                        args.min_volume, args.max_volume, args.min_count, args.max_count)
     import_preview(args.file, args.frame, args.scale, surface=args.surface,
                    resolution=args.resolution, max_voxels=args.max_voxels, max_faces=args.max_faces,
-                   placement=args.placement)
+                   placement=args.placement, style=style)

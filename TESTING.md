@@ -4,6 +4,23 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL11 pocket colors and filters
+
+Run the [BL10 checks](#bl10-periodic-pocket-placement) and
+
+```bash
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 -P tests/check_pocket_style.py
+```
+
+Blender 5.3.1 passed the style, placement, mesh and point tests. Check
+inclusive bounds, repeated IDs, an excluded group over budget, an empty
+selection, palette reuse and source sampling across two mesh resolutions.
+With the R09 periodic fixture and `--color-by id`, verify all three colors
+in Solid for meshes and Material Preview for points. See
+`build/work/bl11/display.Y0BJpr/check/` and `build/work/bl11/final.JOP0Qf/`.
+Early checks caught an empty mesh material slot and gray Solid point
+markers. Initial failures remain under `build/work/bl11/`.
+
 ## BL10 periodic pocket placement
 
 Generate the [R09 fixtures](#r09-periodic-placement) and use the same

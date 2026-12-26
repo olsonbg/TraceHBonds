@@ -1,0 +1,72 @@
+"""Check source-based pocket colors, filters and sampling in background Blender."""
+
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blender"))
+from freevolume_preview import import_preview, PocketStyle
+
+
+def check(path):
+    groups = [
+        dict(locations=[[2, 2, 2], [3, 2, 2]], id=0, volume=2, count=2,
+             sampling={"converged": False}),
+        dict(id=4, volume=5, count=1, locations=[[6, 2, 2]]),
+        dict(id=32, volume=1, count=1, locations=[[8, 2, 2]])]
+    frame = {"probe": {"size": 1}, "PBC": {"xyz": [12, 10, 8], "angles": [90]*3},
+             "cell status": "converged", "pocket resolution": "unverified", "freevolume": groups}
+    path.write_text(json.dumps([frame]))
+
+    def load(style, **options):
+        scene = import_preview(path, style=style, **options)
+        root, = scene.collection.children
+        assert root["cell status"] == "converged" and root["pocket resolution"] == "unverified"
+        assert root["source_group_count"] == 3 and root["source_probe_count"] == 4
+        return root, list(root.children[0].objects)
+
+    root, (points,) = load(PocketStyle("volume"))
+    attrs = points.data.attributes
+    assert [s.value for s in attrs["sampling_status"].data] == [0, 0, -1, -1]
+    colors = [tuple(c.color) for c in attrs["color"].data]
+    assert colors[0] == colors[1] and len(set(colors)) == 3
+    assert root["capped_group_count"] == 1
+    style = PocketStyle("volume", frozenset([0, 4]), min_volume=2, max_volume=2,
+                        min_count=2, max_count=2)
+    for resolution in (4, 8):
+        root, (obj,) = load(style, surface=True, resolution=resolution)
+        assert root["group_count"] == 1 and root["probe_count"] == 2
+        assert root["color_min"] == 1 and root["color_max"] == 5
+        assert obj["sampling_status"] == "capped" and obj["group_id"] == 0
+        assert tuple(obj.active_material.diffuse_color) == colors[0]
+
+    root, (points,) = load(PocketStyle("count", frozenset([4, 32])))
+    assert [v.value for v in points.data.attributes["group_id"].data] == [4, 32]
+    assert root["capped_group_count"] == 0
+    assert len({tuple(v.color) for v in points.data.attributes["color"].data}) == 1
+    root, (points,) = load(PocketStyle("count", min_count=2))
+    assert [v.value for v in points.data.attributes["group_id"].data] == [0, 0]
+    root, objects = load(PocketStyle("id"), surface=True)
+    mats = {obj["group_id"]: obj.active_material for obj in objects}
+    assert mats[0] == mats[32] and mats[0] != mats[4]
+    # Excluded group zero exceeds the probe buffer even with locations first.
+    root, objects = load(PocketStyle(max_count=0), surface=True, max_voxels=1)
+    assert not objects and root["group_count"] == 0
+    before = len(bpy.data.scenes)
+    for options in (dict(min_count=-1), dict(min_volume=float("nan")),
+                    dict(min_volume=3, max_volume=2), dict(group_ids={-1})):
+        try:
+            load(PocketStyle(**options))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(options)
+    assert len(bpy.data.scenes) == before
+
+
+with TemporaryDirectory() as directory:
+    check(Path(directory) / "groups.json")
+print("Pocket style checks passed")

@@ -1040,6 +1040,37 @@ lengths and radii are divided by `--scale` (default 5). The preview
 uses the exported positions, including groups split across cell faces.
 The viewport markers show sample sites. See the [preview checks](TESTING.md#bl07-freevolume-preview).
 
+#### Pocket colors and filters
+
+Use the same options for point clouds and meshes. For example, show groups
+with at least ten probes, then inspect just groups 0 and 4 as surfaces.
+
+```bash
+blender -P blender/freevolume.py -- -f frames.json --frame 6 --min-count 10 --color-by volume
+blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --group-id 0 --group-id 4 --color-by id
+```
+
+- Combine inclusive `--min-volume` and `--max-volume` (Å³), `--min-count`
+  and `--max-count` (probes), and repeated `--group-id` values. A group
+  must meet every bound and match any one of the requested IDs. By default
+  all groups pass. No matches leaves the cell and an empty Groups collection.
+  Excluded groups skip mesh conversion and its budgets.
+- `--color-by volume` and `--color-by count` use 33 steps from blue through
+  teal to gold over the full source frame. Equal values across a frame
+  give teal. Filters, scaling, periodic copies and mesh resolution leave
+  the source values and colors unchanged. `--color-by id` repeats every
+  32 IDs. Inspect `group_id` for exact identification.
+- Colored points open in Material Preview. Solid shading ignores their
+  per-point color. Mesh colors also appear in Solid shading. Omit
+  `--color-by` to keep the default shading.
+
+The FreeVolume collection lists selected and source counts, color field
+and range when available, and `capped_group_count` for the selection.
+The cell status and pocket resolution describe the original frame.
+Read `sampling_status` on meshes or in the point Spreadsheet (0 capped,
+1 converged, −1 unreported). Missing group sampling data stays unreported.
+Increasing mesh resolution cannot improve sampling.
+
 #### FreeVolume pocket meshes
 
 Add `--surface` to turn the union of the probe spheres in each group

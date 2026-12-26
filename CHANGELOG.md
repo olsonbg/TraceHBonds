@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added [pocket colors and filters](README.md#pocket-colors-and-filters)
+  for source volumes, probe counts and group IDs in both Blender views.
 - Added [periodic pocket placement](README.md#periodic-pocket-placement)
   for compact unwrapped meshes and closed, in-cell views of winding groups.
 - Added editable [FreeVolume pocket meshes](README.md#freevolume-pocket-meshes)

@@ -1,15 +1,24 @@
 # TraceHBonds handoff
 
-**BL10 complete on `feature/bl10-periodic-pockets`** from `fbcc18a`.
+**BL11 complete on `feature/bl11-pocket-colors`** from `32b730f`.
+[Colors and filters](README.md#pocket-colors-and-filters) live in
+`blender/pocket_style.py` and `blender/freevolume_preview.py`.
+[Blender checks](TESTING.md#bl11-pocket-colors-and-filters) passed in
+`build/work/bl11/test.5d57iU/`. Colored clouds require Material Preview
+to show per-point colors. The ID palette repeats every 32 groups.
+
+**Next up** — Obtain local merge approval for BL11 before BL12,
+examples and large-data benchmarks. Do not push.
+
+**BL10 merged** at `32b730f` from `fbcc18a`.
+Archive `build/archives/bl10-32b730f.tar.zst` matched the originals and
+checksums passed in `build/work/bl11/archive.YNcFUH/check.log`.
 The [surface importer](README.md#periodic-pocket-placement) supports
 `--placement cell` and `--placement unwrap`. Exported positions remain
 the default. See `blender/pocket_placement.py` for the R09 axis rules.
 [Replay and mesh checks](TESTING.md#bl10-periodic-pocket-placement) passed
 in `build/work/bl10/`. Clipping uses extra memory. A full-period axis
 can occur without a winding cycle.
-
-**Next up** — Obtain local merge approval for BL10 before BL11,
-group coloring and filtering. Do not push.
 
 **BL09 merged** at `fbcc18a` from `1cd0e6e`.
 Archive `build/archives/bl09-fbcc18a.tar.zst` matched the originals and

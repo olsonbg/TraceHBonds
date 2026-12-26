@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Shared the chain blue–white–red palette with FreeVolume volume and
+  count coloring. Use `--white` to choose the neutral value in source units.
 - Shared the chain camera orbit, lighting and transparent Cycles settings
   with the FreeVolume point and surface scenes.
 - Added [pocket colors and filters](README.md#pocket-colors-and-filters)

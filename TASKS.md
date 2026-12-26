@@ -39,6 +39,7 @@ as the visual reference. Validate each milestone before starting the next.
 - [x] **BL10** ([checks](TESTING.md#bl10-periodic-pocket-placement)) Test in-cell periodic images, finite unwrapping and winding
   groups against [periodic placement](TESTING.md#r09-periodic-placement).
 - [x] **BL11** ([checks](TESTING.md#bl11-pocket-colors-and-filters)) Color and filter by source volume, probe count or group ID.
+  Share the chain palette for volume and count with configurable white.
   Keep sampling status visible independently of surface resolution.
 - [ ] **BL12** Publish reproducible examples and benchmark settings.
   Check memory and runtime on large local data and document limitations.

@@ -42,6 +42,12 @@ done
 Both views passed transparency, framing and rotation checks in Blender
 5.3.1. The camera, pivot and lights add four objects to BL07–BL10 counts.
 
+Repeat the render loop with `--color-by volume --white 0.883573` in
+place of `--color-by id`. Both representations showed group 1 in blue,
+group 2 in white and group 0 in red. The style test compares these palette
+anchors with chain materials, checks uniform counts and fractional volume
+midpoints, and rejects invalid white values.
+
 ## BL10 periodic pocket placement
 
 Generate the [R09 fixtures](#r09-periodic-placement) and use the same

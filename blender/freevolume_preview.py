@@ -100,7 +100,7 @@ def triple(values):
 
 def read_groups(reader, keep, scale, spool, limit, style):
     records = []
-    palette = Palette(style.color_by)
+    palette = Palette(style.color_by, style.white)
     total = visible = selected = capped = 0
     statuses = array("i")
     coords, ids = array("d" if spool is not None else "f"), array("i")
@@ -163,6 +163,8 @@ def read_groups(reader, keep, scale, spool, limit, style):
         stats["color_by"] = style.color_by
         if groups:
             stats.update(color_min=palette.low, color_max=palette.high)
+            if style.color_by != "id":
+                stats["color_white"] = palette.midpoint
     return coords, ids, statuses, stats, records, palette
 
 
@@ -308,13 +310,15 @@ def main(argv):
     parser.add_argument("--max-faces", type=int, default=5_000_000,
                         help="Total output polygon budget (default 5000000)")
     parser.add_argument("--color-by", choices=("volume", "count", "id"), help="Source group field")
+    parser.add_argument("-w", "--white", type=float,
+                        help="White at this volume or count (default source range midpoint)")
     parser.add_argument("--group-id", type=int, action="append", help="Include this ID (repeatable)")
     for field, kind in (("count", int), ("volume", float)):
         for bound in ("min", "max"):
             parser.add_argument(f"--{bound}-{field}", type=kind, help=f"Inclusive {field} bound")
     args = parser.parse_args(argv)
     style = PocketStyle(args.color_by, frozenset(args.group_id) if args.group_id else None,
-                        args.min_volume, args.max_volume, args.min_count, args.max_count)
+                        args.min_volume, args.max_volume, args.min_count, args.max_count, white=args.white)
     import_preview(args.file, args.frame, args.scale, surface=args.surface,
                    resolution=args.resolution, max_voxels=args.max_voxels, max_faces=args.max_faces,
                    placement=args.placement, style=style, numframes=args.numframes)

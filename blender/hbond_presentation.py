@@ -19,9 +19,8 @@ def material(name, rgb):
     return mat
 
 
-def length_materials(counts, white):
-    # The original palette indexes hydrogen bonds, not atom records.
-    longest = max((max(1, (n - 1) // 2) for n in counts), default=1)
+def diverging_colors(longest, white):
+    """Return the chain palette with a one-based neutral index."""
     pivot = min(white, longest)
     blue, neutral, red = (59, 76, 192), (221, 221, 221), (180, 4, 36)
     colors = ColorMapCreator(blue, neutral, numColors=pivot, quiet=True).colorMap.tolist()
@@ -30,6 +29,13 @@ def length_materials(counts, white):
     if longest > pivot:
         hot = ColorMapCreator(neutral, red, numColors=longest - pivot + 1, quiet=True)
         colors.extend(hot.colorMap.tolist()[1:])
+    return [tuple(rgb) for rgb in colors]
+
+
+def length_materials(counts, white):
+    # The original palette indexes hydrogen bonds, not atom records.
+    longest = max((max(1, (n - 1) // 2) for n in counts), default=1)
+    colors = diverging_colors(longest, white)
     return {n: material(f"Length{n:03d}", colors[max(0, (n - 3) // 2)])
             for n in counts}
 

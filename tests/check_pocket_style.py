@@ -11,6 +11,8 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blender"))
 from freevolume_preview import import_preview, PocketStyle
+from hbond_presentation import length_materials
+from pocket_style import Palette
 
 
 def check(path):
@@ -36,6 +38,20 @@ def check(path):
     colors = [tuple(c.color) for c in attrs["color"].data]
     assert colors[0] == colors[1] and len(set(colors)) == 3
     assert root["capped_group_count"] == 1
+    assert root["color_white"] == 3
+    chain = length_materials([3, 5, 7], white=2)
+    blue, white, red = [tuple(mat.diffuse_color) for mat in chain.values()]
+    assert colors[2:] == [red, blue]
+    root, (points,) = load(PocketStyle("volume", white=2))
+    assert tuple(points.data.attributes["color"].data[0].color) == white
+    for field, pivot in (("volume", 1.25), ("count", 2)):
+        palette = Palette(field, pivot)
+        for value in (1, pivot, 5):
+            palette.include({field: value})
+        assert all(abs(a - b) < 1e-6 for a, b in zip(palette.rgb(pivot), white[:3], strict=True))
+    uniform = Palette("count")
+    uniform.include({"count": 7})
+    assert uniform.rgb(7) == palette.rgb(2)
     style = PocketStyle("volume", frozenset([0, 4]), min_volume=2, max_volume=2,
                         min_count=2, max_count=2)
     for resolution in (4, 8):
@@ -72,7 +88,8 @@ def check(path):
                 x, y, z = world_to_camera_view(scene, camera, Vector(point))
                 assert 0 < x < 1 and 0 < y < 1 and camera.data.clip_start < z < camera.data.clip_end
     before = len(bpy.data.scenes)
-    for options in (dict(min_count=-1), dict(min_volume=float("nan")),
+    for options in (dict(color_by="id", white=2), dict(color_by="count", white=-1),
+                    dict(color_by="volume", white=float("inf")), dict(min_count=-1), dict(min_volume=float("nan")),
                     dict(min_volume=3, max_volume=2), dict(group_ids={-1})):
         try:
             load(PocketStyle(**options))

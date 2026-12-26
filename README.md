@@ -1054,7 +1054,7 @@ Use the same options for point clouds and meshes. For example, show groups
 with at least ten probes, then inspect just groups 0 and 4 as surfaces.
 
 ```bash
-blender -P blender/freevolume.py -- -f frames.json --frame 6 --min-count 10 --color-by volume
+blender -P blender/freevolume.py -- -f frames.json --frame 6 --min-count 10 --color-by volume --white 25
 blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --group-id 0 --group-id 4 --color-by id
 ```
 
@@ -1063,9 +1063,12 @@ blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --group-i
   must meet every bound and match any one of the requested IDs. By default
   all groups pass. No matches leaves the cell and an empty Groups collection.
   Excluded groups skip mesh conversion and its budgets.
-- `--color-by volume` and `--color-by count` use 33 steps from blue through
-  teal to gold over the full source frame. Equal values across a frame
-  give teal. Filters, scaling, periodic copies and mesh resolution leave
+- `--color-by volume` and `--color-by count` use 33 steps of the chain
+  importer’s blue–white–red palette. White defaults to the midpoint of
+  the full source frame’s range. Set `-w` or `--white` in source units
+  (25 Å³ in the first example, or probes for count coloring). Values
+  outside the range move the white point to the nearest endpoint.
+  A uniform frame is white. Filters, scaling, periodic copies and mesh resolution leave
   the source values and colors unchanged. `--color-by id` repeats every
   32 IDs. Inspect `group_id` for exact identification.
 - Colored points open in Material Preview. Solid shading ignores their

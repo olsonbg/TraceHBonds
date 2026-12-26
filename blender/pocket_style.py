@@ -4,7 +4,7 @@ from colorsys import hsv_to_rgb
 from dataclasses import dataclass
 import math
 
-from hbond_presentation import material
+from hbond_presentation import diverging_colors, material
 
 
 @dataclass(frozen=True)
@@ -15,10 +15,16 @@ class PocketStyle:
     max_volume: float | None = None
     min_count: int | None = None
     max_count: int | None = None
+    white: float | None = None
 
     def __post_init__(self):
         if self.color_by not in (None, "id", "volume", "count"):
             raise ValueError("Unknown pocket color field")
+        if self.white is not None:
+            if self.color_by not in ("volume", "count"):
+                raise ValueError("--white requires --color-by volume or count")
+            if type(self.white) not in (int, float) or not math.isfinite(self.white) or self.white < 0:
+                raise ValueError("Expected a finite nonnegative white midpoint")
         if self.group_ids is not None and any(
                 type(i) is not int or not 0 <= i < 2**31 for i in self.group_ids):
             raise ValueError("Invalid group ID")
@@ -55,7 +61,11 @@ def sampling_status(group):
 
 
 class Palette:
-    def __init__(self, field):
+    def __init__(self, field, white=None):
+        self.white = white
+        if field in ("volume", "count"):
+            # Bound material count independently of the range of source values.
+            self.colors = diverging_colors(33, 17)
         self.field = field
         self.low = math.inf
         self.high = -math.inf
@@ -67,15 +77,20 @@ class Palette:
             self.low = min(self.low, value)
             self.high = max(self.high, value)
 
+    @property
+    def midpoint(self):
+        if self.white is None:
+            return self.low + (self.high - self.low) / 2
+        return min(self.high, max(self.low, self.white))
+
     def rgb(self, value):
         if self.field == "id":
             return hsv_to_rgb((value * 13 % 32) / 32, 0.9, 0.85)
-        t = 0.5 if self.low == self.high else (value - self.low) / (self.high - self.low)
-        t = round(32 * t) / 32
-        blue, teal, gold = (0.025, 0.06, 0.65), (0.01, 0.55, 0.4), (1, 0.7, 0.025)
-        a, b = (blue, teal) if t <= 0.5 else (teal, gold)
-        weight = 2 * t if t <= 0.5 else 2 * t - 1
-        return tuple(x + (y - x) * weight for x, y in zip(a, b))
+        mid = self.midpoint
+        if value == mid:
+            return self.colors[16]
+        span = mid - self.low if value < mid else self.high - mid
+        return self.colors[16 + round(16 * ((value - mid) / span))]
 
     def paint_mesh(self, mesh, group):
         rgb = self.rgb(group[self.field])

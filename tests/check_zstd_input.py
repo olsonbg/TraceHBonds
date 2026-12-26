@@ -47,7 +47,7 @@ def invoke(label, binary, options, files, error=None):
         assert not list(folder.glob(".freevolume-*"))
         return result
     if binary == "TraceHBonds":
-        assert not result.stderr, (folder, result.stderr)
+        assert result.stderr == ("Molecules: 3\n" if "-m" in options else ""), (folder, result.stderr)
     if binary == "FreeVolume":
         return sorted(json.loads((folder / "cells.json").read_bytes()), key=lambda obj: obj["frame"])
     if binary == "PairDist":

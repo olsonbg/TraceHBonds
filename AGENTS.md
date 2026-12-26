@@ -27,8 +27,11 @@ shared presentation code, including both chain and pocket renders.
 - [PairDist](src/pairDistMain.cpp) links TraceCore and selects LAMMPS
   frames by one-based position. Preserve [equal frame weighting](docs/PairDist.md#frame-averaging)
   by normalizing each frame before averaging.
-- For LAMMPS, require exactly one of `--molecules FILE`,
-  `--use-molecule-ids` or `--molecules-from-bonds` in dedicated tools.
+- For LAMMPS, require exactly one of `--molecules-from-file FILE`,
+  `--molecules-from-ids` or `--molecules-from-bonds` in dedicated tools.
+  Keep `--molecules FILE`, `-m FILE` and `--use-molecule-ids` as aliases.
+  Report the [full count](TESTING.md#ux08-lammps-molecule-totals) once
+  on stderr after topology assignment and before selections.
   Use `MoleculeSourceChoice` in src/ReadLAMMPS.h for [validation](TESTING.md#r24-molecule-source-validation).
   Keep diagnostics local and share descriptions through `HelpMoleculeSources` in src/help.cpp.
   Preserve [3.0.0 option prefixes](TESTING.md#m19-compatibility-review)

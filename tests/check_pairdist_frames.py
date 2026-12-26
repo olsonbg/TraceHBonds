@@ -22,7 +22,8 @@ def run(args, error=None):
     if error:
         assert error in proc.stderr and "Selected " not in proc.stdout, proc
     else:
-        assert not proc.stderr, proc
+        count = 3 if "-m" in args else 2 if "--molecules-from-bonds" in args else 1
+        assert proc.stderr == f"Molecules: {count}\n", proc
     return proc.stdout.splitlines()
 
 

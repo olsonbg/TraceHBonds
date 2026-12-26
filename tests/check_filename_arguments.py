@@ -20,7 +20,7 @@ def run(tool, args, missing=None):
     return proc
 
 
-paths = ["-i", "--input", "-t", "--trajectory", "-m", "--molecules"]
+paths = ["-i", "--input", "-t", "--trajectory", "-m", "--molecules", "--molecules-from-file"]
 for tool, extra, switch in [
     ("TraceHBonds", ["-p", "-s", "--outprefix", "--outsuffix"], "--list"),
     ("FreeVolume", ["--json", "--atom-radii"], "--analyze-pockets"),

@@ -38,8 +38,9 @@ for name in ("TraceHBonds", "FreeVolume", "MolAssign", "PairDist"):
                         Path(help_text.lstrip().split("\n", 1)[0]).name != banner or
                         help_text.splitlines().count("        --version") != 1):
                     sys.exit(f"Unexpected help response: {result}")
-                sources = ("--molecules", "--use-molecule-ids", "--molecules-from-bonds")
-                words = help_text.split()
+                sources = ("--molecules-from-file", "--molecules-from-ids", "--molecules-from-bonds",
+                           "--molecules", "--use-molecule-ids")
+                words = [word.rstrip(".") for word in help_text.split()]
                 required = list(sources)
                 if name == "PairDist":
                     required.extend(("--input", "--trajectory", "--frames", "--bin-width", "--rmax",

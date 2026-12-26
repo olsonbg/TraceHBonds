@@ -2,6 +2,10 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- All four tools now report the full LAMMPS molecule count once on stderr.
+  Use `--molecules-from-file FILE`, `--molecules-from-ids` or
+  `--molecules-from-bonds`. The [previous names](README.md#molecule)
+  still work. Shared prefixes such as `--molecules-from-` are ambiguous.
 - Added a [FreeVolume Blender example](README.md#try-the-freevolume-example)
   and [import benchmarks](TESTING.md#bl12-pocket-import-benchmarks) for point
   previews and pocket meshes.

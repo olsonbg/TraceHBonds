@@ -10,7 +10,7 @@ provides input validation and frame selection.
 ## Per-frame totals
 
 ```bash
-PairDist -i system.data -t run.dump --use-molecule-ids --frames 1 \
+PairDist -i system.data -t run.dump --molecules-from-ids --frames 1 \
   --bin-width 0.1 --rmax 10 > frame1.dat
 ```
 
@@ -61,7 +61,7 @@ and type selection are fixed across frames.
 ## Atom-type partials
 
 ```bash
-PairDist -i system.data -t run.dump --use-molecule-ids --type-partials \
+PairDist -i system.data -t run.dump --molecules-from-ids --type-partials \
   --bin-width 0.1 --rmax 10 > types.dat
 ```
 
@@ -152,8 +152,9 @@ A later error can leave partial tables. Check the exit status before use.
 
 ## Frame selection
 
-Pass `-i DATA -t DUMP` and exactly one of `-m RANGES`, `--use-molecule-ids`
-or `--molecules-from-bonds`. See [molecule sources](../README.md#molecule).
+Pass `-i DATA -t DUMP` and exactly one of `--molecules-from-file RANGES`, `--molecules-from-ids`
+or `--molecules-from-bonds`. The count on stderr includes all molecules before type selection.
+See [molecule sources](../README.md#molecule).
 Use `--verbose` to see selected frame numbers and their signed timesteps.
 
 | Option | Selected frame numbers |

@@ -91,26 +91,34 @@ static void BondExample(std::ostream &out)
 
 static void PocketExample(std::ostream &out)
 {
-	HelpExample(out, {"FreeVolume -i PIB.data -m molecules.txt -t dump.lammpstrj.gz",
+	HelpExample(out, {"FreeVolume -i PIB.data --molecules-from-file molecules.txt",
+	                  "-t dump.lammpstrj.gz",
 	                  "--atom-radii examples/PIB.radii --analyze-pockets"});
+}
+
+void ReportMoleculeCount(std::size_t count)
+{
+	std::cerr << "Molecules: " << count << "\n";
 }
 
 void HelpMoleculeSources(std::ostream &out)
 {
-	HelpOption("--molecules FILE", "-m FILE", "Give a molecule ID and inclusive atom ID range per row. "
-	           "Cover every atom exactly once. Repeated molecule IDs join ranges.", out);
-	HelpOption("--use-molecule-ids", nullptr, "Read the second field of Atoms # full. Each zero-ID atom "
-	           "gets its own molecule. Dump mol values never determine membership.", out);
+	HelpOption("--molecules-from-file FILE", "-m FILE", "Give a molecule ID and inclusive atom ID range per row. "
+	           "Cover every atom exactly once. Repeated molecule IDs join ranges. Also accepts --molecules FILE.", out);
+	HelpOption("--molecules-from-ids", nullptr, "Read the second field of Atoms # full. Each zero-ID atom "
+	           "gets its own molecule. Dump mol values never determine membership. Also accepts --use-molecule-ids.", out);
 	HelpOption("--molecules-from-bonds", nullptr, "Group atoms connected by data file bonds. "
 	           "Number groups from 1 by minimum atom ID. Crosslinks join groups. "
 	           "Isolated atoms form separate molecules. Membership stays fixed across frames.", out);
+	HelpIndented("Each run reports the total molecule count for the complete LAMMPS topology "
+	             "once on stderr before selections.", 8, 76, out);
 }
 
 void FreeVolumeHelp(unsigned int defaultMaxSamples)
 {
 	auto &out = std::cout;
 	out << "FreeVolume Version " << TraceHBonds_VERSION << "\n\n";
-	HelpIndented("Usage: FreeVolume -i DATA (-m MOLS | --use-molecule-ids | --molecules-from-bonds) -t DUMP --atom-radii FILE [options]", 0, 76, out);
+	HelpIndented("Usage: FreeVolume -i DATA (-m MOLS | --molecules-from-ids | --molecules-from-bonds) -t DUMP --atom-radii FILE [options]", 0, 76, out);
 	out << "\n";
 	HelpIndented("By default, report fractional free volume (FFV) for each frame without writing JSON.", 8, 76, out);
 	HelpIndented("When replacing TraceHBondsLegacy, supply --atom-radii and add "
@@ -171,7 +179,7 @@ void Help(char *name)
 	std::cerr << "USAGE: " << "\n";
 	std::string USAGE = name;
 	USAGE += " ";
-	USAGE += "-i <file> [-t <trajectory> (-m <molecules> | --use-molecule-ids | --molecules-from-bonds)] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]";
+	USAGE += "-i <file> [-t <trajectory> (-m <molecules> | --molecules-from-ids | --molecules-from-bonds)] -p <prefix> -s <suffix> -r <distance> -a <angle> -H <hydrogen> -A <acceptor> <mode> [options]";
 	HelpOption(USAGE.c_str(),
 	           NULL,
 	           NULL);

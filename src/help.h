@@ -43,6 +43,9 @@ void HelpOption(const char *v1, const char *v2, const char *text, std::ostream &
 /// Print shell command lines with continuations between complete arguments.
 void HelpExample(std::ostream &out, std::initializer_list<const char *> lines);
 
+/// Report the full LAMMPS topology before any selection.
+void ReportMoleculeCount(std::size_t count);
+
 /// Describe the three fixed molecule sources for dedicated LAMMPS tools.
 void HelpMoleculeSources(std::ostream &out);
 

@@ -55,7 +55,7 @@ for workers in (1, 4):
         env=dict(os.environ, SLURM_CPUS_PER_TASK=str(workers)),
         capture_output=True, text=True)
     (folder / "log").write_text(result.stdout + result.stderr)
-    assert result.returncode == 0 and not result.stderr, folder
+    assert result.returncode == 0 and result.stderr == "Molecules: 3\n", folder
     rows = (folder / "HBonds-list.dat").read_text().splitlines()
     assert sorted(int(row.split()[0]) for row in rows) == frames, folder
     angles = (folder / "HBonds-angles.dat").read_text().split()

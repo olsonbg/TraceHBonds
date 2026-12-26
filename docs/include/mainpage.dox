@@ -53,7 +53,7 @@ Specify existing molecule IDs or inclusive ranges such as `2,5-8`.
 Use fresh paths for uncompressed outputs and discard partial files on failure.
 Keep inputs unchanged throughout the run. Data selection reads the data three
 times and rejects unsupported sections. Read rewritten data with
-`--use-molecule-ids` to retain the assigned IDs.
+`--molecules-from-ids` to retain the assigned IDs.
 
 @ref pairDistMain.cpp "PairDist" follows the
 [direct-space definitions](https://debyer.readthedocs.io/en/latest/#direct-space-patterns)
@@ -104,10 +104,12 @@ all components and type tables. Total curves agreed with double-precision
 Debyer 0.3 after conversion to its midpoint convention within its printed
 precision. See TESTING.md for the build and numerical tolerances.
 
-For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules FILE`,
-`--use-molecule-ids` or `--molecules-from-bonds`. Each parser records options in
+For LAMMPS, TraceHBonds, FreeVolume, MolAssign and PairDist require one of `--molecules-from-file FILE`,
+`--molecules-from-ids` or `--molecules-from-bonds`. Each parser records options in
 @ref MoleculeSourceChoice and resolves one @ref LammpsMoleculeSource before
-topology setup. The filename borrows argument storage. CAR/ARC needs no
+topology setup. The tools report the full molecule count once on stderr
+before selections. The aliases `--molecules FILE`, `-m FILE` and
+`--use-molecule-ids` remain available. The filename borrows argument storage. CAR/ARC needs no
 LAMMPS source. Cover every atom exactly once with inclusive
 ranges in a molecule file. Repeated IDs join disjoint ranges, which can
 change molecule switch counts in TraceHBonds `--sizehist` compared with 3.0.0.

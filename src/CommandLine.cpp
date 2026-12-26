@@ -89,6 +89,9 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 		{"hydrogen",    required_argument, 0, 'H'},
 		{"acceptor",    required_argument, 0, 'A'},
 		{"help",        no_argument,       0, 'h'},
+		{"molecules-from-file", required_argument, nullptr, 'm'},
+		{"molecules-from-ids",
+		 no_argument, nullptr, MoleculeIdsOption},
 		{"use-molecule-ids",
 		 no_argument, nullptr, MoleculeIdsOption},
 		{"molecules-from-bonds",
@@ -257,7 +260,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 			case 'm':
 				if (!sources.addRanges(optarg))
 				{
-					std::cerr << "Specify only one nonempty --molecules FILE.\n";
+					std::cerr << "Specify only one nonempty --molecules-from-file FILE.\n";
 					return EXIT_FAILURE;
 				}
 				break;
@@ -306,7 +309,7 @@ int ParseCommandLine(int argc, char *argv[], CommandLineOptions &options, Comman
 	    (!options.fileTrj || !sources.resolve(options.moleculeSource)))
 	{
 		std::cerr << "LAMMPS requires --trajectory FILE and exactly one of "
-		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
+		             "--molecules-from-file FILE, --molecules-from-ids or --molecules-from-bonds.\n";
 		if (mode == CommandLineMode::FreeVolume)
 			FreeVolumeHelp(FreeVolumeOptions::defaultMaxSamples);
 		return EXIT_FAILURE;

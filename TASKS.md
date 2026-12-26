@@ -1329,7 +1329,7 @@ the nine findings to the standalone suite and document remaining limitations.
 
 ### UX08 LAMMPS molecule count and source option naming
 
-- [ ] UX08 — Report the total number of distinct molecules once after
+- [x] UX08 — [Report](TESTING.md#ux08-lammps-molecule-totals) the total number of distinct molecules once after
   successful topology assignment in TraceHBonds, FreeVolume, PairDist
   and MolAssign. Cover `--molecules FILE` (`-m`), `--use-molecule-ids`
   and `--molecules-from-bonds`.

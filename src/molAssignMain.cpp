@@ -59,7 +59,7 @@ void help()
 	out << "MolAssign Version " << TraceHBonds_VERSION << "\n\n";
 	HelpIndented("Usage: MolAssign -i DATA [--output-map FILE] [--output-data FILE] "
 	             "[-t DUMP --output-trajectory FILE] [--select-molecule IDS] "
-	             "(-m RANGES | --use-molecule-ids | --molecules-from-bonds)", 0, 76, out);
+	             "(-m RANGES | --molecules-from-ids | --molecules-from-bonds)", 0, 76, out);
 	out << "\n";
 	HelpOption("--input FILE", "-i FILE", "LAMMPS data file with Atoms # full. No trajectory required.", out);
 	HelpOption("--trajectory FILE", "-t FILE", "Text dump with id and mol columns in any order. "
@@ -87,7 +87,7 @@ void help()
 	                  "-t run.dump --output-trajectory first.dump"});
 	HelpIndented("Keep inputs unchanged. Data selection reads the data file three times, "
 	             "rejects unsupported sections and keeps interactions only when all atoms "
-	             "are selected. Use --use-molecule-ids to preserve the assigned IDs on readback. "
+	             "are selected. Use --molecules-from-ids to preserve the assigned IDs on readback. "
 	             "Discard partial outputs after failure. See TESTING.md (MA06) for regression "
 	             "and timing results.", 0, 76, out);
 }
@@ -275,6 +275,8 @@ int main(int argc, char **argv)
 		{"output-data", required_argument, nullptr, 'D'},
 		{"output-map", required_argument, nullptr, 'o'},
 		{"molecules", required_argument, nullptr, 'm'},
+		{"molecules-from-file", required_argument, nullptr, 'm'},
+		{"molecules-from-ids", no_argument, nullptr, 'd'},
 		{"use-molecule-ids", no_argument, nullptr, 'd'},
 		{"molecules-from-bonds", no_argument, nullptr, 'b'},
 		{"verbose", no_argument, nullptr, 'v'},
@@ -365,7 +367,7 @@ int main(int argc, char **argv)
 	    (output && !*output) || (outputData && !*outputData) ||
 	    !sources.resolve(source) || optind != argc) {
 		std::cerr << "MolAssign requires --input FILE, at least one output and exactly one of "
-		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
+		             "--molecules-from-file FILE, --molecules-from-ids or --molecules-from-bonds.\n";
 		return 1;
 	}
 
@@ -380,6 +382,8 @@ int main(int argc, char **argv)
 	std::vector<int> lines;
 	bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds,
 	                                &ids, outputData ? &lines : nullptr);
+	if (ok)
+		ReportMoleculeCount(molecules.size());
 	std::set<unsigned int> selected;
 	if (ok && selection)
 		ok = selectMolecules(selection, ids, selected);

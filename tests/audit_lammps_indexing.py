@@ -57,7 +57,8 @@ def run(folder, workers, mode, diagnostic=None):
                 or any(out.glob("hb*.dat"))):
             sys.exit(f"Unexpected reader failure behavior in {out}")
         return
-    if result.returncode or result.stderr:
+    count = len((folder / "mol").read_text().splitlines())
+    if result.returncode or result.stderr != f"Molecules: {count}\n":
         return f"exit {result.returncode}: {result.stderr.strip()}"
     if f"Starting {workers} threads." not in result.stdout.splitlines():
         sys.exit(f"Unexpected worker count in {out}")

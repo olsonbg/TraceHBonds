@@ -21,11 +21,11 @@ def check_help(text):
     lines = text.splitlines()
     if any(len(line) > 76 for line in lines):
         sys.exit("FreeVolume help exceeds 76 columns")
-    options = ["--input FILE", "--molecules FILE", "--use-molecule-ids",
+    options = ["--input FILE", "--molecules-from-file FILE", "--molecules-from-ids",
                "--molecules-from-bonds", "--trajectory FILE", "--atom-radii FILE",
                "--json FILE", "--frames LIST", "--probe-radius R", "--max-samples N", "--cell-stopping MODE",
                "--analyze-pockets", "--overwrite", "--freevolume", "--verbose", "--brief", "--version", "--help"]
-    aliases = {"--input FILE": "-i FILE", "--molecules FILE": "-m FILE",
+    aliases = {"--input FILE": "-i FILE", "--molecules-from-file FILE": "-m FILE",
                "--trajectory FILE": "-t FILE", "--help": "-h"}
     for option in options:
         label = " " * 8 + option

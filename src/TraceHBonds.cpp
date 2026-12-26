@@ -73,6 +73,7 @@ bool prepareTopology(Topology &topology, char *ifilename, char *fileTrj,
 		                             topology.lammpsIndex, &topology.molecules, &topology.bonds ) ) {
 			VERBOSE_MSG("Failed reading connections from LAMMPS file.");
 			return false; }
+		ReportMoleculeCount(topology.molecules.size());
 	}
 
 	topology.hydrogens.reserve(topology.atom.size()/2);

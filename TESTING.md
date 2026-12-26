@@ -6106,6 +6106,29 @@ On the UX06 base `60c7311` with UX07 tests, both the standalone suite
 and full Release CI passed. The runner rejected reuse of a populated
 directory. See `build/work/ux07/final-cli.log`, `ci.log` and `reuse.log`.
 
+## UX08 LAMMPS molecule totals
+
+Run `bash tests/cli.sh "$B"` and `bash tests/ci.sh "$B"` in a fresh Release
+build. The [count check](tests/check_molecule_totals.py) uses the same
+three sparse atoms for all tools. Expect one molecule for repeated range
+IDs, three for two zeros and a positive data ID, and two for a bonded
+pair and an isolated atom. Require one summary on stderr, including
+multi-frame runs and MolAssign selecting only molecule 1. Invalid
+assignments and conflicting sources must give no summary.
+
+The suite covers old and new spellings, missing filenames and the ambiguous
+`--molecules-from-` prefix. The [mapping checks](tests/check_molecule_ids.py)
+also exercise the original 3.0.0 range prefixes. PairDist keeps the old
+source labels in its output headers for compatibility.
+
+Local evidence is under `build/work/ux08/`. PairDist stdout in
+`pair.zPlTXo/` matched the BL06 build byte for byte for all three sources.
+The initial comparison in `pair.GCEWYH/` referenced an incomplete fixture.
+See `release.8lQlYO/` for the standalone suite (`cli2.log`), the indexing
+recheck (`index.log`) and full CI (`ci2.log`). The first runs exposed a
+help test treating punctuation as part of an alias and an indexing test
+expecting empty stderr. Both original logs are retained.
+
 ## M29 Compatibility and retirement baseline
 
 See the [dependency and migration audit](docs/LegacyRetirement.md).

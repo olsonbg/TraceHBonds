@@ -31,7 +31,7 @@ void help()
 {
 	auto &out = std::cout;
 	out << "PairDist Version " << TraceHBonds_VERSION << "\n\n";
-	HelpIndented("Usage: PairDist -i DATA -t DUMP (-m RANGES | --use-molecule-ids | "
+	HelpIndented("Usage: PairDist -i DATA -t DUMP (-m RANGES | --molecules-from-ids | "
 	             "--molecules-from-bonds) [--frames LIST] [--bin-width H --rmax C "
 	             "[--include-types IDS | --exclude-types IDS] [--per-frame] [--type-partials]] "
 	             "[--verbose]", 0, 76, out);
@@ -306,6 +306,8 @@ int main(int argc, char **argv)
 		{"input", required_argument, nullptr, 'i'},
 		{"trajectory", required_argument, nullptr, 't'},
 		{"molecules", required_argument, nullptr, 'm'},
+		{"molecules-from-file", required_argument, nullptr, 'm'},
+		{"molecules-from-ids", no_argument, nullptr, 'd'},
 		{"use-molecule-ids", no_argument, nullptr, 'd'},
 		{"molecules-from-bonds", no_argument, nullptr, 'b'},
 		{"frames", required_argument, nullptr, 'f'},
@@ -388,7 +390,7 @@ int main(int argc, char **argv)
 	LammpsMoleculeSource source;
 	if (!data || !dump || !sources.resolve(source) || optind != argc) {
 		std::cerr << "PairDist requires --input FILE, --trajectory FILE and exactly one of "
-		             "--molecules FILE, --use-molecule-ids or --molecules-from-bonds.\n";
+		             "--molecules-from-file FILE, --molecules-from-ids or --molecules-from-bonds.\n";
 		return 1;
 	}
 	if ((width == 0) != (cutoff == 0) || ((perFrame || partials || filter.list) && !width)) {
@@ -424,9 +426,12 @@ int main(int argc, char **argv)
 		       << "\n# Minimum image, unit weights, no self pairs, half-open shells, radius at midpoint"
 		       << "\n# Per-frame density N/V, exact shell volume, G background in inter only\n";
 	}
-	const bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds, &membership)
-	                && selectFrames(dump, atoms, index, membership, selection, filter, width, cutoff,
-	                                perFrame, partials, output);
+	bool ok = ReadLAMMPSConnections(data, source, &atoms, index, &molecules, &bonds, &membership);
+	if (ok) {
+		ReportMoleculeCount(molecules.size());
+		ok = selectFrames(dump, atoms, index, membership, selection, filter, width, cutoff,
+		                  perFrame, partials, output);
+	}
 	std::cout.rdbuf(output.rdbuf());
 	if (!output)
 		std::cerr << "PairDist failed writing standard output.\n";

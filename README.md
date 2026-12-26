@@ -231,7 +231,7 @@ TraceHBonds --input molecule.arc -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 
 or this when using _LAMMPS_ trajectory files:
 
 ```bash
-TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecules molecule.dat -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
+TraceHBonds --input molecule.data --trajectory molecule.lammpstrj --molecules-from-file molecule.dat -p HBonds -s .dat -H h1o -A o2h -r 2.5 -a 90.0 --verbose --all
 ```
 
 **Recheck older LAMMPS hydrogen-bond results.** Before [R15](TESTING.md#r15-lammps-snapshot-indexing),
@@ -333,7 +333,7 @@ separate files so you can compare the assignments.
 
 ```bash
 MolAssign -i system.data --molecules-from-bonds --output-map bonds.map
-MolAssign -i system.data --use-molecule-ids --output-map ids.map
+MolAssign -i system.data --molecules-from-ids --output-map ids.map
 MolAssign -i system.data -m ranges.txt --output-map ranges.map
 ```
 
@@ -366,7 +366,7 @@ molecules from bonds and check the saved IDs, run
 
 ```bash
 MolAssign -i system.data --molecules-from-bonds --output-data assigned.data --output-map assigned.map
-MolAssign -i assigned.data --use-molecule-ids --output-map check.map
+MolAssign -i assigned.data --molecules-from-ids --output-map check.map
 cmp assigned.map check.map
 ```
 
@@ -441,7 +441,7 @@ empty interaction sections. It rejects unknown sections before writing.
 
 Selecting by ranges or data IDs can cut bonds across molecule boundaries.
 Use `--molecules-from-bonds` to retain whole connected components. To reuse
-the assigned numbers when reading the subset, use `--use-molecule-ids`.
+the assigned numbers when reading the subset, use `--molecules-from-ids`.
 Computing components again can renumber them.
 
 Data, range and dump inputs may be plain text, gzip, bzip2, XZ or Zstd.
@@ -529,9 +529,9 @@ After reading the topology, FreeVolume lists all missing IDs together
 and exits with an error before reading trajectory frames or writing JSON.
 There is no default file or fallback radius.
 
-FreeVolume accepts `--use-molecule-ids` or `--molecules-from-bonds` in place
+FreeVolume accepts `--molecules-from-ids` or `--molecules-from-bonds` in place
 of `-m FILE`. It supports
-`--input`, `--molecules` and `--trajectory`, plus `--verbose`, `--brief`
+`--input`, `--molecules-from-file` and `--trajectory`, plus `--verbose`, `--brief`
 and an optional `--freevolume`. It rejects hydrogen-bond options, including
 output prefixes and suffixes.
 
@@ -651,8 +651,8 @@ positional arguments. Write `--frames 2,5` to select two positions.
 |:-----------------------------------------------------------|:----------:|:--------------|:---------:|:------------|
 |input                          <a name="input-t"></a>       |   i        | string        | yes       | The _Discover_ archive file including its extension, or the _LAMMPS_ data file with the extension. |
 |[trajectory](#trajectory)      <a name="trajectory-t"></a>  |   t        | string        | no        | The trajectory file generated from _LAMMPS_, required when load _LAMMPS_ data. |
-|[molecules](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | Read LAMMPS molecule assignments from atom ID ranges. |
-|[use-molecule-ids](#molecule) | | flag | no | Use the molecule IDs in the LAMMPS data file. |
+|[molecules-from-file](#molecule)          <a name="molecule-t"></a>    |   m        | string        | no        | Read LAMMPS molecule assignments from atom ID ranges. |
+|[molecules-from-ids](#molecule) | | flag | no | Use the molecule IDs in the LAMMPS data file. |
 |[molecules-from-bonds](#molecule) | | flag | no | Identify molecules from data file bonds. |
 |outprefix                                                   |   p        | string        | yes       | All output will have this string as a prefix to the filenames. For example, to save data as `HBonds1.dat`, use `-p HBonds` as the prefix|
 |outsuffix                                                   |   s        | string        | yes       | All output will have this string as a suffix to the filenames. For example, to save data as 'HBonds1.dat', use `-s .dat` as the suffix|
@@ -724,13 +724,13 @@ For LAMMPS input, choose exactly one source in TraceHBonds, FreeVolume, MolAssig
 Membership stays fixed across frames. For trajectory analysis the dump needs its
 `mol` column, but its values do not affect membership.
 
-- Use `--use-molecule-ids` when the second field of each `Atoms # full`
+- Use `--molecules-from-ids` when the second field of each `Atoms # full`
   row is a molecule ID. Equal positive IDs group atoms even when rows are
   interleaved. IDs must be unsigned decimal integers through 4294967295.
   Each zero gives that atom a separate molecule. In ascending atom ID
   order, those atoms receive the lowest unused positive IDs. For example,
   if IDs 1 and 3 occur, the first two zero-ID atoms receive 2 and 4.
-- Use `--molecules FILE` (`-m FILE`) when the column contains residue IDs,
+- Use `--molecules-from-file FILE` (`-m FILE`) when the column contains residue IDs,
   as in some `msi2lmp` files. Each row specifies a molecule ID and an
   inclusive atom ID range. Cover every atom exactly once. Repeat a molecule
   ID on separate rows to join noncontiguous ranges.
@@ -742,12 +742,20 @@ Membership stays fixed across frames. For trajectory analysis the dump needs its
   ignores molecule IDs and calculated hydrogen bonds. It cannot track
   changing connectivity during a trajectory.
 
-CAR/ARC uses MDF.
+After successful assignment, each tool prints the number of distinct
+molecules to stderr once, for example `Molecules: 42`. This includes all
+molecules before atom, molecule or frame selection, even without `--verbose`.
+CAR/ARC uses MDF and does not print this LAMMPS summary.
+
+Existing scripts can still use `--molecules FILE` or `-m FILE` for ranges
+and `--use-molecule-ids` for data IDs. Spell out `--molecules-from-bonds`
+if you previously shortened it to a prefix shared by all three options,
+such as `--molecules-from-`. These abbreviations are now ambiguous.
 
 **Migrating from 3.0.0.** Existing files with a unique ID per molecule
 and complete, nonoverlapping ranges need no edits. The older spelling
 `--molecule FILE` still works in TraceHBonds and FreeVolume. Prefer
-`--molecules FILE` or `-m FILE` in new scripts.
+`--molecules-from-file FILE` or `-m FILE` in new scripts.
 
 Check repeated IDs before comparing `--sizehist` results. TraceHBonds
 3.0.0 counted a molecule switch between separate rows even when their

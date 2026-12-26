@@ -1014,6 +1014,29 @@ For help with the Blender script, try
 blender -P blender/hbchain.py -- --help
 ```
 
+#### Try the FreeVolume example
+
+From the repository root, open the [six-probe example](examples/blender_pockets.json)
+in Blender 5.3.1. Run each command separately.
+
+```bash
+blender -P blender/freevolume.py -- -f examples/blender_pockets.json --color-by volume --white 0.883573
+blender -P blender/freevolume.py -- -f examples/blender_pockets.json --surface --placement unwrap --color-by id
+```
+
+In the first view, the white pair lies on opposite sides of the cell.
+In the second, expand `FreeVolume → Groups` and select `Group002`.
+Its two overlapping probes form one continuous pocket across the boundary.
+Press F12 to render. This small periodic regression fixture has capped
+sampling and illustrates placement only.
+
+For large files, start with points. Inspect `group_id` in the Spreadsheet,
+then add `--surface --group-id ID --resolution 4` for a pocket of interest.
+Try `--min-count 10 --max-count 100` to explore smaller groups together.
+A single group spanning the cell can exceed the grid budget even when
+a denser, more compact group fits. See the [import benchmarks](TESTING.md#bl12-pocket-import-benchmarks)
+for timings, peak memory and a reproducible workload.
+
 #### FreeVolume point preview
 
 Use Blender 5.3.1 and plain JSON from FreeVolume with `--analyze-pockets`.

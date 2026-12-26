@@ -1,0 +1,86 @@
+[
+  {
+    "PBC": {
+      "xyz": [
+        12,
+        10,
+        8
+      ],
+      "angles": [
+        90,
+        90,
+        90
+      ]
+    },
+    "probe": {
+      "size": 0.5
+    },
+    "fractional free volume": 0.6,
+    "cell stopping": "legacy",
+    "cell status": "capped",
+    "pocket resolution": "unverified",
+    "sampling": {
+      "samples": 10,
+      "hits": 6,
+      "converged": false
+    },
+    "freevolume": [
+      {
+        "id": 0,
+        "count": 3,
+        "sampling": {
+          "samples": 10,
+          "hits": 7,
+          "converged": false
+        },
+        "volume": 2.1,
+        "locations": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.0,
+            0.0,
+            0.0
+          ],
+          [
+            3.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "id": 1,
+        "count": 1,
+        "volume": 0.523599,
+        "locations": [
+          [
+            6.5,
+            6.0,
+            4.0
+          ]
+        ]
+      },
+      {
+        "id": 2,
+        "count": 2,
+        "volume": 0.883573,
+        "locations": [
+          [
+            0.25,
+            5.0,
+            4.0
+          ],
+          [
+            11.75,
+            5.0,
+            4.0
+          ]
+        ]
+      }
+    ]
+  }
+]

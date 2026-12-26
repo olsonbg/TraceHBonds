@@ -42,7 +42,7 @@ as the visual reference. Validate each milestone before starting the next.
   Share the chain palette for volume and count with configurable white
   and matching filter bounds as color endpoints.
   Keep sampling status visible independently of surface resolution.
-- [ ] **BL12** Publish reproducible examples and benchmark settings.
+- [x] **BL12** ([checks](TESTING.md#bl12-pocket-import-benchmarks)) Publish reproducible examples and benchmark settings.
   Check memory and runtime on large local data and document limitations.
 
 ## Executable split roadmap

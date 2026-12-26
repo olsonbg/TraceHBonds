@@ -1,6 +1,21 @@
 # TraceHBonds handoff
 
-**BL11 complete on `feature/bl11-pocket-colors`** from `32b730f`.
+**BL12 complete on `test/bl12-pocket-benchmarks`** from `0b117a3`.
+The [example](README.md#try-the-freevolume-example) and
+[measurements](TESTING.md#bl12-pocket-import-benchmarks) cover points,
+unwrapped surfaces and a 331,776-probe lattice. See `build/work/bl12/`
+under `run.Qow6Zb/` and `check.Rxvwih/`. Use the saved PIB export in
+`pib.mm6LRj/` to repeat the comparison. Its largest group exceeds the
+default voxel budget even at resolution 4. Filter before baking.
+
+**Next up** — Obtain local merge approval for BL12 and the separate
+UX08 roadmap branch `docs/ux08-molecule-count` at `a86a8e4`. UX08 plans
+one molecule total and consistent source names with compatibility aliases.
+No CLI changes yet. Do not push.
+
+**BL11 merged** at `0b117a3` from `32b730f`.
+Archive `build/archives/bl11-0b117a3.tar.zst` matched the originals and
+checksums passed in `build/work/bl12/archive.xRKsg2/check.log`.
 [Colors and filters](README.md#pocket-colors-and-filters) live in
 `blender/pocket_style.py` and `blender/freevolume_preview.py`.
 [Blender checks](TESTING.md#bl11-pocket-colors-and-filters) passed in
@@ -18,9 +33,6 @@ the full frame. Blender 5.3.1 suites and both render modes passed in
 Volume and count use the same diverging palette as chains. The optional
 `--white` uses source units. Blender 5.3.1 checks and renders passed in
 `build/work/bl11/test.Gf3lQ1/` and `build/work/bl06/run.w5KPzg/`.
-
-**Next up** — Obtain local merge approval for BL11 before BL12,
-examples and large-data benchmarks. Do not push.
 
 **BL10 merged** at `32b730f` from `fbcc18a`.
 Archive `build/archives/bl10-32b730f.tar.zst` matched the originals and

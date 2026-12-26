@@ -4,6 +4,74 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL12 pocket import benchmarks
+
+From the repository root on Linux with Blender 5.3.1, run the following.
+Use the directory printed on the first line in the second command.
+
+```bash
+bash tests/pocket_imports.sh
+python3 -B tests/summarize_pocket_imports.py build/work/bl12/run.XXXXXX
+```
+
+The [driver](tests/pocket_imports.sh) checks the [example](README.md#try-the-freevolume-example)
+in both modes and generates three dense 48³ lattices at 0.5 Å spacing
+with a 1 Å probe radius. Their volume fields are illustrative. It rotates
+the order of ID-colored points and exported surfaces at four and eight
+voxels per radius over three rounds. Each import uses a fresh four-thread
+background process with factory settings and default geometry budgets.
+Keep the per-process logs, input checksums and `results.jsonl`.
+The [summary](tests/summarize_pocket_imports.py) checks completeness and
+stable counts. Run it only after the driver exits successfully.
+
+For an optional local comparison, pass one plain single-frame pocket JSON
+file with groups of 10–100 probes to the driver. This adds the entire
+count-colored cloud and only the 10–100 probe groups as unwrapped meshes
+at resolution 4. To reproduce the local setup with the external PIB files,
+set `B` to a Release build directory and run
+
+```bash
+mkdir -p build/work/bl12
+out=$(mktemp -d build/work/bl12/pib.XXXXXX)
+p=datafiles/PIB
+SLURM_CPUS_PER_TASK=1 "$B/src/FreeVolume" -i "$p/4000000-final.data" \
+  -m "$p/molecules.txt" -t "$p/dump-000000-2timesteps.lammpstrj.gz" \
+  --frames 1 --atom-radii examples/PIB.radii --analyze-pockets \
+  --probe-radius 0.5 --max-samples 1000000 --json "$out/frame.json"
+bash tests/pocket_imports.sh "$out/frame.json"
+```
+
+The [measurement](tests/measure_pocket_import.py) times argument parsing,
+JSON reading and scene construction after module loading. Peak RSS includes
+Blender startup. Increase is the change in Linux process high-water RSS
+during import. It can understate allocations that reuse memory. Neither
+measurement covers viewport drawing, saving or rendering. Each column
+reports its own median of three runs on an Intel Core i5-8400.
+
+| Input and mode | Groups | Probes | Faces | Seconds | Peak MiB | Increase MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lattice points | 3 | 331,776 | 0 | 0.908 | 364.5 | 16.6 |
+| Lattice surface 4 | 3 | 331,776 | 183,546 | 1.329 | 397.1 | 49.1 |
+| Lattice surface 8 | 3 | 331,776 | 747,954 | 3.400 | 511.3 | 163.3 |
+| PIB points | 1,277 | 99,664 | 0 | 0.411 | 355.4 | 7.4 |
+| PIB filtered surface 4 | 54 | 1,152 | 154,704 | 0.493 | 365.9 | 18.0 |
+
+Blender 5.3.1 results are in `build/work/bl12/run.Qow6Zb/` and
+`check.Rxvwih/summary`. Excluded the first series in `run.N2E8kX/`
+because a separate render ran concurrently. The example produced three
+meshes and 6,358 faces. Frames 1 and 31 passed the [render checks](#bl11-pocket-colors-and-filters)
+with `--surface --placement unwrap --color-by id` in `render.NdEDaR/`.
+
+The local PIB export used the [PIB radii](examples/PIB.radii) with SHA-256
+`a17ce586022659d1ce12900dfa34f478a77cb65c467c98b4e4ab2af42f620953`.
+The legacy cell estimate converged after 580,000 draws. Pocket resolution
+remained unverified. Random sampling changes the input between exports.
+Reuse the saved JSON for direct comparisons. The filtered mesh row covers
+only part of this frame. An independent unfiltered surface check at
+resolution 4 stopped as expected before baking group 0 (96,095 probes,
+94,818,816 estimated voxels against the 16,000,000 default). It has no
+timing in the table. Filtering still scans every probe in the input.
+
 ## BL11 pocket colors and filters
 
 Run the [BL10 checks](#bl10-periodic-pocket-placement) and

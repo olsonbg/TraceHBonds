@@ -2,6 +2,9 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added a [FreeVolume Blender example](README.md#try-the-freevolume-example)
+  and [import benchmarks](TESTING.md#bl12-pocket-import-benchmarks) for point
+  previews and pocket meshes.
 - Shared the chain blue–white–red palette with FreeVolume volume and
   count coloring. Matching filter bounds set the color endpoints.
   Use `--white` to choose the neutral value in source units.

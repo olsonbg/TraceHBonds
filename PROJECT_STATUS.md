@@ -1,12 +1,13 @@
 # TraceHBonds handoff
 
-**Rendering support** — Blender checks are complete for chains and pockets.
+**Rendering support merged** into local master at `3b7646c`.
+Blender checks are complete for chains and pockets.
 POV-Ray support is retired. The legacy export and example remain available.
 [Deferred work](TASKS.md#decisions-and-deferred-work) still includes
 Windows builds and serial fallback. No scheduled tasks remain.
 
-**Next up** — Obtain local merge approval for `docs/retire-povray-support`.
-Do not push.
+The [agent guide](AGENTS.md#blender-scripts) summarizes the Blender checks
+and memory limits. Await the next request. Do not push.
 
 **UX08 merged** into local master at `1edb88d`.
 The archive matched the originals and checksums passed in

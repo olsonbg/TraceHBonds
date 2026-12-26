@@ -10,9 +10,20 @@ handoff lists a pending merge, check the latest history and run
 
 ## Blender scripts
 
-Keep Blender optional. Both launchers require Blender 5 or newer. Run the
-[Blender regression checks](TESTING.md#bl13-blender-5-cleanup) when changing
-shared presentation code, including both chain and pocket renders.
+- Keep Blender optional. Both launchers require Blender 5 or newer.
+  POV-Ray support is retired. No POV-Ray render check is required.
+- Share camera, lighting, palette and Outliner collapse through
+  [hbond_presentation.py](blender/hbond_presentation.py). For shared changes,
+  run `bash tests/blender.sh` and the [pocket checks](TESTING.md#bl11-pocket-colors-and-filters).
+  Compare [both sets of renders](TESTING.md#bl13-blender-5-cleanup).
+- Keep `HBonds → Chains` and `HBonds → Loops` grouped by numeric `Length###`
+  in ascending order. Count all input atoms, including repeated endpoints.
+- Use one point cloud for a FreeVolume preview or one mesh per selected
+  group with `--surface`. Filter before meshing. Preserve per-group voxel
+  and import-wide face limits. Use source counts and volumes for
+  [filters and color scales](README.md#pocket-colors-and-filters).
+  For memory changes, run `bash tests/pocket_imports.sh` and
+  [summarize the completed run](TESTING.md#bl12-pocket-import-benchmarks).
 
 ## Executables and shared code
 
@@ -30,8 +41,9 @@ shared presentation code, including both chain and pocket renders.
 - For LAMMPS, require exactly one of `--molecules-from-file FILE`,
   `--molecules-from-ids` or `--molecules-from-bonds` in dedicated tools.
   Keep `--molecules FILE`, `-m FILE` and `--use-molecule-ids` as aliases.
-  Report the [full count](TESTING.md#ux08-lammps-molecule-totals) once
-  on stderr after topology assignment and before selections.
+  Call `ReportMoleculeCount` in the CLI after successful topology assignment
+  and before selections. Pass the [full count](TESTING.md#ux08-lammps-molecule-totals)
+  from `molecules.size()` once per run. Keep the summary on stderr.
   Use `MoleculeSourceChoice` in src/ReadLAMMPS.h for [validation](TESTING.md#r24-molecule-source-validation).
   Keep diagnostics local and share descriptions through `HelpMoleculeSources` in src/help.cpp.
   Preserve [3.0.0 option prefixes](TESTING.md#m19-compatibility-review)

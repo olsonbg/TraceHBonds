@@ -29,17 +29,17 @@ def check(path):
     assert collection["source_frame"] == 4 and collection["group_count"] == 3
     assert collection["probe_count"] == 3 and collection["probe_radius"] == 0.75
     assert collection["cell status"] == "capped" and collection["pocket resolution"] == "unverified"
-    assert len(scene.objects) == 2
+    assert len(scene.objects) == 6
     obj, = collection.children["Groups"].objects
     assert obj.type == "POINTCLOUD"
     assert [i.value for i in obj.data.attributes["group_id"].data] == [42, 42, 0]
     for point, xyz in zip(obj.data.points, [[0, 1, 2], [19, 3, 4], [1, 1, 1]], strict=True):
         assert point.co == Vector(xyz) / 2 and point.radius == 0.375
     empty = import_preview(path, 9)
-    assert len(empty.objects) == 1 and empty.collection.children[0]["probe_count"] == 0
+    assert len(empty.objects) == 5 and empty.collection.children[0]["probe_count"] == 0
     path.write_text(json.dumps([single]))
     assert "source_frame" not in import_preview(path).collection.children[0]
-    assert original.objects["Cube"] == cube and len(scene.objects) == 2
+    assert original.objects["Cube"] == cube and len(scene.objects) == 6
 
     before = len(bpy.data.scenes)
     for data, frame, scale, reason in [
@@ -63,7 +63,7 @@ def check(path):
     path.write_text(json.dumps([dict(box, freevolume=[
         {"id": 12, "count": n, "locations": [[1.25, 3, 4]] * n}])]))
     large = import_preview(path)
-    assert len(large.objects) == 2
+    assert len(large.objects) == 6
     cloud, = [obj.data for obj in large.objects if obj.type == "POINTCLOUD"]
     assert len(cloud.points) == n and cloud.points[-1].co.x == 0.25
     assert cloud.attributes["group_id"].data[-1].value == 12

@@ -4,8 +4,12 @@
 [Colors and filters](README.md#pocket-colors-and-filters) live in
 `blender/pocket_style.py` and `blender/freevolume_preview.py`.
 [Blender checks](TESTING.md#bl11-pocket-colors-and-filters) passed in
-`build/work/bl11/test.5d57iU/`. Colored clouds require Material Preview
+`build/work/bl11/test.XG7ZJc/`. Colored clouds require Material Preview
 to show per-point colors. The ID palette repeats every 32 groups.
+
+FreeVolume now shares the chain orbit and lighting in
+`blender/hbond_presentation.py`. Frames 1 and 31 passed for both modes
+in `build/work/bl11/test.ewRZqR/` and chains in `build/work/bl06/run.jhCqNG/`.
 
 **Next up** — Obtain local merge approval for BL11 before BL12,
 examples and large-data benchmarks. Do not push.

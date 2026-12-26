@@ -21,6 +21,27 @@ in Solid for meshes and Material Preview for points. See
 Early checks caught an empty mesh material slot and gray Solid point
 markers. Initial failures remain under `build/work/bl11/`.
 
+The style check also tracks a distant probe through a 16-frame orbit
+in both modes and verifies the two sun lights. The first test compared
+unscaled coordinates with scaled geometry. The passing run uses scale 1.
+Repeat `bash tests/blender.sh` for chains. For the R09 periodic JSON
+set `input` to its path and use a fresh directory for `out`.
+
+```bash
+for mode in points surface; do
+    options=()
+    if [ "$mode" = surface ]; then options=(--surface); fi
+    blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 \
+      -P blender/freevolume.py \
+      --python-expr 'import bpy; s=bpy.context.scene; s.cycles.samples=8; s.render.resolution_percentage=50' \
+      -o "$out/$mode-####" -f 1,31 -P tests/check_blender_render.py \
+      -- -f "$input" --color-by id "${options[@]}"
+done
+```
+
+Both views passed transparency, framing and rotation checks in Blender
+5.3.1. The camera, pivot and lights add four objects to BL07–BL10 counts.
+
 ## BL10 periodic pocket placement
 
 Generate the [R09 fixtures](#r09-periodic-placement) and use the same

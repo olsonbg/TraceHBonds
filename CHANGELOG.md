@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Shared the chain camera orbit, lighting and transparent Cycles settings
+  with the FreeVolume point and surface scenes.
 - Added [pocket colors and filters](README.md#pocket-colors-and-filters)
   for source volumes, probe counts and group IDs in both Blender views.
 - Added [periodic pocket placement](README.md#periodic-pocket-placement)

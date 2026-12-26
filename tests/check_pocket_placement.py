@@ -21,7 +21,7 @@ def check(path, mode, axes, images, exact):
     before = len(bpy.data.meshes), len(bpy.data.objects), len(bpy.data.scenes)
     scene = import_preview(path, surface=True, placement=mode)
     assert len(bpy.data.meshes) == before[0] + 1
-    assert len(bpy.data.objects) == before[1] + 2
+    assert len(bpy.data.objects) == before[1] + 6
     assert len(bpy.data.scenes) == before[2] + 1
     obj, = scene.collection.children[0].children[0].objects
     assert obj["group_id"] == group["id"] and obj["volume"] == group["volume"]

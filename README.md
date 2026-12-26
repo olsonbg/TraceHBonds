@@ -1040,6 +1040,14 @@ lengths and radii are divided by `--scale` (default 5). The preview
 uses the exported positions, including groups split across cell faces.
 The viewport markers show sample sites. See the [preview checks](TESTING.md#bl07-freevolume-preview).
 
+Both point and surface scenes include a camera, key and fill lights,
+and a rotation control under `FreeVolume → Presentation`. Press Numpad 0
+for camera view, Space to play the orbit or F12 for a transparent
+1024 × 1024 Cycles render. As in the chain importer, `-n` or `--numframes`
+sets the orbit length (default 120). The camera and lights circle one
+selected snapshot. The camera fits the cell and visible geometry,
+including groups outside the cell.
+
 #### Pocket colors and filters
 
 Use the same options for point clouds and meshes. For example, show groups

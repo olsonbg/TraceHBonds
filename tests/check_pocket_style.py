@@ -6,6 +6,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blender"))
 from freevolume_preview import import_preview, PocketStyle
@@ -55,6 +57,20 @@ def check(path):
     # Excluded group zero exceeds the probe buffer even with locations first.
     root, objects = load(PocketStyle(max_count=0), surface=True, max_voxels=1)
     assert not objects and root["group_count"] == 0
+    groups[0]["locations"][0] = [40, 2, 2]
+    path.write_text(json.dumps([frame]))
+    for surface in (False, True):
+        scene = import_preview(path, scale=1, surface=surface, numframes=16)
+        camera = scene.camera
+        assert scene.frame_end == 16 and scene.render.engine == "CYCLES"
+        lights = [obj for obj in scene.objects if obj.type == "LIGHT"]
+        assert all(obj.parent == camera.parent and obj.data.type == "SUN" for obj in lights)
+        assert sorted(round(obj.data.energy, 1) for obj in lights) == [1.1, 3.2]
+        for frame_id in range(1, 17):
+            scene.frame_set(frame_id)
+            for point in ((41, 2, 2), (0, 0, 0), (12, 10, 8)):
+                x, y, z = world_to_camera_view(scene, camera, Vector(point))
+                assert 0 < x < 1 and 0 < y < 1 and camera.data.clip_start < z < camera.data.clip_end
     before = len(bpy.data.scenes)
     for options in (dict(min_count=-1), dict(min_volume=float("nan")),
                     dict(min_volume=3, max_volume=2), dict(group_ids={-1})):

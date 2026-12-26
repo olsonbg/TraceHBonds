@@ -49,7 +49,7 @@ def check(path):
     before = inventory()
     scene = import_preview(path, 6, 2, surface=True)
     assert len(bpy.data.node_groups) == before[-1]
-    assert inventory()[:3] == (before[0] + 4, before[1] + 3, before[2] + 1)
+    assert inventory()[:3] == (before[0] + 8, before[1] + 3, before[2] + 1)
     root, = scene.collection.children
     assert root["source_frame"] == 6 and root["group_count"] == 3 and root["probe_count"] == 3
     assert root["cell status"] == "capped" and root["pocket resolution"] == "unverified"
@@ -65,7 +65,7 @@ def check(path):
     low = import_preview(path, 8, 2, surface=True, resolution=4)
     assert len(low.collection.children[0].children[0].objects[0].data.polygons) < len(objects[2].data.polygons)
     blank = import_preview(path, 3, surface=True)
-    assert len(blank.objects) == 1 and not blank.collection.children[0].children[0].objects
+    assert len(blank.objects) == 5 and not blank.collection.children[0].children[0].objects
     assert "Cube" in original.objects
     before = inventory()
     for options, message in [

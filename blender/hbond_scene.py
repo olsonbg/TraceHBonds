@@ -97,7 +97,8 @@ def import_chains(filename, scale, radius, numframes=120, white=3, chemfile=None
         draw_structure(child(scene.collection, "Structure"), molecules, positions, scale)
     if sides:
         draw_cell(child(scene.collection, "PBC"), sides)
-    setup_view(scene, child(scene.collection, "Presentation"), chains, sides, radius,
+    centers = (point for _, _, path in chains for point, *_ in path)
+    setup_view(scene, child(scene.collection, "Presentation"), centers, sides, radius,
                numframes, positions.values(), scale)
     if bpy.context.window:
         bpy.context.window.scene = scene

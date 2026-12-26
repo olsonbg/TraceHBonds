@@ -8,8 +8,9 @@ from contextlib import nullcontext
 from tempfile import TemporaryFile
 
 import bpy
+from mathutils import Vector
 
-from hbond_presentation import add_object, collapse_collections, draw_cell
+from hbond_presentation import add_object, collapse_collections, draw_cell, setup_view
 from hbond_scene import child
 from pocket_style import Palette, PocketStyle, sampling_status
 
@@ -199,12 +200,16 @@ def read_frame(reader, frame, scale, spool, limit, style):
 
 def import_preview(filename, frame=None, scale=5.0, *, surface=False, resolution=8,
                    max_voxels=16_000_000, max_faces=5_000_000, placement="exported",
-                   style=PocketStyle()):
+                   style=PocketStyle(), numframes=120):
+    if type(numframes) is not int or not 1 <= numframes <= 1048573:
+        raise ValueError("Expected 1..1048573 animation frames")
     with TemporaryFile() if surface else nullcontext() as spool:
-        return build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement, style)
+        return build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement,
+                           style, numframes)
 
 
-def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement, style):
+def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces, placement,
+                style, numframes):
     if placement not in ("exported", "cell", "unwrap"):
         raise ValueError("Unknown pocket placement")
     if spool is None and placement != "exported":
@@ -239,7 +244,8 @@ def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces
     scene = bpy.data.scenes.new("FreeVolume")
     root = child(scene.collection, "FreeVolume")
     collection = child(root, "Groups")
-    draw_cell(child(root, "PBC"), [side / scale for side in sides])
+    cell = [side / scale for side in sides]
+    draw_cell(child(root, "PBC"), cell)
     if "frame" in fields:
         root["source_frame"] = fields["frame"]
     for key, value in stats.items():
@@ -265,6 +271,11 @@ def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces
         if style.color_by:
             palette.paint_points(cloud, records)
         add_object(collection, "Probes", cloud)
+    # Imported objects use identity transforms. Fit their bounds as well as
+    # the cell so unwrapped groups stay visible throughout the orbit.
+    scene.view_layers[0].update()
+    corners = (Vector(corner) for obj in collection.objects for corner in obj.bound_box)
+    setup_view(scene, child(root, "Presentation"), corners, cell, radius / scale, numframes)
     if bpy.context.window:
         bpy.context.window.scene = scene
         collapse_collections(scene)
@@ -287,6 +298,7 @@ def main(argv):
     parser.add_argument("-f", "--file", required=True, help="Plain FreeVolume JSON")
     parser.add_argument("--frame", type=int, help="Source frame ID in trajectory JSON")
     parser.add_argument("-s", "--scale", type=float, default=5, help="Divide lengths by this value")
+    parser.add_argument("-n", "--numframes", type=int, default=120, help="Camera orbit frames")
     parser.add_argument("--surface", action="store_true", help="Bake one mesh per group")
     parser.add_argument("--placement", choices=("exported", "cell", "unwrap"), default="exported",
                         help="Surface placement (default exported)")
@@ -305,4 +317,4 @@ def main(argv):
                         args.min_volume, args.max_volume, args.min_count, args.max_count)
     import_preview(args.file, args.frame, args.scale, surface=args.surface,
                    resolution=args.resolution, max_voxels=args.max_voxels, max_faces=args.max_faces,
-                   placement=args.placement, style=style)
+                   placement=args.placement, style=style, numframes=args.numframes)

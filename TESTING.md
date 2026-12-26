@@ -52,6 +52,29 @@ independent filters and an empty selection outside the source range.
 Repeat the volume render with `--min-volume 0.5 --max-volume 2.2` to
 exercise both endpoints through the CLI.
 
+## BL13 Blender 5 cleanup
+
+Run `python3 -B tests/check_blender_version.py` outside Blender. It
+simulates 2.79 and 4.5 to check that both launchers reject them before
+loading scene code. Run the [chain suite](#bl06-blender-workflow) and
+the [pocket suite](#bl11-pocket-colors-and-filters), including the linked
+placement, mesh and point tests. Check both launchers with `-- --help`.
+For the rendered comparisons use `magick compare -metric AE` on each
+corresponding PNG pair with `null:` as the output.
+
+Blender 5.3.1 passed both CLI help checks and all four pocket regressions
+in `build/work/bl13/test.Em3CBR/`. Both halves of the shared Moreland
+palette exactly matched the original at 1, 2, 3, 4, 8, 17, 33 and 100
+samples each (see `baseline.ja7iF6/colors.py`). Both real chain and
+structure pairs passed in `build/work/bl06/run.ZTned0/` and `run.Jj5pEy/`
+with 199 and 178 meshes and 12,192 atoms each.
+
+The twelve comparisons in `test.Em3CBR/pixel-check.log` found zero
+changed pixels at frames 1 and 31 for synthetic chains, both real inputs,
+volume-colored points and meshes, and unwrapped ID-colored meshes
+(`extra.giHAeu/`). The last case used a local copy of the periodic
+example from `0176d04`. Earlier Blender 5 releases were not tested.
+
 ## BL10 periodic pocket placement
 
 Generate the [R09 fixtures](#r09-periodic-placement) and use the same

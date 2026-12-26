@@ -1,6 +1,19 @@
 # TraceHBonds handoff
 
-**BL11 complete on `feature/bl11-pocket-colors`** from `32b730f`.
+**BL13 complete on `refactor/bl13-blender-cleanup`** from `0b117a3`.
+Both Blender launchers now require version 5. The old renderers and
+`tubewithcaps.py` are retired. The shared color map retains the Moreland
+implementation and credits. [Checks](TESTING.md#bl13-blender-5-cleanup)
+passed on 5.3.1 with twelve identical rendered views.
+
+**Next up** — Obtain local merge approval for BL13, BL12
+(`test/bl12-pocket-benchmarks` at `0176d04`) and the UX08 roadmap
+(`docs/ux08-molecule-count` at `a86a8e4`). These branches share a base.
+Keep both Blender milestones when reconciling the handoff. Do not push.
+
+**BL11 merged** at `0b117a3` from `32b730f`.
+Archive `build/archives/bl11-0b117a3.tar.zst` matched the originals and
+checksums passed in `build/work/bl12/archive.xRKsg2/check.log`.
 [Colors and filters](README.md#pocket-colors-and-filters) live in
 `blender/pocket_style.py` and `blender/freevolume_preview.py`.
 [Blender checks](TESTING.md#bl11-pocket-colors-and-filters) passed in
@@ -18,9 +31,6 @@ the full frame. Blender 5.3.1 suites and both render modes passed in
 Volume and count use the same diverging palette as chains. The optional
 `--white` uses source units. Blender 5.3.1 checks and renders passed in
 `build/work/bl11/test.Gf3lQ1/` and `build/work/bl06/run.w5KPzg/`.
-
-**Next up** — Obtain local merge approval for BL11 before BL12,
-examples and large-data benchmarks. Do not push.
 
 **BL10 merged** at `32b730f` from `fbcc18a`.
 Archive `build/archives/bl10-32b730f.tar.zst` matched the originals and

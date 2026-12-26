@@ -45,6 +45,12 @@ as the visual reference. Validate each milestone before starting the next.
 - [ ] **BL12** Publish reproducible examples and benchmark settings.
   Check memory and runtime on large local data and document limitations.
 
+### Blender maintenance
+
+- [x] **BL13** ([checks](TESTING.md#bl13-blender-5-cleanup)) Require Blender 5
+  and retire the legacy renderers. Keep the shared palette and compare
+  chain and pocket renders with the previous implementation.
+
 ## Executable split roadmap
 
 **4.0.0 roadmap complete.** [M35 verification](TESTING.md#m35-release-verification)

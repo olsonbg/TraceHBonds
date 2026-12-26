@@ -5,6 +5,8 @@
 - Shared the chain blue–white–red palette with FreeVolume volume and
   count coloring. Matching filter bounds set the color endpoints.
   Use `--white` to choose the neutral value in source units.
+- The Blender importers now require Blender 5.0 or newer. Removed the
+  legacy renderers and tube generator. Existing Blender 5 commands still work.
 - Shared the chain camera orbit, lighting and transparent Cycles settings
   with the FreeVolume point and surface scenes.
 - Added [pocket colors and filters](README.md#pocket-colors-and-filters)

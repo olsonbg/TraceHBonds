@@ -8,6 +8,12 @@ untracked user work. Check outstanding approvals before acting. If the
 handoff lists a pending merge, check the latest history and run
 `git merge-base --is-ancestor BRANCH master` before asking again.
 
+## Blender scripts
+
+Keep Blender optional. Both launchers require Blender 5 or newer. Run the
+[Blender regression checks](TESTING.md#bl13-blender-5-cleanup) when changing
+shared presentation code, including both chain and pocket renders.
+
 ## Executables and shared code
 
 - Keep TraceHBonds usable at each step. Preserve CMake, the current compiler

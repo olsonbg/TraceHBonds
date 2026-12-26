@@ -77,6 +77,19 @@ class Palette:
             self.low = min(self.low, value)
             self.high = max(self.high, value)
 
+    def apply_bounds(self, style):
+        """Override only matching endpoints after scanning the full source frame."""
+        if self.field == "volume":
+            low, high = style.min_volume, style.max_volume
+        elif self.field == "count":
+            low, high = style.min_count, style.max_count
+        else:
+            return
+        if low is not None:
+            self.low = low
+        if high is not None:
+            self.high = high
+
     @property
     def midpoint(self):
         if self.white is None:

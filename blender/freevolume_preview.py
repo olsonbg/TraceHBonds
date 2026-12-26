@@ -161,7 +161,9 @@ def read_groups(reader, keep, scale, spool, limit, style):
                  group_count=selected, probe_count=visible, capped_group_count=capped)
     if style.color_by:
         stats["color_by"] = style.color_by
-        if groups:
+        palette.apply_bounds(style)
+        # A one-sided filter can exclude the entire source range.
+        if palette.low <= palette.high:
             stats.update(color_min=palette.low, color_max=palette.high)
             if style.color_by != "id":
                 stats["color_white"] = palette.midpoint
@@ -311,11 +313,12 @@ def main(argv):
                         help="Total output polygon budget (default 5000000)")
     parser.add_argument("--color-by", choices=("volume", "count", "id"), help="Source group field")
     parser.add_argument("-w", "--white", type=float,
-                        help="White at this volume or count (default source range midpoint)")
+                        help="White at this volume or count (default color range midpoint)")
     parser.add_argument("--group-id", type=int, action="append", help="Include this ID (repeatable)")
     for field, kind in (("count", int), ("volume", float)):
         for bound in ("min", "max"):
-            parser.add_argument(f"--{bound}-{field}", type=kind, help=f"Inclusive {field} bound")
+            parser.add_argument(f"--{bound}-{field}", type=kind,
+                                help=f"Inclusive {field} filter and {field} color endpoint")
     args = parser.parse_args(argv)
     style = PocketStyle(args.color_by, frozenset(args.group_id) if args.group_id else None,
                         args.min_volume, args.max_volume, args.min_count, args.max_count, white=args.white)

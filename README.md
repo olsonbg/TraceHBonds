@@ -1051,10 +1051,11 @@ including groups outside the cell.
 #### Pocket colors and filters
 
 Use the same options for point clouds and meshes. For example, show groups
-with at least ten probes, then inspect just groups 0 and 4 as surfaces.
+with at least ten probes and volumes up to 50 Å³, then inspect groups
+0 and 4 as surfaces in a separate import.
 
 ```bash
-blender -P blender/freevolume.py -- -f frames.json --frame 6 --min-count 10 --color-by volume --white 25
+blender -P blender/freevolume.py -- -f frames.json --frame 6 --min-count 10 --color-by volume --min-volume 0 --max-volume 50 --white 25
 blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --group-id 0 --group-id 4 --color-by id
 ```
 
@@ -1064,13 +1065,16 @@ blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --group-i
   all groups pass. No matches leaves the cell and an empty Groups collection.
   Excluded groups skip mesh conversion and its budgets.
 - `--color-by volume` and `--color-by count` use 33 steps of the chain
-  importer’s blue–white–red palette. White defaults to the midpoint of
-  the full source frame’s range. Set `-w` or `--white` in source units
-  (25 Å³ in the first example, or probes for count coloring). Values
-  outside the range move the white point to the nearest endpoint.
-  A uniform frame is white. Filters, scaling, periodic copies and mesh resolution leave
-  the source values and colors unchanged. `--color-by id` repeats every
-  32 IDs. Inspect `group_id` for exact identification.
+  importer’s blue–white–red palette. The matching minimum sets the blue
+  endpoint and the matching maximum sets red. Each omitted endpoint
+  comes from the full source frame. Filtering by another field or ID
+  leaves the scale unchanged. Supply both endpoints to compare frames
+  on a fixed scale.
+- White defaults to the midpoint of that scale. Set `-w` or `--white`
+  in Å³ for volume or probes for count. The white point is limited to
+  the color range. Equal endpoints give white.
+- `--color-by id` repeats every 32 IDs. Inspect `group_id` for exact
+  identification.
 - Colored points open in Material Preview. Solid shading ignores their
   per-point color. Mesh colors also appear in Solid shading. Omit
   `--color-by` to keep the default shading.

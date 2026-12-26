@@ -46,7 +46,11 @@ Repeat the render loop with `--color-by volume --white 0.883573` in
 place of `--color-by id`. Both representations showed group 1 in blue,
 group 2 in white and group 0 in red. The style test compares these palette
 anchors with chain materials, checks uniform counts and fractional volume
-midpoints, and rejects invalid white values.
+midpoints, and rejects invalid white values. It also verifies one-sided
+volume bounds, equal endpoints, a fixed count range wider than the data,
+independent filters and an empty selection outside the source range.
+Repeat the volume render with `--min-volume 0.5 --max-volume 2.2` to
+exercise both endpoints through the CLI.
 
 ## BL10 periodic pocket placement
 

@@ -57,9 +57,22 @@ def check(path):
     for resolution in (4, 8):
         root, (obj,) = load(style, surface=True, resolution=resolution)
         assert root["group_count"] == 1 and root["probe_count"] == 2
-        assert root["color_min"] == 1 and root["color_max"] == 5
+        assert root["color_min"] == root["color_white"] == root["color_max"] == 2
         assert obj["sampling_status"] == "capped" and obj["group_id"] == 0
-        assert tuple(obj.active_material.diffuse_color) == colors[0]
+        assert tuple(obj.active_material.diffuse_color) == white
+
+    root, (points,) = load(PocketStyle("volume", min_volume=2, max_count=2))
+    assert (root["color_min"], root["color_white"], root["color_max"]) == (2, 3.5, 5)
+    assert [tuple(c.color) for c in points.data.attributes["color"].data] == [blue, blue, red]
+    root, (points,) = load(PocketStyle("volume", max_volume=3, min_count=2))
+    assert (root["color_min"], root["color_white"], root["color_max"]) == (1, 2, 3)
+    assert tuple(points.data.attributes["color"].data[0].color) == white
+    root, objects = load(PocketStyle("count", min_count=0, max_count=4, white=1,
+                                     min_volume=4), surface=True)
+    assert (root["color_min"], root["color_white"], root["color_max"]) == (0, 1, 4)
+    assert len(objects) == 1 and tuple(objects[0].active_material.diffuse_color) == white
+    root, objects = load(PocketStyle("count", min_count=3))
+    assert not objects and "color_min" not in root
 
     root, (points,) = load(PocketStyle("count", frozenset([4, 32])))
     assert [v.value for v in points.data.attributes["group_id"].data] == [4, 32]

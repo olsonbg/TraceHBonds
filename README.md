@@ -1038,8 +1038,40 @@ Spreadsheet. The FreeVolume collection stores counts, the original
 probe radius in Å and available sampling statuses. Coordinates, cell
 lengths and radii are divided by `--scale` (default 5). The preview
 uses the exported positions, including groups split across cell faces.
-The viewport markers show sample sites. Pocket surfaces and periodic
-unwrapping are planned separately. See the [preview checks](TESTING.md#bl07-freevolume-preview).
+The viewport markers show sample sites. See the [preview checks](TESTING.md#bl07-freevolume-preview).
+
+#### FreeVolume pocket meshes
+
+Add `--surface` to turn the union of the probe spheres in each group
+into an editable, smooth-shaded mesh. For example, to import frame 6
+at eight voxels per probe radius, run
+
+```bash
+blender -P blender/freevolume.py -- -f frames.json --frame 6 --surface --resolution 8
+```
+
+Expand `FreeVolume → Groups` to select a mesh by its original group ID
+(e.g. `Group002`). Object custom properties preserve the ID, probe count,
+radius in Å, reported volume in Å³, grid resolution and any group sampling
+record. The collection retains frame-level sampling information. Empty
+groups have empty meshes. Each group uses the exported positions, so
+a pocket spanning a periodic boundary can have disconnected parts.
+Use the source volume for analysis. Mesh resolution does not improve
+the original sampling or establish pocket connectivity.
+
+- `--resolution` defaults to 8. Try 4, the minimum, for a lighter mesh.
+  See the [surface comparison](TESTING.md#bl08-pocket-surface-comparison).
+- `--max-voxels` defaults to 16,000,000. It limits both the per-group
+  grid estimate and the number of probes buffered for a single group.
+- `--max-faces` defaults to 5,000,000 polygons across the imported groups.
+  The importer checks this total after converting each group. If either
+  budget is exceeded, the import stops without adding the new scene.
+  Try a lower resolution or omit `--surface` to inspect the point cloud.
+
+These [limits](TESTING.md#bl09-freevolume-pocket-meshes) control geometry
+size. Blender's actual memory use varies. The importer writes temporary
+coordinates (12 bytes per probe) to the system temporary directory.
+Choose a disk-backed `TMPDIR` if RAM is limited.
 
 #### <a name="povray"></a>Using POV-Ray
 

@@ -4,6 +4,46 @@ The [M01 results](#m01-results) cover the current Linux reference.
 Use a separate directory for each [subsequent milestone](TASKS.md).
 Run [Linux CI](#m16-linux-ci) for self-contained checks. There is no registered CTest suite.
 
+## BL09 FreeVolume pocket meshes
+
+Run both modes in Blender 5.3.1 from the repository root.
+
+```bash
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 -P tests/check_pocket_mesh.py
+blender -b --factory-startup -t 4 -noaudio --python-exit-code 1 -P tests/check_freevolume_preview.py
+```
+
+Check a sphere and overlapping pair at scale 2 against their union volumes
+within 3% at eight voxels per radius. Check manifold edges, smooth faces,
+positions, sparse IDs, metadata, empty inputs and coarser resolution.
+Force a grid rejection before conversion and a face limit on the second
+mesh. Verify the active scene and data-block counts survive both failures.
+
+For a resolution of r voxels per radius the preflight uses a padded probe
+width of 2(r + 3) + 2 voxels for a three-voxel band and rounding. Take the
+smaller of the padded group box and the sum of padded probe boxes. This
+estimates grid size independently of the total output face limit. Each
+conversion uses a temporary scene with one mesh of centers. The importer
+deletes that object and its geometry before processing the next group.
+The coordinate file closes on exit. Metadata and baked meshes accumulate
+with group count. The limits cannot guarantee a specific peak RSS.
+
+Results under `build/work/bl09/`
+
+- Both regressions passed in `run.HxGtoG/`. The per-frame periodic fixture
+  imported six probes into three meshes in `run.6gAJT4/`. Inspect
+  `run.D2Vfb5/Pockets.blend` for source frame 6 of BL06 CI's
+  `volume-json/pockets-4/frames.json`. All 13 meshes and 15 source probes
+  were accounted for after reopening in Xvfb. The collapsed Outliner
+  screenshots matched byte for byte.
+- `large.RxVANV/large.json` repeats the BL08 lattice three times with
+  x offsets 30 Å apart (331,776 probes). At default settings with
+  `--surface`, `run.D2Vfb5/large.log` recorded 3.62 s and 249,318 faces
+  per mesh. Blender's Linux high-water RSS rose from 349,776 to 529,360 KiB.
+  This single background run excludes viewport drawing. The first run
+  in `run.qVq82Y/` completed conversion but its separate measurement
+  expression lacked a resource import, so it has no peak result.
+
 ## BL08 pocket surface comparison
 
 Run from the repository root on Linux with Blender 5.3.1. Use the

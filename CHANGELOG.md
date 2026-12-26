@@ -2,6 +2,8 @@
 
 ## Unreleased changes after the v4.0.0 tag
 
+- Added editable [FreeVolume pocket meshes](README.md#freevolume-pocket-meshes)
+  with one object per group, adjustable resolution and geometry budgets.
 - Compared Blender density and signed-distance grids for pocket surfaces
   with a [reproducible benchmark](TESTING.md#bl08-pocket-surface-comparison).
 - Added a [FreeVolume preview](README.md#freevolume-point-preview) in Blender

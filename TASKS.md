@@ -33,7 +33,7 @@ as the visual reference. Validate each milestone before starting the next.
 - [x] **BL08** ([checks](TESTING.md#bl08-pocket-surface-comparison)) Compare Geometry Nodes volume conversion with sparse
   distance-field isosurfaces for the union of probe spheres. Measure peak
   RAM, time and surface error on analytic cases and a large group.
-- [ ] **BL09** Build one mesh per group under FreeVolume → Groups.
+- [x] **BL09** ([checks](TESTING.md#bl09-freevolume-pocket-meshes)) Build one mesh per group under FreeVolume → Groups.
   Expose resolution, bound working memory and release temporary fields
   between groups. Preserve source IDs, counts, radius, volume and statuses.
 - [ ] **BL10** Test in-cell periodic images, finite unwrapping and winding

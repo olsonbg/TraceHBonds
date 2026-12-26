@@ -1,14 +1,25 @@
 # TraceHBonds handoff
 
-**BL08 complete on `experiment/bl08-pocket-surfaces`** from `d6f7377`.
+**BL09 complete on `feature/bl09-pocket-meshes`** from `1cd0e6e`.
+[Surface mode](README.md#freevolume-pocket-meshes) uses
+`blender/freevolume_preview.py` and `blender/pocket_mesh.py` to bake
+one sparse SDF mesh per group. Point preview remains the default.
+[Checks](TESTING.md#bl09-freevolume-pocket-meshes) passed in Blender
+5.3.1. See `build/work/bl09/run.D2Vfb5/` for the saved scene and
+331,776-probe run. Process RSS varies within the geometry budgets. Positions
+remain as exported and groups can span cell boundaries.
+
+**Next up** — Obtain local merge approval for BL09 before BL10,
+periodic pocket placement. Do not push.
+
+**BL08 merged** at `1cd0e6e` from `d6f7377`.
+Archive `build/archives/bl08-1cd0e6e.tar.zst` matched the originals and
+checksums passed in `build/work/bl09/archive.pBEFWk/check.log`.
 [Blender 5.3.1 comparison](TESTING.md#bl08-pocket-surface-comparison)
 covers an isolated sphere, overlapping pair and 110,592-probe lattice.
 See `build/work/bl08/run.LEq4ZC/` and `run.vj0XAI/` for individual logs.
 Recommend Points to SDF Grid at eight voxels per radius for surface
 accuracy when memory permits. BL07 remains the user-facing preview.
-
-**Next up** — Obtain local merge approval for BL08 before BL09,
-the bounded-memory group mesh importer. Do not push.
 
 **BL07 merged** at `d6f7377` from `b11a45d`.
 Archive `build/archives/bl07-d6f7377.tar.zst` matched the originals and

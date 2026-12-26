@@ -1,11 +1,14 @@
-"""Preview one FreeVolume snapshot as a native Blender point cloud."""
+"""Import one FreeVolume snapshot as a point cloud or group surfaces."""
 
 import argparse
 from array import array
 import json
 import math
+from contextlib import nullcontext
+from tempfile import TemporaryFile
 
 import bpy
+import numpy as np
 
 from hbond_presentation import add_object, collapse_collections, draw_cell
 from hbond_scene import child
@@ -94,7 +97,9 @@ def triple(values):
     return isinstance(values, list) and len(values) == 3 and all(map(number, values))
 
 
-def read_groups(reader, keep, scale):
+def read_groups(reader, keep, scale, spool, limit):
+    records = []
+    total = 0
     coords, ids = array("f"), array("i")
     groups = set()
     for _ in reader.items():
@@ -110,6 +115,9 @@ def read_groups(reader, keep, scale):
                 if not triple(point):
                     raise ValueError("Expected three finite probe coordinates")
                 if keep:
+                    if spool is not None and count >= limit:
+                        raise ValueError(f"Group {fields.get('id', len(groups))} exceeds "
+                                         "the --max-voxels probe buffer limit")
                     coords.extend(x / scale for x in point)
                 count += 1
         gid = fields.get("id")
@@ -118,12 +126,22 @@ def read_groups(reader, keep, scale):
         groups.add(gid)
         if type(fields.get("count")) is not int or count != fields["count"]:
             raise ValueError(f"Group {gid} count does not match locations")
-        if keep:
+        total += count
+        if keep and spool is not None:
+            # Keep only one group of coordinates in RAM, even when probe
+            # radius and source frame ID appear after the group array.
+            xyz = np.frombuffer(coords, dtype=np.float32).reshape(-1, 3)
+            span = np.ptp(xyz, axis=0).tolist() if count else (0, 0, 0)
+            records.append((fields, spool.tell(), span))
+            coords.tofile(spool)
+            del xyz
+            coords = array("f")
+        elif keep:
             ids.extend(array("i", [gid]) * count)
-    return coords, ids, len(groups)
+    return coords, ids, len(groups), total, records
 
 
-def read_frame(reader, frame, scale):
+def read_frame(reader, frame, scale, spool, limit):
     selected = None
     seen = set()
     for _ in reader.items():
@@ -132,7 +150,7 @@ def read_frame(reader, frame, scale):
         for key in reader.keys():
             if key == "freevolume":
                 keep = frame is None or fields.get("frame", frame) == frame
-                points = read_groups(reader, keep, scale)
+                points = read_groups(reader, keep, scale, spool, limit)
             else:
                 fields[key] = reader.value()
         source = fields.get("frame")
@@ -155,13 +173,26 @@ def read_frame(reader, frame, scale):
     return fields, points
 
 
-def import_preview(filename, frame=None, scale=5.0):
+def import_preview(filename, frame=None, scale=5.0, *, surface=False, resolution=8,
+                   max_voxels=16_000_000, max_faces=5_000_000):
+    with TemporaryFile() if surface else nullcontext() as spool:
+        return build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces)
+
+
+def build_scene(filename, frame, scale, spool, resolution, max_voxels, max_faces):
+    if type(resolution) is not int or resolution < 4:
+        raise ValueError("Resolution must be at least 4 voxels per radius")
+    if type(max_voxels) is not int or max_voxels < 1:
+        raise ValueError("Expected a positive voxel budget")
+    if type(max_faces) is not int or max_faces < 1:
+        raise ValueError("Expected a positive face budget")
     if frame is not None and (type(frame) is not int or frame < 1):
         raise ValueError("Expected a positive integer frame ID")
     if not number(scale) or scale <= 0:
         raise ValueError("Scale must be finite and positive")
     with open(filename, encoding="utf-8") as stream:
-        fields, (coords, ids, groups) = read_frame(Reader(stream), frame, scale)
+        fields, data = read_frame(Reader(stream), frame, scale, spool, max_voxels)
+    coords, ids, groups, total, records = data
     box = fields.get("PBC", {})
     sides = box.get("xyz")
     if not triple(sides) or min(sides) <= 0 or box.get("angles") != [90, 90, 90]:
@@ -169,7 +200,11 @@ def import_preview(filename, frame=None, scale=5.0):
     radius = fields.get("probe", {}).get("size")
     if not number(radius) or radius <= 0:
         raise ValueError("Expected a finite positive probe size")
-    if "resize" not in bpy.types.PointCloud.bl_rna.functions:
+    if spool is not None:
+        from pocket_mesh import check_budget, make_pockets
+        check_budget(records, radius / scale, resolution, max_voxels)
+        pockets = make_pockets(spool, records, radius, scale, resolution, max_faces)
+    elif "resize" not in bpy.types.PointCloud.bl_rna.functions:
         raise RuntimeError("Point cloud preview requires Blender with PointCloud.resize (tested on 5.3.1)")
 
     scene = bpy.data.scenes.new("FreeVolume")
@@ -179,12 +214,15 @@ def import_preview(filename, frame=None, scale=5.0):
     if "frame" in fields:
         root["source_frame"] = fields["frame"]
     root["group_count"] = groups
-    root["probe_count"] = len(ids)
+    root["probe_count"] = total
     root["probe_radius"] = radius
-    for key in ("cell status", "pocket resolution", "fractional free volume"):
+    for key in ("cell status", "cell stopping", "pocket resolution", "fractional free volume", "sampling"):
         if key in fields:
             root[key] = fields[key]
-    if ids:
+    if spool is not None:
+        for obj in pockets:
+            collection.objects.link(obj)
+    elif ids:
         cloud = bpy.data.pointclouds.new("Probes")
         cloud.resize(len(ids))
         cloud.attributes["position"].data.foreach_set("vector", coords)
@@ -201,7 +239,7 @@ def import_preview(filename, frame=None, scale=5.0):
                     view = area.spaces.active.region_3d
                     view.view_location = tuple(side / scale / 2 for side in sides)
                     view.view_distance = 3 * max(sides) / scale
-    print(f"Imported {scene.name} ({len(ids)} probes, {groups} groups)")
+    print(f"Imported {scene.name} ({total} probes, {groups} groups)")
     return scene
 
 
@@ -210,5 +248,12 @@ def main(argv):
     parser.add_argument("-f", "--file", required=True, help="Plain FreeVolume JSON")
     parser.add_argument("--frame", type=int, help="Source frame ID in trajectory JSON")
     parser.add_argument("-s", "--scale", type=float, default=5, help="Divide lengths by this value")
+    parser.add_argument("--surface", action="store_true", help="Bake one mesh per group")
+    parser.add_argument("--resolution", type=int, default=8, help="Voxels per probe radius (minimum 4)")
+    parser.add_argument("--max-voxels", type=int, default=16000000,
+                        help="Per-group surface budget (default 16000000)")
+    parser.add_argument("--max-faces", type=int, default=5_000_000,
+                        help="Total output polygon budget (default 5000000)")
     args = parser.parse_args(argv)
-    import_preview(args.file, args.frame, args.scale)
+    import_preview(args.file, args.frame, args.scale, surface=args.surface,
+                   resolution=args.resolution, max_voxels=args.max_voxels, max_faces=args.max_faces)

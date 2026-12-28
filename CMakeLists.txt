@@ -8,7 +8,7 @@ endif( NOT DEFINED CMAKE_BUILD_TYPE )
 string(TOUPPER ${CMAKE_BUILD_TYPE} CMAKE_BUILD_TYPE)
 message("CMAKE_BUILD_TYPE is ${CMAKE_BUILD_TYPE}")
 
-PROJECT(TraceHBonds VERSION 4.0.0)
+PROJECT(TraceHBonds VERSION 4.1.0)
 
 # This gets prepdended to all CXX_FLAGS_* strings.
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wformat -Wstrict-aliasing -Wshadow -Wpacked -Wmissing-noreturn -march=native -pipe -O3 -flto=auto" )

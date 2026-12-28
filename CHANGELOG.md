@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased changes after the v4.0.0 tag
+## 4.1.0
+
+See the [release notes](RELEASE_NOTES_4.1.0.md) for upgrade guidance.
 
 - Added an optional [PairDist plotter](docs/PairDist.md#plotting-distributions)
   with solid, color-coded curves for one to three runs.
-
 - Retired POV-Ray support. The legacy export and example remain available.
   Use [Blender](README.md#blender) for new renders.
 - All four tools now report the full LAMMPS molecule count once on stderr.

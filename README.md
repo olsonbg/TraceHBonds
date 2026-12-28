@@ -18,7 +18,10 @@ molecular dynamics simulations.
 All four tools support [LAMMPS](#lammps) data files and trajectories.
 TraceHBonds additionally supports [Discover](#discover) CAR/ARC and MDF files.
 
-[Version 4.0.0](RELEASE_NOTES_4.0.0.md) removes TraceHBondsLegacy.
+[Version 4.1.0](RELEASE_NOTES_4.1.0.md) adds Blender 5 visualization,
+PairDist plots and LAMMPS molecule totals.
+
+[Version 4.0.0](RELEASE_NOTES_4.0.0.md) removed TraceHBondsLegacy.
 See [migration examples](#migrating-from-22) for TraceHBonds and FreeVolume.
 All dedicated tools support the same [LAMMPS molecule sources](#molecule).
 Check the migration notes there before comparing switch counts with 3.0.0.
@@ -99,7 +102,7 @@ cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_TOOLCHAIN_FILE=<Toolchain cmake file> .
 # Migrating from 2.2
 
 The combined program was called `TraceHBonds` in 2.2 and
-`TraceHBondsLegacy` in 3.x. Version 4.0.0 provides four tools. Use a fresh build directory to avoid
+`TraceHBondsLegacy` in 3.x. Version 4.x provides four tools. Use a fresh build directory to avoid
 leftover executables. For historical reproduction, use the original revision
 and inputs. The signed tag `v3.2.0` is the last release with `TraceHBondsLegacy`.
 Build it separately using [these instructions](MAINTENANCE.md#historical-combined-tool).

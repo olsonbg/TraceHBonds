@@ -5,7 +5,7 @@ Run any executable with `--version` alone to print its name and version without 
 
 @section migration4 Moving from the combined executable
 
-Version 4.0.0 removes TraceHBondsLegacy. With the four tools on PATH,
+Version 4.0.0 removed TraceHBondsLegacy. With the four tools on PATH,
 use these commands in a fresh directory with the named inputs.
 
 @code{.sh}

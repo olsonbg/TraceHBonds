@@ -30,6 +30,32 @@ bins to bound memory use. Bin edges use integer multiples of the width
 rounded to coordinate precision. No tolerance shifts an edge or cutoff.
 Molecule labels do not affect these totals.
 
+## Plotting distributions
+
+The optional [plotter](../scripts/plot_pairdist.py) uses Python 3, NumPy
+and Matplotlib 3.6 or newer. From the repository root, run
+
+```bash
+python3 scripts/plot_pairdist.py frame1.dat
+python3 scripts/plot_pairdist.py first.dat second.dat -o comparison.pdf
+python3 scripts/plot_pairdist.py a-all.csv a-no-H.csv a-O-only.csv \
+  --labels "All atoms" "Without H" "O only" -o comparison.png
+```
+
+Edit `FILES` near the top of the script to run without filename arguments.
+Paths are absolute or relative to the working directory. Adjust
+`DISTANCE_LABEL` if your coordinates use units other than Å. Omit `-o`
+for an interactive window with a graphical Matplotlib backend.
+
+One run overlays only $g_{\mathrm{intra}}(r)$ and $g_{\mathrm{inter}}(r)$.
+Two or three runs share a distance axis across total, intra and inter
+panels. Colors and line styles identify runs. Each curve uses its own
+bin centers. Use the same distance units across files.
+
+Supply one PairDist distribution per file (mean or single frame).
+The plotter reads whitespace-separated output regardless of extension
+and skips appended type-pair tables.
+
 ## Atom-type selection
 
 ```bash

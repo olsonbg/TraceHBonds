@@ -300,6 +300,9 @@ for all pairs, pairs within molecules and pairs between molecules. The
 [molecular components](docs/PairDist.md#molecular-components) sum to the
 total for each function. Membership comes from the chosen topology source.
 
+Use the optional [PairDist plotter](docs/PairDist.md#plotting-distributions)
+to view intra and inter curves for one run or compare up to three runs.
+
 To omit type 2, add `--exclude-types 2`. To keep just types 1 and 3,
 use `--include-types 1,3`. Choose one [filter](docs/PairDist.md#atom-type-selection)
 or omit both for all atoms. Molecules come from the complete topology.

@@ -926,6 +926,12 @@ scattering data, weight files or weighting options.
 
 All 18 trials passed. See [PD12 results](TESTING.md#pd12-pairdist-worker-scaling).
 
+### PD13 PairDist plots
+
+- [x] Compare up to three runs in aligned total, intra and inter panels.
+  Overlay only intra and inter for a single run. Keep filenames editable
+  and ticks inward on all sides. See the [plot checks](TESTING.md#pd13-pairdist-plots).
+
 ## PairDist release preparation
 
 M24 supports 3.2.0 under the [versioning policy](MAINTENANCE.md#versioning-and-release-preparation).

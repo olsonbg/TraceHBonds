@@ -1,5 +1,10 @@
 # TraceHBonds handoff
 
+**PD13 complete on `feature/pd13-pairdist-plots`** from `6190b95`.
+The [plotter](scripts/plot_pairdist.py) reads one to three PairDist files.
+[Headless checks](TESTING.md#pd13-pairdist-plots) passed with synthetic and
+local data. Next, obtain local merge approval. Do not push.
+
 **Rendering support merged** into local master at `3b7646c`.
 Blender checks are complete for chains and pockets.
 POV-Ray support is retired. The legacy export and example remain available.
@@ -7,7 +12,7 @@ POV-Ray support is retired. The legacy export and example remain available.
 Windows builds and serial fallback. No scheduled tasks remain.
 
 The [agent guide](AGENTS.md#blender-scripts) summarizes the Blender checks
-and memory limits. Await the next request. Do not push.
+and memory limits.
 
 **UX08 merged** into local master at `1edb88d`.
 The archive matched the originals and checksums passed in

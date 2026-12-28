@@ -5056,6 +5056,18 @@ They do not establish scaling on NFS or beyond four workers.
 See `build/work/pd12/` for `host.log`, `ci.log`, `run.py`, `times.log`,
 `check.py`, `summary` and each trial's command, output and diagnostics.
 
+## PD13 PairDist plots
+
+Run `python3 -B tests/check_plot_pairdist.py` with NumPy and Matplotlib
+installed. This optional test uses the Agg backend to check component
+columns, per-run radii, all three layouts, four-sided inward ticks and
+handling of partial and multiple tables.
+
+With Matplotlib 3.11.2 the test passed. Plotted the three local 100-bin
+files from `/dev/shm/pd01` in sets of one, two and three. Inspected all
+three layouts and verified PNG, PDF and SVG output and rejection of four
+inputs. See `build/work/pd13/run.igpAzp/`. Interactive display was untested.
+
 ## M24 Compatibility review
 
 Compared signed `v3.1.0` (`b2170c6`) with `ea37385` on Linux using fresh

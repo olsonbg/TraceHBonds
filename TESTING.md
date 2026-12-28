@@ -6510,3 +6510,26 @@ and [historical build](https://github.com/olsonbg/TraceHBonds/blob/v4.0.0/MAINTE
 anchors resolved. Five public documents and the PIB radii example also
 matched. See `build/work/m35/fix-a80766d/` and `build/work/m35/release/`
 for CI results, remote refs, metadata and archive comparisons.
+
+## Version 4.1.0 candidate
+
+Tested signed commit `706e96e438dbaebc0242fdc1c2c4cd87f21eaf27` using the
+[isolated clone procedure](#m33-version-400-and-migration-documentation)
+with branch `docs/v4.1.0-release` and expected version 4.1.0. Git fsck
+passed, the clone had no alternates and the checkout stayed clean.
+Evidence is in `build/work/v4.1.0/check.fItyM1/`.
+
+- Fresh Release build with Zstd enabled, all four version and help checks
+  and Linux CI passed, including molecule totals and aliases (`ci.log`).
+- Doxygen 1.16.1 and TeX Live 2026 passed the [manual checks](#m25-version-and-release-documentation)
+  with 262 HTML pages, 577 LaTeX targets and 4.1.0 on the 301-page PDF.
+  Nine existing undocumented member warnings and duplicate LaTeX labels
+  remain. No formula failures or undefined references surfaced.
+- [PD13](#pd13-pairdist-plots) passed headlessly. The release example
+  produced a one-page PDF from the local all-atom and hydrogen-excluded
+  tables. Interactive display was untested.
+- Two sandboxed Blender processes stalled at shutdown after import and
+  mesh checks and were terminated. Retained the initial logs. Outside
+  the sandbox, Blender 5.3.1 passed `bash tests/blender.sh` including
+  renders and the [BL11 checks](#bl11-pocket-colors-and-filters) including
+  periodic placement (`blender-retry.log`, `pockets-retry.log`).

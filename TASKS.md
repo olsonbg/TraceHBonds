@@ -1,5 +1,14 @@
 # TraceHBonds roadmap
 
+## Version 4.1.0
+
+- [x] Prepare [release notes](RELEASE_NOTES_4.1.0.md) and validate the
+  [isolated candidate](TESTING.md#version-410-candidate).
+- [ ] Integrate locally and tag the tested commit with separate approvals.
+- [ ] Refresh the outgoing audit, obtain approvals for the atomic dry run
+  and push, then verify both remote refs and hosted CI.
+- [ ] Obtain release approval and verify the published notes and source archives.
+
 ## Blender visualization
 
 Target Blender 5.3.1 first. Keep Blender optional and preserve the four

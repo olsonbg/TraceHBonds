@@ -1,9 +1,14 @@
 # TraceHBonds handoff
 
-**PD13 complete on `feature/pd13-pairdist-plots`** from `6190b95`.
-The [plotter](scripts/plot_pairdist.py) uses solid lines for all curves.
-[Headless checks](TESTING.md#pd13-pairdist-plots) passed with synthetic and
-local data. Next, obtain local merge approval. Do not push.
+**4.1.0 candidate tested** on `docs/v4.1.0-release`. Request approval
+to fast-forward local master from `00b1d04`. The proposed signed tag
+targets [tested commit](TESTING.md#version-410-candidate) `706e96e`.
+The following commit records validation only. Tagging, atomic dry run,
+push and source release each require separate approval. Refresh the
+publication audit for the final branch and tag.
+
+**PD13 merged** into local master at `00b1d04`. The
+[plotter](scripts/plot_pairdist.py) uses solid lines for all curves.
 
 **Rendering support merged** into local master at `3b7646c`.
 Blender checks are complete for chains and pockets.

@@ -49,7 +49,7 @@ for an interactive window with a graphical Matplotlib backend.
 
 One run overlays only $g_{\mathrm{intra}}(r)$ and $g_{\mathrm{inter}}(r)$.
 Two or three runs share a distance axis across total, intra and inter
-panels. Colors and line styles identify runs. Each curve uses its own
+panels. Solid lines use a distinct color for each run. Each curve uses its own
 bin centers. Use the same distance units across files.
 
 Supply one PairDist distribution per file (mean or single frame).

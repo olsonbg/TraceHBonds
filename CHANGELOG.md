@@ -3,7 +3,7 @@
 ## Unreleased changes after the v4.0.0 tag
 
 - Added an optional [PairDist plotter](docs/PairDist.md#plotting-distributions)
-  for one to three runs.
+  with solid, color-coded curves for one to three runs.
 
 - Retired POV-Ray support. The legacy export and example remain available.
   Use [Blender](README.md#blender) for new renders.

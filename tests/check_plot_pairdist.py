@@ -42,6 +42,7 @@ for n in (1, 2, 3):
                 assert tick.tick1line.get_visible() and tick.tick2line.get_visible()
         assert len(ax.lines) == (2 if n == 1 else n)
         for i, line in enumerate(ax.lines):
+            assert line.get_linestyle() == "-"
             run = runs[0] if n == 1 else runs[i]
             np.testing.assert_array_equal(line.get_xdata(), run[0])
             np.testing.assert_array_equal(line.get_ydata(), run[i + 2 if n == 1 else k + 1])

@@ -929,7 +929,7 @@ All 18 trials passed. See [PD12 results](TESTING.md#pd12-pairdist-worker-scaling
 ### PD13 PairDist plots
 
 - [x] Compare up to three runs in aligned total, intra and inter panels.
-  Overlay only intra and inter for a single run. Keep filenames editable
+  Overlay only intra and inter for a single run. Use solid lines, editable filenames
   and ticks inward on all sides. See the [plot checks](TESTING.md#pd13-pairdist-plots).
 
 ## PairDist release preparation

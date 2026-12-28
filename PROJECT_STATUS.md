@@ -1,7 +1,7 @@
 # TraceHBonds handoff
 
 **PD13 complete on `feature/pd13-pairdist-plots`** from `6190b95`.
-The [plotter](scripts/plot_pairdist.py) reads one to three PairDist files.
+The [plotter](scripts/plot_pairdist.py) uses solid lines for all curves.
 [Headless checks](TESTING.md#pd13-pairdist-plots) passed with synthetic and
 local data. Next, obtain local merge approval. Do not push.
 

@@ -19,7 +19,7 @@ import numpy as np
 
 
 CURVES = (r"$g(r)$", r"$g_{\mathrm{intra}}(r)$", r"$g_{\mathrm{inter}}(r)$")
-STYLES = (("#155b9e", "-"), ("#cf5016", "--"), ("#00816d", "-."))
+COLORS = ("#155b9e", "#cf5016", "#00816d")
 
 
 def read_run(path):
@@ -53,8 +53,7 @@ def plot_runs(runs, labels):
     axes = axes[:, 0]
 
     def draw(ax, x, y, index, label):
-        color, style = STYLES[index]
-        ax.plot(x, y, color=color, linestyle=style, linewidth=1.7, label=label,
+        ax.plot(x, y, color=COLORS[index], linestyle="-", linewidth=1.7, label=label,
                 marker="o" if len(x) == 1 else None)
 
     if single:
